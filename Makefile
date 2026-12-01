@@ -75,8 +75,14 @@ shell: image ## Get a shell in an ephemeral container (X11 + Wayland passthrough
 
 .PHONY: shell-exec
 # shell-exec depends on image (NOT format) so a batch run never reformats the source.
-shell-exec: image ## Run a script/command in the container env (no TTY): make shell-exec SCRIPT=path | CMD='...'
+# First line of a target that runs in the image and must not build it: say what to run
+# when the image is absent.
+REQUIRE_IMAGE = @$(CONTAINER_CMD) image exists $(CONTAINER_NAME) || \
+	{ echo "no '$(CONTAINER_NAME)' image: run 'make image' first"; exit 2; }
+
+shell-exec: ## Run a script/command in the container env (no TTY): make shell-exec SCRIPT=path | CMD='...'
 	@[ -n "$(SCRIPT)$(CMD)" ] || { echo 'usage: make shell-exec SCRIPT=<repo path> | CMD="..."'; exit 2; }
+	$(REQUIRE_IMAGE)
 	$(CONTAINER_CMD) run --rm $(PODMAN_RUN_FLAGS) \
 		$(SHELL_RUN_FLAGS) \
 		$(CONTAINER_NAME) \
@@ -129,7 +135,8 @@ type-check: image ## Check that every binding in the Python port is annotated
 		/usr/local/bin/shell.sh -c 'cd $(REPO_MOUNT) && exec python tools/check_local_annotations.py --include-module python'
 
 .PHONY: update-pins
-update-pins: image ## Re-resolve python/constraints.txt from python/requirements.txt
+update-pins: ## Re-resolve python/constraints.txt from python/requirements.txt
+	$(REQUIRE_IMAGE)
 	$(CONTAINER_CMD) run --rm $(PODMAN_RUN_FLAGS) \
 		$(SHELL_RUN_FLAGS) \
 		$(CONTAINER_NAME) \

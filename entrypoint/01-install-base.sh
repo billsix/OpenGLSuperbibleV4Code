@@ -2,9 +2,8 @@
 #
 # 01-install-base.sh -- install the always-needed Fedora packages for this project: the C/C++ toolchain, the
 # GLUT/GL/GLU development headers every demo needs, cmake and ninja for the build-system work, clang-format
-# for the formatting gate, python/git for the audit scripts, and uv for the Python port's virtual environment. One
-# package group per script, no options;
-# the same packages during `podman build` or on a bare Fedora host.
+# for the formatting gate, and python/git for the audit scripts and the Python port's virtual environment. One
+# package group per script, no options; the same packages during `podman build` or on a bare Fedora host.
 set -uo pipefail
 
 if ! command -v dnf >/dev/null 2>&1; then
@@ -41,7 +40,6 @@ dnf install -y --skip-unavailable \
     ripgrep \
     SDL2-devel \
     tmux \
-    uv \
     which || status=1
 
 # Pinentry for signing commits through GPG_TTY; its own line so a missing package does not fail the group above.

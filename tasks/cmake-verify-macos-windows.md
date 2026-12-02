@@ -1,9 +1,13 @@
 # Verify the CMake build on macOS and Windows, then delete the old project trees
 
 **Status:** proposed — needs the maintainer to run the commands on a Mac and a Windows machine (filed 2026-11-23)
+
 **Priority:** 5
+
 **Difficulty:** 4 (the maintainer's runs; fixes depend on what they print)
+
 **Created:** 2026-11-23
+
 **Depends on:** merge of branch `cmake-stage2` (the CMake build, archived task `tasks/archive/2026/11/23/cmake-crossplatform-build.md`)
 
 ## BLUF

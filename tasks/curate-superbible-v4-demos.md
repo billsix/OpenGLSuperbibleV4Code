@@ -3,9 +3,13 @@
 *Moved here on 2026-11-24 from `github.com/billsix/modelviewprojection` with the Python port (`tasks/archive/2026/11/24/python-port-into-master.md`); paths and references are rewritten for this repository. Earlier history is in that repository's git log and archive.*
 
 **Status:** proposed — needs go-ahead
+
 **Priority:** 7
+
 **Difficulty:** 3
+
 **Started:** 2026-08-27 (William Emerison Six <billsix@gmail.com>)
+
 **Needs:** the maintainer's answers to the Open questions below (where to log — book vs reference
 doc; the "worth it" criteria).
 

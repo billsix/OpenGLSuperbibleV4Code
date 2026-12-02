@@ -1,9 +1,13 @@
 # A GLUT-shaped shim on GLFW, so the C++ demos run natively on Wayland
 
 **Status:** proposed — needs go-ahead (filed 2026-11-23)
+
 **Priority:** 7
+
 **Difficulty:** 5
+
 **Created:** 2026-11-23
+
 **Source:** the maintainer's question (William Emerison Six <billsix@gmail.com>, 2026-11-23): how hard is a GLUT-like wrapper
 on GLFW (SDL3 only if needed), with Wayland preferred over X; findings from the session that also produced
 `tasks/archive/2026/11/23/headless-demo-gaps.md`.

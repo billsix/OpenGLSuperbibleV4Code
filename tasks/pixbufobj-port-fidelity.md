@@ -7,7 +7,9 @@ not clean", observed during the PBO-crash verification run; still does NOT repro
 sandbox's software GL). Newly practical debugging path: `make run DEMO=chapt18/pixbufobj` from the sandbox reaches the host display (verified 2026-08-31), so
 instrumented builds can now be iterated with the maintainer watching, instead of waiting for
 dedicated host sessions.
+
 **Priority:** 5
+
 **Difficulty:** 6
 
 ## Symptom (Bill)

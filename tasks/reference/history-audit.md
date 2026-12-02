@@ -1,36 +1,44 @@
 # History audit: 45 commits, 2019 to 2026
 
-**Reference doc**, 2026-11-23 (audit, stage 1 of `tasks/archive/2026/11/23/cmake-crossplatform-build.md`). Built from `git log --numstat`
-(`tasks/adhoc/cmake-crossplatform-build/history_table.py`) and from the diffs of every commit that changed behavior.
-The root commit `e802274` is the verbatim upstream import, so **the whole history is the maintainer's delta**. Its
-author date and commit date are both 2019-11-26 (the day it was imported into git). The repository has 45 commits, not
+**Reference doc**, 2026-11-23 (audit, stage 1 of
+`tasks/archive/2026/11/23/cmake-crossplatform-build.md`). Built from `git log --numstat`
+(`tasks/adhoc/cmake-crossplatform-build/history_table.py`) and from the diffs of every
+commit that changed behavior. The root commit `e802274` is the verbatim upstream import,
+so **the whole history is the maintainer's delta**. Its author date and commit date are
+both 2019-11-26 (the day it was imported into git). The repository has 45 commits, not
 the 42 `build-and-imgui-fork.md` counted: it missed the three 2026 task commits.
 
 ## The eras
 
-1. **Import and first Linux and Windows pass, 2019-11.** `e802274` (import); `638345d` dos2unix; `4536bd7`, `5f39bd0`,
-   `523eaa1` the Linux Makefile fixes (`-lstdc++` everywhere); `8a04619` Visual Studio 2003/2005 to 2019; `498c5ca`
-   ImGui in `bounce`; `d4820a0` the first behavior change.
-2. **macOS and the ImGui retrofits, 2020-01 to 2020-04.** `a9d941f` and `2d05a12` regenerate the Xcode projects;
-   `acdbe02`, `3b6f3b3`, `d6defd8` add ImGui to `ambient`, `pyramid` and `shaders`; `e43b649` fixes `atom`'s `glOrtho`;
-   `12b37fb` changes `toon`'s filters.
-3. **clang-format and macOS 11, 2021-10 to 2022-04.** `eb7a0b3`, `73f58ea`, `02e83be` format the whole tree
-   (about 100,000 lines of churn in the second commit alone); `698760e`, `7b874d4`, `3d9d61c`, `c5dc7ca` update the
-   Xcode projects; `8d0bd63` and `6092828` fix the chapter 16 specular shaders.
+1. **Import and first Linux and Windows pass, 2019-11.** `e802274` (import); `638345d`
+   dos2unix; `4536bd7`, `5f39bd0`, `523eaa1` the Linux Makefile fixes (`-lstdc++`
+   everywhere); `8a04619` Visual Studio 2003/2005 to 2019; `498c5ca` ImGui in `bounce`;
+   `d4820a0` the first behavior change.
+2. **macOS and the ImGui retrofits, 2020-01 to 2020-04.** `a9d941f` and `2d05a12`
+   regenerate the Xcode projects; `acdbe02`, `3b6f3b3`, `d6defd8` add ImGui to
+   `ambient`, `pyramid` and `shaders`; `e43b649` fixes `atom`'s `glOrtho`; `12b37fb`
+   changes `toon`'s filters.
+3. **clang-format and macOS 11, 2021-10 to 2022-04.** `eb7a0b3`, `73f58ea`, `02e83be`
+   format the whole tree (about 100,000 lines of churn in the second commit alone);
+   `698760e`, `7b874d4`, `3d9d61c`, `c5dc7ca` update the Xcode projects; `8d0bd63` and
+   `6092828` fix the chapter 16 specular shaders.
 4. **Formatting again, 2024-11.** `6f8a3ed` and `0b6affa`.
-5. **Windows packages, 2025-05.** `b8e9cea`: the commit message says that for each project the maintainer ran
-   `NuGet\Uninstall-Package nupengl.core`, `Install-Package freeglut.3.0.0.v140` and `glfw`; **only 32 of the 94
-   projects were touched** (`windows-build-history.md`).
-6. **ImGui vendored and the study, 2025-12 to 2026-08**, then the task commits of 2026-11.
+5. **Windows packages, 2025-05.** `b8e9cea`: the commit message says that for each
+   project the maintainer ran `NuGet\Uninstall-Package nupengl.core`,
+   `Install-Package freeglut.3.0.0.v140` and `glfw`; **only 32 of the 94 projects were
+   touched** (`windows-build-history.md`).
+6. **ImGui vendored and the study, 2025-12 to 2026-08**, then the task commits of
+   2026-11.
 
 ## What changed in the sources against the book
 
-`semantic_delta.sh` formats the upstream import and HEAD with the same clang-format style (carriage returns stripped)
-and diffs them, so formatting drops out. Excluding the vendored `GLee.*` and OpenEXR headers, **15 files differ
-and almost all of the difference is ImGui**; the full patch is `data/semantic-delta.patch`.
+`semantic_delta.sh` formats the upstream import and HEAD with the same clang-format
+style (carriage returns stripped) and diffs them, so formatting drops out. Excluding the
+vendored `GLee.*` and OpenEXR headers, **15 files differ and almost all of the
+difference is ImGui**; the full patch is `data/semantic-delta.patch`.
 
 | area | files | change |
-|---|---|---|
+| -- | -- | -- |
 | ImGui retrofits | `bounce`, `ambient`, `pyramid`, `shaders` (about 400 changed lines) | controls added; for `shaders` and `pyramid` the original GLUT menu and keyboard behavior is reduced |
 | behavior | `chapt04/atom/atom.cpp` | `glOrtho` bottom/top swapped (`e43b649`) |
 | behavior | `chapt08/toon/toon.cpp` | two table entries 128 and 192 became 127 and 127 (`d4820a0`); both filters NEAREST became LINEAR (`12b37fb`, "messed up toon on purpose"). **The book's cel-shading bands are not what the demo shows now** |
@@ -42,17 +50,18 @@ and almost all of the difference is ImGui**; the full patch is `data/semantic-de
 | removed files | `shared/` | the bundled `freeglut.h`, `freeglut_ext.h`, `freeglut_std.h`, `glut.h` and `freeglut_static.lib` (`8a04619`), `.svn`, `ES_example.vcproj` |
 | no behavior | `nurbs.cpp` (a comment), `hdrbloom.cpp` (a string split), `math3d.h` (reflow), `bounce.cpp` (`88101c8`) | clang-format residue and an expression cleanup |
 
-So **nothing else in the demos differs from the book** after formatting. The platform work is almost entirely in the
-build files. The import had 232 files in the Linux wrapper tree (88 Makefiles plus the textures, shaders and
-OpenEXR images each demo opens from its working directory, copied beside the Makefile), 640 in the Apple tree and
-333 in the Microsoft tree; the Linux tree still has 232.
+So **nothing else in the demos differs from the book** after formatting. The platform
+work is almost entirely in the build files. The import had 232 files in the Linux
+wrapper tree (88 Makefiles plus the textures, shaders and OpenEXR images each demo opens
+from its working directory, copied beside the Makefile), 640 in the Apple tree and 333
+in the Microsoft tree; the Linux tree still has 232.
 
 ## Every commit
 
 Columns: files touched in `examples/src`, the Linux, Apple and Microsoft wrapper trees.
 
 | commit | date | kind | what | src | linux | apple | ms |
-|---|---|---|---|--:|--:|--:|--:|
+| -- | -- | -- | -- | -: | -: | -: | -: |
 | `e802274` | 2019-11-26 | import | verbatim upstream code, 1,777 files (Subversion metadata included) | 571 | 232 | 640 | 333 |
 | `638345d` | 2019-11-26 | format | line endings (dos2unix) and executable bits removed from the Makefiles | 68 | 86 | 0 | 0 |
 | `4536bd7` | 2019-11-26 | build/linux | whitespace in all 88 Linux Makefiles (`.cpp.o :` trailing space); the build "fix" | 0 | 88 | 0 | 0 |
@@ -101,9 +110,10 @@ Columns: files touched in `examples/src`, the Linux, Apple and Microsoft wrapper
 
 ## Corrections to earlier reference docs
 
-- `tasks/reference/build-and-imgui-fork.md` says `c74bbd6` made "a fresh clone [able to] build the imgui demos". It does
-  not (the include paths are wrong, `imgui-retrofit-status.md`); it also counts 42 commits (45 now) and attributes
-  the 32-project Windows change to "~30 microsoft demos bulk-modernized" (`windows-build-history.md` gives the
-  exact numbers).
-- The same doc's statement that the Linux build "works because nothing is cached" holds for 81 of the 88 demos
-  (`source-audit.md`).
+- `tasks/reference/build-and-imgui-fork.md` says `c74bbd6` made "a fresh clone [able to]
+  build the imgui demos". It does not (the include paths are wrong,
+  `imgui-retrofit-status.md`); it also counts 42 commits (45 now) and attributes the
+  32-project Windows change to "~30 microsoft demos bulk-modernized"
+  (`windows-build-history.md` gives the exact numbers).
+- The same doc's statement that the Linux build "works because nothing is cached" holds
+  for 81 of the 88 demos (`source-audit.md`).

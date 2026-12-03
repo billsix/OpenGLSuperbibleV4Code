@@ -20,3 +20,10 @@ RUN /usr/local/bin/03-install-python.sh /tmp/python/requirements.txt /tmp/python
 # The maintainer's shell configuration (prompt, aliases, format on exit), a late layer so editing it rebuilds almost nothing.
 COPY entrypoint/dotfiles/ /root/
 RUN echo "source ~/.extrabashrc" >> ~/.bashrc
+
+# mdformat, the Markdown formatter `make format-markdown` runs (entrypoint/format-markdown.sh),
+# in its own pinned venv: github.com/billsix/runClaudeInContainer
+# tasks/reference/soft-line-length.md.
+RUN --mount=type=bind,source=entrypoint/install-mdformat.sh,target=/usr/local/bin/install-mdformat.sh \
+    --mount=type=bind,source=entrypoint/mdformat-requirements.txt,target=/usr/local/bin/mdformat-requirements.txt \
+    /usr/local/bin/install-mdformat.sh

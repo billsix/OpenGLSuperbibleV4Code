@@ -192,6 +192,9 @@ HPALETTE GetOpenGLPalette(HDC hDC) {
 void SetDCPixelFormat(HDC hDC) {
   int nPixelFormat;
 
+  /* A numeric table reads better packed in rows than one element per line
+     (.clang-format sets BinPackArguments: false), so it is left as is. */
+  /* clang-format off */
   static PIXELFORMATDESCRIPTOR pfd = {
       sizeof(PIXELFORMATDESCRIPTOR),  // Size of this structure
       1,                              // Version of this structure
@@ -221,6 +224,7 @@ void SetDCPixelFormat(HDC hDC) {
       0,
       0,
       0};  // Not used to select mode
+  /* clang-format on */
 
   // Choose a pixel format that best matches that described in pfd
   nPixelFormat = ChoosePixelFormat(hDC, &pfd);

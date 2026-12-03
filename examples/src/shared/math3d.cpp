@@ -13,8 +13,12 @@
 // 3x3 float
 void m3dLoadIdentity33(M3DMatrix33f m) {
   // Don't be fooled, this is still column major
+  /* A numeric table reads better packed in rows than one element per line
+     (.clang-format sets BinPackArguments: false), so it is left as is. */
+  /* clang-format off */
   static M3DMatrix33f identity = {1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
                                   0.0f, 0.0f, 0.0f, 1.0f};
+  /* clang-format on */
 
   memcpy(m, identity, sizeof(M3DMatrix33f));
 }
@@ -30,17 +34,25 @@ void m3dLoadIdentity33(M3DMatrix33d m) {
 // 4x4 float
 void m3dLoadIdentity44(M3DMatrix44f m) {
   // Don't be fooled, this is still column major
+  /* A numeric table reads better packed in rows than one element per line
+     (.clang-format sets BinPackArguments: false), so it is left as is. */
+  /* clang-format off */
   static M3DMatrix44f identity = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
                                   0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
                                   0.0f, 0.0f, 0.0f, 1.0f};
+  /* clang-format on */
 
   memcpy(m, identity, sizeof(M3DMatrix44f));
 }
 
 // 4x4 double
 void m3dLoadIdentity44(M3DMatrix44d m) {
+  /* A numeric table reads better packed in rows than one element per line
+     (.clang-format sets BinPackArguments: false), so it is left as is. */
+  /* clang-format off */
   static M3DMatrix44d identity = {1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0,
                                   0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
+  /* clang-format on */
 
   memcpy(m, identity, sizeof(M3DMatrix44d));
 }

@@ -16,6 +16,9 @@ eMail support@righthemisphere.com
 // 227 Normals
 // 352 Triangles
 
+/* A numeric table reads better packed in rows than one element per line
+   (.clang-format sets BinPackArguments: false), so it is left as is. */
+/* clang-format off */
 short face_indiciesGlass[352][9] = {
     // glass
     {0, 1, 2, 0, 1, 2, 0, 1, 2},
@@ -370,7 +373,11 @@ short face_indiciesGlass[352][9] = {
     {27, 26, 102, 224, 226, 225, 224, 226, 225},
     {194, 102, 26, 198, 225, 226, 198, 225, 226},
     {26, 129, 194, 226, 199, 198, 226, 199, 198}};
+/* clang-format on */
 
+/* A numeric table reads better packed in rows than one element per line
+   (.clang-format sets BinPackArguments: false), so it is left as is. */
+/* clang-format off */
 GLfloat verticesGlass[197][3] = {
     {-4.82532f, 0.50761f, -8.86333f},     {-5.49033f, -1.98683f, -7.64662f},
     {-5.33569f, -0.861102f, -3.08894f},   {-4.90017f, 0.929342f, -3.38499f},
@@ -471,7 +478,11 @@ GLfloat verticesGlass[197][3] = {
     {2.91882f, 3.13512f, -11.1152f},      {0.696261f, 1.07847f, -25.0509f},
     {1.00935f, 3.8865f, -11.3257f},       {5.40584f, -0.930623f, 3.12257f},
     {5.7226f, -3.74978f, 3.12248f}};
+/* clang-format on */
 
+/* A numeric table reads better packed in rows than one element per line
+   (.clang-format sets BinPackArguments: false), so it is left as is. */
+/* clang-format off */
 GLfloat normalsGlass[227][3] = {{-0.955176f, 0.293994f, -0.0347268f},
                                 {-0.975281f, 0.219948f, -0.0212374f},
                                 {-0.977687f, 0.209557f, -0.014609f},
@@ -699,7 +710,11 @@ GLfloat normalsGlass[227][3] = {{-0.955176f, 0.293994f, -0.0347268f},
                                 {-0.178851f, 0.96906f, -0.1701f},
                                 {-0.0365028f, 0.985319f, -0.166776f},
                                 {0.0417371f, 0.985137f, -0.166625f}};
+/* clang-format on */
 
+/* A numeric table reads better packed in rows than one element per line
+   (.clang-format sets BinPackArguments: false), so it is left as is. */
+/* clang-format off */
 GLfloat texturesGlass[227][2] = {
     {0.248186f, 0.560459f},  {0.146112f, 0.544024f},  {0.178431f, 0.472436f},
     {0.247946f, 0.4769f},    {0.0994572f, 0.467792f}, {0.0852629f, 0.42926f},
@@ -777,3 +792,4 @@ GLfloat texturesGlass[227][2] = {
     {0.360471f, 0.983039f},  {0.36562f, 0.954236f},   {0.405093f, 0.987357f},
     {0.407664f, 0.95919f},   {0.453398f, 0.989554f},  {0.454048f, 0.961812f},
     {0.502712f, 0.990304f},  {0.50271f, 0.962725f}};
+/* clang-format on */

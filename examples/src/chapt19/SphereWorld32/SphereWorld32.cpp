@@ -749,6 +749,9 @@ BOOL APIENTRY StartupDlgProc(HWND hDlg, UINT message, UINT wParam,
       char cBuffer[64];
       HWND hListBox;
 
+      /* A numeric table reads better packed in rows than one element per line
+         (.clang-format sets BinPackArguments: false), so it is left as is. */
+      /* clang-format off */
       PIXELFORMATDESCRIPTOR pfd = {
           // Not going to be too picky
           sizeof(PIXELFORMATDESCRIPTOR),
@@ -775,6 +778,7 @@ BOOL APIENTRY StartupDlgProc(HWND hDlg, UINT message, UINT wParam,
           0,
           0,
           0};  // Some used, some not
+      /* clang-format on */
 
       // Initialize render options
       startupOptions.bFSAA = FALSE;
@@ -961,6 +965,9 @@ void FindBestPF(HDC hDC, int* nRegularFormat, int* nMSFormat) {
   } else {
     // Old fashioned way...
     // or multisample
+    /* A numeric table reads better packed in rows than one element per line
+       (.clang-format sets BinPackArguments: false), so it is left as is. */
+    /* clang-format off */
     PIXELFORMATDESCRIPTOR pfd = {
         sizeof(PIXELFORMATDESCRIPTOR),
         1,
@@ -986,6 +993,7 @@ void FindBestPF(HDC hDC, int* nRegularFormat, int* nMSFormat) {
         0,
         0,
         0};  // Some used, some not
+    /* clang-format on */
 
     *nRegularFormat = ChoosePixelFormat(hDC, &pfd);
   }

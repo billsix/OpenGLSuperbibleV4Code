@@ -8,9 +8,13 @@
 #define WIN_H 400
 
 // vertex data for triangle
+/* A numeric table reads better packed in rows than one element per line
+   (.clang-format sets BinPackArguments: false), so it is left as is. */
+/* clang-format off */
 static const GLbyte verts[] = {
     0, 8, 0, 7, -4, 0, -7, -4, 0,
 };
+/* clang-format on */
 
 // Structure for program context info
 typedef struct ProgramInfo_Rec {

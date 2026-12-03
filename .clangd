@@ -1,0 +1,5 @@
+# clangd: the compile database is in the cmake build directory,
+# not the repo root. entrypoint/shell.sh configures build/cmake-ctr for the
+# container's /superbible4.
+CompileFlags:
+  CompilationDatabase: build/cmake-ctr

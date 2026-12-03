@@ -19,3 +19,5 @@
 __pycache__/
 .ruff_cache/
 /venv/
+# clangd's background index
+.cache/

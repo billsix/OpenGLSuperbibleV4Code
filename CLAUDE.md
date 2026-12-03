@@ -42,8 +42,9 @@ subsystem-by-subsystem read; every claim `file:line`-anchored and verified):
   include path is wrong), **`history-audit.md`** (all 45 commits; the real source delta
   against the book is 15 files), **`windows-build-history.md`** (only 30 of 94 projects
   were converted), **`dependency-and-portability-audit.md`** (the GLUT surface, GLee
-  macros, header forms), **`formatting-audit.md`** (Google style, no config committed).
-  Where they disagree with the 2026-08-02 docs below, the audit wins.
+  macros, header forms), **`formatting-audit.md`** (Google style; the vendored code it
+  lists is excluded). Where they disagree with the 2026-08-02 docs below, the audit
+  wins.
 - **`chapt18-advanced-buffers.md`** — deep-dive on the chapter under active debugging
   (pixbufobj's motion-blur feedback ring — the multi-image answer — and texfloat's
   float-texture setup).
@@ -115,8 +116,11 @@ Work lives in `tasks/` (the study that produced the reference set:
 ## Conventions
 
 - It's a teaching artifact frozen at the 4th edition; **don't refactor or modernize**
-  the C++ under `examples/` (formatting is Google style through `.clang-format`;
-  `make format` applies it).
+  the C++ under `examples/` (formatting is Google style through `.clang-format`, one
+  argument per line when a call does not fit; `make format` applies it). The vendored
+  code is never formatted: `contrib/imgui/` and `examples/src/shared/openexr-*/` carry a
+  `.clang-format` with `DisableFormat: true`, and
+  `examples/src/shared/.clang-format-ignore` lists `GLee.c` and `GLee.h`.
 - Keep source edits minimal so the code stays like the book, but fixing a program that
   does not work is a valid reason to edit it (maintainer's rule, William Emerison Six
   <billsix@gmail.com>, 2026-11-23). Edits so far: `windows.h` guard in

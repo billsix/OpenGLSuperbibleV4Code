@@ -9,12 +9,16 @@ files).
 
 ## State
 
-- **No `.clang-format` is committed** (none anywhere in the repository), yet the history
-  has four whole-tree formatting passes (`73f58ea`, `02e83be` in 2021 and 2022;
-  `6f8a3ed`, `0b6affa` in 2024; `eb7a0b3` prepared the first). The style was therefore
-  chosen on the command line or by a file outside the repository; **the result is Google
-  style** (2-space indent, 80 columns, attached braces,
-  `void ChangeSize(int w, int h) {` on one line).
+- **At the audit, no `.clang-format` was committed.** Since then the root
+  `.clang-format` is the fleet file (Google, `SortIncludes: Never`, one argument per
+  line when a call does not fit; 2026-12-03), and the vendored code below is excluded by
+  `DisableFormat: true` files in `contrib/imgui/` and `examples/src/shared/openexr-*/`
+  and by `examples/src/shared/.clang-format-ignore` (GLee). The history has four
+  whole-tree formatting passes (`73f58ea`, `02e83be` in 2021 and 2022; `6f8a3ed`,
+  `0b6affa` in 2024; `eb7a0b3` prepared the first). The style was therefore chosen on
+  the command line or by a file outside the repository; **the result is Google style**
+  (2-space indent, 80 columns, attached braces, `void ChangeSize(int w, int h) {` on one
+  line).
 - **Line endings:** LF everywhere in first-party code (`638345d` ran dos2unix). 0 of 352
   files measured have carriage returns.
 - **Closest built-in style, by changed lines over the 122 demo files**

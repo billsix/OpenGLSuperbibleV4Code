@@ -1,0 +1,4 @@
+# Third-party code (GLee, the GL Easy Extension library): never reformat it, so
+# it stays diffable against upstream. Patterns are relative to this directory.
+GLee.c
+GLee.h

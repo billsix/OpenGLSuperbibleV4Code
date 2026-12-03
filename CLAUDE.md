@@ -120,7 +120,9 @@ Work lives in `tasks/` (the study that produced the reference set:
   argument per line when a call does not fit; `make format` applies it). The vendored
   code is never formatted: `contrib/imgui/` and `examples/src/shared/openexr-*/` carry a
   `.clang-format` with `DisableFormat: true`, and
-  `examples/src/shared/.clang-format-ignore` lists `GLee.c` and `GLee.h`.
+  `examples/src/shared/.clang-format-ignore` lists `GLee.c`, `GLee.h` and the SGI header
+  `wglext.h`. Numeric tables whose packing carries meaning are fenced with
+  `clang-format off` and a reason.
 - Keep source edits minimal so the code stays like the book, but fixing a program that
   does not work is a valid reason to edit it (maintainer's rule, William Emerison Six
   <billsix@gmail.com>, 2026-11-23). Edits so far: `windows.h` guard in

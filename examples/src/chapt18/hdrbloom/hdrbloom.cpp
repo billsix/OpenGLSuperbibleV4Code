@@ -21,7 +21,9 @@ GLuint fShader[TOTAL_SHADER_SETS];  // shader object names
 GLuint vShader[TOTAL_SHADER_SETS];
 GLuint progObj[TOTAL_SHADER_SETS];
 GLboolean needsValidation[TOTAL_SHADER_SETS];
-char* shaderNames[TOTAL_SHADER_SETS] = {"hdrball", "gaussian", "combine",
+char* shaderNames[TOTAL_SHADER_SETS] = {"hdrball",
+                                        "gaussian",
+                                        "combine",
                                         "show2d"};
 
 GLboolean npotTexturesAvailable = GL_FALSE;
@@ -312,8 +314,15 @@ void FinalPass(void) {
   // set up afterglow texture
   glActiveTexture(GL_TEXTURE5);
   glBindBuffer(GL_PIXEL_UNPACK_BUFFER, pboID);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, fboWidth, fboHeight, 0, GL_RGB,
-               GL_UNSIGNED_BYTE, 0);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               GL_RGB8,
+               fboWidth,
+               fboHeight,
+               0,
+               GL_RGB,
+               GL_UNSIGNED_BYTE,
+               0);
   glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
   glActiveTexture(GL_TEXTURE0);
 
@@ -353,10 +362,11 @@ void FinalPass(void) {
     case JUST_AFTER_GLOW:
     case FULL_SCENE:
       glUseProgram(progObj[COMBINE]);
-      glBindTexture(GL_TEXTURE_2D, ((whichStopPoint == JUST_BLOOM) ||
-                                    (whichStopPoint == JUST_AFTER_GLOW))
-                                       ? 0
-                                       : textureID[0]);
+      glBindTexture(GL_TEXTURE_2D,
+                    ((whichStopPoint == JUST_BLOOM) ||
+                     (whichStopPoint == JUST_AFTER_GLOW))
+                        ? 0
+                        : textureID[0]);
       glUniform1i(
           afterGlowLoc,
           ((whichStopPoint >= JUST_AFTER_GLOW) && afterGlowValid) ? 1 : 0);
@@ -467,17 +477,32 @@ void RenderScene(void) {
   glLoadIdentity();
   if (windowWidth > windowHeight) {
     GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
-    glFrustum(-ar * cameraZoom, ar * cameraZoom, -cameraZoom, cameraZoom, 1.0,
+    glFrustum(-ar * cameraZoom,
+              ar * cameraZoom,
+              -cameraZoom,
+              cameraZoom,
+              1.0,
               1000.0);
   } else {
     GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
-    glFrustum(-cameraZoom, cameraZoom, -ar * cameraZoom, ar * cameraZoom, 1.0,
+    glFrustum(-cameraZoom,
+              cameraZoom,
+              -ar * cameraZoom,
+              ar * cameraZoom,
+              1.0,
               1000.0);
   }
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
-  gluLookAt(cameraPos[0], cameraPos[1], cameraPos[2], 0.0f, 0.0f, 0.0f, 0.0f,
-            1.0f, 0.0f);
+  gluLookAt(cameraPos[0],
+            cameraPos[1],
+            cameraPos[2],
+            0.0f,
+            0.0f,
+            0.0f,
+            0.0f,
+            1.0f,
+            0.0f);
 
   // Original Scene + Bright Pass
   FirstPass();
@@ -516,8 +541,15 @@ void SetupTextures(void) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F_ARB, fboWidth, fboHeight, 0,
-                 GL_RGB, GL_FLOAT, 0);
+    glTexImage2D(GL_TEXTURE_2D,
+                 0,
+                 GL_RGB16F_ARB,
+                 fboWidth,
+                 fboHeight,
+                 0,
+                 GL_RGB,
+                 GL_FLOAT,
+                 0);
   }
   for (int i = 2; i < 7; i++) {
     glActiveTexture(GL_TEXTURE1 + i - 2);
@@ -527,11 +559,25 @@ void SetupTextures(void) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     if (i < 6) {
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, fboWidth >> (i - 2),
-                   fboHeight >> (i - 2), 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+      glTexImage2D(GL_TEXTURE_2D,
+                   0,
+                   GL_RGBA8,
+                   fboWidth >> (i - 2),
+                   fboHeight >> (i - 2),
+                   0,
+                   GL_RGBA,
+                   GL_UNSIGNED_BYTE,
+                   0);
     } else {
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, fboWidth, fboHeight, 0, GL_RGB,
-                   GL_UNSIGNED_BYTE, 0);
+      glTexImage2D(GL_TEXTURE_2D,
+                   0,
+                   GL_RGB8,
+                   fboWidth,
+                   fboHeight,
+                   0,
+                   GL_RGB,
+                   GL_UNSIGNED_BYTE,
+                   0);
     }
   }
   glActiveTexture(GL_TEXTURE0);
@@ -676,7 +722,9 @@ void SetupRC() {
   // Set up some renderbuffer state
   glGenRenderbuffersEXT(1, &renderbufferID);
   glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, renderbufferID);
-  glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_DEPTH_COMPONENT32, fboWidth,
+  glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT,
+                           GL_DEPTH_COMPONENT32,
+                           fboWidth,
                            fboHeight);
 
   glGenFramebuffersEXT(5, framebufferID);
@@ -685,18 +733,29 @@ void SetupRC() {
   glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, framebufferID[0]);
   GLenum buf[2] = {GL_COLOR_ATTACHMENT0_EXT, GL_COLOR_ATTACHMENT1_EXT};
   glDrawBuffers(2, buf);
-  glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT,
-                               GL_RENDERBUFFER_EXT, renderbufferID);
-  glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT,
-                            GL_TEXTURE_2D, textureID[0], 0);
-  glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT1_EXT,
-                            GL_TEXTURE_2D, textureID[1], 0);
+  glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT,
+                               GL_DEPTH_ATTACHMENT_EXT,
+                               GL_RENDERBUFFER_EXT,
+                               renderbufferID);
+  glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT,
+                            GL_COLOR_ATTACHMENT0_EXT,
+                            GL_TEXTURE_2D,
+                            textureID[0],
+                            0);
+  glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT,
+                            GL_COLOR_ATTACHMENT1_EXT,
+                            GL_TEXTURE_2D,
+                            textureID[1],
+                            0);
 
   // in 2nd pass (actually 4 passes) we'll render to one 2D texture at a time
   for (i = 0; i < 4; i++) {
     glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, framebufferID[1 + i]);
-    glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT,
-                              GL_TEXTURE_2D, textureID[2 + i], 0);
+    glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT,
+                              GL_COLOR_ATTACHMENT0_EXT,
+                              GL_TEXTURE_2D,
+                              textureID[2 + i],
+                              0);
   }
 
   glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
@@ -842,23 +901,40 @@ void ChangeSize(int w, int h) {
   if ((origWidth != fboWidth) || (origHeight != fboHeight)) {
     glBindBuffer(GL_PIXEL_PACK_BUFFER, pboID);
     glBufferData(GL_PIXEL_PACK_BUFFER,
-                 fboHeight * (((fboWidth * 3) + 3) & ~0x3), NULL,
+                 fboHeight * (((fboWidth * 3) + 3) & ~0x3),
+                 NULL,
                  GL_STREAM_COPY);
     glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
     afterGlowValid = GL_FALSE;
 
-    glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_DEPTH_COMPONENT32,
-                             fboWidth, fboHeight);
+    glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT,
+                             GL_DEPTH_COMPONENT32,
+                             fboWidth,
+                             fboHeight);
 
     for (i = 0; i < 2; i++) {
       glBindTexture(GL_TEXTURE_2D, textureID[i]);
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F_ARB, fboWidth, fboHeight, 0,
-                   GL_RGB, GL_FLOAT, 0);
+      glTexImage2D(GL_TEXTURE_2D,
+                   0,
+                   GL_RGB16F_ARB,
+                   fboWidth,
+                   fboHeight,
+                   0,
+                   GL_RGB,
+                   GL_FLOAT,
+                   0);
     }
     for (i = 2; i < 7; i++) {
       glBindTexture(GL_TEXTURE_2D, textureID[i]);
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, fboWidth >> (i - 2),
-                   fboHeight >> (i - 2), 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+      glTexImage2D(GL_TEXTURE_2D,
+                   0,
+                   GL_RGBA8,
+                   fboWidth >> (i - 2),
+                   fboHeight >> (i - 2),
+                   0,
+                   GL_RGBA,
+                   GL_UNSIGNED_BYTE,
+                   0);
     }
 
     for (int k = 0; k < 4; k++) {

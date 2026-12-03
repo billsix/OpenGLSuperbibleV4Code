@@ -82,8 +82,15 @@ void SetupRC() {
   // Load texture
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
   pBytes = gltLoadTGA("stone.tga", &iWidth, &iHeight, &iComponents, &eFormat);
-  glTexImage2D(GL_TEXTURE_2D, 0, iComponents, iWidth, iHeight, 0, eFormat,
-               GL_UNSIGNED_BYTE, pBytes);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               iComponents,
+               iWidth,
+               iHeight,
+               0,
+               eFormat,
+               GL_UNSIGNED_BYTE,
+               pBytes);
   glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -132,7 +139,8 @@ void RenderScene(void) {
     static const char* item_current =
         items[0];  // Here our selection is a single pointer stored outside the
                    // object.
-    if (ImGui::BeginCombo("Texture Env Mode", item_current,
+    if (ImGui::BeginCombo("Texture Env Mode",
+                          item_current,
                           0))  // The second parameter is the label previewed
                                // before opening the combo.
     {
@@ -160,7 +168,8 @@ void RenderScene(void) {
       static const char* item_current =
           items[0];  // Here our selection is a single pointer stored outside
                      // the object.
-      if (ImGui::BeginCombo("Min Filter", item_current,
+      if (ImGui::BeginCombo("Min Filter",
+                            item_current,
                             0))  // The second parameter is the label previewed
                                  // before opening the combo.
       {
@@ -189,7 +198,8 @@ void RenderScene(void) {
       static const char* item_current =
           items[0];  // Here our selection is a single pointer stored outside
                      // the object.
-      if (ImGui::BeginCombo("Mag Filter", item_current,
+      if (ImGui::BeginCombo("Mag Filter",
+                            item_current,
                             0))  // The second parameter is the label previewed
                                  // before opening the combo.
       {

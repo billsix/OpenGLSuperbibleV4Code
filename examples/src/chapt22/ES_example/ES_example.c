@@ -8,9 +8,13 @@
 #define WIN_H 400
 
 // vertex data for triangle
+/* A numeric table reads better packed in rows than one element per line
+   (.clang-format sets BinPackArguments: false), so it is left as is. */
+/* clang-format off */
 static const GLbyte verts[] = {
     0, 8, 0, 7, -4, 0, -7, -4, 0,
 };
+/* clang-format on */
 
 // Structure for program context info
 typedef struct ProgramInfo_Rec {
@@ -64,7 +68,9 @@ void setup(ProgramInfo* programInfo, AKAppKit* appKit) {
                       EGL_NONE};
 
   // Create a system window through the AppKit
-  AKAppKit_createWindow(appKit, WIN_W, WIN_H,
+  AKAppKit_createWindow(appKit,
+                        WIN_W,
+                        WIN_H,
                         "OpenGL ES example - OpenGL Superbible",
                         AK_COLORFORMAT_NONE);
 
@@ -78,22 +84,29 @@ void setup(ProgramInfo* programInfo, AKAppKit* appKit) {
   eglInitialize(programInfo->display, &majorVer, &minorVer);
 
   // We want 1 config that matches our params
-  eglChooseConfig(programInfo->display, attribs, returnedConfigs, 1,
+  eglChooseConfig(programInfo->display,
+                  attribs,
+                  returnedConfigs,
+                  1,
                   &matchingConfigCnt);
   programInfo->config = returnedConfigs[0];
 
   // Create EGL window
   programInfo->windowSurface =
-      eglCreateWindowSurface(programInfo->display, programInfo->config,
-                             (NativeWindowType)surfDesc.nativePtr, surfAttribs);
+      eglCreateWindowSurface(programInfo->display,
+                             programInfo->config,
+                             (NativeWindowType)surfDesc.nativePtr,
+                             surfAttribs);
 
   // Create a new EGL context
   programInfo->esContext =
       eglCreateContext(programInfo->display, programInfo->config, NULL, NULL);
 
   // Make the new context the current context
-  eglMakeCurrent(programInfo->display, programInfo->windowSurface,
-                 programInfo->windowSurface, programInfo->esContext);
+  eglMakeCurrent(programInfo->display,
+                 programInfo->windowSurface,
+                 programInfo->windowSurface,
+                 programInfo->esContext);
 
   // Tell EGL that this context will be used for OGL rendering
   eglBindAPI(EGL_OPENGL_ES_API);

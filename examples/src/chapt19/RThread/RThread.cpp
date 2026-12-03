@@ -168,8 +168,15 @@ void SetupRC(HDC hDC) {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, nWidth, nHeight, 0, GL_BGR_EXT,
-               GL_UNSIGNED_BYTE, pBytes);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               GL_RGB8,
+               nWidth,
+               nHeight,
+               0,
+               GL_BGR_EXT,
+               GL_UNSIGNED_BYTE,
+               pBytes);
 
   wglSwapIntervalEXT(1);
 }
@@ -193,6 +200,9 @@ void RenderScene(void) {
 void SetDCPixelFormat(HDC hDC) {
   int nPixelFormat;
 
+  /* A numeric table reads better packed in rows than one element per line
+     (.clang-format sets BinPackArguments: false), so it is left as is. */
+  /* clang-format off */
   static PIXELFORMATDESCRIPTOR pfd = {
       sizeof(PIXELFORMATDESCRIPTOR),  // Size of this structure
       1,                              // Version of this structure
@@ -222,6 +232,7 @@ void SetDCPixelFormat(HDC hDC) {
       0,
       0,
       0};  // Not used to select mode
+  /* clang-format on */
 
   // Choose a pixel format that best matches that described in pfd
   nPixelFormat = ChoosePixelFormat(hDC, &pfd);
@@ -231,8 +242,10 @@ void SetDCPixelFormat(HDC hDC) {
 }
 
 // Entry point of all Windows programs
-int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
-                     LPSTR lpCmdLine, int nCmdShow) {
+int APIENTRY WinMain(HINSTANCE hInstance,
+                     HINSTANCE hPrevInstance,
+                     LPSTR lpCmdLine,
+                     int nCmdShow) {
   MSG msg;      // Windows message structure
   WNDCLASS wc;  // Windows class structure
   HWND hWnd;    // Storeage for window handle
@@ -256,13 +269,21 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
   if (RegisterClass(&wc) == 0) return FALSE;
 
   // Create the main application window
-  hWnd = CreateWindow(lpszAppName, lpszAppName,
+  hWnd = CreateWindow(lpszAppName,
+                      lpszAppName,
 
                       // OpenGL requires WS_CLIPCHILDREN and WS_CLIPSIBLINGS
                       WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
 
                       // Window position and size
-                      100, 100, 400, 400, NULL, NULL, hInstance, NULL);
+                      100,
+                      100,
+                      400,
+                      400,
+                      NULL,
+                      NULL,
+                      hInstance,
+                      NULL);
 
   // If window was not created, quit
   if (hWnd == NULL) return FALSE;
@@ -283,7 +304,9 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 }
 
 // Window procedure, handles all messages for this program
-LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam,
+LRESULT CALLBACK WndProc(HWND hWnd,
+                         UINT message,
+                         WPARAM wParam,
                          LPARAM lParam) {
   static HANDLE hThreadHandle = NULL;
   static int nLastFrames = 0;

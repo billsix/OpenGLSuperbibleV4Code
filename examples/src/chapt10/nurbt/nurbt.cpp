@@ -94,14 +94,17 @@ void RenderScene(void) {
   gluBeginSurface(pNurb);
 
   // Evaluate the surface
-  gluNurbsSurface(pNurb,     // pointer to NURBS renderer
-                  8, Knots,  // No. of knots and knot array u direction
-                  8, Knots,  // No. of knots and knot array v direction
-                  4 * 3,     // Distance between control points in u dir.
-                  3,         // Distance between control points in v dir.
+  gluNurbsSurface(pNurb,  // pointer to NURBS renderer
+                  8,
+                  Knots,  // No. of knots and knot array u direction
+                  8,
+                  Knots,  // No. of knots and knot array v direction
+                  4 * 3,  // Distance between control points in u dir.
+                  3,      // Distance between control points in v dir.
                   &ctrlPoints[0][0][0],  // Control points
-                  4, 4,                  // u and v order of surface
-                  GL_MAP2_VERTEX_3);     // Type of surface
+                  4,
+                  4,                  // u and v order of surface
+                  GL_MAP2_VERTEX_3);  // Type of surface
 
   // Outer area, include entire curve
   gluBeginTrim(pNurb);

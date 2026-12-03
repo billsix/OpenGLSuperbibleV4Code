@@ -1,0 +1,6 @@
+# Third-party code: never reformat it, so it stays diffable against upstream.
+# GLee is the GL Easy Extension library; wglext.h is the SGI/Khronos WGL
+# extension header. Patterns are relative to this directory.
+GLee.c
+GLee.h
+wglext.h

@@ -35,13 +35,19 @@ GLuint textureObjects[3];
 #define GLASS_TEXTURE 2
 
 // Six sides of a cube map
-const char* szCubeFaces[6] = {"pos_x.tga", "neg_x.tga", "pos_y.tga",
-                              "neg_y.tga", "pos_z.tga", "neg_z.tga"};
+const char* szCubeFaces[6] = {"pos_x.tga",
+                              "neg_x.tga",
+                              "pos_y.tga",
+                              "neg_y.tga",
+                              "pos_z.tga",
+                              "neg_z.tga"};
 
-GLenum cube[6] = {
-    GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
-    GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y,
-    GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z};
+GLenum cube[6] = {GL_TEXTURE_CUBE_MAP_POSITIVE_X,
+                  GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
+                  GL_TEXTURE_CUBE_MAP_POSITIVE_Y,
+                  GL_TEXTURE_CUBE_MAP_NEGATIVE_Y,
+                  GL_TEXTURE_CUBE_MAP_POSITIVE_Z,
+                  GL_TEXTURE_CUBE_MAP_NEGATIVE_Z};
 
 extern "C" {
 void SetupRC(void);
@@ -72,7 +78,8 @@ void SetupRC() {
   // Cube Map
   glBindTexture(GL_TEXTURE_CUBE_MAP, textureObjects[CUBE_MAP]);
   glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-  glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER,
+  glTexParameteri(GL_TEXTURE_CUBE_MAP,
+                  GL_TEXTURE_MIN_FILTER,
                   GL_LINEAR_MIPMAP_LINEAR);
   glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
   glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -84,8 +91,15 @@ void SetupRC() {
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_GENERATE_MIPMAP, GL_TRUE);
     pBytes =
         gltLoadTGA(szCubeFaces[i], &iWidth, &iHeight, &iComponents, &eFormat);
-    glTexImage2D(cube[i], 0, iComponents, iWidth, iHeight, 0, eFormat,
-                 GL_UNSIGNED_BYTE, pBytes);
+    glTexImage2D(cube[i],
+                 0,
+                 iComponents,
+                 iWidth,
+                 iHeight,
+                 0,
+                 eFormat,
+                 GL_UNSIGNED_BYTE,
+                 pBytes);
     free(pBytes);
   }
 
@@ -93,11 +107,19 @@ void SetupRC() {
   glBindTexture(GL_TEXTURE_2D, textureObjects[BODY_TEXTURE]);
   glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
   pBytes = gltLoadTGA("BODY.tga", &iWidth, &iHeight, &iComponents, &eFormat);
-  glTexImage2D(GL_TEXTURE_2D, 0, iComponents, iWidth, iHeight, 0, eFormat,
-               GL_UNSIGNED_BYTE, (void*)pBytes);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               iComponents,
+               iWidth,
+               iHeight,
+               0,
+               eFormat,
+               GL_UNSIGNED_BYTE,
+               (void*)pBytes);
   free(pBytes);
 
-  glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+  glTexParameterf(GL_TEXTURE_2D,
+                  GL_TEXTURE_MIN_FILTER,
                   GL_LINEAR_MIPMAP_LINEAR);
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -111,11 +133,19 @@ void SetupRC() {
   glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
 
   pBytes = gltLoadTGA("glass.tga", &iWidth, &iHeight, &iComponents, &eFormat);
-  glTexImage2D(GL_TEXTURE_2D, 0, iComponents, iWidth, iHeight, 0, eFormat,
-               GL_UNSIGNED_BYTE, (void*)pBytes);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               iComponents,
+               iWidth,
+               iHeight,
+               0,
+               eFormat,
+               GL_UNSIGNED_BYTE,
+               (void*)pBytes);
   free(pBytes);
 
-  glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+  glTexParameterf(GL_TEXTURE_2D,
+                  GL_TEXTURE_MIN_FILTER,
                   GL_LINEAR_MIPMAP_LINEAR);
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -153,11 +183,14 @@ void SetupRC() {
   for (int iFace = 0; iFace < 3704; iFace++) {
     // Assemble the triangle
     for (int iPoint = 0; iPoint < 3; iPoint++) {
-      memcpy(&vVerts[iPoint][0], &vertices[face_indicies[iFace][iPoint]][0],
+      memcpy(&vVerts[iPoint][0],
+             &vertices[face_indicies[iFace][iPoint]][0],
              sizeof(M3DVector3f));
-      memcpy(&vNorms[iPoint][0], &normals[face_indicies[iFace][iPoint + 3]][0],
+      memcpy(&vNorms[iPoint][0],
+             &normals[face_indicies[iFace][iPoint + 3]][0],
              sizeof(M3DVector3f));
-      memcpy(&vTex[iPoint][0], &textures[face_indicies[iFace][iPoint + 6]][0],
+      memcpy(&vTex[iPoint][0],
+             &textures[face_indicies[iFace][iPoint + 6]][0],
              sizeof(M3DVector2f));
     }
 

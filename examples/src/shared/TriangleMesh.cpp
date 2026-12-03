@@ -67,7 +67,8 @@ void CTriangleMesh::BeginMesh(GLuint nMaxVerts) {
 // (well, almost identical - these are floats you know...) verts. If one is
 // found, it is added to the index array. If not, it is added to both the index
 // array and the vertex array grows by one as well.
-void CTriangleMesh::AddTriangle(M3DVector3f verts[3], M3DVector3f vNorms[3],
+void CTriangleMesh::AddTriangle(M3DVector3f verts[3],
+                                M3DVector3f vNorms[3],
                                 M3DVector2f vTexCoords[3]) {
   const float e = 0.000001;  // How small a difference to equate
 

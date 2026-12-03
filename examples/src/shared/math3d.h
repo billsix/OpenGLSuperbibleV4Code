@@ -116,7 +116,10 @@ inline void m3dLoadVector4(M3DVector4f v, float x, float y, float z, float w) {
   v[2] = z;
   v[3] = w;
 }
-inline void m3dLoadVector4(M3DVector4d v, double x, double y, double z,
+inline void m3dLoadVector4(M3DVector4d v,
+                           double x,
+                           double y,
+                           double z,
                            double w) {
   v[0] = x;
   v[1] = y;
@@ -149,38 +152,44 @@ inline void m3dCopyVector4(M3DVector4d dst, const M3DVector4d src) {
 
 ////////////////////////////////////////////////////////////////////////////////
 // Add Vectors (r, a, b) r = a + b
-inline void m3dAddVectors2(M3DVector2f r, const M3DVector2f a,
+inline void m3dAddVectors2(M3DVector2f r,
+                           const M3DVector2f a,
                            const M3DVector2f b) {
   r[0] = a[0] + b[0];
   r[1] = a[1] + b[1];
 }
-inline void m3dAddVectors2(M3DVector2d r, const M3DVector2d a,
+inline void m3dAddVectors2(M3DVector2d r,
+                           const M3DVector2d a,
                            const M3DVector2d b) {
   r[0] = a[0] + b[0];
   r[1] = a[1] + b[1];
 }
 
-inline void m3dAddVectors3(M3DVector3f r, const M3DVector3f a,
+inline void m3dAddVectors3(M3DVector3f r,
+                           const M3DVector3f a,
                            const M3DVector3f b) {
   r[0] = a[0] + b[0];
   r[1] = a[1] + b[1];
   r[2] = a[2] + b[2];
 }
-inline void m3dAddVectors3(M3DVector3d r, const M3DVector3d a,
+inline void m3dAddVectors3(M3DVector3d r,
+                           const M3DVector3d a,
                            const M3DVector3d b) {
   r[0] = a[0] + b[0];
   r[1] = a[1] + b[1];
   r[2] = a[2] + b[2];
 }
 
-inline void m3dAddVectors4(M3DVector4f r, const M3DVector4f a,
+inline void m3dAddVectors4(M3DVector4f r,
+                           const M3DVector4f a,
                            const M3DVector4f b) {
   r[0] = a[0] + b[0];
   r[1] = a[1] + b[1];
   r[2] = a[2] + b[2];
   r[3] = a[3] + b[3];
 }
-inline void m3dAddVectors4(M3DVector4d r, const M3DVector4d a,
+inline void m3dAddVectors4(M3DVector4d r,
+                           const M3DVector4d a,
                            const M3DVector4d b) {
   r[0] = a[0] + b[0];
   r[1] = a[1] + b[1];
@@ -190,38 +199,44 @@ inline void m3dAddVectors4(M3DVector4d r, const M3DVector4d a,
 
 ////////////////////////////////////////////////////////////////////////////////
 // Subtract Vectors (r, a, b) r = a - b
-inline void m3dSubtractVectors2(M3DVector2f r, const M3DVector2f a,
+inline void m3dSubtractVectors2(M3DVector2f r,
+                                const M3DVector2f a,
                                 const M3DVector2f b) {
   r[0] = a[0] - b[0];
   r[1] = a[1] - b[1];
 }
-inline void m3dSubtractVectors2(M3DVector2d r, const M3DVector2d a,
+inline void m3dSubtractVectors2(M3DVector2d r,
+                                const M3DVector2d a,
                                 const M3DVector2d b) {
   r[0] = a[0] - b[0];
   r[1] = a[1] - b[1];
 }
 
-inline void m3dSubtractVectors3(M3DVector3f r, const M3DVector3f a,
+inline void m3dSubtractVectors3(M3DVector3f r,
+                                const M3DVector3f a,
                                 const M3DVector3f b) {
   r[0] = a[0] - b[0];
   r[1] = a[1] - b[1];
   r[2] = a[2] - b[2];
 }
-inline void m3dSubtractVectors3(M3DVector3d r, const M3DVector3d a,
+inline void m3dSubtractVectors3(M3DVector3d r,
+                                const M3DVector3d a,
                                 const M3DVector3d b) {
   r[0] = a[0] - b[0];
   r[1] = a[1] - b[1];
   r[2] = a[2] - b[2];
 }
 
-inline void m3dSubtractVectors4(M3DVector4f r, const M3DVector4f a,
+inline void m3dSubtractVectors4(M3DVector4f r,
+                                const M3DVector4f a,
                                 const M3DVector4f b) {
   r[0] = a[0] - b[0];
   r[1] = a[1] - b[1];
   r[2] = a[2] - b[2];
   r[3] = a[3] - b[3];
 }
-inline void m3dSubtractVectors4(M3DVector4d r, const M3DVector4d a,
+inline void m3dSubtractVectors4(M3DVector4d r,
+                                const M3DVector4d a,
                                 const M3DVector4d b) {
   r[0] = a[0] - b[0];
   r[1] = a[1] - b[1];
@@ -270,14 +285,16 @@ inline void m3dScaleVector4(M3DVector4d v, double scale) {
 // We only need one version for floats, and one version for doubles. A 3
 // component vector fits in a 4 component vector. If  M3DVector4d or M3DVector4f
 // are passed we will be OK because 4th component is not used.
-inline void m3dCrossProduct(M3DVector3f result, const M3DVector3f u,
+inline void m3dCrossProduct(M3DVector3f result,
+                            const M3DVector3f u,
                             const M3DVector3f v) {
   result[0] = u[1] * v[2] - v[1] * u[2];
   result[1] = -u[0] * v[2] + v[0] * u[2];
   result[2] = u[0] * v[1] - v[0] * u[1];
 }
 
-inline void m3dCrossProduct(M3DVector3d result, const M3DVector3d u,
+inline void m3dCrossProduct(M3DVector3d result,
+                            const M3DVector3d u,
                             const M3DVector3d v) {
   result[0] = u[1] * v[2] - v[1] * u[2];
   result[1] = -u[0] * v[2] + v[0] * u[2];
@@ -408,42 +425,50 @@ void m3dLoadIdentity44(M3DMatrix44d m);
 
 /////////////////////////////////////////////////////////////////////////////
 // Get/Set Column.
-inline void m3dGetMatrixColumn33(M3DVector3f dst, const M3DMatrix33f src,
+inline void m3dGetMatrixColumn33(M3DVector3f dst,
+                                 const M3DMatrix33f src,
                                  int column) {
   memcpy(dst, src + (3 * column), sizeof(float) * 3);
 }
 
-inline void m3dGetMatrixColumn33(M3DVector3d dst, const M3DMatrix33d src,
+inline void m3dGetMatrixColumn33(M3DVector3d dst,
+                                 const M3DMatrix33d src,
                                  int column) {
   memcpy(dst, src + (3 * column), sizeof(double) * 3);
 }
 
-inline void m3dSetMatrixColumn33(M3DMatrix33f dst, const M3DVector3f src,
+inline void m3dSetMatrixColumn33(M3DMatrix33f dst,
+                                 const M3DVector3f src,
                                  int column) {
   memcpy(dst + (3 * column), src, sizeof(float) * 3);
 }
 
-inline void m3dSetMatrixColumn33(M3DMatrix33d dst, const M3DVector3d src,
+inline void m3dSetMatrixColumn33(M3DMatrix33d dst,
+                                 const M3DVector3d src,
                                  int column) {
   memcpy(dst + (3 * column), src, sizeof(double) * 3);
 }
 
-inline void m3dGetMatrixColumn44(M3DVector4f dst, const M3DMatrix44f src,
+inline void m3dGetMatrixColumn44(M3DVector4f dst,
+                                 const M3DMatrix44f src,
                                  int column) {
   memcpy(dst, src + (4 * column), sizeof(float) * 4);
 }
 
-inline void m3dGetMatrixColumn44(M3DVector4d dst, const M3DMatrix44d src,
+inline void m3dGetMatrixColumn44(M3DVector4d dst,
+                                 const M3DMatrix44d src,
                                  int column) {
   memcpy(dst, src + (4 * column), sizeof(double) * 4);
 }
 
-inline void m3dSetMatrixColumn44(M3DMatrix44f dst, const M3DVector4f src,
+inline void m3dSetMatrixColumn44(M3DMatrix44f dst,
+                                 const M3DVector4f src,
                                  int column) {
   memcpy(dst + (4 * column), src, sizeof(float) * 4);
 }
 
-inline void m3dSetMatrixColumn44(M3DMatrix44d dst, const M3DVector4d src,
+inline void m3dSetMatrixColumn44(M3DMatrix44d dst,
+                                 const M3DVector4d src,
                                  int column) {
   memcpy(dst + (4 * column), src, sizeof(double) * 4);
 }
@@ -455,7 +480,9 @@ inline void m3dSetMatrixColumn44(M3DMatrix44d dst, const M3DVector4d src,
 //////////////////////////////////////////////////////////////////////////////
 // Get/Set RowCol - Remember column major ordering...
 // Provides for element addressing
-inline void m3dSetMatrixRowCol33(M3DMatrix33f m, int row, int col,
+inline void m3dSetMatrixRowCol33(M3DMatrix33f m,
+                                 int row,
+                                 int col,
                                  float value) {
   m[(col * 3) + row] = value;
 }
@@ -464,7 +491,9 @@ inline float m3dGetMatrixRowCol33(const M3DMatrix33f m, int row, int col) {
   return m[(col * 3) + row];
 }
 
-inline void m3dSetMatrixRowCol33(M3DMatrix33d m, int row, int col,
+inline void m3dSetMatrixRowCol33(M3DMatrix33d m,
+                                 int row,
+                                 int col,
                                  double value) {
   m[(col * 3) + row] = value;
 }
@@ -473,7 +502,9 @@ inline double m3dGetMatrixRowCol33(const M3DMatrix33d m, int row, int col) {
   return m[(col * 3) + row];
 }
 
-inline void m3dSetMatrixRowCol44(M3DMatrix44f m, int row, int col,
+inline void m3dSetMatrixRowCol44(M3DMatrix44f m,
+                                 int row,
+                                 int col,
                                  float value) {
   m[(col * 4) + row] = value;
 }
@@ -482,7 +513,9 @@ inline float m3dGetMatrixRowCol44(const M3DMatrix44f m, int row, int col) {
   return m[(col * 4) + row];
 }
 
-inline void m3dSetMatrixRowCol44(M3DMatrix44d m, int row, int col,
+inline void m3dSetMatrixRowCol44(M3DMatrix44d m,
+                                 int row,
+                                 int col,
                                  double value) {
   m[(col * 4) + row] = value;
 }
@@ -524,13 +557,17 @@ inline void m3dInjectRotation(M3DMatrix44d dst, const M3DMatrix33d src) {
 ////////////////////////////////////////////////////////////////////////////////
 // MultMatrix
 // Implemented in Math.cpp
-void m3dMatrixMultiply44(M3DMatrix44f product, const M3DMatrix44f a,
+void m3dMatrixMultiply44(M3DMatrix44f product,
+                         const M3DMatrix44f a,
                          const M3DMatrix44f b);
-void m3dMatrixMultiply44(M3DMatrix44d product, const M3DMatrix44d a,
+void m3dMatrixMultiply44(M3DMatrix44d product,
+                         const M3DMatrix44d a,
                          const M3DMatrix44d b);
-void m3dMatrixMultiply33(M3DMatrix33f product, const M3DMatrix33f a,
+void m3dMatrixMultiply33(M3DMatrix33f product,
+                         const M3DMatrix33f a,
                          const M3DMatrix33f b);
-void m3dMatrixMultiply33(M3DMatrix33d product, const M3DMatrix33d a,
+void m3dMatrixMultiply33(M3DMatrix33d product,
+                         const M3DMatrix33d a,
                          const M3DMatrix33d b);
 
 // Transform - Does rotation and translation via a 4x4 matrix. Transforms
@@ -538,7 +575,8 @@ void m3dMatrixMultiply33(M3DMatrix33d product, const M3DMatrix33d a,
 // By-the-way __inline means I'm asking the compiler to do a cost/benefit
 // analysis. If these are used frequently, they may not be inlined to save
 // memory. I'm experimenting with this....
-__inline void m3dTransformVector3(M3DVector3f vOut, const M3DVector3f v,
+__inline void m3dTransformVector3(M3DVector3f vOut,
+                                  const M3DVector3f v,
                                   const M3DMatrix44f m) {
   vOut[0] = m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12];  // * v[3];
   vOut[1] = m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13];  // * v[3];
@@ -550,7 +588,8 @@ __inline void m3dTransformVector3(M3DVector3f vOut, const M3DVector3f v,
 }
 
 // Ditto above, but for doubles
-__inline void m3dTransformVector3(M3DVector3d vOut, const M3DVector3d v,
+__inline void m3dTransformVector3(M3DVector3d vOut,
+                                  const M3DVector3d v,
                                   const M3DMatrix44d m) {
   vOut[0] = m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12];  // * v[3];
   vOut[1] = m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13];  // * v[3];
@@ -561,7 +600,8 @@ __inline void m3dTransformVector3(M3DVector3d vOut, const M3DVector3d v,
               // * v[3];
 }
 
-__inline void m3dTransformVector4(M3DVector4f vOut, const M3DVector4f v,
+__inline void m3dTransformVector4(M3DVector4f vOut,
+                                  const M3DVector4f v,
                                   const M3DMatrix44f m) {
   vOut[0] = m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12] * v[3];
   vOut[1] = m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13] * v[3];
@@ -570,7 +610,8 @@ __inline void m3dTransformVector4(M3DVector4f vOut, const M3DVector4f v,
 }
 
 // Ditto above, but for doubles
-__inline void m3dTransformVector4(M3DVector4d vOut, const M3DVector4d v,
+__inline void m3dTransformVector4(M3DVector4d vOut,
+                                  const M3DVector4d v,
                                   const M3DMatrix44d m) {
   vOut[0] = m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12] * v[3];
   vOut[1] = m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13] * v[3];
@@ -580,7 +621,8 @@ __inline void m3dTransformVector4(M3DVector4d vOut, const M3DVector4d v,
 
 // Just do the rotation, not the translation... this is usually done with a 3x3
 // Matrix.
-__inline void m3dRotateVector(M3DVector3f vOut, const M3DVector3f p,
+__inline void m3dRotateVector(M3DVector3f vOut,
+                              const M3DVector3f p,
                               const M3DMatrix33f m) {
   vOut[0] = m[0] * p[0] + m[3] * p[1] + m[6] * p[2];
   vOut[1] = m[1] * p[0] + m[4] * p[1] + m[7] * p[2];
@@ -588,7 +630,8 @@ __inline void m3dRotateVector(M3DVector3f vOut, const M3DVector3f p,
 }
 
 // Ditto above, but for doubles
-__inline void m3dRotateVector(M3DVector3d vOut, const M3DVector3d p,
+__inline void m3dRotateVector(M3DVector3d vOut,
+                              const M3DVector3d p,
                               const M3DMatrix33d m) {
   vOut[0] = m[0] * p[0] + m[3] * p[1] + m[6] * p[2];
   vOut[1] = m[1] * p[0] + m[4] * p[1] + m[7] * p[2];
@@ -617,13 +660,25 @@ inline void m3dScaleMatrix44(M3DMatrix44d m, double scale) {
 
 // Create a Rotation matrix
 // Implemented in math.cpp
-void m3dRotationMatrix33(M3DMatrix33f m, float angle, float x, float y,
+void m3dRotationMatrix33(M3DMatrix33f m,
+                         float angle,
+                         float x,
+                         float y,
                          float z);
-void m3dRotationMatrix33(M3DMatrix33d m, double angle, double x, double y,
+void m3dRotationMatrix33(M3DMatrix33d m,
+                         double angle,
+                         double x,
+                         double y,
                          double z);
-void m3dRotationMatrix44(M3DMatrix44f m, float angle, float x, float y,
+void m3dRotationMatrix44(M3DMatrix44f m,
+                         float angle,
+                         float x,
+                         float y,
                          float z);
-void m3dRotationMatrix44(M3DMatrix44d m, double angle, double x, double y,
+void m3dRotationMatrix44(M3DMatrix44d m,
+                         double angle,
+                         double x,
+                         double y,
                          double z);
 
 // Create a Translation matrix. Only 4x4 matrices have translation components
@@ -634,7 +689,9 @@ inline void m3dTranslationMatrix44(M3DMatrix44f m, float x, float y, float z) {
   m[14] = z;
 }
 
-inline void m3dTranslationMatrix44(M3DMatrix44d m, double x, double y,
+inline void m3dTranslationMatrix44(M3DMatrix44d m,
+                                   double x,
+                                   double y,
                                    double z) {
   m3dLoadIdentity44(m);
   m[12] = x;
@@ -693,10 +750,14 @@ bool m3dInvertMatrix44(M3DMatrix44d dst, const M3DMatrix44d src);
 
 // Find a normal from three points
 // Implemented in math3d.cpp
-void m3dFindNormal(M3DVector3f result, const M3DVector3f point1,
-                   const M3DVector3f point2, const M3DVector3f point3);
-void m3dFindNormal(M3DVector3d result, const M3DVector3d point1,
-                   const M3DVector3d point2, const M3DVector3d point3);
+void m3dFindNormal(M3DVector3f result,
+                   const M3DVector3f point1,
+                   const M3DVector3f point2,
+                   const M3DVector3f point3);
+void m3dFindNormal(M3DVector3d result,
+                   const M3DVector3d point1,
+                   const M3DVector3d point2,
+                   const M3DVector3d point3);
 
 // Calculates the signed distance of a point to a plane
 inline float m3dGetDistanceToPlane(const M3DVector3f point,
@@ -712,35 +773,55 @@ inline double m3dGetDistanceToPlane(const M3DVector3d point,
 }
 
 // Get plane equation from three points and a normal
-void m3dGetPlaneEquation(M3DVector4f planeEq, const M3DVector3f p1,
-                         const M3DVector3f p2, const M3DVector3f p3);
-void m3dGetPlaneEquation(M3DVector4d planeEq, const M3DVector3d p1,
-                         const M3DVector3d p2, const M3DVector3d p3);
+void m3dGetPlaneEquation(M3DVector4f planeEq,
+                         const M3DVector3f p1,
+                         const M3DVector3f p2,
+                         const M3DVector3f p3);
+void m3dGetPlaneEquation(M3DVector4d planeEq,
+                         const M3DVector3d p1,
+                         const M3DVector3d p2,
+                         const M3DVector3d p3);
 
 // Determine if a ray intersects a sphere
-double m3dRaySphereTest(const M3DVector3d point, const M3DVector3d ray,
-                        const M3DVector3d sphereCenter, double sphereRadius);
-float m3dRaySphereTest(const M3DVector3f point, const M3DVector3f ray,
-                       const M3DVector3f sphereCenter, float sphereRadius);
+double m3dRaySphereTest(const M3DVector3d point,
+                        const M3DVector3d ray,
+                        const M3DVector3d sphereCenter,
+                        double sphereRadius);
+float m3dRaySphereTest(const M3DVector3f point,
+                       const M3DVector3f ray,
+                       const M3DVector3f sphereCenter,
+                       float sphereRadius);
 
 // Etc. etc.
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////
 // Faster (and more robust) replacements for gluProject
-void m3dProjectXY(M3DVector2f vPointOut, const M3DMatrix44f mModelView,
-                  const M3DMatrix44f mProjection, const int iViewPort[4],
+void m3dProjectXY(M3DVector2f vPointOut,
+                  const M3DMatrix44f mModelView,
+                  const M3DMatrix44f mProjection,
+                  const int iViewPort[4],
                   const M3DVector3f vPointIn);
-void m3dProjectXYZ(M3DVector3f vPointOut, const M3DMatrix44f mModelView,
-                   const M3DMatrix44f mProjection, const int iViewPort[4],
+void m3dProjectXYZ(M3DVector3f vPointOut,
+                   const M3DMatrix44f mModelView,
+                   const M3DMatrix44f mProjection,
+                   const int iViewPort[4],
                    const M3DVector3f vPointIn);
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
 // This function does a three dimensional Catmull-Rom "spline" interpolation
 // between p1 and p2
-void m3dCatmullRom(M3DVector3f vOut, M3DVector3f vP0, M3DVector3f vP1,
-                   M3DVector3f vP2, M3DVector3f vP3, float t);
-void m3dCatmullRom(M3DVector3d vOut, M3DVector3d vP0, M3DVector3d vP1,
-                   M3DVector3d vP2, M3DVector3d vP3, double t);
+void m3dCatmullRom(M3DVector3f vOut,
+                   M3DVector3f vP0,
+                   M3DVector3f vP1,
+                   M3DVector3f vP2,
+                   M3DVector3f vP3,
+                   float t);
+void m3dCatmullRom(M3DVector3d vOut,
+                   M3DVector3d vP0,
+                   M3DVector3d vP1,
+                   M3DVector3d vP2,
+                   M3DVector3d vP3,
+                   double t);
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
 // Compare floats and doubles...
@@ -748,7 +829,8 @@ inline bool m3dCloseEnough(float fCandidate, float fCompare, float fEpsilon) {
   return (fabs(fCandidate - fCompare) < fEpsilon);
 }
 
-inline bool m3dCloseEnough(double dCandidate, double dCompare,
+inline bool m3dCloseEnough(double dCandidate,
+                           double dCompare,
                            double dEpsilon) {
   return (fabs(dCandidate - dCompare) < dEpsilon);
 }
@@ -758,7 +840,8 @@ inline bool m3dCloseEnough(double dCandidate, double dCompare,
 // Only a floating point implementation is provided.
 void m3dCalculateTangentBasis(const M3DVector3f pvTriangle[3],
                               const M3DVector2f pvTexCoords[3],
-                              const M3DVector3f N, M3DVector3f vTangent);
+                              const M3DVector3f N,
+                              M3DVector3f vTangent);
 
 ////////////////////////////////////////////////////////////////////////////
 // Smoothly step between 0 and 1 between edge1 and edge 2
@@ -767,9 +850,11 @@ float m3dSmoothStep(float edge1, float edge2, float x);
 
 /////////////////////////////////////////////////////////////////////////////
 // Planar shadow Matrix
-void m3dMakePlanarShadowMatrix(M3DMatrix44d proj, const M3DVector4d planeEq,
+void m3dMakePlanarShadowMatrix(M3DMatrix44d proj,
+                               const M3DVector4d planeEq,
                                const M3DVector3d vLightPos);
-void m3dMakePlanarShadowMatrix(M3DMatrix44f proj, const M3DVector4f planeEq,
+void m3dMakePlanarShadowMatrix(M3DMatrix44f proj,
+                               const M3DVector4f planeEq,
                                const M3DVector3f vLightPos);
 
 double m3dClosestPointOnRay(M3DVector3d vPointOnRay,

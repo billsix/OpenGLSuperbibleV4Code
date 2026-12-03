@@ -76,7 +76,8 @@ void CVBOMesh::BeginMesh(GLuint nMaxVerts) {
 // (well, almost identical - these are floats you know...) verts. If one is
 // found, it is added to the index array. If not, it is added to both the index
 // array and the vertex array grows by one as well.
-void CVBOMesh::AddTriangle(M3DVector3f verts[3], M3DVector3f vNorms[3],
+void CVBOMesh::AddTriangle(M3DVector3f verts[3],
+                           M3DVector3f vNorms[3],
                            M3DVector2f vTexCoords[3]) {
   const float e = 0.000001;  // How small a difference to equate
 
@@ -133,23 +134,31 @@ void CVBOMesh::EndMesh(void) {
   // Copy data to video memory
   // Vertex data
   glBindBuffer(GL_ARRAY_BUFFER, bufferObjects[VERTEX_DATA]);
-  glBufferData(GL_ARRAY_BUFFER, sizeof(GLfloat) * nNumVerts * 3, pVerts,
+  glBufferData(GL_ARRAY_BUFFER,
+               sizeof(GLfloat) * nNumVerts * 3,
+               pVerts,
                GL_STATIC_DRAW);
 
   // Normal data
   glBindBuffer(GL_ARRAY_BUFFER, bufferObjects[NORMAL_DATA]);
-  glBufferData(GL_ARRAY_BUFFER, sizeof(GLfloat) * nNumVerts * 3, pNorms,
+  glBufferData(GL_ARRAY_BUFFER,
+               sizeof(GLfloat) * nNumVerts * 3,
+               pNorms,
                GL_STATIC_DRAW);
 
   // Texture coordinates
   glBindBuffer(GL_ARRAY_BUFFER, bufferObjects[TEXTURE_DATA]);
-  glBufferData(GL_ARRAY_BUFFER, sizeof(GLfloat) * nNumVerts * 2, pTexCoords,
+  glBufferData(GL_ARRAY_BUFFER,
+               sizeof(GLfloat) * nNumVerts * 2,
+               pTexCoords,
                GL_STATIC_DRAW);
 
   // Indexes
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, bufferObjects[INDEX_DATA]);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(GLushort) * nNumIndexes,
-               pIndexes, GL_STATIC_DRAW);
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER,
+               sizeof(GLushort) * nNumIndexes,
+               pIndexes,
+               GL_STATIC_DRAW);
 
   // Free older, larger arrays
   delete[] pIndexes;

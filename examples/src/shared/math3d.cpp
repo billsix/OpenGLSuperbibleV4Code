@@ -13,8 +13,12 @@
 // 3x3 float
 void m3dLoadIdentity33(M3DMatrix33f m) {
   // Don't be fooled, this is still column major
+  /* A numeric table reads better packed in rows than one element per line
+     (.clang-format sets BinPackArguments: false), so it is left as is. */
+  /* clang-format off */
   static M3DMatrix33f identity = {1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
                                   0.0f, 0.0f, 0.0f, 1.0f};
+  /* clang-format on */
 
   memcpy(m, identity, sizeof(M3DMatrix33f));
 }
@@ -30,17 +34,25 @@ void m3dLoadIdentity33(M3DMatrix33d m) {
 // 4x4 float
 void m3dLoadIdentity44(M3DMatrix44f m) {
   // Don't be fooled, this is still column major
+  /* A numeric table reads better packed in rows than one element per line
+     (.clang-format sets BinPackArguments: false), so it is left as is. */
+  /* clang-format off */
   static M3DMatrix44f identity = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
                                   0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
                                   0.0f, 0.0f, 0.0f, 1.0f};
+  /* clang-format on */
 
   memcpy(m, identity, sizeof(M3DMatrix44f));
 }
 
 // 4x4 double
 void m3dLoadIdentity44(M3DMatrix44d m) {
+  /* A numeric table reads better packed in rows than one element per line
+     (.clang-format sets BinPackArguments: false), so it is left as is. */
+  /* clang-format off */
   static M3DMatrix44d identity = {1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0,
                                   0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
+  /* clang-format on */
 
   memcpy(m, identity, sizeof(M3DMatrix44d));
 }
@@ -81,7 +93,8 @@ double m3dGetDistanceSquared(const M3DVector3d u, const M3DVector3d v) {
 
 ///////////////////////////////////////////////////////////////////////////////
 // Multiply two 4x4 matricies
-void m3dMatrixMultiply44(M3DMatrix44f product, const M3DMatrix44f a,
+void m3dMatrixMultiply44(M3DMatrix44f product,
+                         const M3DMatrix44f a,
                          const M3DMatrix44f b) {
   for (int i = 0; i < 4; i++) {
     float ai0 = A(i, 0), ai1 = A(i, 1), ai2 = A(i, 2), ai3 = A(i, 3);
@@ -93,7 +106,8 @@ void m3dMatrixMultiply44(M3DMatrix44f product, const M3DMatrix44f a,
 }
 
 // Ditto above, but for doubles
-void m3dMatrixMultiply(M3DMatrix44d product, const M3DMatrix44d a,
+void m3dMatrixMultiply(M3DMatrix44d product,
+                       const M3DMatrix44d a,
                        const M3DMatrix44d b) {
   for (int i = 0; i < 4; i++) {
     double ai0 = A(i, 0), ai1 = A(i, 1), ai2 = A(i, 2), ai3 = A(i, 3);
@@ -113,7 +127,8 @@ void m3dMatrixMultiply(M3DMatrix44d product, const M3DMatrix44d a,
 
 ///////////////////////////////////////////////////////////////////////////////
 // Multiply two 3x3 matricies
-void m3dMatrixMultiply33(M3DMatrix33f product, const M3DMatrix33f a,
+void m3dMatrixMultiply33(M3DMatrix33f product,
+                         const M3DMatrix33f a,
                          const M3DMatrix33f b) {
   for (int i = 0; i < 3; i++) {
     float ai0 = A33(i, 0), ai1 = A33(i, 1), ai2 = A33(i, 2);
@@ -124,7 +139,8 @@ void m3dMatrixMultiply33(M3DMatrix33f product, const M3DMatrix33f a,
 }
 
 // Ditto above, but for doubles
-void m3dMatrixMultiply44(M3DMatrix33d product, const M3DMatrix33d a,
+void m3dMatrixMultiply44(M3DMatrix33d product,
+                         const M3DMatrix33d a,
                          const M3DMatrix33d b) {
   for (int i = 0; i < 3; i++) {
     double ai0 = A33(i, 0), ai1 = A33(i, 1), ai2 = A33(i, 2);
@@ -142,7 +158,10 @@ void m3dMatrixMultiply44(M3DMatrix33d product, const M3DMatrix33d a,
 
 ///////////////////////////////////////////////////////////////////////////////
 // Creates a 3x3 rotation matrix, takes radians NOT degrees
-void m3dRotationMatrix33(M3DMatrix33f m, float angle, float x, float y,
+void m3dRotationMatrix33(M3DMatrix33f m,
+                         float angle,
+                         float x,
+                         float y,
                          float z) {
   float mag, s, c;
   float xx, yy, zz, xy, yz, zx, xs, ys, zs, one_c;
@@ -191,7 +210,10 @@ void m3dRotationMatrix33(M3DMatrix33f m, float angle, float x, float y,
 
 ///////////////////////////////////////////////////////////////////////////////
 // Creates a 4x4 rotation matrix, takes radians NOT degrees
-void m3dRotationMatrix44(M3DMatrix44f m, float angle, float x, float y,
+void m3dRotationMatrix44(M3DMatrix44f m,
+                         float angle,
+                         float x,
+                         float y,
                          float z) {
   float mag, s, c;
   float xx, yy, zz, xy, yz, zx, xs, ys, zs, one_c;
@@ -250,7 +272,10 @@ void m3dRotationMatrix44(M3DMatrix44f m, float angle, float x, float y,
 
 ///////////////////////////////////////////////////////////////////////////////
 // Ditto above, but for doubles
-void m3dRotationMatrix33(M3DMatrix33d m, double angle, double x, double y,
+void m3dRotationMatrix33(M3DMatrix33d m,
+                         double angle,
+                         double x,
+                         double y,
                          double z) {
   double mag, s, c;
   double xx, yy, zz, xy, yz, zx, xs, ys, zs, one_c;
@@ -301,7 +326,10 @@ void m3dRotationMatrix33(M3DMatrix33d m, double angle, double x, double y,
 
 ///////////////////////////////////////////////////////////////////////////////
 // Creates a 4x4 rotation matrix, takes radians NOT degrees
-void m3dRotationMatrix44(M3DMatrix44d m, double angle, double x, double y,
+void m3dRotationMatrix44(M3DMatrix44d m,
+                         double angle,
+                         double x,
+                         double y,
                          double z) {
   double mag, s, c;
   double xx, yy, zz, xy, yz, zx, xs, ys, zs, one_c;
@@ -699,8 +727,10 @@ bool m3dInvertMatrix44(M3DMatrix44d dst, const M3DMatrix44d src) {
 
 ///////////////////////////////////////////////////////////////////////////////////////
 // Get Window coordinates, discard Z...
-void m3dProjectXY(const M3DMatrix44f mModelView, const M3DMatrix44f mProjection,
-                  const int iViewPort[4], const M3DVector3f vPointIn,
+void m3dProjectXY(const M3DMatrix44f mModelView,
+                  const M3DMatrix44f mProjection,
+                  const int iViewPort[4],
+                  const M3DVector3f vPointIn,
                   M3DVector2f vPointOut) {
   M3DVector4f vBack, vForth;
 
@@ -727,8 +757,10 @@ void m3dProjectXY(const M3DMatrix44f mModelView, const M3DMatrix44f mProjection,
 ///////////////////////////////////////////////////////////////////////////////////////
 // Get window coordinates, we also want Z....
 void m3dProjectXYZ(const M3DMatrix44f mModelView,
-                   const M3DMatrix44f mProjection, const int iViewPort[4],
-                   const M3DVector3f vPointIn, M3DVector3f vPointOut) {
+                   const M3DMatrix44f mProjection,
+                   const int iViewPort[4],
+                   const M3DVector3f vPointIn,
+                   M3DVector3f vPointOut) {
   M3DVector4f vBack, vForth;
 
   memcpy(vBack, vPointIn, sizeof(float) * 3);
@@ -760,8 +792,10 @@ void m3dProjectXYZ(const M3DMatrix44f mModelView,
 // Calculates the normal of a triangle specified by the three points
 // p1, p2, and p3. Each pointer points to an array of three floats. The
 // triangle is assumed to be wound counter clockwise.
-void m3dFindNormal(M3DVector3f result, const M3DVector3f point1,
-                   const M3DVector3f point2, const M3DVector3f point3) {
+void m3dFindNormal(M3DVector3f result,
+                   const M3DVector3f point1,
+                   const M3DVector3f point2,
+                   const M3DVector3f point3) {
   M3DVector3f v1, v2;  // Temporary vectors
 
   // Calculate two vectors from the three points. Assumes counter clockwise
@@ -780,8 +814,10 @@ void m3dFindNormal(M3DVector3f result, const M3DVector3f point1,
 }
 
 // Ditto above, but for doubles
-void m3dFindNormal(M3DVector3d result, const M3DVector3d point1,
-                   const M3DVector3d point2, const M3DVector3d point3) {
+void m3dFindNormal(M3DVector3d result,
+                   const M3DVector3d point1,
+                   const M3DVector3d point2,
+                   const M3DVector3d point3) {
   M3DVector3d v1, v2;  // Temporary vectors
 
   // Calculate two vectors from the three points. Assumes counter clockwise
@@ -804,8 +840,10 @@ void m3dFindNormal(M3DVector3d result, const M3DVector3d point1,
 // in. The points are given in clockwise winding order, with normal pointing out
 // of clockwise face planeEq contains the A,B,C, and D of the plane equation
 // coefficients
-void m3dGetPlaneEquation(M3DVector4f planeEq, const M3DVector3f p1,
-                         const M3DVector3f p2, const M3DVector3f p3) {
+void m3dGetPlaneEquation(M3DVector4f planeEq,
+                         const M3DVector3f p1,
+                         const M3DVector3f p2,
+                         const M3DVector3f p3) {
   // Get two vectors... do the cross product
   M3DVector3f v1, v2;
 
@@ -827,8 +865,10 @@ void m3dGetPlaneEquation(M3DVector4f planeEq, const M3DVector3f p1,
 }
 
 // Ditto above, but for doubles
-void m3dGetPlaneEquation(M3DVector4d planeEq, const M3DVector3d p1,
-                         const M3DVector3d p2, const M3DVector3d p3) {
+void m3dGetPlaneEquation(M3DVector4d planeEq,
+                         const M3DVector3d p1,
+                         const M3DVector3d p2,
+                         const M3DVector3d p3) {
   // Get two vectors... do the cross product
   M3DVector3d v1, v2;
 
@@ -854,8 +894,12 @@ void m3dGetPlaneEquation(M3DVector4d planeEq, const M3DVector3d p1,
 // four points, and a floating point number between 0.0 and 1.0. The curve is
 // interpolated between the middle two points. Coded by RSW
 // http://www.mvps.org/directx/articles/catmull/
-void m3dCatmullRom3(M3DVector3f vOut, M3DVector3f vP0, M3DVector3f vP1,
-                    M3DVector3f vP2, M3DVector3f vP3, float t) {
+void m3dCatmullRom3(M3DVector3f vOut,
+                    M3DVector3f vP0,
+                    M3DVector3f vP1,
+                    M3DVector3f vP2,
+                    M3DVector3f vP3,
+                    float t) {
   // Unrolled loop to speed things up a little bit...
   float t2 = t * t;
   float t3 = t2 * t;
@@ -883,8 +927,12 @@ void m3dCatmullRom3(M3DVector3f vOut, M3DVector3f vP0, M3DVector3f vP1,
 // four points, and a floating point number between 0.0 and 1.0. The curve is
 // interpolated between the middle two points. Coded by RSW
 // http://www.mvps.org/directx/articles/catmull/
-void m3dCatmullRom3(M3DVector3d vOut, M3DVector3d vP0, M3DVector3d vP1,
-                    M3DVector3d vP2, M3DVector3d vP3, double t) {
+void m3dCatmullRom3(M3DVector3d vOut,
+                    M3DVector3d vP0,
+                    M3DVector3d vP1,
+                    M3DVector3d vP2,
+                    M3DVector3d vP3,
+                    double t) {
   // Unrolled loop to speed things up a little bit...
   double t2 = t * t;
   double t3 = t2 * t;
@@ -911,8 +959,10 @@ void m3dCatmullRom3(M3DVector3d vOut, M3DVector3d vP0, M3DVector3d vP1,
 // Return value is 0.0 if ray is tangent
 // Positive value is distance to the intersection point
 // Algorithm from "3D Math Primer for Graphics and Game Development"
-double m3dRaySphereTest(const M3DVector3d point, const M3DVector3d ray,
-                        const M3DVector3d sphereCenter, double sphereRadius) {
+double m3dRaySphereTest(const M3DVector3d point,
+                        const M3DVector3d ray,
+                        const M3DVector3d sphereCenter,
+                        double sphereRadius) {
   // m3dNormalizeVector(ray);	// Make sure ray is unit length
 
   M3DVector3d rayToCenter;  // Ray to center of sphere
@@ -937,8 +987,10 @@ double m3dRaySphereTest(const M3DVector3d point, const M3DVector3d ray,
 ///////////////////////////////////////////////////////////////////////////////
 // Determine if the ray (starting at point) intersects the sphere centered at
 // ditto above, but uses floating point math
-float m3dRaySphereTest(const M3DVector3f point, const M3DVector3f ray,
-                       const M3DVector3f sphereCenter, float sphereRadius) {
+float m3dRaySphereTest(const M3DVector3f point,
+                       const M3DVector3f ray,
+                       const M3DVector3f sphereCenter,
+                       float sphereRadius) {
   // m3dNormalizeVectorf(ray);	// Make sure ray is unit length
 
   M3DVector3f rayToCenter;  // Ray to center of sphere
@@ -965,7 +1017,8 @@ float m3dRaySphereTest(const M3DVector3f point, const M3DVector3f ray,
 // This vector is needed for most normal mapping shaders
 void m3dCalculateTangentBasis(const M3DVector3f vTriangle[3],
                               const M3DVector2f vTexCoords[3],
-                              const M3DVector3f N, M3DVector3f vTangent) {
+                              const M3DVector3f N,
+                              M3DVector3f vTangent) {
   M3DVector3f dv2v1, dv3v1;
   float dc2c1t, dc2c1b, dc3c1t, dc3c1b;
   float M;
@@ -1023,7 +1076,8 @@ float m3dSmoothStep(float edge1, float edge2, float x) {
 // Creae a projection to "squish" an object into the plane.
 // Use m3dGetPlaneEquationf(planeEq, point1, point2, point3);
 // to get a plane equation.
-void m3dMakePlanarShadowMatrix(M3DMatrix44f proj, const M3DVector4f planeEq,
+void m3dMakePlanarShadowMatrix(M3DMatrix44f proj,
+                               const M3DVector4f planeEq,
                                const M3DVector3f vLightPos) {
   // These just make the code below easier to read. They will be
   // removed by the optimizer.
@@ -1063,7 +1117,8 @@ void m3dMakePlanarShadowMatrix(M3DMatrix44f proj, const M3DVector4f planeEq,
 // Creae a projection to "squish" an object into the plane.
 // Use m3dGetPlaneEquationd(planeEq, point1, point2, point3);
 // to get a plane equation.
-void m3dMakePlanarShadowMatrix(M3DMatrix44d proj, const M3DVector4d planeEq,
+void m3dMakePlanarShadowMatrix(M3DMatrix44d proj,
+                               const M3DVector4d planeEq,
                                const M3DVector3f vLightPos) {
   // These just make the code below easier to read. They will be
   // removed by the optimizer.

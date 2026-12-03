@@ -25,7 +25,8 @@ class CTriangleMesh {
 
   // Use these three functions to add triangles
   void BeginMesh(GLuint nMaxVerts);
-  void AddTriangle(M3DVector3f verts[3], M3DVector3f vNorms[3],
+  void AddTriangle(M3DVector3f verts[3],
+                   M3DVector3f vNorms[3],
                    M3DVector2f vTexCoords[3]);
   void EndMesh(void);
 

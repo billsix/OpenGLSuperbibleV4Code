@@ -177,7 +177,9 @@ void gltDrawUnitAxes(void) {
 
 // For best results, put this in a display list
 // Draw a torus (doughnut)  at z = fZVal... torus is in xy plane
-void gltDrawTorus(GLfloat majorRadius, GLfloat minorRadius, GLint numMajor,
+void gltDrawTorus(GLfloat majorRadius,
+                  GLfloat minorRadius,
+                  GLint numMajor,
                   GLint numMinor) {
   M3DVector3f vNormal;
   double majorStep = 2.0f * M3D_PI / numMajor;
@@ -324,7 +326,12 @@ GLint gltWriteTGA(const char* szFileName) {
   // the read buffer state
   glGetIntegerv(GL_READ_BUFFER, (GLint*)&lastBuffer);
   glReadBuffer(GL_FRONT);
-  glReadPixels(0, 0, iViewport[2], iViewport[3], GL_BGR_EXT, GL_UNSIGNED_BYTE,
+  glReadPixels(0,
+               0,
+               iViewport[2],
+               iViewport[3],
+               GL_BGR_EXT,
+               GL_UNSIGNED_BYTE,
                pBits);
   glReadBuffer(lastBuffer);
 
@@ -379,8 +386,11 @@ GLint gltWriteTGA(const char* szFileName) {
 // Call free() on buffer when finished!
 // This only works on pretty vanilla targas... 8, 24, or 32 bit color
 // only, no palettes, no RLE encoding.
-GLbyte* gltLoadTGA(const char* szFileName, GLint* iWidth, GLint* iHeight,
-                   GLint* iComponents, GLenum* eFormat) {
+GLbyte* gltLoadTGA(const char* szFileName,
+                   GLint* iWidth,
+                   GLint* iHeight,
+                   GLint* iComponents,
+                   GLenum* eFormat) {
   FILE* pFile;               // File pointer
   TGAHEADER tgaHeader;       // TGA file header
   unsigned long lImageSize;  // Size in bytes of image
@@ -533,7 +543,8 @@ GLhandleARB gltLoadShaderPair(const char* szVertexProg,
   glCompileShaderARB(hFragmentShader);
 
   // Check for errors
-  glGetObjectParameterivARB(hVertexShader, GL_OBJECT_COMPILE_STATUS_ARB,
+  glGetObjectParameterivARB(hVertexShader,
+                            GL_OBJECT_COMPILE_STATUS_ARB,
                             &testVal);
   if (testVal == GL_FALSE) {
     glDeleteObjectARB(hVertexShader);
@@ -541,7 +552,8 @@ GLhandleARB gltLoadShaderPair(const char* szVertexProg,
     return 0;
   }
 
-  glGetObjectParameterivARB(hFragmentShader, GL_OBJECT_COMPILE_STATUS_ARB,
+  glGetObjectParameterivARB(hFragmentShader,
+                            GL_OBJECT_COMPILE_STATUS_ARB,
                             &testVal);
   if (testVal == GL_FALSE) {
     glDeleteObjectARB(hVertexShader);

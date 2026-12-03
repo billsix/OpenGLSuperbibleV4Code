@@ -29,8 +29,8 @@ GLint maxColorAttachments;  // maximum number of FBO color attachments
 #define TOTAL_SHADERS 6
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-char* shaderNames[TOTAL_SHADERS] = {"multirender", "combine",   "blur",
-                                    "laplacian",   "grayscale", "colorinvert"};
+char* shaderNames[TOTAL_SHADERS] =
+    {"multirender", "combine", "blur", "laplacian", "grayscale", "colorinvert"};
 
 GLuint framebufferID[2];    // FBO names
 GLuint renderbufferID;      // renderbuffer object name
@@ -261,11 +261,19 @@ void RenderScene(void) {
   glLoadIdentity();
   if (windowWidth > windowHeight) {
     GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
-    glFrustum(-ar * cameraZoom, ar * cameraZoom, -cameraZoom, cameraZoom, 2.0,
+    glFrustum(-ar * cameraZoom,
+              ar * cameraZoom,
+              -cameraZoom,
+              cameraZoom,
+              2.0,
               1000.0);
   } else {
     GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
-    glFrustum(-cameraZoom, cameraZoom, -ar * cameraZoom, ar * cameraZoom, 2.0,
+    glFrustum(-cameraZoom,
+              cameraZoom,
+              -ar * cameraZoom,
+              ar * cameraZoom,
+              2.0,
               1000.0);
   }
 
@@ -279,8 +287,15 @@ void RenderScene(void) {
 
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
-  gluLookAt(cameraPos[0], cameraPos[1], cameraPos[2], 0.0f, 0.0f, 0.0f, 0.0f,
-            1.0f, 0.0f);
+  gluLookAt(cameraPos[0],
+            cameraPos[1],
+            cameraPos[2],
+            0.0f,
+            0.0f,
+            0.0f,
+            0.0f,
+            1.0f,
+            0.0f);
 
   if (doProcessing) {
     // draw the scene as pass 1 to an FBO
@@ -308,7 +323,9 @@ void RenderScene(void) {
       glGetProgramiv(progObj[whichShader], GL_VALIDATE_STATUS, &success);
       if (!success) {
         GLchar infoLog[MAX_INFO_LOG_SIZE];
-        glGetProgramInfoLog(progObj[whichShader], MAX_INFO_LOG_SIZE, NULL,
+        glGetProgramInfoLog(progObj[whichShader],
+                            MAX_INFO_LOG_SIZE,
+                            NULL,
                             infoLog);
         fprintf(stderr, "Error in program #%d validation!\n", whichShader);
         fprintf(stderr, "Info log: %s\n", infoLog);
@@ -336,8 +353,10 @@ void RenderScene(void) {
     if (useDrawBuffers) {
       // single shader will write to all 4 render textures simultaneously
       loopCount = 1;
-      GLenum buf[4] = {GL_COLOR_ATTACHMENT0_EXT, GL_COLOR_ATTACHMENT1_EXT,
-                       GL_COLOR_ATTACHMENT2_EXT, GL_COLOR_ATTACHMENT3_EXT};
+      GLenum buf[4] = {GL_COLOR_ATTACHMENT0_EXT,
+                       GL_COLOR_ATTACHMENT1_EXT,
+                       GL_COLOR_ATTACHMENT2_EXT,
+                       GL_COLOR_ATTACHMENT3_EXT};
       glDrawBuffers(maxDrawBuffers, buf);
     } else {
       // we need a separate shader pass for each render target
@@ -460,12 +479,20 @@ void SetupTextures(void) {
 
     glBindTexture(GL_TEXTURE_2D, wallTextureID[i]);
     glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, 1);
-    glTexImage2D(GL_TEXTURE_2D, 0, c, w, h, 0, format, GL_UNSIGNED_BYTE,
+    glTexImage2D(GL_TEXTURE_2D,
+                 0,
+                 c,
+                 w,
+                 h,
+                 0,
+                 format,
+                 GL_UNSIGNED_BYTE,
                  texels);
     free(texels);
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+    glTexParameteri(GL_TEXTURE_2D,
+                    GL_TEXTURE_MIN_FILTER,
                     GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -483,13 +510,21 @@ void SetupTextures(void) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     if (i == 0) {
       // The 1st pass texture needs to be mipmapped for the enhanced blur effect
-      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+      glTexParameteri(GL_TEXTURE_2D,
+                      GL_TEXTURE_MIN_FILTER,
                       GL_LINEAR_MIPMAP_NEAREST);
     }
 
     // this may change with window size changes
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, fboWidth, fboHeight, 0, GL_RGBA,
-                 GL_UNSIGNED_BYTE, 0);
+    glTexImage2D(GL_TEXTURE_2D,
+                 0,
+                 GL_RGBA8,
+                 fboWidth,
+                 fboHeight,
+                 0,
+                 GL_RGBA,
+                 GL_UNSIGNED_BYTE,
+                 0);
   }
   glActiveTexture(GL_TEXTURE0);
 }
@@ -592,20 +627,30 @@ void SetupRC() {
   // Set up some renderbuffer state
   glGenRenderbuffersEXT(1, &renderbufferID);
   glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, renderbufferID);
-  glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_DEPTH_COMPONENT32, fboWidth,
+  glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT,
+                           GL_DEPTH_COMPONENT32,
+                           fboWidth,
                            fboHeight);
 
   glGenFramebuffersEXT(2, framebufferID);
   glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, framebufferID[0]);
-  glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT,
-                               GL_RENDERBUFFER_EXT, renderbufferID);
-  glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT,
-                            GL_TEXTURE_2D, renderTextureID[0], 0);
+  glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT,
+                               GL_DEPTH_ATTACHMENT_EXT,
+                               GL_RENDERBUFFER_EXT,
+                               renderbufferID);
+  glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT,
+                            GL_COLOR_ATTACHMENT0_EXT,
+                            GL_TEXTURE_2D,
+                            renderTextureID[0],
+                            0);
 
   glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, framebufferID[1]);
   for (int i = 0; i < maxDrawBuffers; i++) {
-    glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT + i,
-                              GL_TEXTURE_2D, renderTextureID[i + 1], 0);
+    glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT,
+                              GL_COLOR_ATTACHMENT0_EXT + i,
+                              GL_TEXTURE_2D,
+                              renderTextureID[i + 1],
+                              0);
   }
   glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 }
@@ -641,14 +686,23 @@ void ChangeSize(int w, int h) {
   }
 
   if ((origWidth != fboWidth) || (origHeight != fboHeight)) {
-    glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_DEPTH_COMPONENT32,
-                             fboWidth, fboHeight);
+    glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT,
+                             GL_DEPTH_COMPONENT32,
+                             fboWidth,
+                             fboHeight);
 
     // 1 for 1st pass, up to 4 for 2nd pass
     for (i = 0; i < maxDrawBuffers + 1; i++) {
       glBindTexture(GL_TEXTURE_2D, renderTextureID[i]);
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, fboWidth, fboHeight, 0, GL_RGBA,
-                   GL_UNSIGNED_BYTE, 0);
+      glTexImage2D(GL_TEXTURE_2D,
+                   0,
+                   GL_RGBA8,
+                   fboWidth,
+                   fboHeight,
+                   0,
+                   GL_RGBA,
+                   GL_UNSIGNED_BYTE,
+                   0);
     }
 
     xInc = 1.0f / (GLfloat)fboWidth;
@@ -672,7 +726,8 @@ void ProcessMenu(int value) {
       if (useDrawBuffers) {
         glutChangeToMenuEntry(1, "Toggle draw buffers usage (currently ON)", 1);
       } else {
-        glutChangeToMenuEntry(1, "Toggle draw buffers usage (currently OFF)",
+        glutChangeToMenuEntry(1,
+                              "Toggle draw buffers usage (currently OFF)",
                               1);
       }
       break;
@@ -720,7 +775,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
       if (useDrawBuffers) {
         glutChangeToMenuEntry(1, "Toggle draw buffers usage (currently ON)", 1);
       } else {
-        glutChangeToMenuEntry(1, "Toggle draw buffers usage (currently OFF)",
+        glutChangeToMenuEntry(1,
+                              "Toggle draw buffers usage (currently OFF)",
                               1);
       }
       break;

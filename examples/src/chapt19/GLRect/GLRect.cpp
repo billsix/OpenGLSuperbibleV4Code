@@ -100,6 +100,9 @@ void RenderScene(void) {
 void SetDCPixelFormat(HDC hDC) {
   int nPixelFormat;
 
+  /* A numeric table reads better packed in rows than one element per line
+     (.clang-format sets BinPackArguments: false), so it is left as is. */
+  /* clang-format off */
   static PIXELFORMATDESCRIPTOR pfd = {
       sizeof(PIXELFORMATDESCRIPTOR),  // Size of this structure
       1,                              // Version of this structure
@@ -129,6 +132,7 @@ void SetDCPixelFormat(HDC hDC) {
       0,
       0,
       0};  // Not used
+  /* clang-format on */
 
   // Choose a pixel format that best matches that described in pfd
   nPixelFormat = ChoosePixelFormat(hDC, &pfd);
@@ -139,8 +143,10 @@ void SetDCPixelFormat(HDC hDC) {
 
 //////////////////////////////////////////////////////////////////
 // Entry point of all Windows programs
-int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
-                     LPSTR lpCmdLine, int nCmdShow) {
+int APIENTRY WinMain(HINSTANCE hInstance,
+                     HINSTANCE hPrevInstance,
+                     LPSTR lpCmdLine,
+                     int nCmdShow) {
   MSG msg;      // Windows message structure
   WNDCLASS wc;  // Windows class structure
   HWND hWnd;    // Storeage for window handle
@@ -164,13 +170,21 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
   if (RegisterClass(&wc) == 0) return FALSE;
 
   // Create the main application window
-  hWnd = CreateWindow(lpszAppName, lpszAppName,
+  hWnd = CreateWindow(lpszAppName,
+                      lpszAppName,
 
                       // OpenGL requires WS_CLIPCHILDREN and WS_CLIPSIBLINGS
                       WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
 
                       // Window position and size
-                      100, 100, 250, 250, NULL, NULL, hInstance, NULL);
+                      100,
+                      100,
+                      250,
+                      250,
+                      NULL,
+                      NULL,
+                      hInstance,
+                      NULL);
 
   // If window was not created, quit
   if (hWnd == NULL) return FALSE;
@@ -190,7 +204,9 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 //////////////////////////////////////////////////////////////
 // Window procedure, handles all messages for this program
-LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam,
+LRESULT CALLBACK WndProc(HWND hWnd,
+                         UINT message,
+                         WPARAM wParam,
                          LPARAM lParam) {
   static HGLRC hRC = NULL;  // Permenant Rendering context
   static HDC hDC = NULL;    // Private GDI Device context

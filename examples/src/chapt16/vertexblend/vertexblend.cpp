@@ -63,7 +63,13 @@ GLvoid CreatePowMap(GLfloat r, GLfloat g, GLfloat b) {
   // incoming texcoords will clamp to this texel.
   texels[0] = texels[1] = texels[2] = 0.0f;
 
-  glTexImage1D(GL_TEXTURE_1D, 0, GL_RGBA16, texSize, 0, GL_RGBA, GL_FLOAT,
+  glTexImage1D(GL_TEXTURE_1D,
+               0,
+               GL_RGBA16,
+               texSize,
+               0,
+               GL_RGBA,
+               GL_FLOAT,
                texels);
 }
 
@@ -149,8 +155,11 @@ void PrepareShader(GLint shaderNum) {
 }
 
 // Draw a cylinder with supplied dimensions
-void DrawCylinder(GLfloat length, GLfloat diameter1, GLfloat diameter2,
-                  GLfloat startWeight, GLfloat endWeight) {
+void DrawCylinder(GLfloat length,
+                  GLfloat diameter1,
+                  GLfloat diameter2,
+                  GLfloat startWeight,
+                  GLfloat endWeight) {
   int numFacets = 50;
   int numSections = 50;
   GLfloat angleIncr = (2.0f * 3.14159f) / (float)numFacets;
@@ -318,17 +327,32 @@ void RenderScene(void) {
   glLoadIdentity();
   if (windowWidth > windowHeight) {
     GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
-    glFrustum(-ar * cameraZoom, ar * cameraZoom, -cameraZoom, cameraZoom, 1.0,
+    glFrustum(-ar * cameraZoom,
+              ar * cameraZoom,
+              -cameraZoom,
+              cameraZoom,
+              1.0,
               1000.0);
   } else {
     GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
-    glFrustum(-cameraZoom, cameraZoom, -ar * cameraZoom, ar * cameraZoom, 1.0,
+    glFrustum(-cameraZoom,
+              cameraZoom,
+              -ar * cameraZoom,
+              ar * cameraZoom,
+              1.0,
               1000.0);
   }
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
-  gluLookAt(cameraPos[0], cameraPos[1], cameraPos[2], 0.0f, 0.0f, 0.0f, 0.0f,
-            1.0f, 0.0f);
+  gluLookAt(cameraPos[0],
+            cameraPos[1],
+            cameraPos[2],
+            0.0f,
+            0.0f,
+            0.0f,
+            0.0f,
+            1.0f,
+            0.0f);
 
   glViewport(0, 0, windowWidth, windowHeight);
 

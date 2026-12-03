@@ -212,7 +212,8 @@ void RegenerateEnvMap(void) {
   if (useFBO) glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, framebufferID);
 
   for (GLenum i = GL_TEXTURE_CUBE_MAP_POSITIVE_X;
-       i < GL_TEXTURE_CUBE_MAP_POSITIVE_X + 6; i++) {
+       i < GL_TEXTURE_CUBE_MAP_POSITIVE_X + 6;
+       i++) {
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
 
@@ -247,8 +248,11 @@ void RegenerateEnvMap(void) {
     }
 
     if (useFBO)
-      glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT, i,
-                                envMapTextureID, 0);
+      glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT,
+                                GL_COLOR_ATTACHMENT0_EXT,
+                                i,
+                                envMapTextureID,
+                                0);
 
     // Clear the window with current clearing color
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -294,11 +298,19 @@ void RenderScene(void) {
   glLoadIdentity();
   if (windowWidth > windowHeight) {
     GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
-    glFrustum(-ar * cameraZoom, ar * cameraZoom, -cameraZoom, cameraZoom, 2.0,
+    glFrustum(-ar * cameraZoom,
+              ar * cameraZoom,
+              -cameraZoom,
+              cameraZoom,
+              2.0,
               1000.0);
   } else {
     GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
-    glFrustum(-cameraZoom, cameraZoom, -ar * cameraZoom, ar * cameraZoom, 2.0,
+    glFrustum(-cameraZoom,
+              cameraZoom,
+              -ar * cameraZoom,
+              ar * cameraZoom,
+              2.0,
               1000.0);
   }
 
@@ -312,8 +324,15 @@ void RenderScene(void) {
 
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
-  gluLookAt(cameraPos[0], cameraPos[1], cameraPos[2], 0.0f, 0.0f, 0.0f, 0.0f,
-            1.0f, 0.0f);
+  gluLookAt(cameraPos[0],
+            cameraPos[1],
+            cameraPos[2],
+            0.0f,
+            0.0f,
+            0.0f,
+            0.0f,
+            1.0f,
+            0.0f);
 
   glViewport(0, 0, windowWidth, windowHeight);
 
@@ -339,11 +358,19 @@ void RenderScene(void) {
     assert(texels);
 
     for (GLenum i = GL_TEXTURE_CUBE_MAP_POSITIVE_X;
-         i < GL_TEXTURE_CUBE_MAP_POSITIVE_X + 6; i++) {
+         i < GL_TEXTURE_CUBE_MAP_POSITIVE_X + 6;
+         i++) {
       // Grab the cubemap face
       glGetTexImage(i, 0, GL_RGBA, GL_UNSIGNED_BYTE, texels);
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, envMapSize, envMapSize, 0,
-                   GL_RGBA, GL_UNSIGNED_BYTE, texels);
+      glTexImage2D(GL_TEXTURE_2D,
+                   0,
+                   GL_RGBA8,
+                   envMapSize,
+                   envMapSize,
+                   0,
+                   GL_RGBA,
+                   GL_UNSIGNED_BYTE,
+                   texels);
 
       glPushMatrix();
 
@@ -457,12 +484,20 @@ void SetupTextures(void) {
 
     glBindTexture(GL_TEXTURE_2D, wallTextureID[i]);
     glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, 1);
-    glTexImage2D(GL_TEXTURE_2D, 0, c, w, h, 0, format, GL_UNSIGNED_BYTE,
+    glTexImage2D(GL_TEXTURE_2D,
+                 0,
+                 c,
+                 w,
+                 h,
+                 0,
+                 format,
+                 GL_UNSIGNED_BYTE,
                  texels);
     free(texels);
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+    glTexParameteri(GL_TEXTURE_2D,
+                    GL_TEXTURE_MIN_FILTER,
                     GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -473,7 +508,8 @@ void SetupTextures(void) {
   glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, 1);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+  glTexParameteri(GL_TEXTURE_2D,
+                  GL_TEXTURE_MIN_FILTER,
                   GL_LINEAR_MIPMAP_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
@@ -483,7 +519,8 @@ void SetupTextures(void) {
   glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_GENERATE_MIPMAP, 1);
   glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
   glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-  glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER,
+  glTexParameteri(GL_TEXTURE_CUBE_MAP,
+                  GL_TEXTURE_MIN_FILTER,
                   GL_LINEAR_MIPMAP_LINEAR);
   glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_REFLECTION_MAP);
@@ -492,9 +529,17 @@ void SetupTextures(void) {
 
   // this may change with window size changes
   for (GLenum i = GL_TEXTURE_CUBE_MAP_POSITIVE_X;
-       i < GL_TEXTURE_CUBE_MAP_POSITIVE_X + 6; i++) {
-    glTexImage2D(i, 0, GL_RGBA8, envMapSize, envMapSize, 0, GL_RGBA,
-                 GL_UNSIGNED_BYTE, 0);
+       i < GL_TEXTURE_CUBE_MAP_POSITIVE_X + 6;
+       i++) {
+    glTexImage2D(i,
+                 0,
+                 GL_RGBA8,
+                 envMapSize,
+                 envMapSize,
+                 0,
+                 GL_RGBA,
+                 GL_UNSIGNED_BYTE,
+                 0);
   }
 }
 
@@ -570,12 +615,18 @@ void SetupRC() {
   glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, framebufferID);
   glGenRenderbuffersEXT(1, &renderbufferID);
   glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, renderbufferID);
-  glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_DEPTH_STENCIL_EXT,
-                           envMapSize, envMapSize);
-  glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT,
-                               GL_RENDERBUFFER_EXT, renderbufferID);
-  glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT,
-                               GL_RENDERBUFFER_EXT, renderbufferID);
+  glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT,
+                           GL_DEPTH_STENCIL_EXT,
+                           envMapSize,
+                           envMapSize);
+  glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT,
+                               GL_DEPTH_ATTACHMENT_EXT,
+                               GL_RENDERBUFFER_EXT,
+                               renderbufferID);
+  glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT,
+                               GL_STENCIL_ATTACHMENT_EXT,
+                               GL_RENDERBUFFER_EXT,
+                               renderbufferID);
   glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 }
 
@@ -607,13 +658,23 @@ void ChangeSize(int w, int h) {
   }
 
   if (origEnvMapSize != envMapSize) {
-    glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_DEPTH_COMPONENT32,
-                             envMapSize, envMapSize);
+    glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT,
+                             GL_DEPTH_COMPONENT32,
+                             envMapSize,
+                             envMapSize);
 
     for (GLenum i = GL_TEXTURE_CUBE_MAP_POSITIVE_X;
-         i < GL_TEXTURE_CUBE_MAP_POSITIVE_X + 6; i++) {
-      glTexImage2D(i, 0, GL_RGBA8, envMapSize, envMapSize, 0, GL_RGBA,
-                   GL_UNSIGNED_BYTE, 0);
+         i < GL_TEXTURE_CUBE_MAP_POSITIVE_X + 6;
+         i++) {
+      glTexImage2D(i,
+                   0,
+                   GL_RGBA8,
+                   envMapSize,
+                   envMapSize,
+                   0,
+                   GL_RGBA,
+                   GL_UNSIGNED_BYTE,
+                   0);
     }
   }
 }

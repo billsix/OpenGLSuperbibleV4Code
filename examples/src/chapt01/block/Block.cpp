@@ -20,8 +20,9 @@ GLfloat lightDiffuse[] = {0.7f, 0.7f, 0.7f, 1.0f};
 GLfloat lightSpecular[] = {0.9f, 0.9f, 0.9f};
 GLfloat materialColor[] = {0.8f, 0.0f, 0.0f};
 GLfloat vLightPos[] = {-80.0f, 120.0f, 100.0f, 0.0f};
-GLfloat ground[3][3] = {
-    {0.0f, -25.0f, 0.0f}, {10.0f, -25.0f, 0.0f}, {10.0f, -25.0f, -10.0f}};
+GLfloat ground[3][3] = {{0.0f, -25.0f, 0.0f},
+                        {10.0f, -25.0f, 0.0f},
+                        {10.0f, -25.0f, -10.0f}};
 
 GLuint textures[4];
 
@@ -258,8 +259,15 @@ void SetupRC() {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-  glTexImage2D(GL_TEXTURE_2D, 0, nComponents, nWidth, nHeight, 0, format,
-               GL_UNSIGNED_BYTE, pBytes);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               nComponents,
+               nWidth,
+               nHeight,
+               0,
+               format,
+               GL_UNSIGNED_BYTE,
+               pBytes);
   free(pBytes);
 
   pBytes = gltLoadTGA("Block4.tga", &nWidth, &nHeight, &nComponents, &format);
@@ -268,8 +276,15 @@ void SetupRC() {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-  glTexImage2D(GL_TEXTURE_2D, 0, nComponents, nWidth, nHeight, 0, format,
-               GL_UNSIGNED_BYTE, pBytes);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               nComponents,
+               nWidth,
+               nHeight,
+               0,
+               format,
+               GL_UNSIGNED_BYTE,
+               pBytes);
   free(pBytes);
 
   pBytes = gltLoadTGA("Block5.tga", &nWidth, &nHeight, &nComponents, &format);
@@ -278,8 +293,15 @@ void SetupRC() {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-  glTexImage2D(GL_TEXTURE_2D, 0, nComponents, nWidth, nHeight, 0, format,
-               GL_UNSIGNED_BYTE, pBytes);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               nComponents,
+               nWidth,
+               nHeight,
+               0,
+               format,
+               GL_UNSIGNED_BYTE,
+               pBytes);
   free(pBytes);
 
   pBytes = gltLoadTGA("Block6.tga", &nWidth, &nHeight, &nComponents, &format);
@@ -288,8 +310,15 @@ void SetupRC() {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-  glTexImage2D(GL_TEXTURE_2D, 0, nComponents, nWidth, nHeight, 0, format,
-               GL_UNSIGNED_BYTE, pBytes);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               nComponents,
+               nWidth,
+               nHeight,
+               0,
+               format,
+               GL_UNSIGNED_BYTE,
+               pBytes);
   free(pBytes);
 }
 

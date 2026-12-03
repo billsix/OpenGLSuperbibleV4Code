@@ -35,8 +35,9 @@ void RenderScene(void) {
 
   // Verticies for this panel
   {
-    M3DVector3f vPoints[3] = {
-        {15.0f, 0.0f, 30.0f}, {0.0f, 15.0f, 30.0f}, {0.0f, 0.0f, 60.0f}};
+    M3DVector3f vPoints[3] = {{15.0f, 0.0f, 30.0f},
+                              {0.0f, 15.0f, 30.0f},
+                              {0.0f, 0.0f, 60.0f}};
 
     // Calculate the normal for the plane
     m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
@@ -47,8 +48,9 @@ void RenderScene(void) {
   }
 
   {
-    M3DVector3f vPoints[3] = {
-        {0.0f, 0.0f, 60.0f}, {0.0f, 15.0f, 30.0f}, {-15.0f, 0.0f, 30.0f}};
+    M3DVector3f vPoints[3] = {{0.0f, 0.0f, 60.0f},
+                              {0.0f, 15.0f, 30.0f},
+                              {-15.0f, 0.0f, 30.0f}};
 
     m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
     glNormal3fv(vNormal);
@@ -59,8 +61,9 @@ void RenderScene(void) {
 
   // Body of the Plane ////////////////////////
   {
-    M3DVector3f vPoints[3] = {
-        {-15.0f, 0.0f, 30.0f}, {0.0f, 15.0f, 30.0f}, {0.0f, 0.0f, -56.0f}};
+    M3DVector3f vPoints[3] = {{-15.0f, 0.0f, 30.0f},
+                              {0.0f, 15.0f, 30.0f},
+                              {0.0f, 0.0f, -56.0f}};
 
     m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
     glNormal3fv(vNormal);
@@ -70,8 +73,9 @@ void RenderScene(void) {
   }
 
   {
-    M3DVector3f vPoints[3] = {
-        {0.0f, 0.0f, -56.0f}, {0.0f, 15.0f, 30.0f}, {15.0f, 0.0f, 30.0f}};
+    M3DVector3f vPoints[3] = {{0.0f, 0.0f, -56.0f},
+                              {0.0f, 15.0f, 30.0f},
+                              {15.0f, 0.0f, 30.0f}};
 
     m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
     glNormal3fv(vNormal);
@@ -89,8 +93,9 @@ void RenderScene(void) {
   // Left wing
   // Large triangle for bottom of wing
   {
-    M3DVector3f vPoints[3] = {
-        {0.0f, 2.0f, 27.0f}, {-60.0f, 2.0f, -8.0f}, {60.0f, 2.0f, -8.0f}};
+    M3DVector3f vPoints[3] = {{0.0f, 2.0f, 27.0f},
+                              {-60.0f, 2.0f, -8.0f},
+                              {60.0f, 2.0f, -8.0f}};
 
     m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
     glNormal3fv(vNormal);
@@ -100,8 +105,9 @@ void RenderScene(void) {
   }
 
   {
-    M3DVector3f vPoints[3] = {
-        {60.0f, 2.0f, -8.0f}, {0.0f, 7.0f, -8.0f}, {0.0f, 2.0f, 27.0f}};
+    M3DVector3f vPoints[3] = {{60.0f, 2.0f, -8.0f},
+                              {0.0f, 7.0f, -8.0f},
+                              {0.0f, 2.0f, 27.0f}};
 
     m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
     glNormal3fv(vNormal);
@@ -111,8 +117,9 @@ void RenderScene(void) {
   }
 
   {
-    M3DVector3f vPoints[3] = {
-        {60.0f, 2.0f, -8.0f}, {-60.0f, 2.0f, -8.0f}, {0.0f, 7.0f, -8.0f}};
+    M3DVector3f vPoints[3] = {{60.0f, 2.0f, -8.0f},
+                              {-60.0f, 2.0f, -8.0f},
+                              {0.0f, 7.0f, -8.0f}};
 
     m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
     glNormal3fv(vNormal);
@@ -122,8 +129,9 @@ void RenderScene(void) {
   }
 
   {
-    M3DVector3f vPoints[3] = {
-        {0.0f, 2.0f, 27.0f}, {0.0f, 7.0f, -8.0f}, {-60.0f, 2.0f, -8.0f}};
+    M3DVector3f vPoints[3] = {{0.0f, 2.0f, 27.0f},
+                              {0.0f, 7.0f, -8.0f},
+                              {-60.0f, 2.0f, -8.0f}};
 
     m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
     glNormal3fv(vNormal);
@@ -140,8 +148,9 @@ void RenderScene(void) {
   glVertex3f(0.0f, -0.50f, -40.0f);
 
   {
-    M3DVector3f vPoints[3] = {
-        {0.0f, -0.5f, -40.0f}, {30.0f, -0.5f, -57.0f}, {0.0f, 4.0f, -57.0f}};
+    M3DVector3f vPoints[3] = {{0.0f, -0.5f, -40.0f},
+                              {30.0f, -0.5f, -57.0f},
+                              {0.0f, 4.0f, -57.0f}};
 
     m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
     glNormal3fv(vNormal);
@@ -151,8 +160,9 @@ void RenderScene(void) {
   }
 
   {
-    M3DVector3f vPoints[3] = {
-        {0.0f, 4.0f, -57.0f}, {-30.0f, -0.5f, -57.0f}, {0.0f, -0.5f, -40.0f}};
+    M3DVector3f vPoints[3] = {{0.0f, 4.0f, -57.0f},
+                              {-30.0f, -0.5f, -57.0f},
+                              {0.0f, -0.5f, -40.0f}};
 
     m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
     glNormal3fv(vNormal);
@@ -162,8 +172,9 @@ void RenderScene(void) {
   }
 
   {
-    M3DVector3f vPoints[3] = {
-        {30.0f, -0.5f, -57.0f}, {-30.0f, -0.5f, -57.0f}, {0.0f, 4.0f, -57.0f}};
+    M3DVector3f vPoints[3] = {{30.0f, -0.5f, -57.0f},
+                              {-30.0f, -0.5f, -57.0f},
+                              {0.0f, 4.0f, -57.0f}};
 
     m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
     glNormal3fv(vNormal);
@@ -173,8 +184,9 @@ void RenderScene(void) {
   }
 
   {
-    M3DVector3f vPoints[3] = {
-        {0.0f, 0.5f, -40.0f}, {3.0f, 0.5f, -57.0f}, {0.0f, 25.0f, -65.0f}};
+    M3DVector3f vPoints[3] = {{0.0f, 0.5f, -40.0f},
+                              {3.0f, 0.5f, -57.0f},
+                              {0.0f, 25.0f, -65.0f}};
 
     m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
     glNormal3fv(vNormal);
@@ -184,8 +196,9 @@ void RenderScene(void) {
   }
 
   {
-    M3DVector3f vPoints[3] = {
-        {0.0f, 25.0f, -65.0f}, {-3.0f, 0.5f, -57.0f}, {0.0f, 0.5f, -40.0f}};
+    M3DVector3f vPoints[3] = {{0.0f, 25.0f, -65.0f},
+                              {-3.0f, 0.5f, -57.0f},
+                              {0.0f, 0.5f, -40.0f}};
 
     m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
     glNormal3fv(vNormal);
@@ -195,8 +208,9 @@ void RenderScene(void) {
   }
 
   {
-    M3DVector3f vPoints[3] = {
-        {3.0f, 0.5f, -57.0f}, {-3.0f, 0.5f, -57.0f}, {0.0f, 25.0f, -65.0f}};
+    M3DVector3f vPoints[3] = {{3.0f, 0.5f, -57.0f},
+                              {-3.0f, 0.5f, -57.0f},
+                              {0.0f, 25.0f, -65.0f}};
 
     m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
     glNormal3fv(vNormal);

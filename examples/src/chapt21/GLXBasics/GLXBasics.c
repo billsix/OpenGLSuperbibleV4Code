@@ -64,14 +64,24 @@ void CreateWindow(RenderContext* rcx) {
   winAttribs.border_pixel = 0;
   winAttribs.bit_gravity = StaticGravity;
   winAttribs.colormap =
-      XCreateColormap(rcx->dpy, RootWindow(rcx->dpy, visualInfo->screen),
-                      visualInfo->visual, AllocNone);
+      XCreateColormap(rcx->dpy,
+                      RootWindow(rcx->dpy, visualInfo->screen),
+                      visualInfo->visual,
+                      AllocNone);
   winmask = CWBorderPixel | CWBitGravity | CWEventMask | CWColormap;
 
-  rcx->win =
-      XCreateWindow(rcx->dpy, DefaultRootWindow(rcx->dpy), 20, 20,
-                    rcx->nWinWidth, rcx->nWinHeight, 0, visualInfo->depth,
-                    InputOutput, visualInfo->visual, winmask, &winAttribs);
+  rcx->win = XCreateWindow(rcx->dpy,
+                           DefaultRootWindow(rcx->dpy),
+                           20,
+                           20,
+                           rcx->nWinWidth,
+                           rcx->nWinHeight,
+                           0,
+                           visualInfo->depth,
+                           InputOutput,
+                           visualInfo->visual,
+                           winmask,
+                           &winAttribs);
 
   XMapWindow(rcx->dpy, rcx->win);
 

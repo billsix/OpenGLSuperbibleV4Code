@@ -23,9 +23,16 @@
 
 GLuint vShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-char* shaderNames[TOTAL_SHADERS] = {"simple",  "diffuse", "specular", "sepspec",
-                                    "texspec", "3lights", "fogcoord", "fog",
-                                    "ptsize",  "stretch"};
+char* shaderNames[TOTAL_SHADERS] = {"simple",
+                                    "diffuse",
+                                    "specular",
+                                    "sepspec",
+                                    "texspec",
+                                    "3lights",
+                                    "fogcoord",
+                                    "fog",
+                                    "ptsize",
+                                    "stretch"};
 
 GLint whichShader = SIMPLE;  // current shader
 
@@ -76,7 +83,13 @@ GLvoid CreatePowMap(GLfloat r, GLfloat g, GLfloat b) {
   // incoming texcoords will clamp to this texel.
   texels[0] = texels[1] = texels[2] = 0.0f;
 
-  glTexImage1D(GL_TEXTURE_1D, 0, GL_RGBA16, texSize, 0, GL_RGBA, GL_FLOAT,
+  glTexImage1D(GL_TEXTURE_1D,
+               0,
+               GL_RGBA16,
+               texSize,
+               0,
+               GL_RGBA,
+               GL_FLOAT,
                texels);
 }
 
@@ -259,17 +272,32 @@ void RenderScene(void) {
   glLoadIdentity();
   if (windowWidth > windowHeight) {
     GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
-    glFrustum(-ar * cameraZoom, ar * cameraZoom, -cameraZoom, cameraZoom, 1.0,
+    glFrustum(-ar * cameraZoom,
+              ar * cameraZoom,
+              -cameraZoom,
+              cameraZoom,
+              1.0,
               1000.0);
   } else {
     GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
-    glFrustum(-cameraZoom, cameraZoom, -ar * cameraZoom, ar * cameraZoom, 1.0,
+    glFrustum(-cameraZoom,
+              cameraZoom,
+              -ar * cameraZoom,
+              ar * cameraZoom,
+              1.0,
               1000.0);
   }
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
-  gluLookAt(cameraPos[0], cameraPos[1], cameraPos[2], 0.0f, 0.0f, 0.0f, 0.0f,
-            1.0f, 0.0f);
+  gluLookAt(cameraPos[0],
+            cameraPos[1],
+            cameraPos[2],
+            0.0f,
+            0.0f,
+            0.0f,
+            0.0f,
+            1.0f,
+            0.0f);
 
   glViewport(0, 0, windowWidth, windowHeight);
 
@@ -292,7 +320,9 @@ void RenderScene(void) {
     glGetProgramiv(progObj[whichShader], GL_VALIDATE_STATUS, &success);
     if (!success) {
       GLchar infoLog[MAX_INFO_LOG_SIZE];
-      glGetProgramInfoLog(progObj[whichShader], MAX_INFO_LOG_SIZE, NULL,
+      glGetProgramInfoLog(progObj[whichShader],
+                          MAX_INFO_LOG_SIZE,
+                          NULL,
                           infoLog);
       fprintf(stderr, "Error in program #%d validation!\n", whichShader);
       fprintf(stderr, "Info log: %s\n", infoLog);
@@ -409,7 +439,8 @@ void ProcessMenu(int value) {
   whichShader = value - 1;
   {
     char menuEntry[128];
-    sprintf(menuEntry, "Choose vertex shader (currently \"%s\")",
+    sprintf(menuEntry,
+            "Choose vertex shader (currently \"%s\")",
             shaderNames[whichShader]);
     glutSetMenu(mainMenu);
     glutChangeToSubMenu(1, menuEntry, shaderMenu);
@@ -578,7 +609,8 @@ int main(int argc, char* argv[]) {
   mainMenu = glutCreateMenu(ProcessMenu);
   {
     char menuEntry[128];
-    sprintf(menuEntry, "Choose vertex shader (currently \"%s\")",
+    sprintf(menuEntry,
+            "Choose vertex shader (currently \"%s\")",
             shaderNames[0]);
     glutAddSubMenu(menuEntry, shaderMenu);
   }

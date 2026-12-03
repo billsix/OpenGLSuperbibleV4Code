@@ -141,8 +141,15 @@ void SetupRC() {
   // Load the main texture
   glBindTexture(GL_TEXTURE_2D, toTextures[0]);
   pBytes = gltLoadTGA("stripes.tga", &iWidth, &iHeight, &iComponents, &eFormat);
-  glTexImage2D(GL_TEXTURE_2D, 0, iComponents, iWidth, iHeight, 0, eFormat,
-               GL_UNSIGNED_BYTE, (void*)pBytes);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               iComponents,
+               iWidth,
+               iHeight,
+               0,
+               eFormat,
+               GL_UNSIGNED_BYTE,
+               (void*)pBytes);
   free(pBytes);
 
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -156,8 +163,15 @@ void SetupRC() {
   glBindTexture(GL_TEXTURE_2D, toTextures[1]);
   pBytes =
       gltLoadTGA("Environment.tga", &iWidth, &iHeight, &iComponents, &eFormat);
-  glTexImage2D(GL_TEXTURE_2D, 0, iComponents, iWidth, iHeight, 0, eFormat,
-               GL_UNSIGNED_BYTE, (void*)pBytes);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               iComponents,
+               iWidth,
+               iHeight,
+               0,
+               eFormat,
+               GL_UNSIGNED_BYTE,
+               (void*)pBytes);
   free(pBytes);
 
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);

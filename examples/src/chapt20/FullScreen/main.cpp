@@ -16,11 +16,13 @@
 
 #include "../../shared/Stopwatch.h"
 
-static OSStatus AppEventHandler(EventHandlerCallRef inCaller, EventRef inEvent,
+static OSStatus AppEventHandler(EventHandlerCallRef inCaller,
+                                EventRef inEvent,
                                 void* inRefcon);
 static OSStatus HandleNew();
 static OSStatus WindowEventHandler(EventHandlerCallRef inCaller,
-                                   EventRef inEvent, void* inRefcon);
+                                   EventRef inEvent,
+                                   void* inRefcon);
 
 static IBNibRef sNibRef;
 
@@ -53,10 +55,13 @@ bool SetupGL(void) {
       //                  (only one supported at this time) AGL_SAMPLES_ARB,  4,
       //                  // Number of samples at a point (increased
       //                  antialiasing) bigger number = better quality
-      AGL_DOUBLEBUFFER, GL_TRUE,  // Double buffered
-      AGL_RGBA, GL_TRUE,          // Four component color
-      AGL_DEPTH_SIZE, 16,         // 16-bit (at least) depth buffer
-      AGL_NONE};                  // Terminator
+      AGL_DOUBLEBUFFER,
+      GL_TRUE,  // Double buffered
+      AGL_RGBA,
+      GL_TRUE,  // Four component color
+      AGL_DEPTH_SIZE,
+      16,         // 16-bit (at least) depth buffer
+      AGL_NONE};  // Terminator
 
   // Get the main display and capture it.
   CGDirectDisplayID gCGDisplayID = CGMainDisplayID();
@@ -64,8 +69,12 @@ bool SetupGL(void) {
 
   // Change display mode if necessary
   if (bChangeDisplayMode) {
-    CFDictionaryRef refDisplayMode = CGDisplayBestModeForParameters(
-        gCGDisplayID, 32, nScreenWidth, nScreenHeight, NULL);
+    CFDictionaryRef refDisplayMode =
+        CGDisplayBestModeForParameters(gCGDisplayID,
+                                       32,
+                                       nScreenWidth,
+                                       nScreenHeight,
+                                       NULL);
 
     // Screen will revert when this program ends
     CGDisplaySwitchToMode(gCGDisplayID, refDisplayMode);
@@ -168,7 +177,9 @@ int main(int argc, char* argv[]) {
 
   // Install our handler for common commands on the application target
   InstallApplicationEventHandler(NewEventHandlerUPP(AppEventHandler),
-                                 GetEventTypeCount(kAppEvents), kAppEvents, 0,
+                                 GetEventTypeCount(kAppEvents),
+                                 kAppEvents,
+                                 0,
                                  NULL);
 
   // Create a new window. A full-fledged application would do this from an
@@ -184,15 +195,20 @@ CantGetNibRef:
 }
 
 //--------------------------------------------------------------------------------------------
-static OSStatus AppEventHandler(EventHandlerCallRef inCaller, EventRef inEvent,
+static OSStatus AppEventHandler(EventHandlerCallRef inCaller,
+                                EventRef inEvent,
                                 void* inRefcon) {
   OSStatus result = eventNotHandledErr;
 
   switch (GetEventClass(inEvent)) {
     case kEventClassCommand: {
       HICommandExtended cmd;
-      verify_noerr(GetEventParameter(inEvent, kEventParamDirectObject,
-                                     typeHICommand, NULL, sizeof(cmd), NULL,
+      verify_noerr(GetEventParameter(inEvent,
+                                     kEventParamDirectObject,
+                                     typeHICommand,
+                                     NULL,
+                                     sizeof(cmd),
+                                     NULL,
                                      &cmd));
 
       switch (GetEventKind(inEvent)) {
@@ -249,9 +265,12 @@ static OSStatus HandleNew() {
   // Install a command handler on the window. We don't use this handler yet, but
   // nearly all Carbon apps will need to handle commands, so this saves everyone
   // a little typing.
-  InstallWindowEventHandler(window, GetWindowEventHandlerUPP(),
-                            GetEventTypeCount(kWindowEvents), kWindowEvents,
-                            NULL, NULL);
+  InstallWindowEventHandler(window,
+                            GetWindowEventHandlerUPP(),
+                            GetEventTypeCount(kWindowEvents),
+                            kWindowEvents,
+                            NULL,
+                            NULL);
 
   // Position new windows in a staggered arrangement on the main screen
   RepositionWindow(window, NULL, kWindowCascadeOnMainScreen);
@@ -267,7 +286,8 @@ CantCreateWindow:
 
 //--------------------------------------------------------------------------------------------
 static OSStatus WindowEventHandler(EventHandlerCallRef inCaller,
-                                   EventRef inEvent, void* inRefcon) {
+                                   EventRef inEvent,
+                                   void* inRefcon) {
   OSStatus err = eventNotHandledErr;
   static Rect windowRect;
   static char cBuffer[32] = {"FPS: "};
@@ -275,8 +295,12 @@ static OSStatus WindowEventHandler(EventHandlerCallRef inCaller,
   switch (GetEventClass(inEvent)) {
     case kEventClassCommand: {
       HICommandExtended cmd;
-      verify_noerr(GetEventParameter(inEvent, kEventParamDirectObject,
-                                     typeHICommand, NULL, sizeof(cmd), NULL,
+      verify_noerr(GetEventParameter(inEvent,
+                                     kEventParamDirectObject,
+                                     typeHICommand,
+                                     NULL,
+                                     sizeof(cmd),
+                                     NULL,
                                      &cmd));
 
       switch (GetEventKind(inEvent)) {
@@ -293,8 +317,13 @@ static OSStatus WindowEventHandler(EventHandlerCallRef inCaller,
 
       case kEventClassWindow: {
         WindowRef window = NULL;
-        GetEventParameter(inEvent, kEventParamDirectObject, typeWindowRef, NULL,
-                          sizeof(WindowRef), NULL, &window);
+        GetEventParameter(inEvent,
+                          kEventParamDirectObject,
+                          typeWindowRef,
+                          NULL,
+                          sizeof(WindowRef),
+                          NULL,
+                          &window);
 
         switch (GetEventKind(inEvent)) {
           // Window is closed

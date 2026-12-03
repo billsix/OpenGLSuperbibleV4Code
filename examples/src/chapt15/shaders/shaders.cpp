@@ -165,17 +165,32 @@ void RenderScene(void) {
   glLoadIdentity();
   if (windowWidth > windowHeight) {
     GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
-    glFrustum(-ar * cameraZoom, ar * cameraZoom, -cameraZoom, cameraZoom, 1.0,
+    glFrustum(-ar * cameraZoom,
+              ar * cameraZoom,
+              -cameraZoom,
+              cameraZoom,
+              1.0,
               1000.0);
   } else {
     GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
-    glFrustum(-cameraZoom, cameraZoom, -ar * cameraZoom, ar * cameraZoom, 1.0,
+    glFrustum(-cameraZoom,
+              cameraZoom,
+              -ar * cameraZoom,
+              ar * cameraZoom,
+              1.0,
               1000.0);
   }
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
-  gluLookAt(cameraPos[0], cameraPos[1], cameraPos[2], 0.0f, 0.0f, 0.0f, 0.0f,
-            1.0f, 0.0f);
+  gluLookAt(cameraPos[0],
+            cameraPos[1],
+            cameraPos[2],
+            0.0f,
+            0.0f,
+            0.0f,
+            0.0f,
+            1.0f,
+            0.0f);
 
   glViewport(0, 0, windowWidth, windowHeight);
 

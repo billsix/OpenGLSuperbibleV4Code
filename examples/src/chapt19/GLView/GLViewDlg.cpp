@@ -97,8 +97,8 @@ BOOL CGLViewDlg::OnInitDialog() {
   PIXELFORMATDESCRIPTOR pfd;  // Pixel format descriptor
   char cBuffer[64];           // String buffer
   char cOutput[128];
-  int nTabs[] = {16,      40,       40 + 46,  64 + 46,
-                 95 + 46, 159 + 46, 195 + 46, 222 + 46};
+  int nTabs[] =
+      {16, 40, 40 + 46, 64 + 46, 95 + 46, 159 + 46, 195 + 46, 222 + 46};
 
   CDialog::OnInitDialog();
   m_ListBox.SetTabStops(8, nTabs);
@@ -182,14 +182,25 @@ BOOL CGLViewDlg::OnInitDialog() {
       strcat(cOutput, "CI\t");
 
     // Color
-    wsprintf(cBuffer, "%d (%d-%d-%d-%d)\t", pfd.cColorBits, pfd.cRedBits,
-             pfd.cGreenBits, pfd.cBlueBits, pfd.cAlphaBits);
+    wsprintf(cBuffer,
+             "%d (%d-%d-%d-%d)\t",
+             pfd.cColorBits,
+             pfd.cRedBits,
+             pfd.cGreenBits,
+             pfd.cBlueBits,
+             pfd.cAlphaBits);
     strcat(cOutput, cBuffer);
 
     // Depth, alpha, stencil, Accumulation
-    wsprintf(cBuffer, "%d\t%d\t%d(%d-%d-%d-%d)", pfd.cDepthBits,
-             pfd.cStencilBits, pfd.cAccumBits, pfd.cAccumRedBits,
-             pfd.cAccumGreenBits, pfd.cAccumBlueBits, pfd.cAccumAlphaBits);
+    wsprintf(cBuffer,
+             "%d\t%d\t%d(%d-%d-%d-%d)",
+             pfd.cDepthBits,
+             pfd.cStencilBits,
+             pfd.cAccumBits,
+             pfd.cAccumRedBits,
+             pfd.cAccumGreenBits,
+             pfd.cAccumBlueBits,
+             pfd.cAccumAlphaBits);
     strcat(cOutput, cBuffer);
 
     // Finally, add to list box
@@ -271,9 +282,13 @@ void CGLViewDlg::OnSelchangeList() {
   m_glWnd.DestroyWindow();
   m_glWnd.m_nPixelFormat = m_ListBox.GetCurSel() + 1;
 
-  m_glWnd.Create("OpenGLClass", NULL,
+  m_glWnd.Create("OpenGLClass",
+                 NULL,
                  WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
-                 newRect, this, 901, NULL);
+                 newRect,
+                 this,
+                 901,
+                 NULL);
 
   m_glWnd.Invalidate(FALSE);
 
@@ -336,8 +351,12 @@ void CGLViewDlg::OnBnClickedButton1() {
   HANDLE hFile;
 
   // Create an Open dialog; the default file name extension is ".my".
-  CFileDialog fileDlg(TRUE, "txt", "PixelFormats.txt",
-                      OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT, NULL, NULL);
+  CFileDialog fileDlg(TRUE,
+                      "txt",
+                      "PixelFormats.txt",
+                      OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT,
+                      NULL,
+                      NULL);
 
   // Display the file dialog. When user clicks OK, fileDlg.DoModal()
   // returns IDOK.
@@ -347,8 +366,13 @@ void CGLViewDlg::OnBnClickedButton1() {
     CString pathName = fileDlg.GetPathName();
 
     // Implement opening and reading file in here.
-    hFile = CreateFile(pathName, FILE_WRITE_DATA, 0, NULL, CREATE_ALWAYS,
-                       FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFile(pathName,
+                       FILE_WRITE_DATA,
+                       0,
+                       NULL,
+                       CREATE_ALWAYS,
+                       FILE_ATTRIBUTE_NORMAL,
+                       NULL);
 
     for (i = 0;; i++) {
       if (LB_ERR == m_ListBox.GetText(i, pText)) break;

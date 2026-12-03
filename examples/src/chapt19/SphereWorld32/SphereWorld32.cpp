@@ -293,8 +293,9 @@ void RenderScene(void) {
 ///////////////////////////////////////////////////////////////////////////////
 // Setup. Create font/bitmaps, load textures, create display lists
 void SetupRC(HDC hDC) {
-  M3DVector3f vPoints[3] = {
-      {0.0f, -0.4f, 0.0f}, {10.0f, -0.4f, 0.0f}, {5.0f, -0.4f, -5.0f}};
+  M3DVector3f vPoints[3] = {{0.0f, -0.4f, 0.0f},
+                            {10.0f, -0.4f, 0.0f},
+                            {5.0f, -0.4f, -5.0f}};
   int iSphere;
   int i;
 
@@ -365,7 +366,8 @@ void SetupRC(HDC hDC) {
   // Randomly place the sphere inhabitants
   for (iSphere = 0; iSphere < NUM_SPHERES; iSphere++) {
     // Pick a random location between -20 and 20 at .1 increments
-    spheres[iSphere].SetOrigin((float)((rand() % 400) - 200) * 0.1f, 0.0f,
+    spheres[iSphere].SetOrigin((float)((rand() % 400) - 200) * 0.1f,
+                               0.0f,
                                (float)((rand() % 400) - 200) * 0.1f);
   }
 
@@ -383,15 +385,24 @@ void SetupRC(HDC hDC) {
     glBindTexture(GL_TEXTURE_2D, textureObjects[i]);
 
     // Load this texture map
-    pBytes = gltLoadTGA(szTextureFiles[i], &iWidth, &iHeight, &iComponents,
+    pBytes = gltLoadTGA(szTextureFiles[i],
+                        &iWidth,
+                        &iHeight,
+                        &iComponents,
                         &eFormat);
-    gluBuild2DMipmaps(GL_TEXTURE_2D, iComponents, iWidth, iHeight, eFormat,
-                      GL_UNSIGNED_BYTE, pBytes);
+    gluBuild2DMipmaps(GL_TEXTURE_2D,
+                      iComponents,
+                      iWidth,
+                      iHeight,
+                      eFormat,
+                      GL_UNSIGNED_BYTE,
+                      pBytes);
     free(pBytes);
 
     // Trilinear mipmapping
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+    glTexParameteri(GL_TEXTURE_2D,
+                    GL_TEXTURE_MIN_FILTER,
                     GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -515,8 +526,10 @@ HPALETTE GetOpenGLPalette(HDC hDC) {
 
 ///////////////////////////////////////////////////////////////////
 // Entry point of all Windows programs
-int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
-                     LPSTR lpCmdLine, int nCmdShow) {
+int APIENTRY WinMain(HINSTANCE hInstance,
+                     HINSTANCE hPrevInstance,
+                     LPSTR lpCmdLine,
+                     int nCmdShow) {
   MSG msg;      // Windows message structure
   WNDCLASS wc;  // Windows class structure
   HWND hWnd;    // Storeage for window handle
@@ -531,8 +544,10 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     if (ChangeDisplaySettings(&startupOptions.devMode, CDS_FULLSCREEN) !=
         DISP_CHANGE_SUCCESSFUL) {
       // Replace with string resource, and actual width and height
-      MessageBox(NULL, TEXT("Cannot change to selected desktop resolution."),
-                 NULL, MB_OK | MB_ICONSTOP);
+      MessageBox(NULL,
+                 TEXT("Cannot change to selected desktop resolution."),
+                 NULL,
+                 MB_OK | MB_ICONSTOP);
       return -1;
     }
 
@@ -564,10 +579,18 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
   }
 
   // Create the main 3D window
-  hWnd = CreateWindowEx(uiStyleX, wc.lpszClassName, lpszAppName, uiStyle, 0, 0,
+  hWnd = CreateWindowEx(uiStyleX,
+                        wc.lpszClassName,
+                        lpszAppName,
+                        uiStyle,
+                        0,
+                        0,
                         startupOptions.devMode.dmPelsWidth,
-                        startupOptions.devMode.dmPelsHeight, NULL, NULL,
-                        hInstance, NULL);
+                        startupOptions.devMode.dmPelsHeight,
+                        NULL,
+                        NULL,
+                        hInstance,
+                        NULL);
 
   // If window was not created, quit
   if (hWnd == NULL) return FALSE;
@@ -590,7 +613,9 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 /////////////////////////////////////////////////////////////////
 // Window procedure, handles all messages for this program
-LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam,
+LRESULT CALLBACK WndProc(HWND hWnd,
+                         UINT message,
+                         WPARAM wParam,
                          LPARAM lParam) {
   static HGLRC hRC;  // Permenant Rendering context
   static HDC hDC;    // Private GDI Device context
@@ -602,7 +627,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam,
       hDC = GetDC(hWnd);
 
       // The screen and desktop may have changed, so do this again
-      FindBestPF(hDC, &startupOptions.nPixelFormat,
+      FindBestPF(hDC,
+                 &startupOptions.nPixelFormat,
                  &startupOptions.nPixelFormatMS);
 
       // Set pixelformat
@@ -734,7 +760,9 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam,
 
 /////////////////////////////////////////////////////////////////////////////
 // Dialog procedure for the startup dialog
-BOOL APIENTRY StartupDlgProc(HWND hDlg, UINT message, UINT wParam,
+BOOL APIENTRY StartupDlgProc(HWND hDlg,
+                             UINT message,
+                             UINT wParam,
                              LONG lParam) {
   switch (message) {
       // Initialize the dialog box
@@ -807,7 +835,8 @@ BOOL APIENTRY StartupDlgProc(HWND hDlg, UINT message, UINT wParam,
         EnableWindow(GetDlgItem(hDlg, IDC_VSYNC_CHECK), TRUE);
 
       // Find a multisampled and non-multisampled pixel format
-      FindBestPF(hDC, &startupOptions.nPixelFormat,
+      FindBestPF(hDC,
+                 &startupOptions.nPixelFormat,
                  &startupOptions.nPixelFormatMS);
 
       // Done with GL context
@@ -823,8 +852,11 @@ BOOL APIENTRY StartupDlgProc(HWND hDlg, UINT message, UINT wParam,
         // if(devMode.dmBitsPerPel == pfd.cColorBits)
         {
           int iItem;
-          sprintf(cBuffer, "%d x %d x %dbpp @%dhz", devMode.dmPelsWidth,
-                  devMode.dmPelsHeight, devMode.dmBitsPerPel,
+          sprintf(cBuffer,
+                  "%d x %d x %dbpp @%dhz",
+                  devMode.dmPelsWidth,
+                  devMode.dmPelsHeight,
+                  devMode.dmBitsPerPel,
                   devMode.dmDisplayFrequency);
 
           iItem = SendMessage(hListBox, CB_ADDSTRING, 0, (LPARAM)cBuffer);
@@ -894,7 +926,9 @@ BOOL APIENTRY StartupDlgProc(HWND hDlg, UINT message, UINT wParam,
 ///////////////////////////////////////////////////////////////////////////////
 // Display the startup screen (just a modal dialog box)
 BOOL ShowStartupOptions(void) {
-  return DialogBox(ghInstance, MAKEINTRESOURCE(IDD_DLG_INTRO), NULL,
+  return DialogBox(ghInstance,
+                   MAKEINTRESOURCE(IDD_DLG_INTRO),
+                   NULL,
                    StartupDlgProc);
 }
 

@@ -115,7 +115,8 @@ BOOL GLViewPixFormatDlg::OnInitDialog() {
   else
     SetDlgItemText(IDC_ED_PIXELTYPETEXT, "!INVALID TYPE!");
 
-  str.Format("%d overlay, %d underlay", pFormatDesc->bReserved & 0x0f,
+  str.Format("%d overlay, %d underlay",
+             pFormatDesc->bReserved & 0x0f,
              pFormatDesc->bReserved >> 4);
   SetDlgItemText(IDC_ED_RESERVEDTEXT, str);
 

@@ -82,12 +82,22 @@ void RenderScene(void) {
   // Now read back result
   if (usePBOs) {
     glBindBuffer(GL_PIXEL_PACK_BUFFER, currentFrame + 1);
-    glReadPixels(dataOffsetX, dataOffsetY, dataWidth, dataHeight, GL_RGB,
-                 GL_UNSIGNED_BYTE, (GLvoid*)0);
+    glReadPixels(dataOffsetX,
+                 dataOffsetY,
+                 dataWidth,
+                 dataHeight,
+                 GL_RGB,
+                 GL_UNSIGNED_BYTE,
+                 (GLvoid*)0);
     glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
   } else {
-    glReadPixels(dataOffsetX, dataOffsetY, dataWidth, dataHeight, GL_RGB,
-                 GL_UNSIGNED_BYTE, pixels[currentFrame]);
+    glReadPixels(dataOffsetX,
+                 dataOffsetY,
+                 dataWidth,
+                 dataHeight,
+                 GL_RGB,
+                 GL_UNSIGNED_BYTE,
+                 pixels[currentFrame]);
   }
 
   frameGood[currentFrame] = GL_TRUE;
@@ -115,13 +125,27 @@ void RenderScene(void) {
   glBindTexture(GL_TEXTURE_2D, 2 + lastFrame);
   if (usePBOs) {
     if (frameGood[lastFrame]) {
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, dataWidth, dataHeight, 0, GL_RGB,
-                   GL_UNSIGNED_BYTE, (GLvoid*)0);
+      glTexImage2D(GL_TEXTURE_2D,
+                   0,
+                   GL_RGB8,
+                   dataWidth,
+                   dataHeight,
+                   0,
+                   GL_RGB,
+                   GL_UNSIGNED_BYTE,
+                   (GLvoid*)0);
     }
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
   } else if (frameGood[lastFrame]) {
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, dataWidth, dataHeight, 0, GL_RGB,
-                 GL_UNSIGNED_BYTE, pixels[lastFrame]);
+    glTexImage2D(GL_TEXTURE_2D,
+                 0,
+                 GL_RGB8,
+                 dataWidth,
+                 dataHeight,
+                 0,
+                 GL_RGB,
+                 GL_UNSIGNED_BYTE,
+                 pixels[lastFrame]);
   }
 
   glActiveTexture(GL_TEXTURE2);
@@ -186,7 +210,14 @@ void SetupTextures(void) {
   // These texture objects will hold old frames, rendered at 25% brightness
   for (int i = 2; i <= 4; i++) {
     glBindTexture(GL_TEXTURE_2D, i);
-    glTexImage2D(GL_TEXTURE_2D, 0, c, w, h, 0, format, GL_UNSIGNED_BYTE,
+    glTexImage2D(GL_TEXTURE_2D,
+                 0,
+                 c,
+                 w,
+                 h,
+                 0,
+                 format,
+                 GL_UNSIGNED_BYTE,
                  texels);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -291,7 +322,9 @@ void togglePBOs(void) {
     // first upload client memory to PBOs, then free them
     for (int i = 0; i < 3; i++) {
       glBindBuffer(GL_PIXEL_PACK_BUFFER, i + 1);
-      glBufferData(GL_PIXEL_PACK_BUFFER, dataHeight * dataPitch, pixels[i],
+      glBufferData(GL_PIXEL_PACK_BUFFER,
+                   dataHeight * dataPitch,
+                   pixels[i],
                    usageHint);
 
       assert(pixels[i]);
@@ -310,7 +343,9 @@ void togglePBOs(void) {
 
       // upload PBO data, then delete
       glBindBuffer(GL_PIXEL_PACK_BUFFER, i + 1);
-      glGetBufferSubData(GL_PIXEL_PACK_BUFFER, 0, dataHeight * dataPitch,
+      glGetBufferSubData(GL_PIXEL_PACK_BUFFER,
+                         0,
+                         dataHeight * dataPitch,
                          pixels[i]);
     }
     GLuint names[3] = {1, 2, 3};
@@ -411,7 +446,9 @@ void ChangeSize(int w, int h) {
     if (usePBOs) {
       assert(!pixels[i]);
       glBindBuffer(GL_PIXEL_PACK_BUFFER, i + 1);
-      glBufferData(GL_PIXEL_PACK_BUFFER, dataHeight * dataPitch, NULL,
+      glBufferData(GL_PIXEL_PACK_BUFFER,
+                   dataHeight * dataPitch,
+                   NULL,
                    usageHint);
       glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
     } else {

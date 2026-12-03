@@ -191,7 +191,16 @@ void CGLWindow::OnPaint() {
     m_hOldBitmap = (HBITMAP)SelectObject(m_hMemDC, m_hBitmap);
 
     // Do the blit for the background
-    StretchBlt(m_hDC, 0, 0, rect.right, rect.bottom, m_hMemDC, 0, 0, 200, 200,
+    StretchBlt(m_hDC,
+               0,
+               0,
+               rect.right,
+               rect.bottom,
+               m_hMemDC,
+               0,
+               0,
+               200,
+               200,
                SRCCOPY);
 
     SelectObject(m_hMemDC, m_hOldBitmap);
@@ -237,8 +246,15 @@ int CGLWindow::OnCreate(LPCREATESTRUCT lpCreateStruct) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, nWidth, nHeight, 0, GL_BGR_EXT,
-                 GL_UNSIGNED_BYTE, pBytes);
+    glTexImage2D(GL_TEXTURE_2D,
+                 0,
+                 GL_RGB8,
+                 nWidth,
+                 nHeight,
+                 0,
+                 GL_BGR_EXT,
+                 GL_UNSIGNED_BYTE,
+                 pBytes);
 
     pBytes = gltResourceBMPBits(IDB_BITMAP2, &nWidth, &nHeight);
     glBindTexture(GL_TEXTURE_2D, m_Sides[1]);
@@ -246,8 +262,15 @@ int CGLWindow::OnCreate(LPCREATESTRUCT lpCreateStruct) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, nWidth, nHeight, 0, GL_BGR_EXT,
-                 GL_UNSIGNED_BYTE, pBytes);
+    glTexImage2D(GL_TEXTURE_2D,
+                 0,
+                 GL_RGB8,
+                 nWidth,
+                 nHeight,
+                 0,
+                 GL_BGR_EXT,
+                 GL_UNSIGNED_BYTE,
+                 pBytes);
 
     pBytes = gltResourceBMPBits(IDB_BITMAP3, &nWidth, &nHeight);
     glBindTexture(GL_TEXTURE_2D, m_Sides[2]);
@@ -255,8 +278,15 @@ int CGLWindow::OnCreate(LPCREATESTRUCT lpCreateStruct) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, nWidth, nHeight, 0, GL_BGR_EXT,
-                 GL_UNSIGNED_BYTE, pBytes);
+    glTexImage2D(GL_TEXTURE_2D,
+                 0,
+                 GL_RGB8,
+                 nWidth,
+                 nHeight,
+                 0,
+                 GL_BGR_EXT,
+                 GL_UNSIGNED_BYTE,
+                 pBytes);
 
     pBytes = gltResourceBMPBits(IDB_BITMAP4, &nWidth, &nHeight);
     glBindTexture(GL_TEXTURE_2D, m_Sides[3]);
@@ -264,8 +294,15 @@ int CGLWindow::OnCreate(LPCREATESTRUCT lpCreateStruct) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, nWidth, nHeight, 0, GL_BGR_EXT,
-                 GL_UNSIGNED_BYTE, pBytes);
+    glTexImage2D(GL_TEXTURE_2D,
+                 0,
+                 GL_RGB8,
+                 nWidth,
+                 nHeight,
+                 0,
+                 GL_BGR_EXT,
+                 GL_UNSIGNED_BYTE,
+                 pBytes);
 
     pBytes = gltResourceBMPBits(IDB_BITMAP5, &nWidth, &nHeight);
     glBindTexture(GL_TEXTURE_2D, m_Sides[4]);
@@ -273,8 +310,15 @@ int CGLWindow::OnCreate(LPCREATESTRUCT lpCreateStruct) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, nWidth, nHeight, 0, GL_BGR_EXT,
-                 GL_UNSIGNED_BYTE, pBytes);
+    glTexImage2D(GL_TEXTURE_2D,
+                 0,
+                 GL_RGB8,
+                 nWidth,
+                 nHeight,
+                 0,
+                 GL_BGR_EXT,
+                 GL_UNSIGNED_BYTE,
+                 pBytes);
 
     pBytes = gltResourceBMPBits(IDB_BITMAP6, &nWidth, &nHeight);
     glBindTexture(GL_TEXTURE_2D, m_Sides[5]);
@@ -282,8 +326,15 @@ int CGLWindow::OnCreate(LPCREATESTRUCT lpCreateStruct) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, nWidth, nHeight, 0, GL_BGR_EXT,
-                 GL_UNSIGNED_BYTE, pBytes);
+    glTexImage2D(GL_TEXTURE_2D,
+                 0,
+                 GL_RGB8,
+                 nWidth,
+                 nHeight,
+                 0,
+                 GL_BGR_EXT,
+                 GL_UNSIGNED_BYTE,
+                 pBytes);
   }
 
   SetTimer(101, 30, NULL);

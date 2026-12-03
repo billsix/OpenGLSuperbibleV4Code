@@ -14,7 +14,8 @@ static GLfloat zPos = -60.0f;
 #define TEXTURE_CEILING 2
 #define TEXTURE_COUNT 3
 GLuint textures[TEXTURE_COUNT];
-const char* szTextureFiles[TEXTURE_COUNT] = {"brick.tga", "floor.tga",
+const char* szTextureFiles[TEXTURE_COUNT] = {"brick.tga",
+                                             "floor.tga",
                                              "ceiling.tga"};
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -36,22 +37,26 @@ void ProcessMenu(int value) {
         break;
 
       case 2:
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+        glTexParameteri(GL_TEXTURE_2D,
+                        GL_TEXTURE_MIN_FILTER,
                         GL_NEAREST_MIPMAP_NEAREST);
         break;
 
       case 3:
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+        glTexParameteri(GL_TEXTURE_2D,
+                        GL_TEXTURE_MIN_FILTER,
                         GL_NEAREST_MIPMAP_LINEAR);
         break;
 
       case 4:
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+        glTexParameteri(GL_TEXTURE_2D,
+                        GL_TEXTURE_MIN_FILTER,
                         GL_LINEAR_MIPMAP_NEAREST);
         break;
 
       case 5:
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+        glTexParameteri(GL_TEXTURE_2D,
+                        GL_TEXTURE_MIN_FILTER,
                         GL_LINEAR_MIPMAP_LINEAR);
         break;
 
@@ -93,12 +98,21 @@ void SetupRC() {
     glBindTexture(GL_TEXTURE_2D, textures[iLoop]);
 
     // Load texture, set filter and wrap modes
-    pBytes = gltLoadTGA(szTextureFiles[iLoop], &iWidth, &iHeight, &iComponents,
+    pBytes = gltLoadTGA(szTextureFiles[iLoop],
+                        &iWidth,
+                        &iHeight,
+                        &iComponents,
                         &eFormat);
-    gluBuild2DMipmaps(GL_TEXTURE_2D, iComponents, iWidth, iHeight, eFormat,
-                      GL_UNSIGNED_BYTE, pBytes);
+    gluBuild2DMipmaps(GL_TEXTURE_2D,
+                      iComponents,
+                      iWidth,
+                      iHeight,
+                      eFormat,
+                      GL_UNSIGNED_BYTE,
+                      pBytes);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+    glTexParameteri(GL_TEXTURE_2D,
+                    GL_TEXTURE_MIN_FILTER,
                     GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);

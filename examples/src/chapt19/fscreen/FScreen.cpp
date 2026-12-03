@@ -136,8 +136,10 @@ void SetDCPixelFormat(HDC hDC) {
 }
 
 // Entry point of all Windows programs
-int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
-                     LPSTR lpCmdLine, int nCmdShow) {
+int APIENTRY WinMain(HINSTANCE hInstance,
+                     HINSTANCE hPrevInstance,
+                     LPSTR lpCmdLine,
+                     int nCmdShow) {
   MSG msg;                 // Windows message structure
   WNDCLASS wc;             // Windows class structure
   HWND hWnd;               // Storeage for window handle
@@ -175,13 +177,21 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
   ReleaseDC(hDesktopWnd, hDesktopDC);
 
   // Create the main application window
-  hWnd = CreateWindow(lpszAppName, lpszAppName,
+  hWnd = CreateWindow(lpszAppName,
+                      lpszAppName,
 
                       // OpenGL requires WS_CLIPCHILDREN and WS_CLIPSIBLINGS
                       WS_POPUP | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
 
                       // Window position and size
-                      0, 0, nScreenX, nScreenY, NULL, NULL, hInstance, NULL);
+                      0,
+                      0,
+                      nScreenX,
+                      nScreenY,
+                      NULL,
+                      NULL,
+                      hInstance,
+                      NULL);
 
   // If window was not created, quit
   if (hWnd == NULL) return FALSE;
@@ -200,7 +210,9 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 }
 
 // Window procedure, handles all messages for this program
-LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam,
+LRESULT CALLBACK WndProc(HWND hWnd,
+                         UINT message,
+                         WPARAM wParam,
                          LPARAM lParam) {
   static HGLRC hRC;  // Permenant Rendering context
   static HDC hDC;    // Private GDI Device context

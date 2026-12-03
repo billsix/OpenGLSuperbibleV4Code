@@ -24,7 +24,10 @@ void RenderScene(void) {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
   // Build a rotation matrix
-  m3dRotationMatrix44(transformationMatrix, m3dDegToRad(yRot), 0.0f, 1.0f,
+  m3dRotationMatrix44(transformationMatrix,
+                      m3dDegToRad(yRot),
+                      0.0f,
+                      1.0f,
                       0.0f);
   transformationMatrix[12] = 0.0f;
   transformationMatrix[13] = 0.0f;

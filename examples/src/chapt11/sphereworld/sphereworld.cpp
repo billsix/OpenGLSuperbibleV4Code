@@ -59,8 +59,9 @@ void ProcessMenu(int value) {
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  M3DVector3f vPoints[3] = {
-      {0.0f, -0.4f, 0.0f}, {10.0f, -0.4f, 0.0f}, {5.0f, -0.4f, -5.0f}};
+  M3DVector3f vPoints[3] = {{0.0f, -0.4f, 0.0f},
+                            {10.0f, -0.4f, 0.0f},
+                            {5.0f, -0.4f, -5.0f}};
   int iSphere;
   int i;
 
@@ -106,7 +107,8 @@ void SetupRC() {
   // Randomly place the sphere inhabitants
   for (iSphere = 0; iSphere < NUM_SPHERES; iSphere++) {
     // Pick a random location between -20 and 20 at .1 increments
-    spheres[iSphere].SetOrigin(((float)((rand() % 400) - 200) * 0.1f), 0.0,
+    spheres[iSphere].SetOrigin(((float)((rand() % 400) - 200) * 0.1f),
+                               0.0,
                                (float)((rand() % 400) - 200) * 0.1f);
   }
 
@@ -123,14 +125,23 @@ void SetupRC() {
     glBindTexture(GL_TEXTURE_2D, textureObjects[i]);
 
     // Load this texture map
-    pBytes = gltLoadTGA(szTextureFiles[i], &iWidth, &iHeight, &iComponents,
+    pBytes = gltLoadTGA(szTextureFiles[i],
+                        &iWidth,
+                        &iHeight,
+                        &iComponents,
                         &eFormat);
-    gluBuild2DMipmaps(GL_TEXTURE_2D, iComponents, iWidth, iHeight, eFormat,
-                      GL_UNSIGNED_BYTE, pBytes);
+    gluBuild2DMipmaps(GL_TEXTURE_2D,
+                      iComponents,
+                      iWidth,
+                      iHeight,
+                      eFormat,
+                      GL_UNSIGNED_BYTE,
+                      pBytes);
     free(pBytes);
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+    glTexParameteri(GL_TEXTURE_2D,
+                    GL_TEXTURE_MIN_FILTER,
                     GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -309,7 +320,8 @@ void RenderScene(void) {
 
     fps = 100.0f / frameTimer.GetElapsedSeconds();
     if (iMethod == 0)
-      sprintf(cBuffer, "OpenGL SphereWorld without Display Lists %.1f fps",
+      sprintf(cBuffer,
+              "OpenGL SphereWorld without Display Lists %.1f fps",
               fps);
     else
       sprintf(cBuffer, "OpenGL SphereWorld with Display Lists %.1f fps", fps);

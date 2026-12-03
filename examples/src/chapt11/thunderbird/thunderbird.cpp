@@ -91,8 +91,15 @@ void SetupRC() {
   // Load the body texture
   glBindTexture(GL_TEXTURE_2D, textureObjects[BODY_TEXTURE]);
   pBytes = gltLoadTGA("body.tga", &iWidth, &iHeight, &iComponents, &eFormat);
-  glTexImage2D(GL_TEXTURE_2D, 0, iComponents, iWidth, iHeight, 0, eFormat,
-               GL_UNSIGNED_BYTE, (void*)pBytes);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               iComponents,
+               iWidth,
+               iHeight,
+               0,
+               eFormat,
+               GL_UNSIGNED_BYTE,
+               (void*)pBytes);
   free(pBytes);
 
   GLfloat fLargest;
@@ -106,8 +113,15 @@ void SetupRC() {
 
   glBindTexture(GL_TEXTURE_2D, textureObjects[GLASS_TEXTURE]);
   pBytes = gltLoadTGA("glass.tga", &iWidth, &iHeight, &iComponents, &eFormat);
-  glTexImage2D(GL_TEXTURE_2D, 0, iComponents, iWidth, iHeight, 0, eFormat,
-               GL_UNSIGNED_BYTE, (void*)pBytes);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               iComponents,
+               iWidth,
+               iHeight,
+               0,
+               eFormat,
+               GL_UNSIGNED_BYTE,
+               (void*)pBytes);
   free(pBytes);
 
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);

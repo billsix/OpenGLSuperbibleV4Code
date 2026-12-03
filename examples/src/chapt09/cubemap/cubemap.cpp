@@ -14,13 +14,19 @@
 GLFrame frameCamera;  // The camera
 
 // Six sides of a cube map
-const char* szCubeFaces[6] = {"pos_x.tga", "neg_x.tga", "pos_y.tga",
-                              "neg_y.tga", "pos_z.tga", "neg_z.tga"};
+const char* szCubeFaces[6] = {"pos_x.tga",
+                              "neg_x.tga",
+                              "pos_y.tga",
+                              "neg_y.tga",
+                              "pos_z.tga",
+                              "neg_z.tga"};
 
-GLenum cube[6] = {
-    GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
-    GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y,
-    GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z};
+GLenum cube[6] = {GL_TEXTURE_CUBE_MAP_POSITIVE_X,
+                  GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
+                  GL_TEXTURE_CUBE_MAP_POSITIVE_Y,
+                  GL_TEXTURE_CUBE_MAP_NEGATIVE_Y,
+                  GL_TEXTURE_CUBE_MAP_POSITIVE_Z,
+                  GL_TEXTURE_CUBE_MAP_NEGATIVE_Z};
 
 //////////////////////////////////////////////////////////////////
 // This function does any needed initialization on the rendering
@@ -39,7 +45,8 @@ void SetupRC() {
 
   // Set up texture maps
   glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-  glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER,
+  glTexParameteri(GL_TEXTURE_CUBE_MAP,
+                  GL_TEXTURE_MIN_FILTER,
                   GL_LINEAR_MIPMAP_LINEAR);
   glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
   glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -51,8 +58,15 @@ void SetupRC() {
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_GENERATE_MIPMAP, GL_TRUE);
     pBytes =
         gltLoadTGA(szCubeFaces[i], &iWidth, &iHeight, &iComponents, &eFormat);
-    glTexImage2D(cube[i], 0, iComponents, iWidth, iHeight, 0, eFormat,
-                 GL_UNSIGNED_BYTE, pBytes);
+    glTexImage2D(cube[i],
+                 0,
+                 iComponents,
+                 iWidth,
+                 iHeight,
+                 0,
+                 eFormat,
+                 GL_UNSIGNED_BYTE,
+                 pBytes);
     free(pBytes);
   }
 

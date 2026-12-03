@@ -41,7 +41,9 @@ GLfloat maxB = 0.0f;
 
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-char* shaderNames[TOTAL_SHADERS] = {"clamped", "trivial", "iris",
+char* shaderNames[TOTAL_SHADERS] = {"clamped",
+                                    "trivial",
+                                    "iris",
                                     "whitebalance"};
 int currentShader = TRIVIAL;
 
@@ -289,7 +291,8 @@ void SetupTextures(int whichEXR) {
   npotTextureHeight = dw.max.y - dw.min.y + 1;
   pixels.resizeErase(npotTextureHeight, npotTextureWidth);
 
-  file.setFrameBuffer(&pixels[0][0] - dw.min.x - dw.min.y * npotTextureWidth, 1,
+  file.setFrameBuffer(&pixels[0][0] - dw.min.x - dw.min.y * npotTextureWidth,
+                      1,
                       npotTextureWidth);
   file.readPixels(dw.min.y, dw.max.y);
 
@@ -333,10 +336,18 @@ void SetupTextures(int whichEXR) {
   AlterAspect();
 
   glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, 1);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F_ARB, potTextureWidth,
-               potTextureHeight, 0, GL_RGB, GL_FLOAT, fTexels);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               GL_RGB16F_ARB,
+               potTextureWidth,
+               potTextureHeight,
+               0,
+               GL_RGB,
+               GL_FLOAT,
+               fTexels);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+  glTexParameteri(GL_TEXTURE_2D,
+                  GL_TEXTURE_MIN_FILTER,
                   GL_LINEAR_MIPMAP_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);

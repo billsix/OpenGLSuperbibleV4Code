@@ -29,8 +29,9 @@ M3DMatrix44f mShadowMatrix;
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  M3DVector3f vPoints[3] = {
-      {0.0f, -0.4f, 0.0f}, {10.0f, -0.4f, 0.0f}, {5.0f, -0.4f, -5.0f}};
+  M3DVector3f vPoints[3] = {{0.0f, -0.4f, 0.0f},
+                            {10.0f, -0.4f, 0.0f},
+                            {5.0f, -0.4f, -5.0f}};
   int iSphere;
 
   glEnable(GL_MULTISAMPLE_ARB);
@@ -82,7 +83,8 @@ void SetupRC() {
   // Randomly place the sphere inhabitants
   for (iSphere = 0; iSphere < NUM_SPHERES; iSphere++) {
     // Pick a random location between -20 and 20 at .1 increments
-    spheres[iSphere].SetOrigin(((float)((rand() % 400) - 200) * 0.1f), 0.0,
+    spheres[iSphere].SetOrigin(((float)((rand() % 400) - 200) * 0.1f),
+                               0.0,
                                (float)((rand() % 400) - 200) * 0.1f);
   }
 }

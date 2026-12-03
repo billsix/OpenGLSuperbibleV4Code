@@ -24,10 +24,18 @@ void ChangeSize(int w, int h) {
 
   // Establish clipping volume (left, right, bottom, top, near, far)
   if (w <= h)
-    glOrtho(-nRange, nRange, -nRange * h / w, nRange * h / w, -nRange * 2.0f,
+    glOrtho(-nRange,
+            nRange,
+            -nRange * h / w,
+            nRange * h / w,
+            -nRange * 2.0f,
             nRange * 2.0f);
   else
-    glOrtho(-nRange * w / h, nRange * w / h, -nRange, nRange, -nRange * 2.0f,
+    glOrtho(-nRange * w / h,
+            nRange * w / h,
+            -nRange,
+            nRange,
+            -nRange * 2.0f,
             nRange * 2.0f);
 
   glMatrixMode(GL_MODELVIEW);

@@ -103,7 +103,8 @@ void DrawModels(void) {
           if (showBoundingVolume) glColor3f(r * 0.5f, g * 0.5f, b * 0.5f);
 
           glPushMatrix();
-          glTranslatef(100.0f * r - 100.0f, 100.0f * g - 100.0f,
+          glTranslatef(100.0f * r - 100.0f,
+                       100.0f * g - 100.0f,
                        100.0f * b - 100.0f);
           glBeginQuery(GL_SAMPLES_PASSED, queryIDs[(r * 9) + (g * 3) + b]);
           switch (boundingVolume) {
@@ -155,7 +156,8 @@ void DrawModels(void) {
         glColor3f(r * 0.5f, g * 0.5f, b * 0.5f);
 
         glPushMatrix();
-        glTranslatef(100.0f * r - 100.0f, 100.0f * g - 100.0f,
+        glTranslatef(100.0f * r - 100.0f,
+                     100.0f * g - 100.0f,
                      100.0f * b - 100.0f);
         DrawSphere((r * 9) + (g * 3) + b);
         glPopMatrix();
@@ -184,18 +186,33 @@ void RenderScene(void) {
   glLoadIdentity();
   if (windowWidth > windowHeight) {
     GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
-    glFrustum(-ar * cameraZoom, ar * cameraZoom, -cameraZoom, cameraZoom, 1.0,
+    glFrustum(-ar * cameraZoom,
+              ar * cameraZoom,
+              -cameraZoom,
+              cameraZoom,
+              1.0,
               1000.0);
   } else {
     GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
-    glFrustum(-cameraZoom, cameraZoom, -ar * cameraZoom, ar * cameraZoom, 1.0,
+    glFrustum(-cameraZoom,
+              cameraZoom,
+              -ar * cameraZoom,
+              ar * cameraZoom,
+              1.0,
               1000.0);
   }
 
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
-  gluLookAt(cameraPos[0], cameraPos[1], cameraPos[2], 0.0f, 0.0f, 0.0f, 0.0f,
-            1.0f, 0.0f);
+  gluLookAt(cameraPos[0],
+            cameraPos[1],
+            cameraPos[2],
+            0.0f,
+            0.0f,
+            0.0f,
+            0.0f,
+            1.0f,
+            0.0f);
 
   glViewport(0, 0, windowWidth, windowHeight);
 
@@ -211,16 +228,26 @@ void RenderScene(void) {
     glDisable(GL_DEPTH_TEST);
     gltPrintf(GLUT_BITMAP_9_BY_15, 0, 3, "Controls:");
     gltPrintf(GLUT_BITMAP_9_BY_15, 2, 3, "    Right-click for menu");
-    gltPrintf(GLUT_BITMAP_9_BY_15, 4, 3,
+    gltPrintf(GLUT_BITMAP_9_BY_15,
+              4,
+              3,
               "    x/X      Move +/- in x direction");
-    gltPrintf(GLUT_BITMAP_9_BY_15, 5, 3,
+    gltPrintf(GLUT_BITMAP_9_BY_15,
+              5,
+              3,
               "    y/Y      Move +/- in y direction");
-    gltPrintf(GLUT_BITMAP_9_BY_15, 6, 3,
+    gltPrintf(GLUT_BITMAP_9_BY_15,
+              6,
+              3,
               "    z/Z      Move +/- in z direction");
     gltPrintf(GLUT_BITMAP_9_BY_15, 8, 3, "    b        Switch bounding volume");
-    gltPrintf(GLUT_BITMAP_9_BY_15, 9, 3,
+    gltPrintf(GLUT_BITMAP_9_BY_15,
+              9,
+              3,
               "    s        Toggle show bounding volume");
-    gltPrintf(GLUT_BITMAP_9_BY_15, 10, 3,
+    gltPrintf(GLUT_BITMAP_9_BY_15,
+              10,
+              3,
               "    o        Toggle occlusion culling");
     gltPrintf(GLUT_BITMAP_9_BY_15, 12, 3, "    m        Show menu");
     gltPrintf(GLUT_BITMAP_9_BY_15, 13, 3, "    q        Exit demo");
@@ -325,7 +352,14 @@ void SetupRC() {
     GLint w, h, c;
     GLenum format;
     GLbyte* texels = gltLoadTGA("logo.tga", &w, &h, &c, &format);
-    glTexImage2D(GL_TEXTURE_2D, 0, c, w, h, 0, format, GL_UNSIGNED_BYTE,
+    glTexImage2D(GL_TEXTURE_2D,
+                 0,
+                 c,
+                 w,
+                 h,
+                 0,
+                 format,
+                 GL_UNSIGNED_BYTE,
                  texels);
     free(texels);
     glTexGenfv(GL_S, GL_OBJECT_PLANE, p);
@@ -360,24 +394,29 @@ void ProcessMenu(int value) {
       glutSetMenu(mainMenu);
       switch (boundingVolume) {
         case 0:
-          glutChangeToSubMenu(3, "Choose bounding volume (currently BOX)",
+          glutChangeToSubMenu(3,
+                              "Choose bounding volume (currently BOX)",
                               bboxMenu);
           break;
         case 1:
-          glutChangeToSubMenu(
-              3, "Choose bounding volume (currently TETRAHEDRON)", bboxMenu);
+          glutChangeToSubMenu(3,
+                              "Choose bounding volume (currently TETRAHEDRON)",
+                              bboxMenu);
           break;
         case 2:
-          glutChangeToSubMenu(
-              3, "Choose bounding volume (currently OCTAHEDRON)", bboxMenu);
+          glutChangeToSubMenu(3,
+                              "Choose bounding volume (currently OCTAHEDRON)",
+                              bboxMenu);
           break;
         case 3:
-          glutChangeToSubMenu(
-              3, "Choose bounding volume (currently DODECAHEDRON)", bboxMenu);
+          glutChangeToSubMenu(3,
+                              "Choose bounding volume (currently DODECAHEDRON)",
+                              bboxMenu);
           break;
         case 4:
-          glutChangeToSubMenu(
-              3, "Choose bounding volume (currently ICOSAHEDRON)", bboxMenu);
+          glutChangeToSubMenu(3,
+                              "Choose bounding volume (currently ICOSAHEDRON)",
+                              bboxMenu);
           break;
       }
       break;
@@ -395,24 +434,29 @@ void KeyPressFunc(unsigned char key, int x, int y) {
       glutSetMenu(mainMenu);
       switch (boundingVolume) {
         case 0:
-          glutChangeToSubMenu(3, "Choose bounding volume (currently BOX)",
+          glutChangeToSubMenu(3,
+                              "Choose bounding volume (currently BOX)",
                               bboxMenu);
           break;
         case 1:
-          glutChangeToSubMenu(
-              3, "Choose bounding volume (currently TETRAHEDRON)", bboxMenu);
+          glutChangeToSubMenu(3,
+                              "Choose bounding volume (currently TETRAHEDRON)",
+                              bboxMenu);
           break;
         case 2:
-          glutChangeToSubMenu(
-              3, "Choose bounding volume (currently OCTAHEDRON)", bboxMenu);
+          glutChangeToSubMenu(3,
+                              "Choose bounding volume (currently OCTAHEDRON)",
+                              bboxMenu);
           break;
         case 3:
-          glutChangeToSubMenu(
-              3, "Choose bounding volume (currently DODECAHEDRON)", bboxMenu);
+          glutChangeToSubMenu(3,
+                              "Choose bounding volume (currently DODECAHEDRON)",
+                              bboxMenu);
           break;
         case 4:
-          glutChangeToSubMenu(
-              3, "Choose bounding volume (currently ICOSAHEDRON)", bboxMenu);
+          glutChangeToSubMenu(3,
+                              "Choose bounding volume (currently ICOSAHEDRON)",
+                              bboxMenu);
           break;
       }
       break;

@@ -220,8 +220,15 @@ void ChangeSize(int w, int h) {
     GLuint textures[2] = {texPass, texSum};
     for (int i = 0; i < 2; i++) {
       glBindTexture(GL_TEXTURE_2D, textures[i]);
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA,
-                   GL_UNSIGNED_BYTE, NULL);
+      glTexImage2D(GL_TEXTURE_2D,
+                   0,
+                   GL_RGBA8,
+                   w,
+                   h,
+                   0,
+                   GL_RGBA,
+                   GL_UNSIGNED_BYTE,
+                   NULL);
     }
   }
 

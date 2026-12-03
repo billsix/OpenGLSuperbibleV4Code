@@ -34,8 +34,9 @@ void SetupRC() {
   int iSphere;
 
   // Calculate shadow matrix
-  M3DVector3f vPoints[3] = {
-      {0.0f, -0.4f, 0.0f}, {10.0f, -0.4f, 0.0f}, {5.0f, -0.4f, -5.0f}};
+  M3DVector3f vPoints[3] = {{0.0f, -0.4f, 0.0f},
+                            {10.0f, -0.4f, 0.0f},
+                            {5.0f, -0.4f, -5.0f}};
 
   // Grayish background
   glClearColor(fLowLight[0], fLowLight[1], fLowLight[2], fLowLight[3]);
@@ -68,7 +69,8 @@ void SetupRC() {
 
   // Randomly place the sphere inhabitants
   for (iSphere = 0; iSphere < NUM_SPHERES; iSphere++) {
-    spheres[iSphere].SetOrigin((float)((rand() % 400) - 200) * 0.1f, 0.0f,
+    spheres[iSphere].SetOrigin((float)((rand() % 400) - 200) * 0.1f,
+                               0.0f,
                                (float)((rand() % 400) - 200) * 0.1f);
   }
 }

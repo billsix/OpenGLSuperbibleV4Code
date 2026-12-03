@@ -13,8 +13,11 @@
 M3DVector3f vLightDir = {-1.0f, 1.0f, 1.0f};
 
 // Draw a torus (doughnut), using the current 1D texture for light shading
-void toonDrawTorus(GLfloat majorRadius, GLfloat minorRadius, int numMajor,
-                   int numMinor, M3DVector3f vLightDir) {
+void toonDrawTorus(GLfloat majorRadius,
+                   GLfloat minorRadius,
+                   int numMajor,
+                   int numMinor,
+                   M3DVector3f vLightDir) {
   M3DMatrix44f mModelViewMatrix;
   M3DMatrix44f mInvertedLight;
   M3DVector3f vNewLight;
@@ -113,7 +116,13 @@ void SetupRC() {
   glTexParameteri(GL_TEXTURE_1D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_1D, GL_TEXTURE_WRAP_S, GL_CLAMP);
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-  glTexImage1D(GL_TEXTURE_1D, 0, GL_RGB, 4, 0, GL_RGB, GL_UNSIGNED_BYTE,
+  glTexImage1D(GL_TEXTURE_1D,
+               0,
+               GL_RGB,
+               4,
+               0,
+               GL_RGB,
+               GL_UNSIGNED_BYTE,
                toonTable);
 
   glEnable(GL_TEXTURE_1D);

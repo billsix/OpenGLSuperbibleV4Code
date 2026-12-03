@@ -83,8 +83,15 @@ GLvoid CreateRivetMap() {
     }
   }
 
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16, texSize, texSize, 0, GL_RGBA,
-               GL_FLOAT, texels);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               GL_RGBA16,
+               texSize,
+               texSize,
+               0,
+               GL_RGBA,
+               GL_FLOAT,
+               texels);
 }
 
 // 2D raised pyramids
@@ -132,8 +139,15 @@ GLvoid CreatePyramidMap() {
     }
   }
 
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16, texSize, texSize, 0, GL_RGBA,
-               GL_FLOAT, texels);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               GL_RGBA16,
+               texSize,
+               texSize,
+               0,
+               GL_RGBA,
+               GL_FLOAT,
+               texels);
 }
 
 // Load shader from disk into a null-terminated string
@@ -235,8 +249,11 @@ void PrepareShader(GLint shaderNum) {
   needsValidation[shaderNum] = GL_TRUE;
 }
 
-void DrawCylinder(GLfloat radius, GLfloat height, GLint slices,
-                  GLfloat xTexScale, GLfloat yTexScale) {
+void DrawCylinder(GLfloat radius,
+                  GLfloat height,
+                  GLint slices,
+                  GLfloat xTexScale,
+                  GLfloat yTexScale) {
   GLfloat angleInc = (2.0f * 3.14159265f) / (GLfloat)slices;
   GLint i;
 
@@ -244,16 +261,21 @@ void DrawCylinder(GLfloat radius, GLfloat height, GLint slices,
 
   for (i = 0; i <= slices; i++) {
     glMultiTexCoord2f(GL_TEXTURE0, xTexScale * i / (GLfloat)slices, 0.0f);
-    glMultiTexCoord3f(GL_TEXTURE1, cos((angleInc * i) + (3.14159265f * 0.5f)),
+    glMultiTexCoord3f(GL_TEXTURE1,
+                      cos((angleInc * i) + (3.14159265f * 0.5f)),
                       0.0f,
                       sin((angleInc * i) + (3.14159265f * 0.5f)));  // tangent
     glMultiTexCoord3f(GL_TEXTURE2, 0.0f, 1.0f, 0.0f);               // binormal
-    glMultiTexCoord3f(GL_TEXTURE3, cos(angleInc * i), 0.0f,
+    glMultiTexCoord3f(GL_TEXTURE3,
+                      cos(angleInc * i),
+                      0.0f,
                       sin(angleInc * i));  // normal
-    glVertex3f(radius * cos(angleInc * i), -height * 0.5f,
+    glVertex3f(radius * cos(angleInc * i),
+               -height * 0.5f,
                radius * sin(angleInc * i));
     glMultiTexCoord2f(GL_TEXTURE0, xTexScale * i / (GLfloat)slices, yTexScale);
-    glVertex3f(radius * cos(angleInc * i), height * 0.5f,
+    glVertex3f(radius * cos(angleInc * i),
+               height * 0.5f,
                radius * sin(angleInc * i));
   }
 
@@ -268,9 +290,11 @@ void DrawCylinder(GLfloat radius, GLfloat height, GLint slices,
   glVertex3f(0.0f, height * 0.5f, 0.0f);
 
   for (i = 0; i <= slices; i++) {
-    glMultiTexCoord2f(GL_TEXTURE0, xTexScale * cos(angleInc * i) * 0.159155f,
+    glMultiTexCoord2f(GL_TEXTURE0,
+                      xTexScale * cos(angleInc * i) * 0.159155f,
                       xTexScale * sin(angleInc * i) * 0.159155f);
-    glVertex3f(radius * cos(angleInc * -i), height * 0.5f,
+    glVertex3f(radius * cos(angleInc * -i),
+               height * 0.5f,
                radius * sin(angleInc * -i));
   }
 
@@ -285,17 +309,23 @@ void DrawCylinder(GLfloat radius, GLfloat height, GLint slices,
   glVertex3f(0.0f, -height * 0.5f, 0.0f);
 
   for (i = 0; i <= slices; i++) {
-    glMultiTexCoord2f(GL_TEXTURE0, xTexScale * cos(angleInc * i) * 0.159155f,
+    glMultiTexCoord2f(GL_TEXTURE0,
+                      xTexScale * cos(angleInc * i) * 0.159155f,
                       xTexScale * sin(angleInc * i) * 0.159155f);
-    glVertex3f(radius * cos(angleInc * i), -height * 0.5f,
+    glVertex3f(radius * cos(angleInc * i),
+               -height * 0.5f,
                radius * sin(angleInc * i));
   }
 
   glEnd();
 }
 
-void DrawTorus(GLfloat innerRadius, GLfloat ringRadius, GLint rings,
-               GLint slices, GLfloat xTexScale, GLfloat yTexScale) {
+void DrawTorus(GLfloat innerRadius,
+               GLfloat ringRadius,
+               GLint rings,
+               GLint slices,
+               GLfloat xTexScale,
+               GLfloat yTexScale) {
   GLfloat sliceAngleInc = (2.0f * 3.14159265f) / (GLfloat)slices;
   GLfloat ringAngleInc = (2.0f * 3.14159265f) / (GLfloat)rings;
   GLint i, j;
@@ -304,16 +334,20 @@ void DrawTorus(GLfloat innerRadius, GLfloat ringRadius, GLint rings,
     glBegin(GL_QUAD_STRIP);
 
     for (j = 0; j <= slices; j++) {
-      glMultiTexCoord2f(GL_TEXTURE0, xTexScale * (i + 1) / (GLfloat)rings,
+      glMultiTexCoord2f(GL_TEXTURE0,
+                        xTexScale * (i + 1) / (GLfloat)rings,
                         yTexScale * j / (GLfloat)slices);
       glMultiTexCoord3f(
-          GL_TEXTURE1, cos((ringAngleInc * (i + 1)) + (3.14159265f * 0.5f)),
+          GL_TEXTURE1,
+          cos((ringAngleInc * (i + 1)) + (3.14159265f * 0.5f)),
           0.0f,
           sin((ringAngleInc * (i + 1)) + (3.14159265f * 0.5f)));  // tangent
-      glMultiTexCoord3f(GL_TEXTURE2, 0.0f,
+      glMultiTexCoord3f(GL_TEXTURE2,
+                        0.0f,
                         sin((sliceAngleInc * j) + (3.14159265f * 0.5f)),
                         0.0f);  // binormal
-      glMultiTexCoord3f(GL_TEXTURE3, cos(ringAngleInc * (i + 1)),
+      glMultiTexCoord3f(GL_TEXTURE3,
+                        cos(ringAngleInc * (i + 1)),
                         sin(sliceAngleInc * j),
                         sin(ringAngleInc * (i + 1)));  // normal
       glVertex3f(
@@ -322,15 +356,20 @@ void DrawTorus(GLfloat innerRadius, GLfloat ringRadius, GLint rings,
           (ringRadius * sin(sliceAngleInc * j)),
           (innerRadius + ringRadius + (ringRadius * cos(sliceAngleInc * j))) *
               sin(ringAngleInc * (i + 1)));
-      glMultiTexCoord2f(GL_TEXTURE0, xTexScale * i / (GLfloat)rings,
+      glMultiTexCoord2f(GL_TEXTURE0,
+                        xTexScale * i / (GLfloat)rings,
                         yTexScale * j / (GLfloat)slices);
       glMultiTexCoord3f(
-          GL_TEXTURE1, cos((ringAngleInc * i) + (3.14159265f * 0.5f)), 0.0f,
+          GL_TEXTURE1,
+          cos((ringAngleInc * i) + (3.14159265f * 0.5f)),
+          0.0f,
           sin((ringAngleInc * i) + (3.14159265f * 0.5f)));  // tangent
-      glMultiTexCoord3f(GL_TEXTURE2, 0.0f,
+      glMultiTexCoord3f(GL_TEXTURE2,
+                        0.0f,
                         sin((sliceAngleInc * j) + (3.14159265f * 0.5f)),
                         0.0f);  // binormal
-      glMultiTexCoord3f(GL_TEXTURE3, cos(ringAngleInc * i),
+      glMultiTexCoord3f(GL_TEXTURE3,
+                        cos(ringAngleInc * i),
                         sin(sliceAngleInc * j),
                         sin(ringAngleInc * i));  // normal
       glVertex3f(
@@ -457,8 +496,15 @@ void RenderScene(void) {
   gluPerspective(45.0f, 1.0f, 1.0f, 1000.0f);
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
-  gluLookAt(cameraPos[0], cameraPos[1], cameraPos[2], 0.0f, 0.0f, 0.0f, 0.0f,
-            1.0f, 0.0f);
+  gluLookAt(cameraPos[0],
+            cameraPos[1],
+            cameraPos[2],
+            0.0f,
+            0.0f,
+            0.0f,
+            0.0f,
+            1.0f,
+            0.0f);
 
   glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
@@ -473,7 +519,9 @@ void RenderScene(void) {
     glGetProgramiv(progObj[whichShader], GL_VALIDATE_STATUS, &success);
     if (!success) {
       GLchar infoLog[MAX_INFO_LOG_SIZE];
-      glGetProgramInfoLog(progObj[whichShader], MAX_INFO_LOG_SIZE, NULL,
+      glGetProgramInfoLog(progObj[whichShader],
+                          MAX_INFO_LOG_SIZE,
+                          NULL,
                           infoLog);
       fprintf(stderr, "Error in program #%d validation!\n", whichShader);
       fprintf(stderr, "Info log: %s\n", infoLog);
@@ -540,7 +588,8 @@ void SetupRC() {
   // Texture state
   glActiveTexture(GL_TEXTURE0);
   glBindTexture(GL_TEXTURE_2D, 0);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+  glTexParameteri(GL_TEXTURE_2D,
+                  GL_TEXTURE_MIN_FILTER,
                   GL_LINEAR_MIPMAP_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -548,7 +597,8 @@ void SetupRC() {
   glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
   CreateRivetMap();
   glBindTexture(GL_TEXTURE_2D, 1);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+  glTexParameteri(GL_TEXTURE_2D,
+                  GL_TEXTURE_MIN_FILTER,
                   GL_LINEAR_MIPMAP_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -574,7 +624,8 @@ void ProcessMenu(int value) {
   if (value >= (TOTAL_SHAPES + TOTAL_SHADER_SETS + 1)) {
     char menuEntry[128];
     whichBumpmap = value - TOTAL_SHAPES - TOTAL_SHADER_SETS - 1;
-    sprintf(menuEntry, "Choose bumpmap (currently \"%s\")",
+    sprintf(menuEntry,
+            "Choose bumpmap (currently \"%s\")",
             bumpmapNames[whichBumpmap]);
     glutSetMenu(mainMenu);
     glutChangeToSubMenu(3, menuEntry, bumpmapMenu);
@@ -582,7 +633,8 @@ void ProcessMenu(int value) {
   } else if (value >= (TOTAL_SHAPES + 1)) {
     char menuEntry[128];
     whichShader = value - TOTAL_SHAPES - 1;
-    sprintf(menuEntry, "Choose shader (currently \"%s\")",
+    sprintf(menuEntry,
+            "Choose shader (currently \"%s\")",
             shaderNames[whichShader]);
     glutSetMenu(mainMenu);
     glutChangeToSubMenu(2, menuEntry, shaderMenu);
@@ -590,7 +642,8 @@ void ProcessMenu(int value) {
   } else {
     char menuEntry[128];
     whichShape = value - 1;
-    sprintf(menuEntry, "Choose shape (currently \"%s\")",
+    sprintf(menuEntry,
+            "Choose shape (currently \"%s\")",
             shapeNames[whichShape]);
     glutSetMenu(mainMenu);
     glutChangeToSubMenu(1, menuEntry, shapeMenu);

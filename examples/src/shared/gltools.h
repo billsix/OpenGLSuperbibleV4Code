@@ -122,14 +122,19 @@ inline void LITTLE_ENDIAN_DWORD(void* pWord) {
 
 /////////////////////////////////////////////////////////////////////////////////////
 // Load a .TGA file
-GLbyte* gltLoadTGA(const char* szFileName, GLint* iWidth, GLint* iHeight,
-                   GLint* iComponents, GLenum* eFormat);
+GLbyte* gltLoadTGA(const char* szFileName,
+                   GLint* iWidth,
+                   GLint* iHeight,
+                   GLint* iComponents,
+                   GLenum* eFormat);
 
 // Capute the frame buffer and write it as a .tga
 GLint gltWriteTGA(const char* szFileName);
 
 // Draw a Torus
-void gltDrawTorus(GLfloat majorRadius, GLfloat minorRadius, GLint numMajor,
+void gltDrawTorus(GLfloat majorRadius,
+                  GLfloat minorRadius,
+                  GLint numMajor,
                   GLint numMinor);
 
 // Just draw a simple sphere with normals and texture coordinates

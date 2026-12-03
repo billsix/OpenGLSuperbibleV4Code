@@ -93,7 +93,8 @@ static GLubyte ClampToByte(GLfloat f) {
 }
 
 // 3x3 convolution of each color channel, with the edge pixels repeated.
-static void Convolve3x3(const GLubyte* pSrc, GLubyte* pDst,
+static void Convolve3x3(const GLubyte* pSrc,
+                        GLubyte* pDst,
                         const GLfloat kernel[3][3]) {
   int nBytes = PixelBytes();
   int nColor = (nBytes == 4) ? 3 : nBytes;  // alpha is left alone

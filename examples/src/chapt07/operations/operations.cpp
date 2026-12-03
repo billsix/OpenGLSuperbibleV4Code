@@ -107,7 +107,12 @@ void RenderScene(void) {
       glPixelTransferf(GL_BLUE_SCALE, 0.11f);
 
       // Read pixles into buffer (scale above will be applied)
-      glReadPixels(0, 0, iWidth, iHeight, GL_LUMINANCE, GL_UNSIGNED_BYTE,
+      glReadPixels(0,
+                   0,
+                   iWidth,
+                   iHeight,
+                   GL_LUMINANCE,
+                   GL_UNSIGNED_BYTE,
                    pModifiedBytes);
 
       // Return color scaling to normal
@@ -137,7 +142,10 @@ void RenderScene(void) {
   if (pModifiedBytes == NULL)
     glDrawPixels(iWidth, iHeight, eFormat, GL_UNSIGNED_BYTE, pImage);
   else {
-    glDrawPixels(iWidth, iHeight, GL_LUMINANCE, GL_UNSIGNED_BYTE,
+    glDrawPixels(iWidth,
+                 iHeight,
+                 GL_LUMINANCE,
+                 GL_UNSIGNED_BYTE,
                  pModifiedBytes);
     free(pModifiedBytes);
   }

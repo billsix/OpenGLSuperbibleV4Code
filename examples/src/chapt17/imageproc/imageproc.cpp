@@ -21,9 +21,14 @@
 
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-char* shaderNames[TOTAL_SHADERS] = {"passthrough", "blur",    "sharpen",
-                                    "dilation",    "erosion", "laplacian",
-                                    "sobel",       "prewitt"};
+char* shaderNames[TOTAL_SHADERS] = {"passthrough",
+                                    "blur",
+                                    "sharpen",
+                                    "dilation",
+                                    "erosion",
+                                    "laplacian",
+                                    "sobel",
+                                    "prewitt"};
 
 GLint whichShader = PASS_THROUGH;  // current shader
 
@@ -200,17 +205,32 @@ void RenderScene(void) {
   glLoadIdentity();
   if (windowWidth > windowHeight) {
     GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
-    glFrustum(-ar * cameraZoom, ar * cameraZoom, -cameraZoom, cameraZoom, 1.0,
+    glFrustum(-ar * cameraZoom,
+              ar * cameraZoom,
+              -cameraZoom,
+              cameraZoom,
+              1.0,
               1000.0);
   } else {
     GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
-    glFrustum(-cameraZoom, cameraZoom, -ar * cameraZoom, ar * cameraZoom, 1.0,
+    glFrustum(-cameraZoom,
+              cameraZoom,
+              -ar * cameraZoom,
+              ar * cameraZoom,
+              1.0,
               1000.0);
   }
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
-  gluLookAt(cameraPos[0], cameraPos[1], cameraPos[2], 0.0f, 0.0f, 0.0f, 0.0f,
-            1.0f, 0.0f);
+  gluLookAt(cameraPos[0],
+            cameraPos[1],
+            cameraPos[2],
+            0.0f,
+            0.0f,
+            0.0f,
+            0.0f,
+            1.0f,
+            0.0f);
 
   glViewport(0, 0, windowWidth, windowHeight);
 
@@ -227,7 +247,9 @@ void RenderScene(void) {
     glGetProgramiv(progObj[whichShader], GL_VALIDATE_STATUS, &success);
     if (!success) {
       GLchar infoLog[MAX_INFO_LOG_SIZE];
-      glGetProgramInfoLog(progObj[whichShader], MAX_INFO_LOG_SIZE, NULL,
+      glGetProgramInfoLog(progObj[whichShader],
+                          MAX_INFO_LOG_SIZE,
+                          NULL,
                           infoLog);
       fprintf(stderr, "Error in program #%d validation!\n", whichShader);
       fprintf(stderr, "Info log: %s\n", infoLog);
@@ -261,9 +283,14 @@ void RenderScene(void) {
 
   for (pass = 0; pass < numPasses; pass++) {
     // Copy original scene to texture
-    glCopyTexImage2D(
-        GL_TEXTURE_2D, 0, GL_RGBA8, (windowWidth - textureWidth) / 2,
-        (windowHeight - textureHeight) / 2, textureWidth, textureHeight, 0);
+    glCopyTexImage2D(GL_TEXTURE_2D,
+                     0,
+                     GL_RGBA8,
+                     (windowWidth - textureWidth) / 2,
+                     (windowHeight - textureHeight) / 2,
+                     textureWidth,
+                     textureHeight,
+                     0);
 
     glClear(GL_COLOR_BUFFER_BIT);
     glBegin(GL_QUADS);
@@ -388,7 +415,8 @@ void ProcessMenu(int value) {
       whichShader = value - 6;
       {
         char menuEntry[128];
-        sprintf(menuEntry, "Choose fragment shader (currently \"%s\")",
+        sprintf(menuEntry,
+                "Choose fragment shader (currently \"%s\")",
                 shaderNames[whichShader]);
         glutSetMenu(mainMenu);
         glutChangeToSubMenu(1, menuEntry, shaderMenu);
@@ -526,7 +554,8 @@ int main(int argc, char* argv[]) {
   mainMenu = glutCreateMenu(ProcessMenu);
   {
     char menuEntry[128];
-    sprintf(menuEntry, "Choose fragment shader (currently \"%s\")",
+    sprintf(menuEntry,
+            "Choose fragment shader (currently \"%s\")",
             shaderNames[0]);
     glutAddSubMenu(menuEntry, shaderMenu);
     sprintf(menuEntry, "Choose number of passes (currently 2)");

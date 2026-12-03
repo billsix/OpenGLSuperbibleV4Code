@@ -102,13 +102,22 @@ void RegenerateShadowMap(void) {
 
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
-  gluPerspective(fieldOfView, 1.0f, nearPlane,
+  gluPerspective(fieldOfView,
+                 1.0f,
+                 nearPlane,
                  nearPlane + (2.0f * sceneBoundingRadius));
   glGetFloatv(GL_PROJECTION_MATRIX, lightProjection);
   // Switch to light's point of view
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
-  gluLookAt(lightPos[0], lightPos[1], lightPos[2], 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+  gluLookAt(lightPos[0],
+            lightPos[1],
+            lightPos[2],
+            0.0f,
+            0.0f,
+            0.0f,
+            0.0f,
+            1.0f,
             0.0f);
   glGetFloatv(GL_MODELVIEW_MATRIX, lightModelview);
   glViewport(0, 0, shadowWidth, shadowHeight);
@@ -131,8 +140,14 @@ void RegenerateShadowMap(void) {
   DrawModels(GL_FALSE);
 
   // Copy depth values into depth texture
-  glCopyTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, 0, 0, shadowWidth,
-                   shadowHeight, 0);
+  glCopyTexImage2D(GL_TEXTURE_2D,
+                   0,
+                   GL_DEPTH_COMPONENT,
+                   0,
+                   0,
+                   shadowWidth,
+                   shadowHeight,
+                   0);
 
   // Restore normal drawing state
   glShadeModel(GL_SMOOTH);
@@ -162,18 +177,33 @@ void RenderScene(void) {
   glLoadIdentity();
   if (windowWidth > windowHeight) {
     GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
-    glFrustum(-ar * cameraZoom, ar * cameraZoom, -cameraZoom, cameraZoom, 1.0,
+    glFrustum(-ar * cameraZoom,
+              ar * cameraZoom,
+              -cameraZoom,
+              cameraZoom,
+              1.0,
               1000.0);
   } else {
     GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
-    glFrustum(-cameraZoom, cameraZoom, -ar * cameraZoom, ar * cameraZoom, 1.0,
+    glFrustum(-cameraZoom,
+              cameraZoom,
+              -ar * cameraZoom,
+              ar * cameraZoom,
+              1.0,
               1000.0);
   }
 
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
-  gluLookAt(cameraPos[0], cameraPos[1], cameraPos[2], 0.0f, 0.0f, 0.0f, 0.0f,
-            1.0f, 0.0f);
+  gluLookAt(cameraPos[0],
+            cameraPos[1],
+            cameraPos[2],
+            0.0f,
+            0.0f,
+            0.0f,
+            0.0f,
+            1.0f,
+            0.0f);
 
   glViewport(0, 0, windowWidth, windowHeight);
 
@@ -248,7 +278,8 @@ void RenderScene(void) {
     // Set up shadow comparison
     glEnable(GL_TEXTURE_2D);
     glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE,
+    glTexParameteri(GL_TEXTURE_2D,
+                    GL_TEXTURE_COMPARE_MODE,
                     GL_COMPARE_R_TO_TEXTURE);
 
     // Set up the eye plane for projecting the shadow map on the scene
@@ -383,10 +414,12 @@ void ProcessMenu(int value) {
     case 3:
       controlCamera = !controlCamera;
       if (controlCamera) {
-        glutChangeToMenuEntry(3, "Switch to LIGHT control (currently CAMERA)",
+        glutChangeToMenuEntry(3,
+                              "Switch to LIGHT control (currently CAMERA)",
                               3);
       } else {
-        glutChangeToMenuEntry(3, "Switch to CAMERA control (currently LIGHT)",
+        glutChangeToMenuEntry(3,
+                              "Switch to CAMERA control (currently LIGHT)",
                               3);
       }
       break;

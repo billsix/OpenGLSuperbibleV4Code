@@ -110,7 +110,9 @@ def draw_sphere(radius: float) -> None:
 
 
 def _set_color(
-    mode: str, pid: int, normal: "tuple[float, float, float]",
+    mode: str,
+    pid: int,
+    normal: "tuple[float, float, float]",
 ) -> None:
     """mode in {'normal', 'pick_encode', 'pick_debug'}."""
     if mode == "pick_encode":
@@ -160,16 +162,20 @@ def render_scene() -> None:
         GL.glColor3f(1.0, 0.0, 0.0)
         GL.glBegin(GL.GL_LINE_LOOP)
         GL.glVertex2i(
-            state.bounding_rect[2], state.bounding_rect[0],
+            state.bounding_rect[2],
+            state.bounding_rect[0],
         )  # left, top
         GL.glVertex2i(
-            state.bounding_rect[2], state.bounding_rect[1],
+            state.bounding_rect[2],
+            state.bounding_rect[1],
         )  # left, bottom
         GL.glVertex2i(
-            state.bounding_rect[3], state.bounding_rect[1],
+            state.bounding_rect[3],
+            state.bounding_rect[1],
         )  # right, bottom
         GL.glVertex2i(
-            state.bounding_rect[3], state.bounding_rect[0],
+            state.bounding_rect[3],
+            state.bounding_rect[0],
         )  # right, top
         GL.glEnd()
         GL.glEnable(GL.GL_LIGHTING)
@@ -219,10 +225,17 @@ def process_selection(window: typing.Any, x_pos: float, y_pos: float) -> None:
     # and (if it hit) recover the object's screen-space bbox.
     GL.glReadBuffer(GL.GL_BACK)
     fb: typing.Any = GL.glReadPixels(  # raw RGB pixel buffer (bytes)
-        0, 0, fb_size[0], fb_size[1], GL.GL_RGB, GL.GL_UNSIGNED_BYTE,
+        0,
+        0,
+        fb_size[0],
+        fb_size[1],
+        GL.GL_RGB,
+        GL.GL_UNSIGNED_BYTE,
     )
     arr: np.ndarray = np.frombuffer(fb, dtype=np.uint8).reshape(
-        fb_size[1], fb_size[0], 3,
+        fb_size[1],
+        fb_size[0],
+        3,
     )
     obj_id: int = int(arr[fb_y, fb_x, 0])
 
@@ -279,7 +292,11 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int,
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -302,7 +319,10 @@ def imgui_menubar() -> None:
     _common.draw_view_menu(state.window)
     if imgui.begin_menu("Selection", True):
         pick_item: tuple[bool, bool] = imgui.menu_item(
-            "Show selection buffer", "", state.show_pick_buffer, True,
+            "Show selection buffer",
+            "",
+            state.show_pick_buffer,
+            True,
         )
         state.show_pick_buffer = pick_item[1]
         imgui.end_menu()
@@ -315,7 +335,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 1)
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "Select an Object", None, None,
+        800,
+        600,
+        "Select an Object",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

@@ -39,10 +39,16 @@ EARTH_DEG_PER_SEC: float = 50.0
 # the near hemisphere, and light the far one (whose normals point away from the
 # sun -> no diffuse).
 PLANET_SPHERE: _primitives.Mesh = _primitives.build_sphere(
-    15.0, 30, 17, swap_winding=True,
+    15.0,
+    30,
+    17,
+    swap_winding=True,
 )
 MOON_SPHERE: _primitives.Mesh = _primitives.build_sphere(
-    6.0, 30, 17, swap_winding=True,
+    6.0,
+    30,
+    17,
+    swap_winding=True,
 )
 
 
@@ -133,7 +139,11 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int,
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -163,7 +173,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
 
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "Earth/Moon/Sun System", None, None,
+        800,
+        600,
+        "Earth/Moon/Sun System",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

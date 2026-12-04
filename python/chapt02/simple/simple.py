@@ -54,7 +54,11 @@ def setup_rc() -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int,
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -71,7 +75,11 @@ def main() -> None:
     # GLFW windows are double-buffered by default; the result is the
     # same blue rectangle once swap_buffers runs.
     window: typing.Any = glfw.create_window(  # glfw window handle
-        250, 250, "Simple", None, None,
+        250,
+        250,
+        "Simple",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

@@ -38,7 +38,10 @@ state: AppState = AppState()
 
 
 def rotation_matrix_about_axis(
-    angle_rad: float, x: float, y: float, z: float,
+    angle_rad: float,
+    x: float,
+    y: float,
+    z: float,
 ) -> "np.ndarray":
     """Replacement for m3dRotationMatrix44(angle, x, y, z). Builds a 4x4
     column-major rotation matrix about an arbitrary unit axis (x, y, z)
@@ -83,7 +86,8 @@ def rotation_matrix_about_axis(
 
 
 def transform_vector3(
-    v: "tuple[float, float, float]", m: "np.ndarray",
+    v: "tuple[float, float, float]",
+    m: "np.ndarray",
 ) -> "tuple[float, float, float]":
     """Replacement for m3dTransformVector3 -- multiply a 3-vector
     (treating w=1) by a 4x4 column-major matrix. Returns a 3-tuple."""
@@ -129,7 +133,10 @@ def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
 
     transformation_matrix: np.ndarray = rotation_matrix_about_axis(
-        math.radians(state.y_rot), 0.0, 1.0, 0.0,
+        math.radians(state.y_rot),
+        0.0,
+        1.0,
+        0.0,
     )
     # Translation in the last column of a column-major 4x4
     transformation_matrix[12] = 0.0
@@ -161,7 +168,11 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int,
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -194,7 +205,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
 
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "Manual Transformations Demo", None, None,
+        800,
+        600,
+        "Manual Transformations Demo",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

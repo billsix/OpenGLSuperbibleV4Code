@@ -110,7 +110,9 @@ class Report:
 
 
 def _sig_from_arguments(
-    args: ast.arguments, drop_first: bool, family: str,
+    args: ast.arguments,
+    drop_first: bool,
+    family: str,
 ) -> Sig:
     posonly: list[str] = [a.arg for a in args.posonlyargs]
     regular: list[str] = [a.arg for a in args.args]
@@ -147,7 +149,9 @@ def _is_dataclass_decorator(node: ast.expr) -> ast.Call | ast.Name | None:
 
 
 def _dataclass_sig(
-    cls: ast.ClassDef, classes: dict[str, ast.ClassDef], family: str,
+    cls: ast.ClassDef,
+    classes: dict[str, ast.ClassDef],
+    family: str,
 ) -> Sig | None:
     """Fields of a ``@dataclass`` in ``__init__`` order, bases first."""
     decorator: ast.Call | ast.Name | None = None
@@ -168,7 +172,9 @@ def _dataclass_sig(
     for base in cls.bases:
         if isinstance(base, ast.Name) and base.id in classes:
             base_sig: Sig | None = _dataclass_sig(
-                classes[base.id], classes, family,
+                classes[base.id],
+                classes,
+                family,
             )
             if base_sig is None:
                 return None
@@ -178,7 +184,8 @@ def _dataclass_sig(
             return None
     for stmt in cls.body:
         if not isinstance(stmt, ast.AnnAssign) or not isinstance(
-            stmt.target, ast.Name,
+            stmt.target,
+            ast.Name,
         ):
             continue
         if "ClassVar" in ast.unparse(stmt.annotation):
@@ -211,7 +218,9 @@ def _dataclass_sig(
 
 
 def _class_sig(
-    cls: ast.ClassDef, classes: dict[str, ast.ClassDef], family: str,
+    cls: ast.ClassDef,
+    classes: dict[str, ast.ClassDef],
+    family: str,
 ) -> Sig | None:
     sig: Sig | None = _dataclass_sig(cls, classes, family)
     if sig is not None:
@@ -251,7 +260,10 @@ def source_table(tree: ast.Module, family: str) -> dict[str, Sig]:
 
 
 def sig_from_signature(
-    signature: inspect.Signature, family: str, project_rule: bool, drop: int = 0,
+    signature: inspect.Signature,
+    family: str,
+    project_rule: bool,
+    drop: int = 0,
 ) -> Sig:
     params: list[inspect.Parameter] = list(signature.parameters.values())[drop:]
     posonly: list[str] = [p.name for p in params if p.kind is p.POSITIONAL_ONLY]
@@ -280,7 +292,9 @@ def sig_from_pybind_doc(obj: Any, name: str, family: str) -> Sig | None:
     """Parse the first overload of a pybind11 docstring signature line."""
     doc: str = obj.__doc__ or ""
     match: re.Match[str] | None = re.search(
-        rf"^(?:\d+\. )?{re.escape(name)}\((.*)\)\s*->", doc, re.MULTILINE,
+        rf"^(?:\d+\. )?{re.escape(name)}\((.*)\)\s*->",
+        doc,
+        re.MULTILINE,
     )
     if match is None:
         return None
@@ -373,7 +387,11 @@ class Resolver:
             return None
 
     def from_object(
-        self, obj: Any, name: str, family: str, project_rule: bool,
+        self,
+        obj: Any,
+        name: str,
+        family: str,
+        project_rule: bool,
     ) -> Sig | str:
         if family == "imgui":
             # pybind11 reports ``(*args, **kwargs)`` to inspect; the real
@@ -382,7 +400,9 @@ class Resolver:
             return sig if sig is not None else "no-signature"
         try:
             return sig_from_signature(
-                inspect.signature(obj), family, project_rule,
+                inspect.signature(obj),
+                family,
+                project_rule,
             )
         except (TypeError, ValueError):
             return "no-signature"
@@ -404,7 +424,9 @@ class Resolver:
         return "gl-other"
 
     def resolve(
-        self, chain: tuple[str, ...], aliases: dict[str, str],
+        self,
+        chain: tuple[str, ...],
+        aliases: dict[str, str],
     ) -> Sig | str:
         key: tuple[str, ...] = (aliases.get(chain[0], chain[0]), *chain[1:])
         if key in self.cache:
@@ -623,7 +645,8 @@ def rewrite_file(
         func_end: tuple[int, int] = (
             end_lineno,
             byte_to_char_col(
-                lines[end_lineno - 1], node.func.end_col_offset or 0,
+                lines[end_lineno - 1],
+                node.func.end_col_offset or 0,
             ),
         )
         paren_idx: int | None = next(
@@ -640,7 +663,10 @@ def rewrite_file(
             report.skipped["paren-not-found"] += 1
             continue
         starts: list[tuple[int, int]] = argument_starts(
-            tokens, token_index, tokens[paren_idx].start, n_positional,
+            tokens,
+            token_index,
+            tokens[paren_idx].start,
+            n_positional,
         )
         if len(starts) != n_positional:
             report.skipped["segment-count-mismatch"] += 1
@@ -675,7 +701,10 @@ def main() -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
-        "tree", nargs="?", type=pathlib.Path, default=DEFAULT_TREE,
+        "tree",
+        nargs="?",
+        type=pathlib.Path,
+        default=DEFAULT_TREE,
     )
     parser.add_argument("--check", action="store_true", help="report only")
     parser.add_argument("--verbose", action="store_true")
@@ -688,16 +717,22 @@ def main() -> int:
     for p in files:
         if p.parent == tree_root:
             inrepo[p.stem] = source_table(
-                ast.parse(p.read_text(encoding="utf-8")), "inrepo",
+                ast.parse(p.read_text(encoding="utf-8")),
+                "inrepo",
             )
     resolver: Resolver = Resolver(inrepo)
     report: Report = Report()
     for path in files:
         local_table: dict[str, Sig] = source_table(
-            ast.parse(path.read_text(encoding="utf-8")), "inrepo",
+            ast.parse(path.read_text(encoding="utf-8")),
+            "inrepo",
         )
         insertions: list[Insertion] = rewrite_file(
-            path, resolver, local_table, report, ns.verbose,
+            path,
+            resolver,
+            local_table,
+            report,
+            ns.verbose,
         )
         if not insertions:
             continue
@@ -705,7 +740,8 @@ def main() -> int:
         if ns.check:
             continue
         new_src: str = apply_insertions(
-            path.read_text(encoding="utf-8"), insertions,
+            path.read_text(encoding="utf-8"),
+            insertions,
         )
         ast.parse(new_src)  # the rewrite must still be valid Python
         path.write_text(new_src, encoding="utf-8")

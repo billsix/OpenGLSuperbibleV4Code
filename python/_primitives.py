@@ -42,7 +42,11 @@ Mesh: TypeAlias = tuple[int, list[list[Vertex]]]
 
 
 def build_sphere(
-    radius: float, slices: int, stacks: int, *, swap_winding: bool = False,
+    radius: float,
+    slices: int,
+    stacks: int,
+    *,
+    swap_winding: bool = False,
 ) -> Mesh:
     """Precompute a solid sphere as a stack of ``GL_QUAD_STRIP`` bands (one per
     latitude band) -- the same vertices the hand-written ``draw_solid_sphere``

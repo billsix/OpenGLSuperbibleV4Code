@@ -161,7 +161,14 @@ def end_texture_sum() -> None:
 def copy_color_buffer_to(texture: int) -> None:
     GL.glBindTexture(GL.GL_TEXTURE_2D, texture)
     GL.glCopyTexSubImage2D(
-        GL.GL_TEXTURE_2D, 0, 0, 0, 0, 0, state.width, state.height,
+        GL.GL_TEXTURE_2D,
+        0,
+        0,
+        0,
+        0,
+        0,
+        state.width,
+        state.height,
     )
 
 
@@ -246,7 +253,11 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int,
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -281,7 +292,11 @@ def main() -> None:
     glfw.window_hint(glfw.ACCUM_ALPHA_BITS, 16)
 
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "Motion Blur with the Accumulation Buffer", None, None,
+        800,
+        600,
+        "Motion Blur with the Accumulation Buffer",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()
@@ -309,10 +324,14 @@ def main() -> None:
             GL.glBindTexture(GL.GL_TEXTURE_2D, texture)
             # one level, no mipmaps, so the default filter must change
             GL.glTexParameteri(
-                GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_NEAREST,
+                GL.GL_TEXTURE_2D,
+                GL.GL_TEXTURE_MIN_FILTER,
+                GL.GL_NEAREST,
             )
             GL.glTexParameteri(
-                GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_NEAREST,
+                GL.GL_TEXTURE_2D,
+                GL.GL_TEXTURE_MAG_FILTER,
+                GL.GL_NEAREST,
             )
     size: tuple[int, int] = glfw.get_framebuffer_size(window)
     change_size(size[0], size[1])

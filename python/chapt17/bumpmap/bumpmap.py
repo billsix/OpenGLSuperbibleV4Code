@@ -201,7 +201,9 @@ def draw_cylinder(
         GL.glMultiTexCoord3f(GL.GL_TEXTURE3, math.cos(a), 0.0, math.sin(a))
         GL.glVertex3f(radius * math.cos(a), -height * 0.5, radius * math.sin(a))
         GL.glMultiTexCoord2f(
-            GL.GL_TEXTURE0, x_tex_scale * i / slices, y_tex_scale,
+            GL.GL_TEXTURE0,
+            x_tex_scale * i / slices,
+            y_tex_scale,
         )
         GL.glVertex3f(radius * math.cos(a), height * 0.5, radius * math.sin(a))
     GL.glEnd()
@@ -222,7 +224,9 @@ def draw_cylinder(
             x_tex_scale * math.sin(a) * 0.159155,
         )
         GL.glVertex3f(
-            radius * math.cos(-a), height * 0.5, radius * math.sin(-a),
+            radius * math.cos(-a),
+            height * 0.5,
+            radius * math.sin(-a),
         )
     GL.glEnd()
 
@@ -500,7 +504,9 @@ def setup_rc() -> None:
     GL.glActiveTexture(GL.GL_TEXTURE0)
     GL.glBindTexture(GL.GL_TEXTURE_2D, 0)
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR_MIPMAP_LINEAR,
+        GL.GL_TEXTURE_2D,
+        GL.GL_TEXTURE_MIN_FILTER,
+        GL.GL_LINEAR_MIPMAP_LINEAR,
     )
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR)
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_REPEAT)
@@ -509,7 +515,9 @@ def setup_rc() -> None:
     create_rivet_map()
     GL.glBindTexture(GL.GL_TEXTURE_2D, 1)
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR_MIPMAP_LINEAR,
+        GL.GL_TEXTURE_2D,
+        GL.GL_TEXTURE_MIN_FILTER,
+        GL.GL_LINEAR_MIPMAP_LINEAR,
     )
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR)
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_REPEAT)
@@ -535,7 +543,11 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, mods: int,
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    mods: int,
 ) -> None:
     # Shape, shader, and bumpmap texture selection moved to the imgui panel;
     # keys here are navigation only.
@@ -566,7 +578,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 2)
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 1)
     window: typing.Any = glfw.create_window(  # glfw window handle
-        state.window_width, state.window_height, "Bump Mapping Demo", None, None,
+        state.window_width,
+        state.window_height,
+        "Bump Mapping Demo",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

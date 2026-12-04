@@ -134,7 +134,9 @@ def setup_rc() -> None:
     GL.glEnable(GL.GL_DEPTH_TEST)
 
     GL.glTexParameteri(
-        GL.GL_TEXTURE_CUBE_MAP, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR,
+        GL.GL_TEXTURE_CUBE_MAP,
+        GL.GL_TEXTURE_MAG_FILTER,
+        GL.GL_LINEAR,
     )
     GL.glTexParameteri(
         GL.GL_TEXTURE_CUBE_MAP,
@@ -142,13 +144,19 @@ def setup_rc() -> None:
         GL.GL_LINEAR_MIPMAP_LINEAR,
     )
     GL.glTexParameteri(
-        GL.GL_TEXTURE_CUBE_MAP, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE,
+        GL.GL_TEXTURE_CUBE_MAP,
+        GL.GL_TEXTURE_WRAP_S,
+        GL.GL_CLAMP_TO_EDGE,
     )
     GL.glTexParameteri(
-        GL.GL_TEXTURE_CUBE_MAP, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE,
+        GL.GL_TEXTURE_CUBE_MAP,
+        GL.GL_TEXTURE_WRAP_T,
+        GL.GL_CLAMP_TO_EDGE,
     )
     GL.glTexParameteri(
-        GL.GL_TEXTURE_CUBE_MAP, GL.GL_TEXTURE_WRAP_R, GL.GL_CLAMP_TO_EDGE,
+        GL.GL_TEXTURE_CUBE_MAP,
+        GL.GL_TEXTURE_WRAP_R,
+        GL.GL_CLAMP_TO_EDGE,
     )
 
     i: int
@@ -161,7 +169,9 @@ def setup_rc() -> None:
         )
         img = np.ascontiguousarray(img, dtype=np.uint8)
         GL.glTexParameteri(
-            GL.GL_TEXTURE_CUBE_MAP, GL.GL_GENERATE_MIPMAP, GL.GL_TRUE,
+            GL.GL_TEXTURE_CUBE_MAP,
+            GL.GL_GENERATE_MIPMAP,
+            GL.GL_TRUE,
         )
         GL.glTexImage2D(
             cube_targets[i],
@@ -267,7 +277,11 @@ def handle_camera_keys(window: typing.Any, dt: float) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int,
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -318,7 +332,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 1)
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "OpenGL Cube Maps", None, None,
+        800,
+        600,
+        "OpenGL Cube Maps",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

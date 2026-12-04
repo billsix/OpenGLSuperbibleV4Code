@@ -134,7 +134,8 @@ def draw_models() -> None:
     GL.glPushMatrix()
     GL.glRotatef(state.light_rotation, 0.0, 1.0, 0.0)
     mv: np.ndarray = np.array(
-        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32,
+        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
+        dtype=np.float32,
     ).flatten()
     le0: np.ndarray = transform_vec3(light_pos0, mv)
     le1 = le2 = np.zeros(3, dtype=np.float32)
@@ -306,7 +307,11 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, mods: int,
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    mods: int,
 ) -> None:
     # Shader selection is in the imgui panel; these keys are mirrored by the
     # panel's "Controls" buttons (which name each key).
@@ -337,7 +342,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 2)
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 1)
     window: typing.Any = glfw.create_window(  # glfw window handle
-        state.window_width, state.window_height, "Lighting Demo", None, None,
+        state.window_width,
+        state.window_height,
+        "Lighting Demo",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

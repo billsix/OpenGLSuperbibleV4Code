@@ -53,7 +53,10 @@ state: AppState = AppState()
 
 
 def _build_slant_cone(
-    base: float, height: float, slices: int, stacks: int,
+    base: float,
+    height: float,
+    slices: int,
+    stacks: int,
 ) -> "_primitives.Mesh":
     """Spot's cone: base at z=0, apex at z=+height, with a *slant* normal per
     vertex (radial + a +Z slope component, normalized) -- distinct from the
@@ -115,16 +118,28 @@ def _build_cone_cap(base: float, slices: int) -> "_primitives.Mesh":
 CONE_SLANT: _primitives.Mesh = _build_slant_cone(4.0, 6.0, 15, 15)
 CONE_CAP: _primitives.Mesh = _build_cone_cap(4.0, 15)
 BULB_SPHERE: _primitives.Mesh = _primitives.build_sphere(
-    3.0, 15, 15, swap_winding=True,
+    3.0,
+    15,
+    15,
+    swap_winding=True,
 )
 BLUE_SPHERE_LOW: _primitives.Mesh = _primitives.build_sphere(
-    30.0, 7, 7, swap_winding=True,
+    30.0,
+    7,
+    7,
+    swap_winding=True,
 )
 BLUE_SPHERE_MEDIUM: _primitives.Mesh = _primitives.build_sphere(
-    30.0, 15, 15, swap_winding=True,
+    30.0,
+    15,
+    15,
+    swap_winding=True,
 )
 BLUE_SPHERE_HIGH: _primitives.Mesh = _primitives.build_sphere(
-    30.0, 50, 50, swap_winding=True,
+    30.0,
+    50,
+    50,
+    swap_winding=True,
 )
 
 
@@ -297,7 +312,11 @@ def handle_special_keys(window: typing.Any, dt: float) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int,
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -310,7 +329,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
 
     window: typing.Any = glfw.create_window(
-        800, 600, "Spot Light", None, None,
+        800,
+        600,
+        "Spot Light",
+        None,
+        None,
     )  # glfw window handle
     if not window:
         glfw.terminate()

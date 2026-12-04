@@ -78,7 +78,11 @@ def render_scene() -> None:
 
     GLU.gluBeginSurface(state.p_nurb)
     GLU.gluNurbsSurface(
-        state.p_nurb, knots, knots, ctrl_points, GL.GL_MAP2_VERTEX_3,
+        state.p_nurb,
+        knots,
+        knots,
+        ctrl_points,
+        GL.GL_MAP2_VERTEX_3,
     )
 
     # Outer trim
@@ -130,7 +134,11 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int,
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -159,7 +167,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
     # glfw window handle
     window: typing.Any = glfw.create_window(
-        800, 600, "Trimmed NURBS Surface", None, None,
+        800,
+        600,
+        "Trimmed NURBS Surface",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

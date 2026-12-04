@@ -57,7 +57,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 2)
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 1)
     window: typing.Any = glfw.create_window(  # glfw window handle
-        640, 480, "Text2D", None, None,
+        640,
+        480,
+        "Text2D",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()
@@ -91,11 +95,13 @@ def main() -> None:
         imgui.text_colored((1, 1, 0, 1), "OpenGL Bitmap Fonts")
         imgui.set_cursor_pos((20, 60))
         imgui.text_colored(
-            (1, 1, 1, 1), "Win32 wglUseFontBitmaps not portable;",
+            (1, 1, 1, 1),
+            "Win32 wglUseFontBitmaps not portable;",
         )
         imgui.set_cursor_pos((20, 80))
         imgui.text_colored(
-            (1, 1, 1, 1), "rendered here via imgui_bundle. Esc to exit.",
+            (1, 1, 1, 1),
+            "rendered here via imgui_bundle. Esc to exit.",
         )
         imgui.end()
         imgui.render()

@@ -168,13 +168,16 @@ TORUS: _primitives.Mesh = _primitives.build_torus(16.0, 8.0, 50, 50)
 
 def prepare_shader(shader_num: int) -> None:
     fname: str = os.path.join(
-        ASSET_DIR, "shaders", f"{shader_names[shader_num]}.vs",
+        ASSET_DIR,
+        "shaders",
+        f"{shader_names[shader_num]}.vs",
     )
     f: typing.TextIO
     with open(fname) as f:
         vs_src: str = f.read()
     state.v_shader[shader_num] = shaders_mod.compileShader(
-        vs_src, GL.GL_VERTEX_SHADER,
+        vs_src,
+        GL.GL_VERTEX_SHADER,
     )
     state.prog_obj[shader_num] = GL.glCreateProgram()
     GL.glAttachShader(state.prog_obj[shader_num], state.v_shader[shader_num])
@@ -190,7 +193,8 @@ def draw_models() -> None:
     GL.glPushMatrix()
     GL.glRotatef(state.light_rotation, 0.0, 1.0, 0.0)
     mv: np.ndarray = np.array(
-        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32,
+        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
+        dtype=np.float32,
     ).flatten()
     light_pos_eye0: np.ndarray = transform_vec3(light_pos0, mv)
     light_pos_eye1 = light_pos_eye2 = np.zeros(3, dtype=np.float32)
@@ -212,7 +216,9 @@ def draw_models() -> None:
     loc = GL.glGetUniformLocation(p, "squashStretch")
     if loc != -1:
         GL.glUniform3fv(
-            loc, 1, np.array(state.squash_stretch[:3], dtype=np.float32),
+            loc,
+            1,
+            np.array(state.squash_stretch[:3], dtype=np.float32),
         )
     loc = GL.glGetUniformLocation(p, "density")
     if loc != -1:
@@ -401,7 +407,10 @@ def imgui_menubar() -> None:
             imgui.separator()
             if imgui.begin_menu("Fog density", True):
                 density_slider: tuple[bool, float] = imgui.slider_float(
-                    "##fog", state.density, 0.0, 0.05,
+                    "##fog",
+                    state.density,
+                    0.0,
+                    0.05,
                 )
                 state.density = density_slider[1]
                 imgui.end_menu()
@@ -409,15 +418,24 @@ def imgui_menubar() -> None:
             imgui.separator()
             if imgui.begin_menu("Squash / stretch", True):
                 x_slider: tuple[bool, float] = imgui.slider_float(
-                    "X", state.squash_stretch[0], 0.0, 3.0,
+                    "X",
+                    state.squash_stretch[0],
+                    0.0,
+                    3.0,
                 )
                 state.squash_stretch[0] = x_slider[1]
                 y_slider: tuple[bool, float] = imgui.slider_float(
-                    "Y", state.squash_stretch[1], 0.0, 3.0,
+                    "Y",
+                    state.squash_stretch[1],
+                    0.0,
+                    3.0,
                 )
                 state.squash_stretch[1] = y_slider[1]
                 z_slider: tuple[bool, float] = imgui.slider_float(
-                    "Z", state.squash_stretch[2], 0.0, 3.0,
+                    "Z",
+                    state.squash_stretch[2],
+                    0.0,
+                    3.0,
                 )
                 state.squash_stretch[2] = z_slider[1]
                 imgui.end_menu()
@@ -462,10 +480,14 @@ def setup_rc() -> None:
         GL.glTexEnvi(GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_ADD)
         GL.glBindTexture(GL.GL_TEXTURE_1D, unit - GL.GL_TEXTURE0)
         GL.glTexParameteri(
-            GL.GL_TEXTURE_1D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR,
+            GL.GL_TEXTURE_1D,
+            GL.GL_TEXTURE_MIN_FILTER,
+            GL.GL_LINEAR,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_1D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE,
+            GL.GL_TEXTURE_1D,
+            GL.GL_TEXTURE_WRAP_S,
+            GL.GL_CLAMP_TO_EDGE,
         )
         create_pow_map(*color)
 
@@ -485,7 +507,11 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, mods: int,
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    mods: int,
 ) -> None:
     # Shader selection moved to the imgui combo; the fog-density and
     # squash/stretch parameters moved to imgui sliders. The arrow and

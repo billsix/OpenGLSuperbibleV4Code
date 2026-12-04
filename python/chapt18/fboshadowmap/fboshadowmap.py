@@ -185,7 +185,7 @@ def regenerate_shadow_map() -> None:
     GL.glLoadIdentity()
     GLU.gluPerspective(fov, 1.0, near_plane, near_plane + 2.0 * scene_radius)
     light_proj: np.ndarray = np.array(
-        GL.glGetFloatv(GL.GL_PROJECTION_MATRIX), dtype=np.float32
+        GL.glGetFloatv(GL.GL_PROJECTION_MATRIX), dtype=np.float32,
     ).reshape((4, 4))
     GL.glMatrixMode(GL.GL_MODELVIEW)
     GL.glLoadIdentity()
@@ -201,7 +201,7 @@ def regenerate_shadow_map() -> None:
         0.0,
     )
     light_mv: np.ndarray = np.array(
-        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32
+        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32,
     ).reshape((4, 4))
     GL.glViewport(0, 0, state.shadow_width, state.shadow_height)
 
@@ -303,7 +303,7 @@ def render_scene() -> None:
         GL.glDisable(GL.GL_LIGHTING)
         GL.glTexEnvi(GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_REPLACE)
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_COMPARE_MODE, GL.GL_NONE
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_COMPARE_MODE, GL.GL_NONE,
         )
         # Stretch the depth texture to fill the entire window. The
         # SuperBible original sized the quad to the texture's native
@@ -390,15 +390,15 @@ def setup_rc() -> None:
     state.shadow_texture_id = GL.glGenTextures(1)
     GL.glBindTexture(GL.GL_TEXTURE_2D, state.shadow_texture_id)
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE,
     )
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE,
     )
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR)
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR)
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_DEPTH_TEXTURE_MODE, GL.GL_INTENSITY
+        GL.GL_TEXTURE_2D, GL.GL_DEPTH_TEXTURE_MODE, GL.GL_INTENSITY,
     )
     axis: typing.Any  # GL enum
     for axis in (GL.GL_S, GL.GL_T, GL.GL_R, GL.GL_Q):
@@ -502,17 +502,17 @@ def imgui_menubar() -> None:
     _common.draw_view_menu(state.window)
     if imgui.begin_menu("Options", True):
         shadows_item: tuple[bool, bool] = imgui.menu_item(
-            "Shadows", "", not state.no_shadows, True
+            "Shadows", "", not state.no_shadows, True,
         )
         if shadows_item[0]:
             _set_shadows(shadows_item[1])
         show_map_item: tuple[bool, bool] = imgui.menu_item(
-            "Show shadow map", "", state.show_shadow_map, True
+            "Show shadow map", "", state.show_shadow_map, True,
         )
         if show_map_item[0]:
             _set_show_shadow_map(show_map_item[1])
         fbo_item: tuple[bool, bool] = imgui.menu_item(
-            "Use FBO", "", state.use_fbo, True
+            "Use FBO", "", state.use_fbo, True,
         )
         if fbo_item[0]:
             _set_use_fbo(fbo_item[1])
@@ -532,7 +532,7 @@ def imgui_menubar() -> None:
         imgui.separator()
         if imgui.begin_menu("Polygon offset", True):
             factor_slider: tuple[bool, float] = imgui.slider_float(
-                "Factor", state.factor, 0.0, 10.0
+                "Factor", state.factor, 0.0, 10.0,
             )
             state.factor = factor_slider[1]
             if factor_slider[0]:
@@ -558,7 +558,7 @@ def imgui_menubar() -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, mods: int
+    window: typing.Any, key: int, _scancode: int, action: int, mods: int,
 ) -> None:
     # Render-option toggles moved to the imgui panel; keys move the
     # camera or light (whichever the panel selects).

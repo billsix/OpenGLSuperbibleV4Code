@@ -291,7 +291,7 @@ def imgui_menubar() -> None:
         imgui.separator()
         if imgui.begin_menu("Passes", True):
             passes_slider: tuple[bool, int] = imgui.slider_int(
-                "##passes", state.num_passes, 1, 5
+                "##passes", state.num_passes, 1, 5,
             )
             state.num_passes = passes_slider[1]
             imgui.end_menu()
@@ -352,10 +352,10 @@ def setup_rc() -> None:
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR)
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR)
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE,
     )
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE,
     )
 
     i: int
@@ -390,7 +390,7 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, mods: int
+    window: typing.Any, key: int, _scancode: int, action: int, mods: int,
 ) -> None:
     # Shader selection and pass count moved to the imgui panel; keys here
     # are navigation only. These keys are mirrored by the panel's "Controls"

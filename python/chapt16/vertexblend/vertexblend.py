@@ -156,7 +156,7 @@ def draw_cylinder(
 
         GL.glBegin(GL.GL_QUAD_STRIP)
         GL.glVertexAttrib1f(
-            state.weight_loc, start_weight if state.use_blending else 1.0
+            state.weight_loc, start_weight if state.use_blending else 1.0,
         )
         GL.glNormal3f(0.0, n1y, n1z)
         GL.glVertex3f(0.0, y1f, z1f)
@@ -221,7 +221,7 @@ def invert_matrix(m: np.ndarray) -> np.ndarray:
 
 def draw_models() -> None:
     mv: np.ndarray = np.array(
-        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32
+        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32,
     ).flatten()
     light_pos_eye: np.ndarray = transform_vec3(light_pos, mv)
     GL.glUniform3fv(state.light_pos_loc, 1, light_pos_eye)
@@ -232,7 +232,7 @@ def draw_models() -> None:
     GL.glRotatef(state.elbow_bend, 0.0, 0.0, 1.0)
     GL.glTranslatef(-50.0, 0.0, 0.0)
     mv2: np.ndarray = np.array(
-        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32
+        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32,
     ).flatten()
     GL.glPopMatrix()
     GL.glTranslatef(-50.0, 0.0, 0.0)
@@ -253,7 +253,7 @@ def draw_models() -> None:
     GL.glTranslatef(50.0, 0.0, 0.0)
     GL.glPushMatrix()
     mv2 = np.array(
-        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32
+        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32,
     ).flatten()
     GL.glPopMatrix()
     GL.glRotatef(state.elbow_bend, 0.0, 0.0, 1.0)
@@ -330,22 +330,22 @@ def imgui_menubar() -> None:
     _common.draw_view_menu(state.window)
     if imgui.begin_menu("Render options", True):
         blending_item: tuple[bool, bool] = imgui.menu_item(
-            "Vertex blending", "", state.use_blending, True
+            "Vertex blending", "", state.use_blending, True,
         )
         if blending_item[0]:
             state.use_blending = blending_item[1]
         bones_item: tuple[bool, bool] = imgui.menu_item(
-            "Show bones", "", state.show_bones, True
+            "Show bones", "", state.show_bones, True,
         )
         if bones_item[0]:
             state.show_bones = bones_item[1]
         imgui.separator()
         influence_slider: tuple[bool, float] = imgui.slider_float(
-            "Influence", state.sphere_of_influence, 0.0, 1.0
+            "Influence", state.sphere_of_influence, 0.0, 1.0,
         )
         state.sphere_of_influence = influence_slider[1]
         elbow_slider: tuple[bool, float] = imgui.slider_float(
-            "Elbow bend", state.elbow_bend, -150.0, 150.0
+            "Elbow bend", state.elbow_bend, -150.0, 150.0,
         )
         state.elbow_bend = elbow_slider[1]
         imgui.end_menu()
@@ -375,7 +375,7 @@ def setup_rc() -> None:
     GL.glBindTexture(GL.GL_TEXTURE_1D, 0)
     GL.glTexParameteri(GL.GL_TEXTURE_1D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR)
     GL.glTexParameteri(
-        GL.GL_TEXTURE_1D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE
+        GL.GL_TEXTURE_1D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE,
     )
     create_pow_map(1.0, 1.0, 1.0)
     GL.glEnable(GL.GL_TEXTURE_1D)
@@ -394,7 +394,7 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, mods: int
+    window: typing.Any, key: int, _scancode: int, action: int, mods: int,
 ) -> None:
     # Model/render params (blending, show bones, sphere of influence,
     # elbow bend) moved to the imgui panel; keys here are camera

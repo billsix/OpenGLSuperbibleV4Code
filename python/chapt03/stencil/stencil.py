@@ -72,7 +72,7 @@ def render_scene() -> None:
     d_angle: float = 0.0
     while d_angle < 400.0:
         GL.glVertex2d(
-            d_radius * math.cos(d_angle), d_radius * math.sin(d_angle)
+            d_radius * math.cos(d_angle), d_radius * math.sin(d_angle),
         )
         d_radius *= 1.002
         d_angle += 0.1
@@ -114,13 +114,13 @@ def change_size(w: int, h: int) -> None:
         state.window_width = 100.0
         state.window_height = 100.0 / aspect
         GL.glOrtho(
-            -100.0, 100.0, -state.window_height, state.window_height, 1.0, -1.0
+            -100.0, 100.0, -state.window_height, state.window_height, 1.0, -1.0,
         )
     else:
         state.window_width = 100.0 * aspect
         state.window_height = 100.0
         GL.glOrtho(
-            -state.window_width, state.window_width, -100.0, 100.0, 1.0, -1.0
+            -state.window_width, state.window_width, -100.0, 100.0, 1.0, -1.0,
         )
     GL.glMatrixMode(GL.GL_MODELVIEW)
     GL.glLoadIdentity()
@@ -131,7 +131,7 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any, key: int, _scancode: int, action: int, _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -150,7 +150,7 @@ def main() -> None:
     glfw.window_hint(glfw.STENCIL_BITS, 8)
 
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "OpenGL Stencil Test", None, None
+        800, 600, "OpenGL Stencil Test", None, None,
     )
     if not window:
         glfw.terminate()

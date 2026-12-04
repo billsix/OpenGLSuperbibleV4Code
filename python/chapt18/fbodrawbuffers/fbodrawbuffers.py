@@ -303,7 +303,7 @@ def setup_textures() -> None:
             img,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR,
         )
         GL.glTexParameteri(
             GL.GL_TEXTURE_2D,
@@ -311,10 +311,10 @@ def setup_textures() -> None:
             GL.GL_LINEAR_MIPMAP_LINEAR,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE,
         )
 
     state.render_texture_id = list(GL.glGenTextures(5))
@@ -323,16 +323,16 @@ def setup_textures() -> None:
             GL.glActiveTexture(GL.GL_TEXTURE0 + i - 1)
         GL.glBindTexture(GL.GL_TEXTURE_2D, state.render_texture_id[i])
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR,
         )
         if i == 0:
             GL.glTexParameteri(
@@ -435,7 +435,7 @@ def render_scene() -> None:
 
         GL.glUseProgram(state.prog_obj[shader_num])
         loc: int = GL.glGetUniformLocation(
-            state.prog_obj[shader_num], "sampler0"
+            state.prog_obj[shader_num], "sampler0",
         )
         if loc != -1:
             GL.glUniform1i(loc, 0)
@@ -629,12 +629,12 @@ def imgui_menubar() -> None:
     _common.draw_view_menu(state.window)
     if imgui.begin_menu("Options", True):
         draw_buffers_item: tuple[bool, bool] = imgui.menu_item(
-            "Use draw buffers (MRT)", "", state.use_draw_buffers, True
+            "Use draw buffers (MRT)", "", state.use_draw_buffers, True,
         )
         if draw_buffers_item[0]:
             _set_use_draw_buffers(draw_buffers_item[1])
         processing_item: tuple[bool, bool] = imgui.menu_item(
-            "Post-processing", "", state.do_processing, True
+            "Post-processing", "", state.do_processing, True,
         )
         if processing_item[0]:
             _set_do_processing(processing_item[1])
@@ -656,7 +656,7 @@ def imgui_menubar() -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, mods: int
+    window: typing.Any, key: int, _scancode: int, action: int, mods: int,
 ) -> None:
     # Render-option toggles moved to the imgui panel; keys are navigation only.
     if action != glfw.PRESS and action != glfw.REPEAT:

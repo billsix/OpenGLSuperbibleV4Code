@@ -62,13 +62,13 @@ def shared_extras(command: str) -> list[str]:
         list[str]: file names under ``src/shared``.
     """
     names: list[str] = re.findall(
-        r"src/shared/([A-Za-z0-9_]+\.(?:cpp|c))\b", command
+        r"src/shared/([A-Za-z0-9_]+\.(?:cpp|c))\b", command,
     )
     return [n for n in dict.fromkeys(names) if n not in SHARED_NAMES]
 
 
 def demo_sources(
-    chapter: str, command: str
+    chapter: str, command: str,
 ) -> tuple[list[str], bool, list[str]]:
     """Split a link command into the demo's sources, whether it needs ImGui, and any extra libraries.
 

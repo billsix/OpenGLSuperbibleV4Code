@@ -160,13 +160,13 @@ def setup_textures(which: int) -> None:
     )
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR)
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR_MIPMAP_LINEAR
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR_MIPMAP_LINEAR,
     )
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE,
     )
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE,
     )
     print(f"Loaded {exr_files[which]} ({state.npot_w}x{state.npot_h})")
 
@@ -196,7 +196,7 @@ def render_scene() -> None:
             state.max_g += (new_max[1] - state.max_g) * 0.01
             state.max_b += (new_max[2] - state.max_b) * 0.01
         loc: int = GL.glGetUniformLocation(
-            state.prog_obj[state.current_shader], "max"
+            state.prog_obj[state.current_shader], "max",
         )
         if loc != -1:
             GL.glUniform3f(loc, state.max_r, state.max_g, state.max_b)
@@ -236,10 +236,10 @@ def setup_rc() -> None:
 
 def cursor_update(x: float, y: float) -> None:
     state.f_cursor_x = max(
-        -state.x_aspect, min(state.x_aspect, 2.0 * (x - 0.5))
+        -state.x_aspect, min(state.x_aspect, 2.0 * (x - 0.5)),
     )
     state.f_cursor_y = max(
-        -state.y_aspect, min(state.y_aspect, 2.0 * (y - 0.5))
+        -state.y_aspect, min(state.y_aspect, 2.0 * (y - 0.5)),
     )
     state.f_cursor_y *= -1.0
 
@@ -260,7 +260,7 @@ def on_mouse_pos(_window: typing.Any, x: float, y: float) -> None:
     state.i_cursor_y = int(y)
     if state.window_width > 1 and state.window_height > 1:
         cursor_update(
-            x / (state.window_width - 1), y / (state.window_height - 1)
+            x / (state.window_width - 1), y / (state.window_height - 1),
         )
 
 
@@ -269,11 +269,11 @@ def _nudge_cursor(axis: int, delta: int) -> None:
     # is NOT a camera -- it positions the 51x51 readback window.
     if axis == 0:
         state.i_cursor_x = max(
-            0, min(state.window_width - 1, state.i_cursor_x + delta)
+            0, min(state.window_width - 1, state.i_cursor_x + delta),
         )
     else:
         state.i_cursor_y = max(
-            0, min(state.window_height - 1, state.i_cursor_y + delta)
+            0, min(state.window_height - 1, state.i_cursor_y + delta),
         )
     if state.window_width > 1 and state.window_height > 1:
         cursor_update(
@@ -326,7 +326,7 @@ def imgui_menubar() -> None:
     if imgui.begin_menu("Controls", True):
         _common.menu_action("Cursor left", "Left", lambda: _nudge_cursor(0, -1))
         _common.menu_action(
-            "Cursor right", "Right", lambda: _nudge_cursor(0, 1)
+            "Cursor right", "Right", lambda: _nudge_cursor(0, 1),
         )
         _common.menu_action("Cursor up", "Up", lambda: _nudge_cursor(1, -1))
         _common.menu_action("Cursor down", "Down", lambda: _nudge_cursor(1, 1))
@@ -335,7 +335,7 @@ def imgui_menubar() -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any, key: int, _scancode: int, action: int, _mods: int,
 ) -> None:
     # Shader and image selection moved to the imgui panel; the arrow
     # keys still drive the pixel-probe cursor (a debug interaction).

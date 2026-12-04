@@ -78,7 +78,7 @@ def toon_draw_torus(
     # back out to leave a pure direction; transform_vector3 here
     # already does the rotation-only form, so no subtraction.
     model: np.ndarray = np.array(
-        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32
+        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32,
     ).flatten()
     inverted: np.ndarray = invert_matrix44(model)
     new_light: np.ndarray = normalize3(transform_vector3(light_dir, inverted))
@@ -104,14 +104,14 @@ def toon_draw_torus(
             z: float = minor_radius * math.sin(b)
 
             n0: np.ndarray = np.array(
-                [x0 * cb, y0 * cb, z / minor_radius], dtype=np.float32
+                [x0 * cb, y0 * cb, z / minor_radius], dtype=np.float32,
             )
             n0 = normalize3(n0)
             GL.glTexCoord1f(float(np.dot(new_light, n0)))
             GL.glVertex3f(x0 * r, y0 * r, z)
 
             n1: np.ndarray = np.array(
-                [x1 * cb, y1 * cb, z / minor_radius], dtype=np.float32
+                [x1 * cb, y1 * cb, z / minor_radius], dtype=np.float32,
             )
             n1 = normalize3(n1)
             GL.glTexCoord1f(float(np.dot(new_light, n1)))
@@ -171,7 +171,7 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any, key: int, _scancode: int, action: int, _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -204,7 +204,7 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
 
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "Toon/Cell Shading Demo", None, None
+        800, 600, "Toon/Cell Shading Demo", None, None,
     )
     if not window:
         glfw.terminate()

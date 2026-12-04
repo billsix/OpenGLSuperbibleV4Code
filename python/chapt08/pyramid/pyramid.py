@@ -79,10 +79,10 @@ def load_texture() -> None:
 
 def render_scene() -> None:
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE,
     )
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE,
     )
     GL.glEnable(GL.GL_TEXTURE_2D)
 
@@ -190,7 +190,7 @@ def handle_special_keys(window: typing.Any, dt: float) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any, key: int, _scancode: int, action: int, _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -267,7 +267,7 @@ def imgui_menubar() -> None:
         imgui.end_menu()
     if imgui.begin_menu("Camera", True):
         radius_slider: tuple[bool, float] = imgui.slider_float(
-            "Extra Radius", state.extra_radius, -4.0, 100.0
+            "Extra Radius", state.extra_radius, -4.0, 100.0,
         )
         state.extra_radius = radius_slider[1]
         imgui.end_menu()
@@ -288,7 +288,7 @@ def main() -> None:
     glfw.window_hint(glfw.SAMPLES, 4)
 
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "Textured Pyramid", None, None
+        800, 600, "Textured Pyramid", None, None,
     )
     if not window:
         glfw.terminate()

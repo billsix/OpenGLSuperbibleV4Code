@@ -88,7 +88,7 @@ def load_textures() -> None:
             img,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR,
         )
         GL.glTexParameteri(
             GL.GL_TEXTURE_2D,
@@ -96,10 +96,10 @@ def load_textures() -> None:
             GL.GL_LINEAR_MIPMAP_LINEAR,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE,
         )
 
 
@@ -121,7 +121,7 @@ def apply_filter(idx: int, aniso: bool) -> None:
     for tex in state.textures:
         GL.glBindTexture(GL.GL_TEXTURE_2D, tex)
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, modes[idx]
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, modes[idx],
         )
         try:
             if aniso:
@@ -132,7 +132,7 @@ def apply_filter(idx: int, aniso: bool) -> None:
                 )
             else:
                 GL.glTexParameterf(
-                    GL.GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, 1.0
+                    GL.GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, 1.0,
                 )
         except Exception:
             pass
@@ -236,7 +236,7 @@ def handle_special_keys(window: typing.Any, dt: float) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any, key: int, _scancode: int, action: int, _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -298,7 +298,7 @@ def imgui_menubar() -> None:
             )
         imgui.separator()
         aniso_item: tuple[bool, bool] = imgui.menu_item(
-            "Anisotropic", "", state.anisotropic, True
+            "Anisotropic", "", state.anisotropic, True,
         )
         if aniso_item[0]:
             _toggle_aniso()
@@ -318,7 +318,7 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 1)
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "Anisotropic Tunnel", None, None
+        800, 600, "Anisotropic Tunnel", None, None,
     )
     if not window:
         glfw.terminate()

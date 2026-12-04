@@ -108,7 +108,7 @@ def expand_mesh(
 
 
 def make_vbos(
-    verts: np.ndarray, norms: np.ndarray, texs: np.ndarray
+    verts: np.ndarray, norms: np.ndarray, texs: np.ndarray,
 ) -> "dict[str, int]":
     vbo_v: int = GL.glGenBuffers(1)
     GL.glBindBuffer(GL.GL_ARRAY_BUFFER, vbo_v)
@@ -284,7 +284,7 @@ def setup_rc() -> None:
     # Keep specular highlights from being dimmed by the body/glass
     # texture colors (matches the C++ SetupRC).
     GL.glLightModeli(
-        GL.GL_LIGHT_MODEL_COLOR_CONTROL, GL.GL_SEPARATE_SPECULAR_COLOR
+        GL.GL_LIGHT_MODEL_COLOR_CONTROL, GL.GL_SEPARATE_SPECULAR_COLOR,
     )
     GL.glEnable(GL.GL_LIGHTING)
     GL.glEnable(GL.GL_LIGHT0)
@@ -403,7 +403,7 @@ def handle_special_keys(window: typing.Any, dt: float) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any, key: int, _scancode: int, action: int, _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -439,10 +439,10 @@ def imgui_menubar() -> None:
         _common.menu_action("Rotate up", "Up", lambda: _rot_x(-BTN_ROT_STEP))
         _common.menu_action("Rotate down", "Down", lambda: _rot_x(BTN_ROT_STEP))
         _common.menu_action(
-            "Rotate left", "Left", lambda: _rot_y(-BTN_ROT_STEP)
+            "Rotate left", "Left", lambda: _rot_y(-BTN_ROT_STEP),
         )
         _common.menu_action(
-            "Rotate right", "Right", lambda: _rot_y(BTN_ROT_STEP)
+            "Rotate right", "Right", lambda: _rot_y(BTN_ROT_STEP),
         )
         imgui.end_menu()
     imgui.end_main_menu_bar()
@@ -454,7 +454,7 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 1)
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
     window: typing.Any = glfw.create_window(
-        800, 600, "OpenGL ThunderBird w/ VBOs", None, None
+        800, 600, "OpenGL ThunderBird w/ VBOs", None, None,
     )
     if not window:
         glfw.terminate()

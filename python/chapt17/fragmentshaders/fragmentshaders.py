@@ -303,7 +303,7 @@ def imgui_menubar() -> None:
             imgui.separator()
             if imgui.begin_menu("Fog density", True):
                 density_slider: tuple[bool, float] = imgui.slider_float(
-                    "##fog", state.density, 0.0, 5.0
+                    "##fog", state.density, 0.0, 5.0,
                 )
                 state.density = density_slider[1]
                 imgui.end_menu()
@@ -365,7 +365,7 @@ def setup_rc() -> None:
     GL.glBindTexture(GL.GL_TEXTURE_1D, 0)
     GL.glTexParameteri(GL.GL_TEXTURE_1D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR)
     GL.glTexParameteri(
-        GL.GL_TEXTURE_1D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE
+        GL.GL_TEXTURE_1D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE,
     )
     create_heatsig_map()
 
@@ -385,7 +385,7 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, mods: int
+    window: typing.Any, key: int, _scancode: int, action: int, mods: int,
 ) -> None:
     # Shader selection and fog density moved to the imgui panel; keys here
     # are navigation only. LEFT/RIGHT always rotate the light. These keys are

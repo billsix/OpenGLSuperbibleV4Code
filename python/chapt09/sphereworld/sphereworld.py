@@ -70,7 +70,7 @@ texture_files: list[str] = ["grass.tga", "wood.tga", "orb.tga"]
 
 
 def make_planar_shadow_matrix(
-    pn: Vector, pd: float, lp: "tuple[float, float, float, float]"
+    pn: Vector, pd: float, lp: "tuple[float, float, float, float]",
 ) -> "np.ndarray":
     a: float = pn.coeff_e_1
     b: float = pn.coeff_e_2
@@ -113,7 +113,7 @@ SPHERE_BIG: _primitives.Mesh = _primitives.build_sphere(0.3, 17, 9)
 SPHERE_SMALL: _primitives.Mesh = _primitives.build_sphere(0.1, 17, 9)
 TORUS: _primitives.Mesh = _primitives.build_torus(0.35, 0.15, 61, 37)
 GROUND: _primitives.Mesh = _primitives.build_ground(
-    20.0, 1.0, -0.4, tex_step=1.0 / (20.0 * 0.075)
+    20.0, 1.0, -0.4, tex_step=1.0 / (20.0 * 0.075),
 )
 
 
@@ -153,7 +153,7 @@ def load_textures() -> None:
             img,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR,
         )
         GL.glTexParameteri(
             GL.GL_TEXTURE_2D,
@@ -161,10 +161,10 @@ def load_textures() -> None:
             GL.GL_LINEAR_MIPMAP_LINEAR,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE,
         )
 
 
@@ -270,7 +270,7 @@ def setup_rc() -> None:
     p3: Vector = Vector(5.0, -0.4, -5.0)
     plane: tuple[Vector, float] = plane_equation(p1, p2, p3)
     state.shadow_mat = make_planar_shadow_matrix(
-        plane[0], plane[1], f_light_pos
+        plane[0], plane[1], f_light_pos,
     )
 
     GL.glEnable(GL.GL_COLOR_MATERIAL)
@@ -323,7 +323,7 @@ def handle_camera_keys(window: typing.Any, dt: float) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any, key: int, _scancode: int, action: int, _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -376,7 +376,7 @@ def main() -> None:
     glfw.window_hint(glfw.STENCIL_BITS, 8)
 
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "OpenGL SphereWorld Demo + Texture Maps", None, None
+        800, 600, "OpenGL SphereWorld Demo + Texture Maps", None, None,
     )
     if not window:
         glfw.terminate()

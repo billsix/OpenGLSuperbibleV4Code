@@ -166,7 +166,7 @@ def draw_models() -> None:
     GL.glPushMatrix()
     GL.glRotatef(state.light_rotation, 0.0, 1.0, 0.0)
     mv: np.ndarray = np.array(
-        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32
+        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32,
     ).flatten()
     light_pos_eye: np.ndarray = transform_vec3(light_pos, mv)
     GL.glPopMatrix()
@@ -409,18 +409,18 @@ def setup_rc() -> None:
 
     GL.glUseProgram(state.prog_obj[HDRBALL])
     state.light_pos_loc = GL.glGetUniformLocation(
-        state.prog_obj[HDRBALL], "lightPos"
+        state.prog_obj[HDRBALL], "lightPos",
     )
     state.star_intensity_loc = GL.glGetUniformLocation(
-        state.prog_obj[HDRBALL], "starIntensity"
+        state.prog_obj[HDRBALL], "starIntensity",
     )
     state.bloom_limit_loc = GL.glGetUniformLocation(
-        state.prog_obj[HDRBALL], "bloomLimit"
+        state.prog_obj[HDRBALL], "bloomLimit",
     )
     GL.glUniform1f(state.bloom_limit_loc, state.bloom_limit)
     GL.glUseProgram(state.prog_obj[GAUSSIAN])
     state.offsets_loc = GL.glGetUniformLocation(
-        state.prog_obj[GAUSSIAN], "tc_offset"
+        state.prog_obj[GAUSSIAN], "tc_offset",
     )
     s: int = GL.glGetUniformLocation(state.prog_obj[GAUSSIAN], "sampler0")
     if s != -1:
@@ -431,7 +431,7 @@ def setup_rc() -> None:
         if s != -1:
             GL.glUniform1i(s, i)
     state.after_glow_loc = GL.glGetUniformLocation(
-        state.prog_obj[COMBINE], "afterGlow"
+        state.prog_obj[COMBINE], "afterGlow",
     )
     GL.glUseProgram(state.prog_obj[SHOW2D])
     s = GL.glGetUniformLocation(state.prog_obj[SHOW2D], "sampler0")
@@ -620,7 +620,7 @@ def imgui_menubar() -> None:
     if imgui.begin_menu("Render", True):
         if imgui.begin_menu("Tessellation", True):
             tess_slider: tuple[bool, int] = imgui.slider_int(
-                "##tess", state.tess, 5, 150
+                "##tess", state.tess, 5, 150,
             )
             state.tess = tess_slider[1]
             if tess_slider[0]:
@@ -628,7 +628,7 @@ def imgui_menubar() -> None:
             imgui.end_menu()
         if imgui.begin_menu("Bloom limit", True):
             bloom_slider: tuple[bool, float] = imgui.slider_float(
-                "##bloom", state.bloom_limit, 0.0, 5.0
+                "##bloom", state.bloom_limit, 0.0, 5.0,
             )
             state.bloom_limit = bloom_slider[1]
             if bloom_slider[0]:
@@ -637,7 +637,7 @@ def imgui_menubar() -> None:
                 GL.glUseProgram(0)
             imgui.end_menu()
         paused_item: tuple[bool, bool] = imgui.menu_item(
-            "Paused", "", state.paused, True
+            "Paused", "", state.paused, True,
         )
         state.paused = paused_item[1]
         imgui.end_menu()
@@ -680,7 +680,7 @@ def imgui_menubar() -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, mods: int
+    window: typing.Any, key: int, _scancode: int, action: int, mods: int,
 ) -> None:
     # Render-option toggles moved to the imgui panel; keys rotate the
     # light and pan the camera only.

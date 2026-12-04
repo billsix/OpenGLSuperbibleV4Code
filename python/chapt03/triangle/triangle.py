@@ -175,7 +175,7 @@ def handle_special_keys(window: typing.Any, dt: float) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any, key: int, _scancode: int, action: int, _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -195,30 +195,30 @@ def imgui_menubar() -> None:
     if imgui.begin_menu("Options", True):
         # menu_item returns (clicked, selected); keep the toggled selection
         depth_item: tuple[bool, bool] = imgui.menu_item(
-            "Depth test", "", state.i_depth, True
+            "Depth test", "", state.i_depth, True,
         )
         state.i_depth = depth_item[1]
         cull_item: tuple[bool, bool] = imgui.menu_item(
-            "Cull backface", "", state.i_cull, True
+            "Cull backface", "", state.i_cull, True,
         )
         state.i_cull = cull_item[1]
         outline_item: tuple[bool, bool] = imgui.menu_item(
-            "Outline back", "", state.i_outline, True
+            "Outline back", "", state.i_outline, True,
         )
         state.i_outline = outline_item[1]
         imgui.end_menu()
     if imgui.begin_menu("Controls", True):
         _common.menu_action(
-            "Rotate up", "Up", lambda: _nudge_rot("x", -ROT_STEP)
+            "Rotate up", "Up", lambda: _nudge_rot("x", -ROT_STEP),
         )
         _common.menu_action(
-            "Rotate down", "Down", lambda: _nudge_rot("x", ROT_STEP)
+            "Rotate down", "Down", lambda: _nudge_rot("x", ROT_STEP),
         )
         _common.menu_action(
-            "Rotate left", "Left", lambda: _nudge_rot("y", -ROT_STEP)
+            "Rotate left", "Left", lambda: _nudge_rot("y", -ROT_STEP),
         )
         _common.menu_action(
-            "Rotate right", "Right", lambda: _nudge_rot("y", ROT_STEP)
+            "Rotate right", "Right", lambda: _nudge_rot("y", ROT_STEP),
         )
         imgui.end_menu()
     imgui.end_main_menu_bar()
@@ -232,7 +232,7 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
 
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "Triangle Culling Example", None, None
+        800, 600, "Triangle Culling Example", None, None,
     )
     if not window:
         glfw.terminate()

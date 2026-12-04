@@ -208,7 +208,7 @@ def draw_models(draw_center: bool) -> None:
         GL.glColor3f(1.0, 0.6, 0.4)
         if state.use_env_map:
             mv: np.ndarray = np.array(
-                GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32
+                GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32,
             ).reshape((4, 4))
             inv_mv: np.ndarray = np.identity(4, dtype=np.float32)
             inv_mv[:3, :3] = mv[:3, :3].T
@@ -383,7 +383,7 @@ def render_scene() -> None:
         oy: float
         for (face, _), (ox, oy) in zip(CUBE_FACES, offsets):
             texels: np.ndarray = GL.glGetTexImage(
-                face, 0, GL.GL_RGBA, GL.GL_UNSIGNED_BYTE
+                face, 0, GL.GL_RGBA, GL.GL_UNSIGNED_BYTE,
             )
             GL.glTexImage2D(
                 GL.GL_TEXTURE_2D,
@@ -446,7 +446,7 @@ def setup_textures() -> None:
             img,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR,
         )
         GL.glTexParameteri(
             GL.GL_TEXTURE_2D,
@@ -454,22 +454,22 @@ def setup_textures() -> None:
             GL.GL_LINEAR_MIPMAP_LINEAR,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE
+            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE,
         )
 
     GL.glBindTexture(GL.GL_TEXTURE_2D, state.wall_texture_id[4])
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_GENERATE_MIPMAP, 1)
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE,
     )
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE,
     )
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR_MIPMAP_LINEAR
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR_MIPMAP_LINEAR,
     )
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR)
 
@@ -485,7 +485,7 @@ def setup_textures() -> None:
         GL.GL_LINEAR_MIPMAP_LINEAR,
     )
     GL.glTexParameteri(
-        GL.GL_TEXTURE_CUBE_MAP, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR
+        GL.GL_TEXTURE_CUBE_MAP, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR,
     )
     axis: Constant
     for axis in (GL.GL_S, GL.GL_T, GL.GL_R):
@@ -619,17 +619,17 @@ def imgui_menubar() -> None:
     _common.draw_view_menu(state.window)
     if imgui.begin_menu("Options", True):
         env_map_item: tuple[bool, bool] = imgui.menu_item(
-            "Env mapping", "", state.use_env_map, True
+            "Env mapping", "", state.use_env_map, True,
         )
         if env_map_item[0]:
             _set_use_env_map(env_map_item[1])
         show_env_map_item: tuple[bool, bool] = imgui.menu_item(
-            "Show env map", "", state.show_env_map, True
+            "Show env map", "", state.show_env_map, True,
         )
         if show_env_map_item[0]:
             _set_show_env_map(show_env_map_item[1])
         fbo_item: tuple[bool, bool] = imgui.menu_item(
-            "Use FBO", "", state.use_fbo, True
+            "Use FBO", "", state.use_fbo, True,
         )
         if fbo_item[0]:
             _set_use_fbo(fbo_item[1])
@@ -651,7 +651,7 @@ def imgui_menubar() -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, mods: int
+    window: typing.Any, key: int, _scancode: int, action: int, mods: int,
 ) -> None:
     # Render-option toggles moved to the imgui panel; keys are navigation only.
     if action != glfw.PRESS and action != glfw.REPEAT:

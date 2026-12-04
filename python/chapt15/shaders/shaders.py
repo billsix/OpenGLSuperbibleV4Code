@@ -127,7 +127,8 @@ def link_program(first_time: bool) -> None:
     if first_time:
         GL.glUseProgram(state.prog_obj)
     state.flicker_location = GL.glGetUniformLocation(
-        state.prog_obj, "flickerFactor"
+        state.prog_obj,
+        "flickerFactor",
     )
     if state.flicker_location != -1:
         GL.glUniform1f(state.flicker_location, 1.0)
@@ -259,17 +260,26 @@ def imgui_menubar() -> None:
     _common.draw_view_menu(state.window)
     if imgui.begin_menu("Options", True):
         vertex_item: tuple[bool, bool] = imgui.menu_item(
-            "Vertex shader", "", state.use_vertex_shader, True
+            "Vertex shader",
+            "",
+            state.use_vertex_shader,
+            True,
         )
         if vertex_item[0]:
             _toggle_vertex_shader(vertex_item[1])
         fragment_item: tuple[bool, bool] = imgui.menu_item(
-            "Fragment shader", "", state.use_fragment_shader, True
+            "Fragment shader",
+            "",
+            state.use_fragment_shader,
+            True,
         )
         if fragment_item[0]:
             _toggle_fragment_shader(fragment_item[1])
         blink_item: tuple[bool, bool] = imgui.menu_item(
-            "Blink", "", state.do_blink, True
+            "Blink",
+            "",
+            state.do_blink,
+            True,
         )
         if blink_item[0]:
             _set_blink(blink_item[1])
@@ -295,7 +305,11 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, mods: int
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    mods: int,
 ) -> None:
     # Shader toggles (vertex/fragment/blink) moved to the imgui panel;
     # keys here are navigation only.

@@ -209,7 +209,8 @@ def _window_state_for(window: typing.Any) -> WindowState:
 
 
 def draw_view_menu(
-    window: typing.Any, state: Optional[WindowState] = None
+    window: typing.Any,
+    state: Optional[WindowState] = None,
 ) -> None:
     """The View menu: "Fullscreen   F11", checked while fullscreen, and
     the F11 poll. Call between ``imgui.begin_main_menu_bar()`` and
@@ -256,7 +257,9 @@ def draw_menubar(
         return
     if imgui.begin_menu("File", True):
         menu_action(
-            "Quit", "Esc", lambda: glfw.set_window_should_close(window, True)
+            "Quit",
+            "Esc",
+            lambda: glfw.set_window_should_close(window, True),
         )
         imgui.end_menu()
     draw_view_menu(window, state)
@@ -275,7 +278,11 @@ def draw_menubar(
 
 
 def menu_action(
-    label: str, key: str, action: Callable[[], None], *, selected: bool = False
+    label: str,
+    key: str,
+    action: Callable[[], None],
+    *,
+    selected: bool = False,
 ) -> None:
     """A menubar item that mirrors a keyboard control. ``key`` is shown in
     the item's right-hand shortcut column (so the menu both performs the
@@ -357,7 +364,8 @@ def bind_camera_inputs(window: typing.Any, camera: Camera) -> None:
     their own scroll handler keep it). Call once at startup, after
     ``glfw.create_window`` and the demo's other callbacks."""
     prev_cb: typing.Any = glfw.set_scroll_callback(  # previous scroll callback
-        window, None
+        window,
+        None,
     )
 
     def _scroll_cb(_win: typing.Any, x_offset: float, y_offset: float) -> None:
@@ -369,7 +377,9 @@ def bind_camera_inputs(window: typing.Any, camera: Camera) -> None:
 
 
 def update_camera(
-    window: typing.Any, camera: Camera, scene_objects: Sequence[SceneObject]
+    window: typing.Any,
+    camera: Camera,
+    scene_objects: Sequence[SceneObject],
 ) -> None:
     """Read input and update camera state. Call between
     ``impl.process_inputs()`` and the demo's render code each frame.
@@ -480,12 +490,15 @@ def apply_camera(camera: Camera, scene_objects: Sequence[SceneObject]) -> None:
         GL.glRotatef(math.degrees(-camera.rot_x), 1.0, 0.0, 0.0)
         GL.glRotatef(math.degrees(-camera.rot_y), 0.0, 1.0, 0.0)
         GL.glTranslatef(
-            -camera.position[0], -camera.position[1], -camera.position[2]
+            -camera.position[0],
+            -camera.position[1],
+            -camera.position[2],
         )
 
 
 def draw_camera_controls(
-    camera: Camera, scene_objects: Sequence[SceneObject]
+    camera: Camera,
+    scene_objects: Sequence[SceneObject],
 ) -> None:
     """The camera's Controls-menu content: current mode + state, a
     focus-object picker (or back to walk-around), key reminders. Pass
@@ -503,7 +516,10 @@ def draw_camera_controls(
         imgui.text(f"Mode: Focus on '{obj.name}'")
         imgui.text(f"Object at ({at[0]:.2f}, {at[1]:.2f}, {at[2]:.2f})")
         radius_slider: tuple[bool, float] = imgui.slider_float(
-            "Radius", camera.focus_radius, 0.1, 1000.0
+            "Radius",
+            camera.focus_radius,
+            0.1,
+            1000.0,
         )
         camera.focus_radius = radius_slider[1]
 

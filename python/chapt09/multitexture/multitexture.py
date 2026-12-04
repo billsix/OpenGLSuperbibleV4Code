@@ -187,7 +187,9 @@ def setup_rc() -> None:
     for i, fname in enumerate(cube_faces):
         face_image: tuple[np.ndarray, int, int, Constant] = load_image(fname)
         GL.glTexParameteri(
-            GL.GL_TEXTURE_CUBE_MAP, GL.GL_GENERATE_MIPMAP, GL.GL_TRUE
+            GL.GL_TEXTURE_CUBE_MAP,
+            GL.GL_GENERATE_MIPMAP,
+            GL.GL_TRUE,
         )
         GL.glTexImage2D(
             cube_targets[i],
@@ -338,7 +340,11 @@ def handle_camera_keys(window: typing.Any, dt: float) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -389,7 +395,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 1)
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "OpenGL Multitexture", None, None
+        800,
+        600,
+        "OpenGL Multitexture",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

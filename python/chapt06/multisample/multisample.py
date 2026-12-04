@@ -56,7 +56,9 @@ f_bright_light: tuple[float, float, float, float] = (1.0, 1.0, 1.0, 1.0)
 
 
 def make_planar_shadow_matrix(
-    pn: Vector, pd: float, lp: "tuple[float, float, float, float]"
+    pn: Vector,
+    pd: float,
+    lp: "tuple[float, float, float, float]",
 ) -> "np.ndarray":
     a: float = pn.coeff_e_1
     b: float = pn.coeff_e_2
@@ -198,7 +200,10 @@ def imgui_menubar() -> None:
     _common.draw_view_menu(state.window)
     if imgui.begin_menu("Options", True):
         msaa_item: tuple[bool, bool] = imgui.menu_item(
-            "MSAA (multisample)", "", state.msaa_enabled, True
+            "MSAA (multisample)",
+            "",
+            state.msaa_enabled,
+            True,
         )
         if msaa_item[0]:
             _toggle_msaa()
@@ -230,7 +235,9 @@ def setup_rc() -> None:
     p3: Vector = Vector(5.0, -0.4, -5.0)
     plane: tuple[Vector, float] = plane_equation(p1, p2, p3)
     state.shadow_mat = make_planar_shadow_matrix(
-        plane[0], plane[1], f_light_pos
+        plane[0],
+        plane[1],
+        f_light_pos,
     )
 
     GL.glEnable(GL.GL_COLOR_MATERIAL)
@@ -283,7 +290,11 @@ def handle_camera_keys(window: typing.Any, dt: float) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -298,7 +309,11 @@ def main() -> None:
     glfw.window_hint(glfw.SAMPLES, 4)
 
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "OpenGL SphereWorld Demo Multisamples", None, None
+        800,
+        600,
+        "OpenGL SphereWorld Demo Multisamples",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

@@ -70,7 +70,9 @@ state: AppState = AppState()
 
 
 def make_planar_shadow_matrix(
-    pn: Vector, pd: float, lp: "tuple[float, float, float, float]"
+    pn: Vector,
+    pd: float,
+    lp: "tuple[float, float, float, float]",
 ) -> "np.ndarray":
     a: float = pn.coeff_e_1
     b: float = pn.coeff_e_2
@@ -220,7 +222,9 @@ def load_textures() -> None:
             img,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR
+            GL.GL_TEXTURE_2D,
+            GL.GL_TEXTURE_MAG_FILTER,
+            GL.GL_LINEAR,
         )
         GL.glTexParameteri(
             GL.GL_TEXTURE_2D,
@@ -228,10 +232,14 @@ def load_textures() -> None:
             GL.GL_LINEAR_MIPMAP_LINEAR,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE
+            GL.GL_TEXTURE_2D,
+            GL.GL_TEXTURE_WRAP_S,
+            GL.GL_CLAMP_TO_EDGE,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE
+            GL.GL_TEXTURE_2D,
+            GL.GL_TEXTURE_WRAP_T,
+            GL.GL_CLAMP_TO_EDGE,
         )
 
 
@@ -327,7 +335,9 @@ def setup_rc() -> None:
     p3: Vector = Vector(5.0, -0.4, -5.0)
     plane: tuple[Vector, float] = plane_equation(p1, p2, p3)
     state.shadow_mat = make_planar_shadow_matrix(
-        plane[0], plane[1], f_light_pos
+        plane[0],
+        plane[1],
+        f_light_pos,
     )
 
     GL.glEnable(GL.GL_COLOR_MATERIAL)
@@ -397,7 +407,11 @@ def handle_camera_keys(window: typing.Any, dt: float) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -448,7 +462,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
     glfw.window_hint(glfw.STENCIL_BITS, 8)
     window: typing.Any = glfw.create_window(
-        800, 600, "Sphereworld with display lists", None, None
+        800,
+        600,
+        "Sphereworld with display lists",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

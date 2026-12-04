@@ -71,7 +71,9 @@ def draw_sphere(radius: float) -> None:
 
 
 def _set_color(
-    mode: str, pid: int, normal: "tuple[float, float, float]"
+    mode: str,
+    pid: int,
+    normal: "tuple[float, float, float]",
 ) -> None:
     """Bind the right color for this body based on render mode:
     'normal'      = physical color, lit
@@ -163,12 +165,18 @@ def process_selection(window: typing.Any, x_pos: float, y_pos: float) -> None:
 
     GL.glReadBuffer(GL.GL_BACK)
     pixel: typing.Any = GL.glReadPixels(  # raw RGB pixel buffer (bytes)
-        fb_x, fb_y, 1, 1, GL.GL_RGB, GL.GL_UNSIGNED_BYTE
+        fb_x,
+        fb_y,
+        1,
+        1,
+        GL.GL_RGB,
+        GL.GL_UNSIGNED_BYTE,
     )
     arr: np.ndarray = np.frombuffer(pixel, dtype=np.uint8)
     obj_id: int = int(arr[0])  # R channel = pick id
     glfw.set_window_title(
-        window, _PICK_MSG.get(obj_id, "Nothing was clicked on!")
+        window,
+        _PICK_MSG.get(obj_id, "Nothing was clicked on!"),
     )
 
 
@@ -205,7 +213,11 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -228,7 +240,10 @@ def imgui_menubar() -> None:
     _common.draw_view_menu(state.window)
     if imgui.begin_menu("Picking", True):
         pick_item: tuple[bool, bool] = imgui.menu_item(
-            "Show selection buffer", "", state.show_pick_buffer, True
+            "Show selection buffer",
+            "",
+            state.show_pick_buffer,
+            True,
         )
         state.show_pick_buffer = pick_item[1]
         imgui.end_menu()
@@ -241,7 +256,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 1)
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "Pick a Planet (Hierarchical)", None, None
+        800,
+        600,
+        "Pick a Planet (Hierarchical)",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

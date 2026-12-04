@@ -81,7 +81,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 2)
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 1)
     window: typing.Any = glfw.create_window(  # glfw window handle
-        640, 480, "Text3D", None, None
+        640,
+        480,
+        "Text3D",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

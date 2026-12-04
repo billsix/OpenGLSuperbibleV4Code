@@ -97,7 +97,9 @@ def make_planar_shadow_matrix(plane_pts: PlanePoints) -> np.ndarray:
     p2: Point3 = plane_pts[1]
     p3: Point3 = plane_pts[2]
     plane: tuple[Vector, float] = plane_equation(
-        Vector(*p1), Vector(*p2), Vector(*p3)
+        Vector(*p1),
+        Vector(*p2),
+        Vector(*p3),
     )
     a: float = plane[0].coeff_e_1
     b: float = plane[0].coeff_e_2
@@ -131,7 +133,10 @@ def make_planar_shadow_matrix(plane_pts: PlanePoints) -> np.ndarray:
 
 
 def gl_draw_torus(
-    major: float, minor: float, n_major: int, n_minor: int
+    major: float,
+    minor: float,
+    n_major: int,
+    n_minor: int,
 ) -> None:
     major_step: float = 2.0 * math.pi / n_major
     minor_step: float = 2.0 * math.pi / n_minor
@@ -320,7 +325,9 @@ def setup_rc() -> None:
             img,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR
+            GL.GL_TEXTURE_2D,
+            GL.GL_TEXTURE_MAG_FILTER,
+            GL.GL_LINEAR,
         )
         GL.glTexParameteri(
             GL.GL_TEXTURE_2D,
@@ -328,14 +335,19 @@ def setup_rc() -> None:
             GL.GL_LINEAR_MIPMAP_LINEAR,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE
+            GL.GL_TEXTURE_2D,
+            GL.GL_TEXTURE_WRAP_S,
+            GL.GL_CLAMP_TO_EDGE,
         )
         GL.glTexParameteri(
-            GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE
+            GL.GL_TEXTURE_2D,
+            GL.GL_TEXTURE_WRAP_T,
+            GL.GL_CLAMP_TO_EDGE,
         )
 
     GL.glLightModeli(
-        GL.GL_LIGHT_MODEL_COLOR_CONTROL, GL.GL_SEPARATE_SPECULAR_COLOR
+        GL.GL_LIGHT_MODEL_COLOR_CONTROL,
+        GL.GL_SEPARATE_SPECULAR_COLOR,
     )
 
     state.torus_list = GL.glGenLists(2)
@@ -372,7 +384,11 @@ TORUS_DEG_PER_SEC: float = 30.0
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -430,10 +446,14 @@ def imgui_menubar() -> None:
         _common.menu_action("Forward", "Up", lambda: _walk(1))
         _common.menu_action("Back", "Down", lambda: _walk(-1))
         _common.menu_action(
-            "Turn left", "Left", lambda: _turn(BTN_YAW_STEP_DEG)
+            "Turn left",
+            "Left",
+            lambda: _turn(BTN_YAW_STEP_DEG),
         )
         _common.menu_action(
-            "Turn right", "Right", lambda: _turn(-BTN_YAW_STEP_DEG)
+            "Turn right",
+            "Right",
+            lambda: _turn(-BTN_YAW_STEP_DEG),
         )
         imgui.end_menu()
     imgui.end_main_menu_bar()
@@ -449,7 +469,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 1)
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
     window: typing.Any = glfw.create_window(  # glfw window handle
-        state.window_width, state.window_height, "SphereWorld32", None, None
+        state.window_width,
+        state.window_height,
+        "SphereWorld32",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

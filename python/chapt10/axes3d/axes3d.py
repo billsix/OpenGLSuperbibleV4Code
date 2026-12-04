@@ -47,7 +47,10 @@ AXIS_SLICES: int = 20
 
 
 def _build_cylinder_rings(
-    base_radius: float, top_radius: float, height: float, slices: int
+    base_radius: float,
+    top_radius: float,
+    height: float,
+    slices: int,
 ) -> list[list[tuple[float, ...]]]:
     """Precompute the cylinder side surface's per-segment rings. The original
     gluCylinder replacement emits ONE normal shared by each segment's base+top
@@ -106,14 +109,22 @@ def _build_cone_disk(radius: float, slices: int) -> "_primitives.Mesh":
 
 
 CYLINDER_RINGS: list[list[tuple[float, ...]]] = _build_cylinder_rings(
-    ROD_RADIUS, ROD_RADIUS, ROD_LENGTH, AXIS_SLICES
+    ROD_RADIUS,
+    ROD_RADIUS,
+    ROD_LENGTH,
+    AXIS_SLICES,
 )
 CONE_BODY: _primitives.Mesh = _primitives.build_cone(
-    CONE_RADIUS, CONE_LENGTH, AXIS_SLICES
+    CONE_RADIUS,
+    CONE_LENGTH,
+    AXIS_SLICES,
 )
 CONE_DISK: _primitives.Mesh = _build_cone_disk(CONE_RADIUS, AXIS_SLICES)
 ORIGIN_SPHERE: _primitives.Mesh = _primitives.build_sphere(
-    0.05, 15, 15, swap_winding=True
+    0.05,
+    15,
+    15,
+    swap_winding=True,
 )
 
 
@@ -215,7 +226,11 @@ def handle_special_keys(window: typing.Any, dt: float) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -251,10 +266,14 @@ def imgui_menubar() -> None:
         _common.menu_action("Rotate up", "Up", lambda: _rot_x(-BTN_ROT_STEP))
         _common.menu_action("Rotate down", "Down", lambda: _rot_x(BTN_ROT_STEP))
         _common.menu_action(
-            "Rotate left", "Left", lambda: _rot_y(-BTN_ROT_STEP)
+            "Rotate left",
+            "Left",
+            lambda: _rot_y(-BTN_ROT_STEP),
         )
         _common.menu_action(
-            "Rotate right", "Right", lambda: _rot_y(BTN_ROT_STEP)
+            "Rotate right",
+            "Right",
+            lambda: _rot_y(BTN_ROT_STEP),
         )
         imgui.end_menu()
     imgui.end_main_menu_bar()

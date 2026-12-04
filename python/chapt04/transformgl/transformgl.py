@@ -38,7 +38,10 @@ state: AppState = AppState()
 
 
 def rotation_matrix_about_axis(
-    angle_rad: float, x: float, y: float, z: float
+    angle_rad: float,
+    x: float,
+    y: float,
+    z: float,
 ) -> "np.ndarray":
     """Same as in transform.py -- 4x4 column-major rotation matrix."""
     c: float = math.cos(angle_rad)
@@ -75,7 +78,10 @@ def rotation_matrix_about_axis(
 
 
 def draw_torus(
-    major_radius: float, minor_radius: float, num_major: int, num_minor: int
+    major_radius: float,
+    minor_radius: float,
+    num_major: int,
+    num_minor: int,
 ) -> None:
     """Replacement for gltDrawTorus -- standard parametric torus."""
     major_step: float = 2.0 * math.pi / num_major
@@ -106,7 +112,10 @@ def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
 
     transformation_matrix: np.ndarray = rotation_matrix_about_axis(
-        math.radians(state.y_rot), 0.0, 1.0, 0.0
+        math.radians(state.y_rot),
+        0.0,
+        1.0,
+        0.0,
     )
     transformation_matrix[12] = 0.0
     transformation_matrix[13] = 0.0
@@ -138,7 +147,11 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -171,7 +184,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
 
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "OpenGL Transformations Demo", None, None
+        800,
+        600,
+        "OpenGL Transformations Demo",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

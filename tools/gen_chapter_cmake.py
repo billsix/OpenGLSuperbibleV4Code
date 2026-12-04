@@ -20,7 +20,9 @@ REPO: pathlib.Path = pathlib.Path(__file__).resolve().parents[1]
 LINUX: pathlib.Path = REPO / "examples" / "projects" / "linux"
 SRC: pathlib.Path = REPO / "examples" / "src"
 OUT: pathlib.Path = REPO / "examples" / "cmake"
-SHARED_NAMES: frozenset[str] = frozenset({"math3d.cpp", "gltools.cpp", "GLee.c"})
+SHARED_NAMES: frozenset[str] = frozenset(
+    {"math3d.cpp", "gltools.cpp", "GLee.c"}
+)
 
 
 def link_command(makefile_dir: pathlib.Path) -> str | None:
@@ -33,9 +35,16 @@ def link_command(makefile_dir: pathlib.Path) -> str | None:
         str | None: the command line containing ``-o``, or None when there is none.
     """
     result: subprocess.CompletedProcess[str] = subprocess.run(
-        ["make", "-n", "-C", str(makefile_dir)], capture_output=True, text=True, check=False
+        ["make", "-n", "-C", str(makefile_dir)],
+        capture_output=True,
+        text=True,
+        check=False,
     )
-    lines: list[str] = [line for line in result.stdout.splitlines() if " -o " in line and "-c " not in line.split(" -o ")[0]]
+    lines: list[str] = [
+        line
+        for line in result.stdout.splitlines()
+        if " -o " in line and "-c " not in line.split(" -o ")[0]
+    ]
     return lines[0] if lines else None
 
 
@@ -52,11 +61,17 @@ def shared_extras(command: str) -> list[str]:
     Returns:
         list[str]: file names under ``src/shared``.
     """
-    names: list[str] = re.findall(r"src/shared/([A-Za-z0-9_]+\.(?:cpp|c))\b", command)
+    names: list[str] = re.findall(
+        r"src/shared/([A-Za-z0-9_]+\.(?:cpp|c))\b",
+        command,
+    )
     return [n for n in dict.fromkeys(names) if n not in SHARED_NAMES]
 
 
-def demo_sources(chapter: str, command: str) -> tuple[list[str], bool, list[str]]:
+def demo_sources(
+    chapter: str,
+    command: str,
+) -> tuple[list[str], bool, list[str]]:
     """Split a link command into the demo's sources, whether it needs ImGui, and any extra libraries.
 
     Args:
@@ -70,7 +85,12 @@ def demo_sources(chapter: str, command: str) -> tuple[list[str], bool, list[str]
     words: list[str] = shlex.split(command)
     sources: list[str] = []
     imgui: bool = any("imgui" in word for word in words)
-    libs: list[str] = [w[2:] for w in words if w.startswith("-l") and w[2:] not in {"glut", "GL", "GLU", "m", "stdc++"}]
+    libs: list[str] = [
+        w[2:]
+        for w in words
+        if w.startswith("-l")
+        and w[2:] not in {"glut", "GL", "GLU", "m", "stdc++"}
+    ]
     word: str
     for word in words:
         if re.search(r"\.(c|cpp)$", word) and f"src/{chapter}/" in word:
@@ -87,7 +107,9 @@ def main() -> None:
         added: list[str] = []
         later: list[str] = []
         demo_dir: pathlib.Path
-        for demo_dir in sorted(p for p in chapter_dir.iterdir() if (p / "Makefile").is_file()):
+        for demo_dir in sorted(
+            p for p in chapter_dir.iterdir() if (p / "Makefile").is_file()
+        ):
             command: str | None = link_command(demo_dir)
             if command is None:
                 later.append(f"{demo_dir.name} (no link command)")
@@ -96,14 +118,22 @@ def main() -> None:
             imgui: bool
             libs: list[str]
             sources, imgui, libs = demo_sources(chapter, command)
-            demo_path: str = sources[0].rsplit("/", 1)[0] if sources and "/" in sources[0] else ""
+            demo_path: str = (
+                sources[0].rsplit("/", 1)[0]
+                if sources and "/" in sources[0]
+                else ""
+            )
             openexr: bool = any(lib.startswith("Ilm") for lib in libs)
             if (libs and not openexr) or not sources:
-                later.append(f"{demo_dir.name} ({' '.join(libs)}{'' if sources else ' no demo sources'})")
+                later.append(
+                    f"{demo_dir.name} ({' '.join(libs)}{'' if sources else ' no demo sources'})"
+                )
                 continue
             # The source directory on disk can differ in case from the Makefile directory; use the Makefile's spelling of the sources.
             folder: str = demo_path.split("/")[0] if "/" in sources[0] else ""
-            names: list[str] = [s.split("/", 1)[1] if "/" in s else s for s in sources]
+            names: list[str] = [
+                s.split("/", 1)[1] if "/" in s else s for s in sources
+            ]
             extras: list[str] = shared_extras(command)
             line: str = f"add_demo({chapter} {folder} SOURCES {' '.join(names)}"
             if extras:
@@ -111,12 +141,18 @@ def main() -> None:
             if imgui:
                 line += " IMGUI"
             if openexr:
-                added.append(f"if(TARGET OpenEXR::OpenEXR)\n  {line} OPENEXR)\nendif()")
+                added.append(
+                    f"if(TARGET OpenEXR::OpenEXR)\n  {line} OPENEXR)\nendif()"
+                )
             elif folder in X11_DEMOS:
-                added.append(f"if(UNIX AND NOT APPLE)\n  {line} LIBS {X11_DEMOS[folder]})\nendif()")
+                added.append(
+                    f"if(UNIX AND NOT APPLE)\n  {line} LIBS {X11_DEMOS[folder]})\nendif()"
+                )
             else:
                 added.append(line + ")")
-        body: list[str] = [f"# Generated by tools/gen_chapter_cmake.py from the Linux Makefiles."]
+        body: list[str] = [
+            f"# Generated by tools/gen_chapter_cmake.py from the Linux Makefiles."
+        ]
         if later:
             body.append("# Not added yet: " + "; ".join(later))
         body.extend(added)

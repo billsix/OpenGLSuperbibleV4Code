@@ -117,7 +117,8 @@ def draw_models() -> None:
     GL.glPushMatrix()
     GL.glRotatef(state.light_rotation, 0.0, 1.0, 0.0)
     mv: np.ndarray = np.array(
-        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX), dtype=np.float32
+        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
+        dtype=np.float32,
     ).flatten()
     light_pos_eye: np.ndarray = transform_vec3(light_pos, mv)
     GL.glPopMatrix()
@@ -206,7 +207,10 @@ def imgui_menubar() -> None:
         imgui.separator()
         if imgui.begin_menu("Tessellation", True):
             tess_slider: tuple[bool, int] = imgui.slider_int(
-                "##tess", state.tess, 5, 150
+                "##tess",
+                state.tess,
+                5,
+                150,
             )
             state.tess = tess_slider[1]
             if tess_slider[0]:
@@ -272,7 +276,11 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, mods: int
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    mods: int,
 ) -> None:
     # Shader selection and tessellation moved to the imgui panel; keys here
     # are navigation only. These keys are mirrored by the panel's "Controls"

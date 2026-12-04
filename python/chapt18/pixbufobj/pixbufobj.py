@@ -191,7 +191,8 @@ def render_scene() -> None:
 
     if state.use_pbos:
         GL.glBindBuffer(
-            GL.GL_PIXEL_PACK_BUFFER, state.pbo_ids[state.current_frame]
+            GL.GL_PIXEL_PACK_BUFFER,
+            state.pbo_ids[state.current_frame],
         )
         GL.glReadPixels(
             state.data_offset_x,
@@ -227,7 +228,8 @@ def render_scene() -> None:
         GL.glBindBuffer(GL.GL_PIXEL_UNPACK_BUFFER, state.pbo_ids[last_frame])
         ptr: typing.Any = (
             GL.glMapBuffer(  # mapped-buffer pointer (c_void_p-like)
-                GL.GL_PIXEL_UNPACK_BUFFER, GL.GL_READ_WRITE
+                GL.GL_PIXEL_UNPACK_BUFFER,
+                GL.GL_READ_WRITE,
             )
         )
         if ptr:
@@ -241,7 +243,8 @@ def render_scene() -> None:
     else:
         if state.pixels[last_frame] is not None:
             buf: np.ndarray = np.frombuffer(
-                state.pixels[last_frame], dtype=np.uint8
+                state.pixels[last_frame],
+                dtype=np.uint8,
             ).copy()
             buf >>= 2
             state.pixels[last_frame] = buf.tobytes()
@@ -328,7 +331,9 @@ def toggle_pbos() -> None:
         for i in range(3):
             GL.glBindBuffer(GL.GL_PIXEL_PACK_BUFFER, state.pbo_ids[i])
             buf: np.ndarray = GL.glGetBufferSubData(
-                GL.GL_PIXEL_PACK_BUFFER, 0, state.data_height * state.data_pitch
+                GL.GL_PIXEL_PACK_BUFFER,
+                0,
+                state.data_height * state.data_pitch,
             )
             state.pixels[i] = bytes(buf)
         GL.glBindBuffer(GL.GL_PIXEL_PACK_BUFFER, 0)
@@ -405,7 +410,10 @@ def imgui_menubar() -> None:
             toggle_pbos()
         imgui.separator()
         speed_slider: tuple[bool, float] = imgui.slider_float(
-            "Animation speed", state.angle_increment, -10.0, 10.0
+            "Animation speed",
+            state.angle_increment,
+            -10.0,
+            10.0,
         )
         state.angle_increment = speed_slider[1]
         imgui.end_menu()
@@ -413,7 +421,11 @@ def imgui_menubar() -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     # Render-option toggles moved to the imgui panel; only Esc remains
     # (this demo has no camera navigation).

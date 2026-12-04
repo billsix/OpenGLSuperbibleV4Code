@@ -165,7 +165,11 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -184,7 +188,10 @@ def imgui_menubar() -> None:
     _common.draw_view_menu(state.window)
     if imgui.begin_menu("Render", True):
         antialiased_item: tuple[bool, bool] = imgui.menu_item(
-            "Antialiased rendering", "", state.antialiased, True
+            "Antialiased rendering",
+            "",
+            state.antialiased,
+            True,
         )
         state.antialiased = antialiased_item[1]
         if antialiased_item[0]:
@@ -200,7 +207,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
 
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "Smoothing Out The Jaggies", None, None
+        800,
+        600,
+        "Smoothing Out The Jaggies",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

@@ -143,7 +143,8 @@ def draw_sphere_at(idx: int) -> None:
     occluded: bool = False
     if state.occlusion_detection:
         passing: int = GL.glGetQueryObjectiv(
-            state.query_ids[idx], GL.GL_QUERY_RESULT
+            state.query_ids[idx],
+            GL.GL_QUERY_RESULT,
         )
         if passing == 0:
             occluded = True
@@ -172,7 +173,9 @@ def draw_models() -> None:
                         GL.glColor3f(r * 0.5, g * 0.5, b * 0.5)
                     GL.glPushMatrix()
                     GL.glTranslatef(
-                        100.0 * r - 100.0, 100.0 * g - 100.0, 100.0 * b - 100.0
+                        100.0 * r - 100.0,
+                        100.0 * g - 100.0,
+                        100.0 * b - 100.0,
                     )
                     GL.glBeginQuery(
                         GL.GL_SAMPLES_PASSED,
@@ -198,7 +201,9 @@ def draw_models() -> None:
                 GL.glColor3f(r * 0.5, g * 0.5, b * 0.5)
                 GL.glPushMatrix()
                 GL.glTranslatef(
-                    100.0 * r - 100.0, 100.0 * g - 100.0, 100.0 * b - 100.0
+                    100.0 * r - 100.0,
+                    100.0 * g - 100.0,
+                    100.0 * b - 100.0,
                 )
                 draw_sphere_at(r * 9 + g * 3 + b)
                 GL.glPopMatrix()
@@ -270,17 +275,26 @@ def imgui_menubar() -> None:
     _common.draw_view_menu(state.window)
     if imgui.begin_menu("Render options", True):
         occlusion_item: tuple[bool, bool] = imgui.menu_item(
-            "Occlusion detection", "", state.occlusion_detection, True
+            "Occlusion detection",
+            "",
+            state.occlusion_detection,
+            True,
         )
         if occlusion_item[0]:
             state.occlusion_detection = occlusion_item[1]
         bounding_item: tuple[bool, bool] = imgui.menu_item(
-            "Show bounding volumes", "", state.show_bounding_volume, True
+            "Show bounding volumes",
+            "",
+            state.show_bounding_volume,
+            True,
         )
         if bounding_item[0]:
             state.show_bounding_volume = bounding_item[1]
         help_item: tuple[bool, bool] = imgui.menu_item(
-            "Show help overlay", "", state.show_menu, True
+            "Show help overlay",
+            "",
+            state.show_menu,
+            True,
         )
         if help_item[0]:
             state.show_menu = help_item[1]
@@ -374,7 +388,11 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, mods: int
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    mods: int,
 ) -> None:
     # Render-option toggles (O/S/M) moved to the imgui panel; keys here
     # are navigation only.

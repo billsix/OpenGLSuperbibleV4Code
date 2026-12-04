@@ -120,7 +120,9 @@ def process_image(mode: int) -> np.ndarray:
     if mode == MODE_CONTRAST:
         # C++: glScalef(1.25, 1.25, 1.25) on the GL_COLOR matrix.
         return np.clip(
-            state.image_data.astype(np.float32) * 1.25, 0, 255
+            state.image_data.astype(np.float32) * 1.25,
+            0,
+            255,
         ).astype(np.uint8)
     if mode == MODE_INVERT:
         # C++: glColorTable inverting every entry.
@@ -142,7 +144,9 @@ def compute_histogram(image: np.ndarray) -> np.ndarray:
         np.uint8
     )
     histogram: tuple[np.ndarray, np.ndarray] = np.histogram(
-        lum, bins=256, range=(0, 256)
+        lum,
+        bins=256,
+        range=(0, 256),
     )
     return histogram[0].astype(np.int32)
 
@@ -205,7 +209,11 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -246,7 +254,10 @@ def imgui_menubar() -> None:
             )
         imgui.separator()
         histogram_item: tuple[bool, bool] = imgui.menu_item(
-            "Histogram", "", state.b_histogram, True
+            "Histogram",
+            "",
+            state.b_histogram,
+            True,
         )
         state.b_histogram = histogram_item[1]
         imgui.end_menu()
@@ -260,7 +271,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
 
     window: typing.Any = glfw.create_window(  # glfw window handle
-        600, 600, "OpenGL Imaging subset", None, None
+        600,
+        600,
+        "OpenGL Imaging subset",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

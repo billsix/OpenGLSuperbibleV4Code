@@ -102,13 +102,23 @@ def change_size(w: int, h: int) -> None:
         state.window_width = 100.0
         state.window_height = state.window_width / aspect_ratio
         GL.glOrtho(
-            -100.0, 100.0, -state.window_height, state.window_height, 1.0, -1.0
+            -100.0,
+            100.0,
+            -state.window_height,
+            state.window_height,
+            1.0,
+            -1.0,
         )
     else:
         state.window_height = 100.0
         state.window_width = state.window_height * aspect_ratio
         GL.glOrtho(
-            -state.window_width, state.window_width, -100.0, 100.0, 1.0, -1.0
+            -state.window_width,
+            state.window_width,
+            -100.0,
+            100.0,
+            1.0,
+            -1.0,
         )
 
     GL.glMatrixMode(GL.GL_MODELVIEW)
@@ -120,7 +130,11 @@ def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:
 
 
 def on_key(
-    window: typing.Any, key: int, _scancode: int, action: int, _mods: int
+    window: typing.Any,
+    key: int,
+    _scancode: int,
+    action: int,
+    _mods: int,
 ) -> None:
     if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
         glfw.set_window_should_close(window, True)
@@ -145,11 +159,17 @@ def imgui_menubar() -> None:
         # Sliders live inside the menu (begin_menu/end_menu); they have no
         # menubar-native equivalent so they render as ordinary widgets here.
         xstep_slider: tuple[bool, float] = imgui.slider_float(
-            "xstep", state.xstep, -5.0, 5.0
+            "xstep",
+            state.xstep,
+            -5.0,
+            5.0,
         )
         state.xstep = xstep_slider[1]
         ystep_slider: tuple[bool, float] = imgui.slider_float(
-            "ystep", state.ystep, -5.0, 5.0
+            "ystep",
+            state.ystep,
+            -5.0,
+            5.0,
         )
         state.ystep = ystep_slider[1]
         imgui.separator()
@@ -163,7 +183,9 @@ def imgui_menubar() -> None:
 
         _common.menu_action("Reverse", "", _reverse)
         _common.menu_action(
-            "Resume" if state.paused else "Pause", "SPACE", _toggle_pause
+            "Resume" if state.paused else "Pause",
+            "SPACE",
+            _toggle_pause,
         )
         imgui.end_menu()
     imgui.end_main_menu_bar()
@@ -178,7 +200,11 @@ def main() -> None:
     glfw.window_hint(glfw.SAMPLES, 4)  # GLUT_MULTISAMPLE in original
 
     window: typing.Any = glfw.create_window(  # glfw window handle
-        800, 600, "Bounce", None, None
+        800,
+        600,
+        "Bounce",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

@@ -33,7 +33,9 @@ def find_normal(p1: g3.Vector, p2: g3.Vector, p3: g3.Vector) -> g3.Vector:
 
 
 def plane_equation(
-    p1: g3.Vector, p2: g3.Vector, p3: g3.Vector
+    p1: g3.Vector,
+    p2: g3.Vector,
+    p3: g3.Vector,
 ) -> typing.Tuple[g3.Vector, float]:
     """Return the plane through three points as ``(normal, d)``.
 

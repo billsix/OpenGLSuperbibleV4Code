@@ -57,7 +57,11 @@ def main() -> None:
     glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 2)
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 1)
     window: typing.Any = glfw.create_window(  # glfw window handle
-        500, 60, "Fonts", None, None
+        500,
+        60,
+        "Fonts",
+        None,
+        None,
     )
     if not window:
         glfw.terminate()

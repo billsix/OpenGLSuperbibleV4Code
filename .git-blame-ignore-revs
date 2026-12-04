@@ -9,3 +9,9 @@
 
 # Reformat examples/src with the one-argument-per-line clang-format (2026-12-03)
 282c4bc56774569c7d3c9ea96ab8c4b8392b84fb
+
+# ruff format of the files that had drifted, before the trailing commas
+6ef76c819504eb2a9f3d6a415ba7432c1fcdc201
+
+# ruff format after trailing commas: wrapped calls stack one argument per line
+2f20b9450d72feb0c3bd9a80c206bc1a52544002

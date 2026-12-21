@@ -15,8 +15,7 @@ fi
 status=0
 dnf upgrade -y || status=1
 
-# --skip-unavailable: skip a package missing from the enabled repos rather than failing the whole install.
-dnf install -y --skip-unavailable \
+dnf install -y \
     OpenEXR-devel \
     clang \
     clang-tools-extra \

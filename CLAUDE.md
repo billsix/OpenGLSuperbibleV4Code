@@ -90,11 +90,12 @@ follows the maintainer's Python standard (annotate every binding, Google docstri
 not the "don't modernize" rule below, which covers `examples/` only.
 
 `make shell` loads the maintainer's configuration like the other projects of the
-template: the host's `~/.tmux.conf`, `~/.gitconfig` and `~/.gnupg` are mounted when
-present (`:Z` relabels them), `entrypoint/dotfiles/.extrabashrc` sets the two-line
-prompt, `GPG_TTY` and an `exit()` that runs `format.sh` from the repository root, and
-`shell.sh` sets `VIRTUAL_ENV_DISABLE_PROMPT=1` so the venv name stays out of the prompt.
-Editing a dotfile rebuilds only the last image layers.
+template: the host's `~/.tmux.conf` and `~/.gitconfig` are mounted when present (`:Z`
+relabels them; never `~/.gnupg` or `~/.ssh`: no signing key or push credential enters
+the container), `entrypoint/dotfiles/.extrabashrc` sets the two-line prompt and an
+`exit()` that runs `format.sh` from the repository root, and `shell.sh` sets
+`VIRTUAL_ENV_DISABLE_PROMPT=1` so the venv name stays out of the prompt. Editing a
+dotfile rebuilds only the last image layers.
 
 ## Review records
 

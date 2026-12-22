@@ -5,7 +5,9 @@
 # after `cmake --build build/cmake` (BUILD_DIR=cmake-ctr for another build dir under build/):   make shell-exec SCRIPT=tools/run_cmake_demos_xvfb.sh
 # Writes build/<BUILD_DIR>-run.tsv and build/<BUILD_DIR>-shots/ (build/cmake-run.tsv and build/cmake-shots/ by default): chapter,
 # demo, result (alive/exited/crashed/no-binary), exit code, distinct colours in the capture, stderr first line. "alive" = still
-# running when the timeout fired. A build with SB4_GLUT=glfw (the GLUT shim) runs on X11 here too.
+# running when the timeout fired. A build with SB4_GLUT=glfw (the GLUT shim) runs on X11 here too. SCREEN=1280x1024 sets the
+# Xvfb screen (default 800x600, which the many 800x600 and larger demo windows overfill: freeglut's window then runs
+# past the screen edge, and the shim's is fitted to the screen, so the two captures differ).
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/.." && pwd)"
@@ -20,7 +22,7 @@ unset WAYLAND_DISPLAY XDG_SESSION_TYPE
 export SB4_GLFW_PLATFORM=x11
 build_dir="${BUILD_DIR:-cmake}"
 shots="$repo/build/$build_dir-shots"
-Xvfb :99 -screen 0 800x600x24 +extension GLX >/dev/null 2>&1 &
+Xvfb :99 -screen 0 "${SCREEN:-800x600}x24" +extension GLX >/dev/null 2>&1 &
 xvfb=$!
 sleep 2
 # A window manager: freeglut's glutSetWindowTitle asks the X server for EWMH atoms and dies with BadAtom

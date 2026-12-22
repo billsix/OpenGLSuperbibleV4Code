@@ -63,7 +63,7 @@ histogram line).
   those recipes back to the C++.
 - Fedora 45's freeglut 3.8.0 links only X11, so the demos run through XWayland on a
   Wayland desktop. The follow-up for a native Wayland path is
-  `tasks/glut-shim-on-glfw.md`.
+  `tasks/archive/2026/12/22/glut-shim-on-glfw.md`.
 
 ## Decisions
 

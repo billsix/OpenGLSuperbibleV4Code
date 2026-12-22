@@ -20,6 +20,10 @@ REPO: pathlib.Path = pathlib.Path(__file__).resolve().parents[1]
 LINUX: pathlib.Path = REPO / "examples" / "projects" / "linux"
 SRC: pathlib.Path = REPO / "examples" / "src"
 OUT: pathlib.Path = REPO / "examples" / "cmake"
+# The shared sources the old Makefiles compile into every demo, which the
+# gltools library provides instead. Their link lines name GLee.c, the GLee
+# loader; the CMake build loads through glad instead, behind
+# examples/src/shared/sb4_gl_loader.h.
 SHARED_NAMES: frozenset[str] = frozenset(
     {"math3d.cpp", "gltools.cpp", "GLee.c"}
 )

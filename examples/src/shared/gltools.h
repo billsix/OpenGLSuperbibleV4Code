@@ -15,8 +15,8 @@
 // Bring in OpenGL
 // Windows
 #ifdef WIN32
-#include <windows.h>  // Must have for Windows platform builds
-#include "glee.h"     // OpenGL Extension "autoloader"
+#include <windows.h>        // Must have for Windows platform builds
+#include "sb4_gl_loader.h"  // OpenGL extension loader (glad)
 #include <gl\gl.h>    // Microsoft OpenGL headers (version 1.1 by themselves)
 #include <gl\glu.h>   // OpenGL Utilities
 #include <gl\glut.h>  // Glut (Free-Glut on Windows)
@@ -24,7 +24,7 @@
 
 // Mac OS X
 #ifdef __APPLE__
-#include "GLee.h"           // OpenGL Extension "autoloader"
+#include "sb4_gl_loader.h"  // OpenGL extension loader (glad)
 #include <Carbon/Carbon.h>  // Brings in most Apple specific stuff
 #include <GLUT/glut.h>      // Apples Implementation of GLUT
 #include <OpenGL/gl.h>  // Apple OpenGL haders (version depends on OS X SDK version)
@@ -36,7 +36,7 @@
 #endif
 
 #ifdef linux
-#include "GLee.h"
+#include "sb4_gl_loader.h"  // OpenGL extension loader (glad)
 #include <GL/gl.h>
 #include <GL/glu.h>
 #include <glut.h>
@@ -45,6 +45,13 @@
 // Just ignore sleep in linux too
 #define Sleep(x)
 #endif
+
+// The demos call glutCreateWindow; glad needs the new context before it can
+// load, so the call goes through the loader (sb4_gl_loader.h). freeglut's
+// header on Windows already defines glutCreateWindow as a macro (its atexit
+// wrapper, which sb4_gl_loader.c still reaches).
+#undef glutCreateWindow
+#define glutCreateWindow sb4CreateWindowAndLoadGL
 
 #ifdef linux
 typedef GLvoid (*CallBack)();

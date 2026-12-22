@@ -78,8 +78,8 @@ own copies, with their own shaders and textures, so nothing here is read by it:
   per-demo headers. `shared/` holds the support library every demo links:
   `math3d.{h,cpp}`, `gltools.{h,cpp}` (TGA loader, `gltDrawTorus`/
   `gltDrawSphere`/`gltDrawUnitAxes`, shader loader), `glframe.h` (`GLFrame`),
-  `glfrustum.h`, `GLee` (pre-GLEW extension loader). Linux builds are one plain Makefile
-  per demo.
+  `glfrustum.h`, an extension loader (GLee in the book; glad 2 in this repository's
+  CMake build). Linux builds are one plain Makefile per demo.
 - **Era split: chapt01–16 pure fixed-function; chapt17 is the first shader chapter**
   (adds `shaders/<name>.vs`/`.fs`); chapt19 is SuperBible's own "modern" Win32 port;
   chapt20 macOS; chapt22 GL ES.

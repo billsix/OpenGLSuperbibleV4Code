@@ -9,6 +9,12 @@ against the source + git history 2026-08-02. Sibling docs: `architecture-overvie
 > in `examples/projects/`. The CMake build that replaces it is described in `CLAUDE.md`
 > ("Build") and `README.md`.
 >
+> **Loader and GLUT (2026-12-22):** the CMake build loads OpenGL through glad 2
+> (`gltools-framework.md`), and `GLee.c` is gone, so the old Makefiles and project files
+> below, which compile it, no longer build. `-DSB4_GLUT=glfw` swaps freeglut for the
+> GLUT shim on GLFW in `examples/glut_shim/`, which draws the GLUT menus with this
+> fork's Dear ImGui (its own ImGui context, the OpenGL2 renderer).
+>
 > **Corrections (2026-11-23, from the audit):** `c74bbd6` did not make a fresh clone
 > build the ImGui demos (the Makefile and Visual Studio include paths are six levels up,
 > outside the repository; `imgui-retrofit-status.md`); the repository has 45 commits;

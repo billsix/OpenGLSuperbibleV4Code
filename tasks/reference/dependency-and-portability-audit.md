@@ -8,6 +8,10 @@ library), `chapter-demo-inventory.md`.
 
 ## 1. The windowing layer: GLUT, classic subset, callback style
 
+> **Status (2026-12-22):** the GLUT shim on GLFW (`examples/glut_shim/`,
+> `-DSB4_GLUT=glfw`) implements this subset; freeglut stays the default. Its design and
+> the per-demo results are in `tasks/archive/2026/12/22/glut-shim-on-glfw.md`.
+
 Every demo is a callback program: `main` calls `glutInit`, `glutInitDisplayMode`,
 `glutInitWindowSize`, `glutCreateWindow`, registers callbacks, then `glutMainLoop`. The
 whole GLUT surface the demos use (counts are call sites in `examples/src`, number of
@@ -50,6 +54,11 @@ macOS no longer ships for 64-bit programs. `chapt04/transformgl.cpp` includes
 `<windows.h>` unconditionally.
 
 ## 3. The extension loader: GLee
+
+> **Status (2026-12-22):** glad 2 replaced GLee in the CMake build, generated for a 2.1
+> compatibility profile plus these extensions, behind a header that maps the `GLEE_*`
+> names (`gltools-framework.md`, "the extension loader"). The table below is the
+> 2026-11-23 comparison that chose it.
 
 `GLee.c`/`GLee.h` (GLee 5.21, 17,324 lines) is compiled into every demo. The macros the
 demos query (the interface any replacement loader must offer):

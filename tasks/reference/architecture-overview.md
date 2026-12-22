@@ -52,10 +52,10 @@ Per-demo details: `chapter-demo-inventory.md`.
 ## The shared framework (GLTools) — the substrate
 
 Every demo links `math3d` (vector/matrix math), `gltools` (TGA loader, immediate-mode
-`gltDraw*` geometry, extension helpers), and `GLee` (extension loader); most use
-`glframe.h` (the `GLFrame` camera). This is **4th-edition GLTools** — the 5th-ed
-`GLShaderManager`/`GLBatch`/ `gltMake*` stack is absent (verified). Full API map + a
-live/dead table: `gltools-framework.md`.
+`gltDraw*` geometry, extension helpers), and the extension loader (glad 2 behind
+`sb4_gl_loader.h`; the book shipped GLee); most use `glframe.h` (the `GLFrame` camera).
+This is **4th-edition GLTools** — the 5th-ed `GLShaderManager`/`GLBatch`/ `gltMake*`
+stack is absent (verified). Full API map + a live/dead table: `gltools-framework.md`.
 
 ## Dead / vestigial code (verified — the traps)
 
@@ -70,7 +70,8 @@ live/dead table: `gltools-framework.md`.
 ## Dependencies (the practical bit)
 
 GLUT (→ **freeglut** on Linux — the reason freeglut/-devel were added to the sandbox +
-runClaudeInContainer), GL/GLU/libm everywhere; X libs only for `chapt21/GLXBasics`;
+runClaudeInContainer; or GLFW, through the GLUT shim in `examples/glut_shim/` with
+`-DSB4_GLUT=glfw`), GL/GLU/libm everywhere; X libs only for `chapt21/GLXBasics`;
 **system OpenEXR only for `chapt18/texfloat`** (the bundled `shared/openexr-*` serves
 the Win/Mac projects). Details: `build-and-imgui-fork.md`.
 

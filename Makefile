@@ -5,7 +5,9 @@ CONTAINER_NAME = superbible4
 
 # Extra flags for every container `run`. Auto-set when running nested inside a runClaudeInContainer sandbox
 # (NESTED_PODMAN=1 makes --cgroups=disabled apply); empty on a normal host. On `run` lines only, never `build`.
-PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),--cgroups=disabled)
+# Only where the cgroup tree is read-only (an older host stack); elsewhere a nested run keeps
+# its cgroup, so --memory, --cpus, --pids-limit and podman stats work.
+PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),$(if $(shell test -w /sys/fs/cgroup/cgroup.subtree_control || echo ro),--cgroups=disabled))
 
 # The whole repo is mounted at /superbible4, so a script under any path resolves.
 REPO_MOUNT = /superbible4

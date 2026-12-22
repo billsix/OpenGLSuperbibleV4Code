@@ -4,7 +4,8 @@ add_library(sb4_glad STATIC src/shared/glad/src/gl.c)
 target_include_directories(sb4_glad PUBLIC src/shared/glad/include)
 target_link_libraries(sb4_glad PUBLIC ${CMAKE_DL_LIBS})
 
-# Dear ImGui 1.76 (vendored in contrib/imgui): the core and the OpenGL2 renderer, which needs only OpenGL 1.1.
+# Dear ImGui 1.76 (vendored in contrib/imgui): the core and the OpenGL2 renderer, which needs only OpenGL 1.1. The
+# GLUT shim draws its menus with it.
 add_library(imgui_core STATIC
   ../contrib/imgui/imgui.cpp
   ../contrib/imgui/imgui_demo.cpp
@@ -13,6 +14,10 @@ add_library(imgui_core STATIC
   ../contrib/imgui/imgui_impl_opengl2.cpp)
 target_include_directories(imgui_core PUBLIC ../contrib/imgui)
 target_link_libraries(imgui_core PUBLIC OpenGL::GL)
+
+if(SB4_GLUT STREQUAL "glfw")
+  add_subdirectory(glut_shim)
+endif()
 
 # The shared GLTools 4th-edition library, built once (math3d, gltools and the glad loader's entry point).
 add_library(gltools STATIC

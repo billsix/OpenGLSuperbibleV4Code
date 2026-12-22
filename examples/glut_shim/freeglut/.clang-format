@@ -1,0 +1,7 @@
+# Third-party code: freeglut 3.8.0's geometry and teapot sources
+# (github.com/FreeGLUTProject/freeglut, src/), copied unchanged under the
+# licence in COPYING. Never reformat them, so they stay diffable against
+# upstream. clang-format reads the nearest .clang-format, so this also covers an
+# editor or a by-hand run.
+DisableFormat: true
+SortIncludes: Never

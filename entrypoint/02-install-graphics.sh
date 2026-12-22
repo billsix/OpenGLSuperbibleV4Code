@@ -5,7 +5,7 @@
 # the Python port's GLFW and PyOpenGL load. No options.
 set -uo pipefail
 
-dnf install -y --skip-unavailable \
+dnf install -y \
     ImageMagick \
     libdecor \
     libwayland-client \

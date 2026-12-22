@@ -3,14 +3,6 @@ project(OpenGLSuperBible4 LANGUAGES C CXX)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
-# The OpenGL extension loader. GLee 5.21 is vendored in examples/src/shared and is the only loader the demos have been
-# built with; the cache variable is the place to add another one (the demos use GLee's GLEE_* macros).
-set(SB4_LOADER "GLEE" CACHE STRING "OpenGL extension loader: GLEE")
-set_property(CACHE SB4_LOADER PROPERTY STRINGS GLEE)
-if(NOT SB4_LOADER STREQUAL "GLEE")
-  message(FATAL_ERROR "SB4_LOADER=${SB4_LOADER} is not implemented; the only loader is GLEE")
-endif()
-
 # GLUT. Linux and macOS use the system library (freeglut / the GLUT framework). Windows has no system GLUT, so
 # freeglut is built from source as a static library; SB4_FETCH_FREEGLUT=ON does the same on any platform.
 option(SB4_FETCH_FREEGLUT "Build freeglut from source instead of using the system GLUT" ${WIN32})

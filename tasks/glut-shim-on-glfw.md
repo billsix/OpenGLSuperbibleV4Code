@@ -127,3 +127,18 @@ macOS and Windows build (`tasks/cmake-verify-macos-windows.md`).
 7. Verification: every demo both ways under Xvfb (`tools/run_cmake_demos_xvfb.sh`), and
    under a headless Wayland compositor (`weston --backend=headless`, a temporary image
    addition) if one runs nested; the maintainer's desktop run is the real check.
+
+## Results (2026-12-22, overnight batch)
+
+1. **freeglut 3.8.0's Wayland backend does not run on a current compositor.** Built from
+   source (`-DSB4_FETCH_FREEGLUT=ON -DFREEGLUT_WAYLAND=ON`), `chapt01/block`,
+   `chapt05/spot` and `chapt15/shaders` compile, and each exits at start-up on a
+   headless weston 15.0.2 with
+   `freeglut (./block): failed to discover all needed compositor interfaces`. freeglut's
+   backend binds `wl_shell` (`src/wayland/fg_init_wl.c`), which weston dropped in
+   version 10 and which GNOME's mutter and KDE's KWin do not offer (they offer
+   `xdg_wm_base`). So a freeglut Wayland build is not a route to native Wayland,
+   independently of decision 1. Script:
+   `tasks/adhoc/glut-shim-on-glfw/freeglut_wayland_check.sh` (weston and the Wayland
+   headers are installed into the ephemeral container by
+   `install_wayland_test_packages.sh`, not baked into the image).

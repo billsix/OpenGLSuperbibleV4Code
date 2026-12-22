@@ -283,6 +283,8 @@ def sig_from_signature(
     )
 
 
+# One parameter of a pybind11 signature, e.g. "*args", "x: float" or "n=3":
+# group 1 is the leading "*" or "**", 2 the name, 3 the default ("=...").
 _PYBIND_PARAM: re.Pattern[str] = re.compile(
     r"^(\*{0,2})([A-Za-z_][A-Za-z0-9_]*)\s*(?::[^=]*)?(=.*)?$"
 )
@@ -291,6 +293,8 @@ _PYBIND_PARAM: re.Pattern[str] = re.compile(
 def sig_from_pybind_doc(obj: Any, name: str, family: str) -> Sig | None:
     """Parse the first overload of a pybind11 docstring signature line."""
     doc: str = obj.__doc__ or ""
+    # The signature line of the first overload, e.g. "1. name(x: float) -> None"
+    # or "name(x: float) -> None": group 1 is the parameter list.
     match: re.Match[str] | None = re.search(
         rf"^(?:\d+\. )?{re.escape(name)}\((.*)\)\s*->",
         doc,

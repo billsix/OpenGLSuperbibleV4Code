@@ -31,6 +31,8 @@ def _parse_array(text: str, name: str, dtype: "np.dtype | type") -> np.ndarray:
     """
     # Locate the declaration; the body runs from the first '{' after '='
     # to the matching closing '};'.
+    # The pattern matches the array name as a whole word, one or two "[N]" sizes
+    # and the "=", e.g. "fBodyVerts[1234][3] = ".
     pattern: re.Pattern[str] = re.compile(
         r"\b" + re.escape(name) + r"\s*\[\d+\](?:\s*\[\d+\])?\s*=\s*",
         re.MULTILINE,

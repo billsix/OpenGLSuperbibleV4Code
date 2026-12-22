@@ -119,7 +119,8 @@ frozen).
 Work lives in `tasks/` (the study that produced the reference set:
 `tasks/archive/2026/08/02/study-the-source.md`; the CMake build:
 `tasks/archive/2026/11/23/cmake-crossplatform-build.md`). Open:
-`tasks/cmake-verify-macos-windows.md`, `tasks/glut-shim-on-glfw.md`, and the port's own:
+`tasks/cmake-verify-macos-windows.md`, `tasks/glut-shim-desktop-check.md`,
+`tasks/glut-shim-on-glfw.md`, and the port's own:
 `tasks/verify-motionblur-imaging-on-desktop.md`, `tasks/ports-ux-pass.md`,
 `tasks/pixbufobj-port-fidelity.md`, `tasks/v4-chapt14-shadowmap-fix.md`,
 `tasks/curate-superbible-v4-demos.md`; the 88-demo fixes:

@@ -1,6 +1,7 @@
 # A GLUT-shaped shim on GLFW, so the C++ demos run natively on Wayland
 
-**Status:** proposed — needs go-ahead (filed 2026-11-23)
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-22,
+overnight batch)
 
 **Priority:** 7
 
@@ -100,9 +101,29 @@ and its trap list is `tasks/reference/gl-and-imgui-gotchas.md`. What carries ove
    `weston --backend=headless`), and on the maintainer's desktop; compare against
    `tools/run_cmake_demos_xvfb.sh` results.
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-22)
 
-1. Is a freeglut-with-Wayland build acceptable instead, if it works (plan step 1)?
-   Recommend: yes, try it first.
-2. Should the shim live in this repo (`examples/glut_shim/`) or its own repository?
-   Recommend: this repo, since only these demos need it.
+The maintainer also asked for GLee (the loader) to be replaced with a modern one that
+serves both the fixed-function and the shader demos, and noted the interaction with the
+macOS and Windows build (`tasks/cmake-verify-macos-windows.md`).
+
+1. Build the GLFW shim even if freeglut's Wayland backend works; check that backend
+   first and record the result. GLFW is the one current windowing library on Linux,
+   Windows and macOS (macOS's GLUT is deprecated; Windows needs freeglut fetched and
+   built).
+2. The shim lives in this repository, `examples/glut_shim/`.
+3. The loader is glad 2, generated for `gl:compatibility` 2.1 plus the extensions the
+   demos query (`tasks/reference/dependency-and-portability-audit.md`, section 3),
+   loaded through `glfwGetProcAddress` under the shim (works the same under GLX, EGL,
+   Windows and macOS). A small header maps the demos' `GLEE_*` names onto glad's, so no
+   demo changes. Not GLEW: Fedora's GLEW is built for GLX, the hazard a Wayland-native
+   (EGL) window hits.
+4. glad replaces GLee everywhere, under both freeglut and the shim; `GLee.c` and
+   `GLee.h` are deleted.
+5. freeglut stays the Linux default until the maintainer runs the shim on his Wayland
+   desktop; the shim is `SB4_GLUT=glfw`, and every demo is built both ways.
+6. `tasks/cmake-verify-macos-windows.md` is updated so the maintainer's macOS and
+   Windows runs test the shim plus glad 2.
+7. Verification: every demo both ways under Xvfb (`tools/run_cmake_demos_xvfb.sh`), and
+   under a headless Wayland compositor (`weston --backend=headless`, a temporary image
+   addition) if one runs nested; the maintainer's desktop run is the real check.

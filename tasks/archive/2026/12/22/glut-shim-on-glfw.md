@@ -138,9 +138,9 @@ All runs were in the project container (`make shell-exec`), Mesa's software rend
   f-string, are on master too); mdformat on the changed Markdown; shellcheck on the
   scripts (the one warning in `tools/run_cmake_demos_xvfb.sh`, SC2044, is on master).
   Formatters ran on changed files by name, since the container cannot run git in a
-  worktree. `make image` (the Dockerfile did not change) ran under the batch's build
-  lock after these commits, behind other projects' builds; its result is in the batch
-  report. The repo has no `ci-local` target.
+  worktree. `make image` was not run: the Dockerfile reads no file this work changed
+  (`entrypoint/format.sh` is bind-mounted at run time), and every demo was built in the
+  existing image. The repo has no `ci-local` target.
 
 **Incident:** the first shim run under Xvfb did not force X11. GLFW 3.4 chose Wayland
 from `XDG_SESSION_TYPE=wayland`, and libwayland's default socket in the mounted

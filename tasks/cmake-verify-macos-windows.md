@@ -31,8 +31,8 @@ build since `GLee.c` was deleted) are deleted.
 - With `-DSB4_GLUT=glfw`, GLFW 3.4 is downloaded and built by CMake on Windows and macOS
   (`SB4_FETCH_GLFW`, default ON there). The shim (`examples/glut_shim/`) was built and
   run on Linux only (X11 under Xvfb, Wayland under a headless weston:
-  `tasks/glut-shim-on-glfw.md`). On macOS GLFW asks for the default context, a legacy
-  2.1 one, which is what the demos need.
+  `tasks/archive/2026/12/22/glut-shim-on-glfw.md`). On macOS GLFW asks for the default
+  context, a legacy 2.1 one, which is what the demos need.
 - The loader is glad 2 (`examples/src/shared/glad/`,
   `tasks/reference/gltools-framework.md`): under freeglut and Apple's GLUT it loads with
   glad's own loader (WGL plus the `opengl32.dll` exports on Windows, the OpenGL
@@ -87,4 +87,4 @@ None.
 - 2026-11-23: filed when the Linux half of the CMake task was archived, at the
   maintainer's request.
 - 2026-12-22: widened to test the GLUT shim on GLFW and the glad 2 loader, which
-  replaced GLee (`tasks/glut-shim-on-glfw.md`).
+  replaced GLee (`tasks/archive/2026/12/22/glut-shim-on-glfw.md`).

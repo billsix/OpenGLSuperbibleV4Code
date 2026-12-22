@@ -155,4 +155,5 @@ stopped. All 54 stayed alive. The Xvfb runner now unsets the Wayland variables a
   `tasks/glut-shim-desktop-check.md`.
 - macOS and Windows: `tasks/cmake-verify-macos-windows.md`.
 
-The one-shot scripts are in commit `c30d628` under `tasks/adhoc/glut-shim-on-glfw/`.
+The one-shot scripts were deleted when this task was archived; they are in commit
+`c30d628` under `tasks/adhoc/glut-shim-on-glfw/`.

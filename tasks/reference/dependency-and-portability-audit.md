@@ -10,7 +10,7 @@ library), `chapter-demo-inventory.md`.
 
 > **Status (2026-12-22):** the GLUT shim on GLFW (`examples/glut_shim/`,
 > `-DSB4_GLUT=glfw`) implements this subset; freeglut stays the default. Its design and
-> the per-demo results are in `tasks/glut-shim-on-glfw.md`.
+> the per-demo results are in `tasks/archive/2026/12/22/glut-shim-on-glfw.md`.
 
 Every demo is a callback program: `main` calls `glutInit`, `glutInitDisplayMode`,
 `glutInitWindowSize`, `glutCreateWindow`, registers callbacks, then `glutMainLoop`. The

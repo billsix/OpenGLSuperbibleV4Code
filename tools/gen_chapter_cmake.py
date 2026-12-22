@@ -61,6 +61,8 @@ def shared_extras(command: str) -> list[str]:
     Returns:
         list[str]: file names under ``src/shared``.
     """
+    # Each "src/shared/NAME.cpp" or "src/shared/NAME.c" in the command: group 1
+    # is the file name.
     names: list[str] = re.findall(
         r"src/shared/([A-Za-z0-9_]+\.(?:cpp|c))\b",
         command,
@@ -93,6 +95,7 @@ def demo_sources(
     ]
     word: str
     for word in words:
+        # A word naming a .c or .cpp file.
         if re.search(r"\.(c|cpp)$", word) and f"src/{chapter}/" in word:
             sources.append(word.split(f"src/{chapter}/", 1)[1])
     return sources, imgui, libs

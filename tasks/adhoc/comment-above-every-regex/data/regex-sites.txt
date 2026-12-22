@@ -1,0 +1,10 @@
+Makefile:154:	@grep --extended-regexp '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
+python/chapt11/_thunderbird_data.py:34:    pattern: re.Pattern[str] = re.compile(
+python/chapt11/_thunderbird_data.py:61:    body = re.sub(r"//[^\n]*", "", body)
+python/chapt11/_thunderbird_data.py:62:    body = re.sub(r"/\*.*?\*/", "", body, flags=re.DOTALL)
+python/chapt11/_thunderbird_data.py:64:    body = re.sub(r"(\d)\s*[fF]\b", r"\1", body)
+tools/gen_chapter_cmake.py:64:    names: list[str] = re.findall(
+tools/gen_chapter_cmake.py:96:        if re.search(r"\.(c|cpp)$", word) and f"src/{chapter}/" in word:
+tools/keywordify.py:14:  positional, so ``np.cross(a, b)`` and ``re.sub(p, r, s)`` keep their shape;
+tools/keywordify.py:286:_PYBIND_PARAM: re.Pattern[str] = re.compile(
+tools/keywordify.py:294:    match: re.Match[str] | None = re.search(

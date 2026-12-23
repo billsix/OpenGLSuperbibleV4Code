@@ -451,7 +451,6 @@ class Resolver:
                 return "gl-nested-attribute"
             return self.from_gl(rest[0])
         family: str = head.split(".")[0]
-        project_rule: bool = head in PROJECT_MODULES
         obj: Any | None = self.module(head)
         if obj is None:
             # `from X import Y`: head is "X.Y" — import X, take attribute Y
@@ -471,7 +470,12 @@ class Resolver:
                 return "unknown-attribute"
         if not callable(obj):
             return "not-callable"
-        return self.from_object(obj, key[-1], family, project_rule)
+        return self.from_object(
+            obj,
+            key[-1],
+            family,
+            project_rule=head in PROJECT_MODULES,
+        )
 
 
 # --------------------------------------------------------------------------
@@ -584,8 +588,7 @@ def rewrite_file(
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
-        n_args: int = len(node.args) + len(node.keywords)
-        if n_args < 2:
+        if len(node.args) + len(node.keywords) < 2:
             report.skipped["single-argument"] += 1
             continue
         if any(isinstance(a, ast.Starred) for a in node.args) or any(

@@ -263,9 +263,8 @@ def draw_models(_draw_teapot: bool) -> None:
 
 
 def prepare_shader(n: int) -> None:
-    fname: str = os.path.join(ASSET_DIR, "shaders", f"{shader_names[n]}.fs")
     f: typing.TextIO
-    with open(fname) as f:
+    with open(os.path.join(ASSET_DIR, "shaders", f"{shader_names[n]}.fs")) as f:
         fs_src: str = f.read()
     state.f_shader[n] = shaders_mod.compileShader(fs_src, GL.GL_FRAGMENT_SHADER)
     state.prog_obj[n] = GL.glCreateProgram()

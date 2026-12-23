@@ -103,9 +103,8 @@ def create_pow_map(r: float, g: float, b: float) -> None:
 
 
 def prepare_shader() -> None:
-    fname: str = os.path.join(ASSET_DIR, "shaders", "skinning.vs")
     f: typing.TextIO
-    with open(fname) as f:
+    with open(os.path.join(ASSET_DIR, "shaders", "skinning.vs")) as f:
         vs_src: str = f.read()
     state.v_shader = shaders_mod.compileShader(vs_src, GL.GL_VERTEX_SHADER)
     state.prog_obj = GL.glCreateProgram()
@@ -215,8 +214,7 @@ def draw_cylinder(
 
 def invert_matrix(m: np.ndarray) -> np.ndarray:
     """4x4 column-major matrix invert via numpy."""
-    m44: np.ndarray = m.reshape((4, 4), order="F")
-    inv44: np.ndarray = np.linalg.inv(m44)
+    inv44: np.ndarray = np.linalg.inv(m.reshape((4, 4), order="F"))
     return np.asarray(inv44, dtype=np.float32).flatten(order="F")
 
 

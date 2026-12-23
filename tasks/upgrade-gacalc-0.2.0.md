@@ -1,25 +1,19 @@
 # Upgrade gacalc to 0.2.0, and look through the Python for what should change with it
 
-**Status:** in progress
-
-**Priority:** 2
-
-**Difficulty:** 3
+**Completed:** 2026-12-23, on branch `upgrade-gacalc-0.2.0`
 
 **Created:** 2026-12-23 (William Emerison Six <billsix@gmail.com>)
 
-## BLUF
+gacalc went from 0.1.1 to 0.2.0 in `python/requirements.txt` and
+`python/constraints.txt`; no other package moved. The changes are in
+github.com/billsix/geometricalgebra `CHANGELOG.md`, "[0.2.0]".
 
-`python/requirements.txt` and `python/constraints.txt` pin gacalc 0.1.1; the newest on
-PyPI is 0.2.0 (2026-12-22). Done means the pin is 0.2.0, the Python that uses gacalc has
-been read against the changes, and the checks pass.
+**No Python had to change.** The port uses gacalc for vectors of numbers only: building
+them, `cross`, `dot`, `abs` and the coefficients (`python/_geometry.py` and the demos
+that call it). None of that changed. Nothing here has a symbolic coefficient, so
+`G.from_real` is not needed, and nothing uses `to_matrix`, `Odd_3` or the comparisons
+that now use a tolerance.
 
-## Context (read first)
-
-- The changes: `CHANGELOG.md` in github.com/billsix/geometricalgebra, "[0.2.0]".
-- The ones most likely to matter: `G.from_real(x)` returns a `Scalar`, and
-  `G.from_real(s) * e_1` is now the way to write a symbolic coefficient; `to_matrix`
-  raises for a function that is not a map of vectors; `Odd_3` is `Odd`; comparisons of
-  floats use a tolerance; the package ships its types (`py.typed`).
-- Change gacalc's pin only. Moving the other packages too would hide the cause of a
-  break.
+**Checks, in a new image:** all 105 modules import, the annotation checker passes, and
+`find_normal` and `plane_equation` give the right normal and offset for a floor
+triangle. Not checked: a demo on a real display.

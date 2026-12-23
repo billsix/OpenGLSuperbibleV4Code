@@ -42,8 +42,7 @@ def invert_matrix44(m: "np.ndarray") -> "np.ndarray":
     """Replacement for m3dInvertMatrix44. m is a flat 16-element
     column-major numpy array. Returns the inverse, also column-major."""
     mat: np.ndarray = m.reshape((4, 4)).T  # column-major flat to row-major 4x4
-    inv: np.ndarray = np.linalg.inv(mat)
-    return inv.T.flatten().astype(np.float32)
+    return np.linalg.inv(mat).T.flatten().astype(np.float32)
 
 
 def transform_vector3(v: "np.ndarray", m: "np.ndarray") -> "np.ndarray":

@@ -90,8 +90,7 @@ def expand_mesh(
     GL VBOs need one parallel stream per attribute. Expand the
     `face_indices` table (3 vertices x 9 indices each) into per-vertex
     flat arrays."""
-    n_faces: int = face_indices.shape[0]
-    n_verts: int = n_faces * 3
+    n_verts: int = face_indices.shape[0] * 3
     out_v: np.ndarray = np.empty((n_verts, 3), dtype=np.float32)
     out_n: np.ndarray = np.empty((n_verts, 3), dtype=np.float32)
     out_t: np.ndarray = np.empty((n_verts, 2), dtype=np.float32)

@@ -74,14 +74,11 @@ def load_model(directory: str) -> dict[str, np.ndarray]:
     if directory in _cache:
         return _cache[directory]
 
-    body_path: str = os.path.join(directory, "body.cpp")
-    glass_path: str = os.path.join(directory, "glass.cpp")
-
     f: typing.TextIO
-    with open(body_path) as f:
+    with open(os.path.join(directory, "body.cpp")) as f:
         body_text: str = f.read()
     f: typing.TextIO
-    with open(glass_path) as f:
+    with open(os.path.join(directory, "glass.cpp")) as f:
         glass_text: str = f.read()
 
     data: dict[str, np.ndarray] = {

@@ -1,6 +1,6 @@
 # Apply the naming and scope rules, per language (Python, C++, C, bash)
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress (2026-12-23)
 
 **Priority:** 7 (a readability sweep with no deadline)
 
@@ -75,6 +75,21 @@ in github.com/billsix/runClaudeInContainer
 changes; none of this repository's leads was a single-use assignment the rule removes.
 This task keeps the repository's other shell scripts.
 
+## Scope and decisions (2026-12-23)
+
+Decided by the agent in an overnight batch, on the maintainer's instruction to answer
+open questions by discretion (William Emerison Six <billsix@gmail.com>, 2026-12-23).
+
+- **In scope:** `python/` and `tools/` (the maintainer's port and tools), and his own
+  C++: `examples/glut_shim/glut_shim.cpp` and `examples/src/shared/sb4_gl_loader.{h,c}`.
+- **Out of scope:** the rest of `examples/` (the book authors' C++, not to be
+  modernized), `contrib/imgui/`, glad, OpenEXR and the freeglut shapes (vendored).
+- **Names that mirror the C++ stay**, and so do module-level functions: the port keeps
+  the C++'s shape so the two can be read side by side.
+- **Copied files stay identical**: `update_camera` and the window helpers are the same
+  text in several repositories, and so is `tools/check_local_annotations.py`.
+- **A change needs a clearer result**, with the same GL calls in the same order.
+
 ## Plan
 
 - [ ] Settle scope: list the trees that are the maintainer's own code, and write the
@@ -91,5 +106,4 @@ This task keeps the repository's other shell scripts.
 
 ## Open questions
 
-None recorded. Scope (the first plan step) is the executor's call under the whose-code
-rule; ask only if a tree's authorship is unclear.
+None; the scope is decided above.

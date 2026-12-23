@@ -1,6 +1,6 @@
 # Direct dependencies of the Python port. python/constraints.txt pins the whole resolved set (direct and
 # transitive); regenerate it with `make update-pins`.
-gacalc==0.1.1
+gacalc==0.2.0
 glfw==2.11.0
 ImageIO==2.38.1
 imgui-bundle[glfw]==1.93.0

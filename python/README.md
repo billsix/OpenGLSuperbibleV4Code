@@ -23,7 +23,8 @@ make list                         # [HOST] every demo that has a port
 Both halves run from one image (`make image`). The Python demos use PyOpenGL and GLFW;
 the C++ demos load GL through GLX, so `run-c` unsets `WAYLAND_DISPLAY`.
 
-**Display.** The Makefile passes the Wayland socket, `XDG_SESSION_TYPE=wayland`,
+**Display.** The Makefile passes the Wayland socket and `XDG_SESSION_TYPE=wayland` (both
+only when the host has that socket; otherwise the demos use X11),
 `PYGLFW_LIBRARY=/usr/lib64/libglfw.so.3`, `/dev/dri` (when present) and `XAUTHORITY`
 (when set) into the container. `PYGLFW_LIBRARY` is the one that matters: PyPI `glfw`
 bundles an X11-only and a Wayland-only build and chooses from `XDG_SESSION_TYPE`; left

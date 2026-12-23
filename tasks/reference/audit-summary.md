@@ -72,7 +72,9 @@ The plan in the task stands; these are the changes the audit forces:
 - **Loader (step 5):** keep GLee as the default (zero source change, proved on Linux)
   behind a CMake cache option `SB4_LOADER` so a GLEW- or glad-backed header of the same
   name can be tried on macOS or Windows without editing files; the demos' `GLEE_*`
-  macros map one to one onto GLEW's `GLEW_*` and glad's `GLAD_GL_*`.
+  macros map one to one onto GLEW's `GLEW_*` and glad's `GLAD_GL_*`. Since 2026-12-22
+  glad 2 has replaced GLee everywhere and `SB4_LOADER` is gone
+  (`tasks/archive/2026/12/22/glut-shim-on-glfw.md`).
 - **Windows (step 4):** because NuGet is the part that fails, the default is freeglut
   built from source by CMake (`FetchContent`, static), which also removes 94 per-project
   `packages\` restores; the GLFW shim is the second option. Only if `chapt01/block`

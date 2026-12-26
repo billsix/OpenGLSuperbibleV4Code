@@ -4,7 +4,7 @@
 # and record whether it stayed alive and drew something. The Python twin of run_cmake_demos_xvfb.sh. Run inside the
 # container:   make shell-exec SCRIPT=tools/run_python_demos_xvfb.sh      (ONLY=chapt01 limits it; SECS=5 per demo)
 # Writes build/python-run.tsv and build/python-shots/: chapter, demo, result (alive/exited/crashed), exit code,
-# distinct colours in the capture, stderr first line. "alive" = still running when the timeout fired.
+# distinct colors in the capture, stderr first line. "alive" = still running when the timeout fired.
 set -uo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 secs="${SECS:-5}"

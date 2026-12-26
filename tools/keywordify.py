@@ -377,7 +377,7 @@ class Resolver:
     def __init__(self, inrepo: dict[str, dict[str, Sig]]) -> None:
         self.inrepo: dict[str, dict[str, Sig]] = inrepo
         # The C accelerator's Curry hides ``wrapperFunction``; the pure-Python
-        # one exposes it. Signatures are identical either way, so analyse
+        # one exposes it. Signatures are identical either way, so analyze
         # with the accelerator off (this must run before OpenGL.GL imports).
         opengl: Any = importlib.import_module("OpenGL")
         opengl.USE_ACCELERATE = False

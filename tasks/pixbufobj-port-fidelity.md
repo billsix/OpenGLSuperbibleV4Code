@@ -48,9 +48,9 @@ off):
 
 **Could NOT reproduce the bug in the sandbox (software Mesa / llvmpipe).** The port
 renders **one clean rotating album in BOTH blur modes** — the window corners are
-pixel-verified pure black `srgb(0,0,0)` (so `CLAMP_TO_BORDER` is in effect), the centre
+pixel-verified pure black `srgb(0,0,0)` (so `CLAMP_TO_BORDER` is in effect), the center
 is the reservoir. The earlier "two images" reading of the screenshots was wrong: the
-light-blue is the album cover's own watercolour rotating *with* the album; the true
+light-blue is the album cover's own watercolor rotating *with* the album; the true
 out-of-[0,1] corners are black.
 
 **Attempted C++ side-by-side:** built the C++ `pixbufobj` (blur-off variant) from source

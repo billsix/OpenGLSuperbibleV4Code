@@ -64,7 +64,7 @@ extension_list="$(
 rm -rf "$dest/include" "$dest/src"
 mkdir -p "$dest"
 cp -r "$scratch/out/include" "$scratch/out/src" "$dest/"
-# The generator's licence (MIT for glad, Apache 2.0 for the Khronos specifications,
+# The generator's license (MIT for glad, Apache 2.0 for the Khronos specifications,
 # the Khronos notice for khrplatform.h) ships in the wheel's metadata.
 cp "$scratch"/venv/lib/python*/site-packages/glad2-"$glad_version".dist-info/LICENSE "$dest/LICENSE"
 echo "glad $glad_version regenerated into examples/src/shared/glad"

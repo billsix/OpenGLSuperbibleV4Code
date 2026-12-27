@@ -46,7 +46,7 @@ typedef struct {
 extern SFG_Structure fgStructure;
 extern SFG_State fgState;
 
-// The shim has no uninitialised state that these shapes could reach.
+// The shim has no uninitialized state that these shapes could reach.
 #define FREEGLUT_EXIT_IF_NOT_INITIALISED(string)
 
 void fgError(const char* fmt, ...);

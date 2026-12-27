@@ -9,7 +9,7 @@
 
 #include <math.h>
 
-// Vector pointing towards the light
+// Vector pointing toward the light
 M3DVector3f vLightDir = {-1.0f, 1.0f, 1.0f};
 
 // Draw a torus (doughnut), using the current 1D texture for light shading

@@ -23,9 +23,9 @@ content.
 - **Linux run:** each built program started under Xvfb (800x600x24, GLX) with Mesa
   software rendering, an `openbox` window manager (the first measurement ran with none:
   Fedora 45 has no `twm` package and the install skipped it silently), 5 seconds, a
-  screenshot at 3 seconds. "alive" = still running at the timeout; the colour count is
-  the number of distinct colours in the screenshot, so 1 means nothing was drawn and 2
-  or more means a window with content (a line demo legitimately has 2).
+  screenshot at 3 seconds. "alive" = still running at the timeout; the color count is
+  the number of distinct colors in the screenshot, so 1 means nothing was drawn and 2 or
+  more means a window with content (a line demo legitimately has 2).
 - **Not measured:** correctness of the pictures against the book, macOS and Windows
   builds (the audit has no access to either), input handling (only
   `imgui-retrofit-status.md` probes input).
@@ -115,91 +115,91 @@ Carbon/Cocoa, GLX, OpenGL ES).
 
 | chapter / demo | lines | GLUT calls | shared | Makefile | Xcode | VS | Linux build | Linux run (5 s, Xvfb) |
 | -- | -: | -: | -- | :-: | :-: | :-: | -- | -- |
-| chapt01/block | 357 | 16 | gt,m3d | y | y | y | ok | alive, 3 colours |
+| chapt01/block | 357 | 16 | gt,m3d | y | y | y | ok | alive, 3 colors |
 | chapt02/bounce +ImGui | 240 | 19 | gt | y | y | y | FAIL | no-binary |
-| chapt02/glrect | 73 | 7 | gt | y | y | y | ok | alive, 3 colours |
-| chapt02/simple | 36 | 5 | gt | y | y | y | ok | alive, 2 colours |
-| chapt03/lines | 128 | 10 | gt | y | y | y | ok | alive, 2 colours |
-| chapt03/linesw | 122 | 9 | gt | y | y | y | ok | alive, 2 colours |
-| chapt03/lstipple | 120 | 9 | gt | y | y | y | ok | alive, 2 colours |
-| chapt03/lstrips | 117 | 9 | gt | y | y | y | ok | alive, 2 colours |
-| chapt03/points | 118 | 9 | gt | y | y | y | ok | alive, 2 colours |
-| chapt03/pointsz | 134 | 9 | gt | y | y | y | ok | alive, 2 colours |
-| chapt03/pstipple | 132 | 9 | gt | y | y | y | ok | alive, 2 colours |
-| chapt03/scissor | 65 | 8 | gt | y | y | y | ok | alive, 4 colours |
-| chapt03/single | 77 | 10 | gt | y | y | y | ok | alive, 3 colours |
-| chapt03/star | 205 | 21 | gt | y | y | y | ok | alive, 2 colours |
-| chapt03/stencil | 140 | 11 | gt | y | y | y | ok | alive, 3 colours |
-| chapt03/triangle | 217 | 15 | gt | y | y | y | ok | alive, 3 colours |
-| chapt04/atom | 149 | 17 | gt | y | y | y | ok | alive, 3 colours |
-| chapt04/atom2 | 141 | 17 | gt | y | y | y | ok | alive, 3 colours |
-| chapt04/ortho | 248 | 10 | gt | y | y | y | ok | alive, 2 colours |
-| chapt04/perspect | 246 | 10 | gt | y | y | y | ok | alive, 5 colours |
-| chapt04/solar | 138 | 14 | gt | y | y | y | ok | alive, 329 colours |
-| chapt04/sphereworld | 161 | 15 | gt,glframe | y | y | y | ok | alive, 3 colours |
-| chapt04/transform | 134 | 11 | gt,m3d | y | y | y | ok | alive, 3 colours |
+| chapt02/glrect | 73 | 7 | gt | y | y | y | ok | alive, 3 colors |
+| chapt02/simple | 36 | 5 | gt | y | y | y | ok | alive, 2 colors |
+| chapt03/lines | 128 | 10 | gt | y | y | y | ok | alive, 2 colors |
+| chapt03/linesw | 122 | 9 | gt | y | y | y | ok | alive, 2 colors |
+| chapt03/lstipple | 120 | 9 | gt | y | y | y | ok | alive, 2 colors |
+| chapt03/lstrips | 117 | 9 | gt | y | y | y | ok | alive, 2 colors |
+| chapt03/points | 118 | 9 | gt | y | y | y | ok | alive, 2 colors |
+| chapt03/pointsz | 134 | 9 | gt | y | y | y | ok | alive, 2 colors |
+| chapt03/pstipple | 132 | 9 | gt | y | y | y | ok | alive, 2 colors |
+| chapt03/scissor | 65 | 8 | gt | y | y | y | ok | alive, 4 colors |
+| chapt03/single | 77 | 10 | gt | y | y | y | ok | alive, 3 colors |
+| chapt03/star | 205 | 21 | gt | y | y | y | ok | alive, 2 colors |
+| chapt03/stencil | 140 | 11 | gt | y | y | y | ok | alive, 3 colors |
+| chapt03/triangle | 217 | 15 | gt | y | y | y | ok | alive, 3 colors |
+| chapt04/atom | 149 | 17 | gt | y | y | y | ok | alive, 3 colors |
+| chapt04/atom2 | 141 | 17 | gt | y | y | y | ok | alive, 3 colors |
+| chapt04/ortho | 248 | 10 | gt | y | y | y | ok | alive, 2 colors |
+| chapt04/perspect | 246 | 10 | gt | y | y | y | ok | alive, 5 colors |
+| chapt04/solar | 138 | 14 | gt | y | y | y | ok | alive, 329 colors |
+| chapt04/sphereworld | 161 | 15 | gt,glframe | y | y | y | ok | alive, 3 colors |
+| chapt04/transform | 134 | 11 | gt,m3d | y | y | y | ok | alive, 3 colors |
 | chapt04/transformgl | 94 | 11 | gt,m3d | y | y | y | FAIL | no-binary |
 | chapt05/ambient +ImGui | 264 | 20 | gt | y | y | y | FAIL | no-binary |
-| chapt05/ccube | 200 | 10 | gt | y | y | y | ok | alive, 65537 colours |
-| chapt05/jet | 200 | 10 | gt | y | y | y | ok | alive, 5 colours |
-| chapt05/litjet | 308 | 10 | gt,m3d | y | y | y | ok | alive, 24 colours |
-| chapt05/shadow | 386 | 11 | gt,m3d | y | y | y | ok | alive, 127 colours |
-| chapt05/shinyjet | 316 | 10 | gt,m3d | y | y | y | ok | alive, 24 colours |
-| chapt05/sphereworld | 235 | 16 | gt,m3d,glframe | y | y | y | ok | alive, 1903 colours |
-| chapt05/spot | 224 | 23 | gt | y | y | y | ok | alive, 5 colours |
-| chapt05/triangle | 82 | 8 | gt | y | y | y | ok | alive, 52264 colours |
-| chapt06/fogged | 241 | 15 | gt,m3d,glframe | y | y | y | ok | alive, 2215 colours |
+| chapt05/ccube | 200 | 10 | gt | y | y | y | ok | alive, 65537 colors |
+| chapt05/jet | 200 | 10 | gt | y | y | y | ok | alive, 5 colors |
+| chapt05/litjet | 308 | 10 | gt,m3d | y | y | y | ok | alive, 24 colors |
+| chapt05/shadow | 386 | 11 | gt,m3d | y | y | y | ok | alive, 127 colors |
+| chapt05/shinyjet | 316 | 10 | gt,m3d | y | y | y | ok | alive, 24 colors |
+| chapt05/sphereworld | 235 | 16 | gt,m3d,glframe | y | y | y | ok | alive, 1903 colors |
+| chapt05/spot | 224 | 23 | gt | y | y | y | ok | alive, 5 colors |
+| chapt05/triangle | 82 | 8 | gt | y | y | y | ok | alive, 52264 colors |
+| chapt06/fogged | 241 | 15 | gt,m3d,glframe | y | y | y | ok | alive, 2215 colors |
 | chapt06/motionblur | 165 | 9 | gt | y | y | y | ok | crashed |
-| chapt06/multisample | 237 | 16 | gt,m3d,glframe | y | y | y | ok | alive, 1643 colours |
-| chapt06/reflection | 181 | 12 | gt | y | y | y | ok | alive, 324 colours |
-| chapt06/smoother | 189 | 13 | gt,m3d | y | y | y | ok | alive, 2 colours |
-| chapt06/sphereworld | 254 | 15 | gt,glframe | y | y | y | ok | alive, 2151 colours |
-| chapt07/bitmaps | 88 | 8 | gt | y | y | y | ok | alive, 2 colours |
-| chapt07/imageload | 85 | 8 | gt | y | y | y | ok | alive, 22302 colours |
+| chapt06/multisample | 237 | 16 | gt,m3d,glframe | y | y | y | ok | alive, 1643 colors |
+| chapt06/reflection | 181 | 12 | gt | y | y | y | ok | alive, 324 colors |
+| chapt06/smoother | 189 | 13 | gt,m3d | y | y | y | ok | alive, 2 colors |
+| chapt06/sphereworld | 254 | 15 | gt,glframe | y | y | y | ok | alive, 2151 colors |
+| chapt07/bitmaps | 88 | 8 | gt | y | y | y | ok | alive, 2 colors |
+| chapt07/imageload | 85 | 8 | gt | y | y | y | ok | alive, 22302 colors |
 | chapt07/imaging | 244 | 19 | gt | y | y | y | ok | exited |
-| chapt07/operations | 204 | 20 | gt | y | y | y | ok | alive, 114882 colours |
+| chapt07/operations | 204 | 20 | gt | y | y | y | ok | alive, 114882 colors |
 | chapt08/pyramid +ImGui | 365 | 20 | gt,m3d | y | y | y | FAIL | no-binary |
-| chapt08/sphereworld | 303 | 13 | gt,m3d,glframe | y | y | y | ok | alive, 13916 colours |
-| chapt08/toon | 168 | 11 | gt,m3d | y | y | y | ok | alive, 114 colours |
-| chapt08/tunnel | 257 | 19 | gt | y | y | y | ok | alive, 12798 colours |
-| chapt09/anisotropic | 267 | 21 | gt | y | y | y | ok | alive, 12798 colours |
-| chapt09/cubemap | 265 | 13 | gt,glframe | y | y | y | ok | alive, 35191 colours |
-| chapt09/multitexture | 320 | 13 | gt,glframe | y | y | y | ok | alive, 41965 colours |
-| chapt09/pointsprites | 262 | 14 | gt,glframe | y | y | y | ok | alive, 286 colours |
-| chapt09/sphereworld | 305 | 13 | gt,m3d,glframe | y | y | y | ok | alive, 14902 colours |
-| chapt09/texgen | 248 | 16 | gt | y | y | y | ok | alive, 8763 colours |
-| chapt10/axes3d | 120 | 10 | gt | y | y | y | ok | alive, 141 colours |
-| chapt10/bez3d | 117 | 8 | gt | y | y | y | ok | alive, 3 colours |
+| chapt08/sphereworld | 303 | 13 | gt,m3d,glframe | y | y | y | ok | alive, 13916 colors |
+| chapt08/toon | 168 | 11 | gt,m3d | y | y | y | ok | alive, 114 colors |
+| chapt08/tunnel | 257 | 19 | gt | y | y | y | ok | alive, 12798 colors |
+| chapt09/anisotropic | 267 | 21 | gt | y | y | y | ok | alive, 12798 colors |
+| chapt09/cubemap | 265 | 13 | gt,glframe | y | y | y | ok | alive, 35191 colors |
+| chapt09/multitexture | 320 | 13 | gt,glframe | y | y | y | ok | alive, 41965 colors |
+| chapt09/pointsprites | 262 | 14 | gt,glframe | y | y | y | ok | alive, 286 colors |
+| chapt09/sphereworld | 305 | 13 | gt,m3d,glframe | y | y | y | ok | alive, 14902 colors |
+| chapt09/texgen | 248 | 16 | gt | y | y | y | ok | alive, 8763 colors |
+| chapt10/axes3d | 120 | 10 | gt | y | y | y | ok | alive, 141 colors |
+| chapt10/bez3d | 117 | 8 | gt | y | y | y | ok | alive, 3 colors |
 | chapt10/bezier | 113 | 8 | gt | - | y | y | - | - |
-| chapt10/bezlit | 141 | 8 | gt | y | y | y | ok | alive, 130 colours |
-| chapt10/florida | 230 | 15 | gt | y | y | y | ok | alive, 235 colours |
-| chapt10/nurbc | 131 | 9 | gt | y | y | y | ok | alive, 4 colours |
-| chapt10/nurbs | 189 | 9 | gt | y | y | y | ok | alive, 391 colours |
-| chapt10/nurbt | 190 | 9 | gt | y | y | y | ok | alive, 778 colours |
-| chapt10/snowman | 164 | 10 | gt | y | y | y | ok | alive, 119 colours |
-| chapt11/cubedx | 124 | 10 | gt | y | y | y | ok | alive, 2 colours |
+| chapt10/bezlit | 141 | 8 | gt | y | y | y | ok | alive, 130 colors |
+| chapt10/florida | 230 | 15 | gt | y | y | y | ok | alive, 235 colors |
+| chapt10/nurbc | 131 | 9 | gt | y | y | y | ok | alive, 4 colors |
+| chapt10/nurbs | 189 | 9 | gt | y | y | y | ok | alive, 391 colors |
+| chapt10/nurbt | 190 | 9 | gt | y | y | y | ok | alive, 778 colors |
+| chapt10/snowman | 164 | 10 | gt | y | y | y | ok | alive, 119 colors |
+| chapt11/cubedx | 124 | 10 | gt | y | y | y | ok | alive, 2 colors |
 | chapt11/sphereworld | 392 | 19 | gt,m3d,stopwatch,glframe | y | y | y | ok | crashed |
-| chapt11/starrynight | 280 | 14 | gt,glframe | y | y | y | ok | alive, 286 colours |
-| chapt11/thunderbird | 10827 | 11 | gt | y | y | y | ok | alive, 5309 colours |
-| chapt11/thundergl | 11100 | 13 | gt,TriangleMesh,glframe | y | y | y | ok | alive, 20393 colours |
-| chapt11/vbo | 11100 | 13 | gt,VBOMesh,glframe | y | y | y | ok | alive, 20266 colours |
-| chapt12/moons | 268 | 11 | gt | y | y | y | ok | alive, 459 colours |
-| chapt12/planets | 253 | 16 | gt | y | y | y | ok | alive, 534 colours |
-| chapt12/select | 362 | 10 | gt | y | y | y | ok | alive, 251 colours |
+| chapt11/starrynight | 280 | 14 | gt,glframe | y | y | y | ok | alive, 286 colors |
+| chapt11/thunderbird | 10827 | 11 | gt | y | y | y | ok | alive, 5309 colors |
+| chapt11/thundergl | 11100 | 13 | gt,TriangleMesh,glframe | y | y | y | ok | alive, 20393 colors |
+| chapt11/vbo | 11100 | 13 | gt,VBOMesh,glframe | y | y | y | ok | alive, 20266 colors |
+| chapt12/moons | 268 | 11 | gt | y | y | y | ok | alive, 459 colors |
+| chapt12/planets | 253 | 16 | gt | y | y | y | ok | alive, 534 colors |
+| chapt12/select | 362 | 10 | gt | y | y | y | ok | alive, 251 colors |
 | chapt13/occquery | 538 | 61 | gt,stopwatch | y | y | y | ok | crashed |
-| chapt14/shadowmap | 553 | 31 | gt,m3d | y | y | y | ok | alive, 882 colours |
+| chapt14/shadowmap | 553 | 31 | gt,m3d | y | y | y | ok | alive, 882 colors |
 | chapt15/shaders +ImGui | 587 | 49 | gt | y | y | y | FAIL | no-binary |
-| chapt16/vertexblend | 553 | 21 | gt,glframe | y | y | y | ok | alive, 928 colours |
-| chapt16/vertexshaders | 597 | 25 | gt,glframe | y | y | y | ok | alive, 8 colours |
-| chapt17/bumpmap | 724 | 30 | gt,glframe | y | y | y | ok | alive, 474 colours |
-| chapt17/fragmentshaders | 494 | 25 | gt,glframe | y | y | y | ok | alive, 1416 colours |
-| chapt17/imageproc | 547 | 34 | gt,glframe | y | y | y | ok | alive, 655 colours |
-| chapt17/lighting | 428 | 25 | gt,glframe | y | y | y | ok | alive, 8 colours |
-| chapt17/proctex | 380 | 21 | gt,glframe | y | y | y | ok | alive, 256 colours |
-| chapt18/fbodrawbuffers | 795 | 31 | gt | y | y | y | ok | alive, 20372 colours |
+| chapt16/vertexblend | 553 | 21 | gt,glframe | y | y | y | ok | alive, 928 colors |
+| chapt16/vertexshaders | 597 | 25 | gt,glframe | y | y | y | ok | alive, 8 colors |
+| chapt17/bumpmap | 724 | 30 | gt,glframe | y | y | y | ok | alive, 474 colors |
+| chapt17/fragmentshaders | 494 | 25 | gt,glframe | y | y | y | ok | alive, 1416 colors |
+| chapt17/imageproc | 547 | 34 | gt,glframe | y | y | y | ok | alive, 655 colors |
+| chapt17/lighting | 428 | 25 | gt,glframe | y | y | y | ok | alive, 8 colors |
+| chapt17/proctex | 380 | 21 | gt,glframe | y | y | y | ok | alive, 256 colors |
+| chapt18/fbodrawbuffers | 795 | 31 | gt | y | y | y | ok | alive, 20372 colors |
 | chapt18/fboenvmap | 775 | 41 | gt,stopwatch | y | y | y | ok | crashed |
-| chapt18/fboshadowmap | 619 | 34 | gt,m3d | y | y | y | ok | alive, 905 colours |
-| chapt18/hdrbloom | 955 | 21 | gt,glframe | y | y | y | ok | alive, 6646 colours |
+| chapt18/fboshadowmap | 619 | 34 | gt,m3d | y | y | y | ok | alive, 905 colors |
+| chapt18/hdrbloom | 955 | 21 | gt,glframe | y | y | y | ok | alive, 6646 colors |
 | chapt18/pixbufobj | 464 | 34 | gt,stopwatch,glframe | y | y | y | ok | crashed |
 | chapt18/texfloat | 553 | 33 | gt,openexr | y | y | y | FAIL | no-binary |
 | chapt19/GLRect | 263 | 0 |  | - | - | y | - | - |
@@ -213,6 +213,6 @@ Carbon/Cocoa, GLX, OpenGL ES).
 | chapt20/CarbonGLFonts | 11364 | 1 | gt,glframe | - | y | - | - | - |
 | chapt20/CocoGL | 11158 | 1 | gt,glframe | - | - | - | - | - |
 | chapt20/FullScreen | 11392 | 1 | gt,glframe | - | y | - | - | - |
-| chapt21/GLXBasics | 288 | 0 |  | y | - | - | ok | alive, 4 colours |
+| chapt21/GLXBasics | 288 | 0 |  | y | - | - | ok | alive, 4 colors |
 | chapt21/fonts | 92 | 8 |  | y | - | - | FAIL | no-binary |
 | chapt22/ES_example | 189 | 0 |  | - | - | - | - | - |

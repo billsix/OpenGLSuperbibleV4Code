@@ -4,7 +4,7 @@
 # seconds, capture the screen, and record whether it stayed alive and drew something. Run inside the container
 # after `cmake --build build/cmake` (BUILD_DIR=cmake-ctr for another build dir under build/):   make shell-exec SCRIPT=tools/run_cmake_demos_xvfb.sh
 # Writes build/<BUILD_DIR>-run.tsv and build/<BUILD_DIR>-shots/ (build/cmake-run.tsv and build/cmake-shots/ by default): chapter,
-# demo, result (alive/exited/crashed/no-binary), exit code, distinct colours in the capture, stderr first line. "alive" = still
+# demo, result (alive/exited/crashed/no-binary), exit code, distinct colors in the capture, stderr first line. "alive" = still
 # running when the timeout fired. A build with SB4_GLUT=glfw (the GLUT shim) runs on X11 here too. SCREEN=1280x1024 sets the
 # Xvfb screen (default 800x600, which the many 800x600 and larger demo windows overfill: freeglut's window then runs
 # past the screen edge, and the shim's is fitted to the screen, so the two captures differ).

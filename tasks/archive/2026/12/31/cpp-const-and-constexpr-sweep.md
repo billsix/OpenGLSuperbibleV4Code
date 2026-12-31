@@ -16,8 +16,9 @@ left with a reason.
   them. It writes `float const x`; clang-format with `QualifierAlignment: Left` turns
   that into the house form.
 - **For `constexpr`, and for globals that never change, no.** The script
-  `tasks/adhoc/cpp-const-in-every-demo/measure_const.py` puts the keyword on one
-  declaration at a time and keeps it when the file compiles.
+  `measure_const.py` (removed after the sweep; it is in the commit that the sweep's
+  record names) puts the keyword on one declaration at a time and keeps it when the file
+  compiles.
 
 ## What to do with each kind (the agent's recommendation)
 
@@ -27,9 +28,9 @@ there.
 
 | Change | Count | Decision |
 | -- | -- | -- |
-| `constexpr` or `const` on a global | 144 | do it: `tasks/cpp-const-in-every-demo.md` |
+| `constexpr` or `const` on a global | 144 | do it: `tasks/archive/2026/12/31/cpp-const-in-every-demo.md` |
 | `const` or `constexpr` on a local | 412 | do it: the same task |
-| `f(void)`, `<math.h>`, `0` for a pointer | 292 lines | do it: `tasks/cpp-small-spellings.md` |
+| `f(void)`, `<math.h>`, `0` for a pointer | 292 lines | do it: `tasks/archive/2026/12/31/cpp-small-spellings.md` |
 | Loops to range `for`; locals with no value | 53 and 198 | part of it, by hand: the same task |
 | `static` on what one file uses | 1,034 | leave: each demo is one file, so the word would be on every function and tell a reader nothing |
 | C arrays to `std::array`; C casts | 445 and 471 | leave: decided earlier that day, the book's vectors and OpenGL's types |

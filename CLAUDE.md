@@ -137,9 +137,9 @@ Work lives in `tasks/` (the study that produced the reference set:
 `tasks/archive/2026/11/23/cmake-crossplatform-build.md`; the GLUT shim and glad:
 `tasks/archive/2026/12/22/glut-shim-on-glfw.md`). Open:
 `tasks/cmake-verify-macos-windows.md`, `tasks/chapt15-shaders-imgui-on-opengl-2.md`,
-`tasks/windows-blocks-shinyjet.md`, `tasks/cpp-const-in-every-demo.md`,
-`tasks/cpp-small-spellings.md`, `tasks/research-generated-cpp-and-glsl-from-gacalc.md`
-(for Fable), `tasks/glut-shim-desktop-check.md`, and the port's own:
+`tasks/windows-blocks-shinyjet.md`,
+`tasks/research-generated-cpp-and-glsl-from-gacalc.md` (for Fable),
+`tasks/glut-shim-desktop-check.md`, and the port's own:
 `tasks/verify-motionblur-imaging-on-desktop.md`, `tasks/ports-ux-pass.md`,
 `tasks/pixbufobj-port-fidelity.md`, `tasks/v4-chapt14-shadowmap-fix.md`,
 `tasks/curate-superbible-v4-demos.md`; the 88-demo fixes:

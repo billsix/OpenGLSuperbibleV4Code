@@ -1,6 +1,10 @@
 # The GLU callbacks do not compile on macOS
 
-**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-31)
+**Status:** blocked (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-31)
+
+**Blocked on:** the maintainer's macOS build (milestone 2)
+
+**Recheck:** ask whether that build finished; only a Mac can show it.
 
 **Priority:** 1
 
@@ -31,7 +35,7 @@ the rest of the macOS build is known to work or its next errors are written down
 
 1. One declaration for Linux and macOS. Check: with the old declaration, Clang on Linux
    gives the errors of the macOS build; with the new one, none. `make lint` is clean and
-   both demos draw as before.
+   both demos draw as before. Commit: `6fac6c0`.
 2. The macOS build. Check, by the maintainer on the Mac:
    `cmake --build build/cmake -- -k 2>&1 | grep -E "error:|Error "` prints nothing. `-k`
    goes on past a failure, so one run shows every error left.

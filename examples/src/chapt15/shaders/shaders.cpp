@@ -12,7 +12,7 @@
 
 #include "imgui_impl_glut.h"
 
-#include "imgui_impl_opengl3.h"
+#include "imgui_impl_opengl2.h"
 
 #ifdef __APPLE__
 #include <GLUT/glut.h>
@@ -241,7 +241,7 @@ void RenderScene(void) {
   }
 
   // Start the Dear ImGui frame
-  ImGui_ImplOpenGL3_NewFrame();
+  ImGui_ImplOpenGL2_NewFrame();
   ImGui_ImplGLUT_NewFrame();
 
   my_display_code();
@@ -250,7 +250,11 @@ void RenderScene(void) {
   ImGui::Render();
   ImGuiIO& io = ImGui::GetIO();
   glViewport(0, 0, (GLsizei)io.DisplaySize.x, (GLsizei)io.DisplaySize.y);
-  ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+  // ImGui draws with the fixed pipeline, so the scene's program is off
+  // meanwhile
+  glUseProgram(0);
+  ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
+  glUseProgram(progObj);
 
   // Flush drawing commands
   glutSwapBuffers();
@@ -567,7 +571,7 @@ int main(int argc, char* argv[]) {
   glutKeyboardUpFunc(ImGui_ImplGLUT_KeyboardUpFunc);
   glutSpecialUpFunc(ImGui_ImplGLUT_SpecialUpFunc);
 
-  ImGui_ImplOpenGL3_Init();
+  ImGui_ImplOpenGL2_Init();
 
   glutMainLoop();
 

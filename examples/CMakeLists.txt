@@ -42,16 +42,8 @@ if(UNIX)
   target_link_libraries(gltools PUBLIC m)
 endif()
 
-# Dear ImGui's GLUT platform backend and OpenGL3 renderer, for the four demos that draw an ImGui interface.
-add_library(imgui STATIC
-  ../contrib/imgui/imgui_impl_glut.cpp
-  ../contrib/imgui/imgui_impl_opengl3.cpp)
-# The OpenGL3 backend includes the demos' loader header (sb4_gl_loader.h) itself; CUSTOM tells its header that a
-# loader is already in place.
-target_compile_definitions(imgui PUBLIC IMGUI_IMPL_OPENGL_LOADER_CUSTOM)
-# The OpenGL3 renderer asks for the context's version with two OpenGL 3.0 enums, which the 2.1 loader does not
-# define; their values are fixed by the OpenGL specification.
-target_compile_definitions(imgui PRIVATE GL_MAJOR_VERSION=0x821B GL_MINOR_VERSION=0x821C)
+# Dear ImGui's GLUT platform backend, for the four demos that draw an ImGui interface.
+add_library(imgui STATIC ../contrib/imgui/imgui_impl_glut.cpp)
 target_link_libraries(imgui PUBLIC imgui_core gltools)
 
 # add_demo(<chapter> <demo> SOURCES <files in the demo directory> [SHARED <files in src/shared>] [LIBS <libraries>] [IMGUI] [OPENEXR])

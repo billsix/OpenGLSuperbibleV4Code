@@ -1,7 +1,8 @@
 # Verify the CMake build on macOS and Windows, then delete the old project trees
 
-**Status:** proposed — needs the maintainer to run the commands on a Mac and a Windows
-machine (filed 2026-11-23)
+**Status:** in progress. The macOS build succeeds (reported by William Emerison Six
+<billsix@gmail.com>, 2026-12-31); left are the demo runs on macOS and all of Windows,
+both the maintainer's to run.
 
 **Priority:** 5
 
@@ -14,8 +15,8 @@ machine (filed 2026-11-23)
 
 ## BLUF
 
-The CMake build was built and run only on Linux. Done means: on macOS and on Windows
-(Visual Studio 2022) the build succeeds both ways, with the platform GLUT
+The CMake build was built and run on Linux, and builds on macOS. Done means: on macOS
+and on Windows (Visual Studio 2022) the build succeeds both ways, with the platform GLUT
 (`-DSB4_GLUT=freeglut`, the default) and with the GLUT shim on GLFW (`-DSB4_GLUT=glfw`),
 both loading OpenGL through glad 2; `chapt01/block` and the four check demos below run;
 then the other chapters are widened, and the per-platform trees under
@@ -88,3 +89,8 @@ None.
   maintainer's request.
 - 2026-12-22: widened to test the GLUT shim on GLFW and the glad 2 loader, which
   replaced GLee (`tasks/archive/2026/12/22/glut-shim-on-glfw.md`).
+- 2026-12-31: the maintainer built it on macOS. One error was fixed on the way
+  (`tasks/archive/2026/12/31/macos-glu-callback-type.md`), so the Carbon header is
+  accepted. Which of the two GLUTs was built was not said; the command given was the
+  default one. `chapt15/shaders` failed when run:
+  `tasks/chapt15-shaders-imgui-on-opengl-2.md`.

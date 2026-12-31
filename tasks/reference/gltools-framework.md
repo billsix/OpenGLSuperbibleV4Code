@@ -105,9 +105,10 @@ are third-party (MIT for glad, Apache 2.0 for the Khronos specifications;
   which works for GLX, EGL (native Wayland), WGL and NSGL contexts; under freeglut and
   Apple's GLUT `gladLoaderLoadGL()` (GLX on Linux, WGL plus the `opengl32.dll` exports
   on Windows, the OpenGL framework on macOS). It exits with a message if loading fails.
-- The vendored ImGui OpenGL 3 renderer includes `sb4_gl_loader.h` (one line changed in
-  `contrib/imgui/imgui_impl_opengl3.cpp`); CMake defines `GL_MAJOR_VERSION` and
-  `GL_MINOR_VERSION` for it, two 3.0 enums the 2.1 loader does not declare.
+- Every ImGui panel is drawn with the OpenGL 2 renderer. The vendored OpenGL 3 renderer
+  is not built: its shaders ask for GLSL 1.30, and macOS gives these demos 1.20. A demo
+  that has a shader program in use switches it off around
+  `ImGui_ImplOpenGL2_RenderDrawData` (`chapt15/shaders`).
 
 The book's loader, GLee 5.21 (© 2006 Ben Woodhouse, ~30k lines resolving entry points
 through `glXGetProcAddress`/`wglGetProcAddress`), was deleted when glad replaced it; it

@@ -13,9 +13,13 @@
 
 #include <stdio.h>
 
-#include <assert.h>
-
 #include <stdlib.h>
+
+#include <string.h>
+
+#include <fstream>
+#include <optional>
+#include <utility>
 
 ///////////////////////////////////////////////////////////////////////////////
 // Get the OpenGL version number
@@ -298,22 +302,16 @@ typedef struct {
 // glFinish for single buffered contexts before calling this function.
 // Returns 0 if an error occurs, or 1 on success.
 GLint gltWriteTGA(const char* szFileName) {
-  FILE* pFile;               // File pointer
-  TGAHEADER tgaHeader;       // TGA file header
-  unsigned long lImageSize;  // Size in bytes of image
-  GLbyte* pBits = NULL;      // Pointer to bits
-  GLint iViewport[4];        // Viewport in pixels
-  GLenum lastBuffer;         // Storage for the current read buffer setting
+  FILE* pFile;          // File pointer
+  TGAHEADER tgaHeader;  // TGA file header
+  GLint iViewport[4];   // Viewport in pixels
+  GLenum lastBuffer;    // Storage for the current read buffer setting
 
   // Get the viewport dimensions
   glGetIntegerv(GL_VIEWPORT, iViewport);
 
   // How big is the image going to be (targas are tightly packed)
-  lImageSize = iViewport[2] * 3 * iViewport[3];
-
-  // Allocate block. If this doesn't work, go home
-  pBits = (GLbyte*)malloc(lImageSize);
-  if (pBits == NULL) return 0;
+  std::vector<GLubyte> bits(size_t{3} * iViewport[2] * iViewport[3]);
 
   // Read bits from color buffer
   glPixelStorei(GL_PACK_ALIGNMENT, 1);
@@ -332,7 +330,7 @@ GLint gltWriteTGA(const char* szFileName) {
                iViewport[3],
                GL_BGR_EXT,
                GL_UNSIGNED_BYTE,
-               pBits);
+               bits.data());
   glReadBuffer(lastBuffer);
 
   // Initialize the Targa header
@@ -361,101 +359,91 @@ GLint gltWriteTGA(const char* szFileName) {
 
   // Attempt to open the file
   pFile = fopen(szFileName, "wb");
-  if (pFile == NULL) {
-    free(pBits);  // Free buffer and return error
-    return 0;
-  }
+  if (pFile == NULL) return 0;
 
   // Write the header
   fwrite(&tgaHeader, sizeof(TGAHEADER), 1, pFile);
 
   // Write the image data
-  fwrite(pBits, lImageSize, 1, pFile);
-
-  // Free temporary buffer and close the file
-  free(pBits);
+  fwrite(bits.data(), bits.size(), 1, pFile);
   fclose(pFile);
 
   // Success!
   return 1;
 }
 
+namespace {
+
 ////////////////////////////////////////////////////////////////////
-// Allocate memory and load targa bits. Returns pointer to new buffer,
-// height, and width of texture, and the OpenGL format of data.
-// Call free() on buffer when finished!
-// This only works on pretty vanilla targas... 8, 24, or 32 bit color
-// only, no palettes, no RLE encoding.
+// Read a targa file, or nothing when it is missing, cut short, or not one of
+// the pretty vanilla targas this understands: 8, 24, or 32 bit color only, no
+// palettes, no RLE encoding.
+std::optional<GltImage> ReadTGA(const char* szFileName) {
+  std::ifstream file{szFileName, std::ios::binary};
+  TGAHEADER tgaHeader;
+  if (!file.read(reinterpret_cast<char*>(&tgaHeader), sizeof(tgaHeader))) {
+    return std::nullopt;
+  }
+
+  GltImage image;
+  image.width = tgaHeader.width;
+  image.height = tgaHeader.height;
+
+  // Set OpenGL format expected
+  switch (tgaHeader.bits) {
+    case 24:  // Most likely case
+      image.format = GL_BGR_EXT;
+      image.components = GL_RGB8;
+      break;
+    case 32:
+      image.format = GL_BGRA_EXT;
+      image.components = GL_RGBA8;
+      break;
+    case 8:
+      image.format = GL_LUMINANCE;
+      image.components = GL_LUMINANCE8;
+      break;
+    default:
+      return std::nullopt;
+  }
+
+  // This should catch RLE or other weird formats that I don't want to
+  // recognize
+  image.pixels.resize(size_t{tgaHeader.width} * tgaHeader.height *
+                      (tgaHeader.bits / 8));
+  if (!file.read(reinterpret_cast<char*>(image.pixels.data()),
+                 static_cast<std::streamsize>(image.pixels.size()))) {
+    return std::nullopt;
+  }
+  return image;
+}
+
+}  // namespace
+
+GltImage gltLoadImage(const char* szFileName) {
+  std::optional<GltImage> image = ReadTGA(szFileName);
+  if (!image) {
+    fprintf(stderr, "Unable to load \"%s\"\n", szFileName);
+    Sleep(5000);
+    exit(1);
+  }
+  return *std::move(image);
+}
+
 GLbyte* gltLoadTGA(const char* szFileName,
                    GLint* iWidth,
                    GLint* iHeight,
                    GLint* iComponents,
                    GLenum* eFormat) {
-  FILE* pFile;               // File pointer
-  TGAHEADER tgaHeader;       // TGA file header
-  unsigned long lImageSize;  // Size in bytes of image
-  short sDepth;              // Pixel depth;
-  GLbyte* pBits = NULL;      // Pointer to bits
+  const std::optional<GltImage> image = ReadTGA(szFileName);
+  const GltImage found = image.value_or(GltImage{});
+  *iWidth = found.width;
+  *iHeight = found.height;
+  *iComponents = found.components;
+  *eFormat = found.format;
+  if (!image) return NULL;
 
-  // Default/Failed values
-  *iWidth = 0;
-  *iHeight = 0;
-  *eFormat = GL_BGR_EXT;
-  *iComponents = GL_RGB8;
-
-  // Attempt to open the fil
-  pFile = fopen(szFileName, "rb");
-  if (pFile == NULL) return NULL;
-
-  // Read in header (binary)
-  fread(&tgaHeader, 18 /* sizeof(TGAHEADER)*/, 1, pFile);
-
-  // Do byte swap for big vs little endian
-
-  // Get width, height, and depth of texture
-  *iWidth = tgaHeader.width;
-  *iHeight = tgaHeader.height;
-  sDepth = tgaHeader.bits / 8;
-
-  // Put some validity checks here. Very simply, I only understand
-  // or care about 8, 24, or 32 bit targa's.
-  if (tgaHeader.bits != 8 && tgaHeader.bits != 24 && tgaHeader.bits != 32)
-    return NULL;
-
-  // Calculate size of image buffer
-  lImageSize = tgaHeader.width * tgaHeader.height * sDepth;
-
-  // Allocate memory and check for success
-  pBits = (GLbyte*)malloc(lImageSize * sizeof(GLbyte));
-  if (pBits == NULL) return NULL;
-
-  // Read in the bits
-  // Check for read error. This should catch RLE or other
-  // weird formats that I don't want to recognize
-  if (fread(pBits, lImageSize, 1, pFile) != 1) {
-    free(pBits);
-    return NULL;
-  }
-
-  // Set OpenGL format expected
-  switch (sDepth) {
-    case 3:  // Most likely case
-      *eFormat = GL_BGR_EXT;
-      *iComponents = GL_RGB8;
-      break;
-    case 4:
-      *eFormat = GL_BGRA_EXT;
-      *iComponents = GL_RGBA8;
-      break;
-    case 1:
-      *eFormat = GL_LUMINANCE;
-      *iComponents = GL_LUMINANCE8;
-      break;
-  };
-
-  // Done with File
-  fclose(pFile);
-
-  // Return pointer to image data
+  GLbyte* pBits = (GLbyte*)malloc(found.pixels.size());
+  if (pBits != NULL) memcpy(pBits, found.pixels.data(), found.pixels.size());
   return pBits;
 }

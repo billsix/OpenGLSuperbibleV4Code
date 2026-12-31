@@ -70,9 +70,6 @@ void ProcessMenu(int value) {
 // This function does any needed initialization on the rendering
 // context.  Here it sets up and initializes the texture objects.
 void SetupRC() {
-  GLbyte* pBytes;
-  GLint iWidth, iHeight, iComponents;
-  GLenum eFormat;
   GLint iLoop;
 
   // Black background
@@ -89,20 +86,16 @@ void SetupRC() {
     glBindTexture(GL_TEXTURE_2D, textures[iLoop]);
 
     // Load texture, set filter and wrap modes
-    pBytes = gltLoadTGA(szTextureFiles[iLoop],
-                        &iWidth,
-                        &iHeight,
-                        &iComponents,
-                        &eFormat);
+    const GltImage image = gltLoadImage(szTextureFiles[iLoop]);
 
     // Load texture, set filter and wrap modes
     gluBuild2DMipmaps(GL_TEXTURE_2D,
-                      iComponents,
-                      iWidth,
-                      iHeight,
-                      eFormat,
+                      image.components,
+                      image.width,
+                      image.height,
+                      image.format,
                       GL_UNSIGNED_BYTE,
-                      pBytes);
+                      image.pixels.data());
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D,
                     GL_TEXTURE_MIN_FILTER,
@@ -111,7 +104,6 @@ void SetupRC() {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
     // Don't need original texture data any more
-    free(pBytes);
   }
 }
 

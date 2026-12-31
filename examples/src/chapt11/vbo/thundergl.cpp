@@ -55,9 +55,6 @@ GLenum cube[6] = {GL_TEXTURE_CUBE_MAP_POSITIVE_X,
 // context.
 void SetupRC() {
   GLfloat fScale = 0.01f;
-  GLbyte* pBytes;
-  GLint iWidth, iHeight, iComponents;
-  GLenum eFormat;
   int i;
 
   // Cull backs of polygons
@@ -83,34 +80,31 @@ void SetupRC() {
   for (i = 0; i < 6; i++) {
     // Load this texture map
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_GENERATE_MIPMAP, GL_TRUE);
-    pBytes =
-        gltLoadTGA(szCubeFaces[i], &iWidth, &iHeight, &iComponents, &eFormat);
+    const GltImage image = gltLoadImage(szCubeFaces[i]);
     glTexImage2D(cube[i],
                  0,
-                 iComponents,
-                 iWidth,
-                 iHeight,
+                 image.components,
+                 image.width,
+                 image.height,
                  0,
-                 eFormat,
+                 image.format,
                  GL_UNSIGNED_BYTE,
-                 pBytes);
-    free(pBytes);
+                 image.pixels.data());
   }
 
   // Load the body texture
   glBindTexture(GL_TEXTURE_2D, textureObjects[BODY_TEXTURE]);
   glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
-  pBytes = gltLoadTGA("body.tga", &iWidth, &iHeight, &iComponents, &eFormat);
+  GltImage image = gltLoadImage("body.tga");
   glTexImage2D(GL_TEXTURE_2D,
                0,
-               iComponents,
-               iWidth,
-               iHeight,
+               image.components,
+               image.width,
+               image.height,
                0,
-               eFormat,
+               image.format,
                GL_UNSIGNED_BYTE,
-               (void*)pBytes);
-  free(pBytes);
+               image.pixels.data());
 
   glTexParameterf(GL_TEXTURE_2D,
                   GL_TEXTURE_MIN_FILTER,
@@ -126,17 +120,16 @@ void SetupRC() {
   glBindTexture(GL_TEXTURE_2D, textureObjects[GLASS_TEXTURE]);
   glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
 
-  pBytes = gltLoadTGA("glass.tga", &iWidth, &iHeight, &iComponents, &eFormat);
+  image = gltLoadImage("glass.tga");
   glTexImage2D(GL_TEXTURE_2D,
                0,
-               iComponents,
-               iWidth,
-               iHeight,
+               image.components,
+               image.width,
+               image.height,
                0,
-               eFormat,
+               image.format,
                GL_UNSIGNED_BYTE,
-               (void*)pBytes);
-  free(pBytes);
+               image.pixels.data());
 
   glTexParameterf(GL_TEXTURE_2D,
                   GL_TEXTURE_MIN_FILTER,

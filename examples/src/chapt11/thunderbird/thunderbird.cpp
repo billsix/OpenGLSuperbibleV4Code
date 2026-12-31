@@ -69,10 +69,6 @@ void DrawGlass(void) {
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  GLint iWidth, iHeight, iComponents;
-  GLenum eFormat;
-  GLbyte* pBytes;
-
   GLfloat fAmbLight[] = {0.1f, 0.1f, 0.1f, 0.0f};
   GLfloat fDiffLight[] = {1.0f, 1.0f, 1.0f, 0.0f};
   GLfloat fSpecLight[] = {0.5f, 0.5f, 0.5f, 0.0f};
@@ -91,17 +87,16 @@ void SetupRC() {
 
   // Load the body texture
   glBindTexture(GL_TEXTURE_2D, textureObjects[BODY_TEXTURE]);
-  pBytes = gltLoadTGA("body.tga", &iWidth, &iHeight, &iComponents, &eFormat);
+  GltImage image = gltLoadImage("body.tga");
   glTexImage2D(GL_TEXTURE_2D,
                0,
-               iComponents,
-               iWidth,
-               iHeight,
+               image.components,
+               image.width,
+               image.height,
                0,
-               eFormat,
+               image.format,
                GL_UNSIGNED_BYTE,
-               (void*)pBytes);
-  free(pBytes);
+               image.pixels.data());
 
   GLfloat fLargest;
   glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &fLargest);
@@ -113,17 +108,16 @@ void SetupRC() {
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
 
   glBindTexture(GL_TEXTURE_2D, textureObjects[GLASS_TEXTURE]);
-  pBytes = gltLoadTGA("glass.tga", &iWidth, &iHeight, &iComponents, &eFormat);
+  image = gltLoadImage("glass.tga");
   glTexImage2D(GL_TEXTURE_2D,
                0,
-               iComponents,
-               iWidth,
-               iHeight,
+               image.components,
+               image.width,
+               image.height,
                0,
-               eFormat,
+               image.format,
                GL_UNSIGNED_BYTE,
-               (void*)pBytes);
-  free(pBytes);
+               image.pixels.data());
 
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);

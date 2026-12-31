@@ -11,9 +11,7 @@
 
 //////////////////////////////////////////////////////////////////
 // Module globals to save source image data
-static GLbyte* pImage = NULL;
-static GLint iWidth, iHeight, iComponents;
-static GLenum eFormat;
+static GltImage image;
 
 // Global variable to store desired drawing mode
 static GLint iRenderMode = 1;
@@ -27,12 +25,7 @@ void SetupRC(void) {
 
   // Load the horse image
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-  pImage = gltLoadTGA("horse.tga", &iWidth, &iHeight, &iComponents, &eFormat);
-}
-
-void ShutdownRC(void) {
-  // Free the original image data
-  free(pImage);
+  image = gltLoadImage("horse.tga");
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -53,7 +46,7 @@ void ProcessMenu(int value) {
 // Called to draw scene
 void RenderScene(void) {
   GLint iViewport[4];
-  GLbyte* pModifiedBytes = NULL;
+  std::vector<GLubyte> modifiedBytes;  // empty unless black & white
   GLfloat invertMap[256];
   GLint i;
 
@@ -67,13 +60,13 @@ void RenderScene(void) {
   switch (iRenderMode) {
     case 2:  // Flip the pixels
       glPixelZoom(-1.0f, -1.0f);
-      glRasterPos2i(iWidth, iHeight);
+      glRasterPos2i(image.width, image.height);
       break;
 
     case 3:  // Zoom pixels to fill window
       glGetIntegerv(GL_VIEWPORT, iViewport);
-      glPixelZoom((GLfloat)iViewport[2] / (GLfloat)iWidth,
-                  (GLfloat)iViewport[3] / (GLfloat)iHeight);
+      glPixelZoom((GLfloat)iViewport[2] / (GLfloat)image.width,
+                  (GLfloat)iViewport[3] / (GLfloat)image.height);
       break;
 
     case 4:  // Just Red
@@ -96,10 +89,14 @@ void RenderScene(void) {
 
     case 7:  // Black & White, more tricky
       // First draw image into color buffer
-      glDrawPixels(iWidth, iHeight, eFormat, GL_UNSIGNED_BYTE, pImage);
+      glDrawPixels(image.width,
+                   image.height,
+                   image.format,
+                   GL_UNSIGNED_BYTE,
+                   image.pixels.data());
 
       // Allocate space for the luminance map
-      pModifiedBytes = (GLbyte*)malloc(iWidth * iHeight);
+      modifiedBytes.resize(image.width * image.height);
 
       // Scale colors according to NSTC standard
       glPixelTransferf(GL_RED_SCALE, 0.3f);
@@ -109,11 +106,11 @@ void RenderScene(void) {
       // Read pixles into buffer (scale above will be applied)
       glReadPixels(0,
                    0,
-                   iWidth,
-                   iHeight,
+                   image.width,
+                   image.height,
                    GL_LUMINANCE,
                    GL_UNSIGNED_BYTE,
-                   pModifiedBytes);
+                   modifiedBytes.data());
 
       // Return color scaling to normal
       glPixelTransferf(GL_RED_SCALE, 1.0f);
@@ -139,15 +136,18 @@ void RenderScene(void) {
   }
 
   // Do the pixel draw
-  if (pModifiedBytes == NULL)
-    glDrawPixels(iWidth, iHeight, eFormat, GL_UNSIGNED_BYTE, pImage);
+  if (modifiedBytes.empty())
+    glDrawPixels(image.width,
+                 image.height,
+                 image.format,
+                 GL_UNSIGNED_BYTE,
+                 image.pixels.data());
   else {
-    glDrawPixels(iWidth,
-                 iHeight,
+    glDrawPixels(image.width,
+                 image.height,
                  GL_LUMINANCE,
                  GL_UNSIGNED_BYTE,
-                 pModifiedBytes);
-    free(pModifiedBytes);
+                 modifiedBytes.data());
   }
 
   // Reset everyting to default
@@ -205,8 +205,6 @@ int main(int argc, char* argv[]) {
   SetupRC();  // Do setup
 
   glutMainLoop();  // Main program loop
-
-  ShutdownRC();  // Do shutdown
 
   return 0;
 }

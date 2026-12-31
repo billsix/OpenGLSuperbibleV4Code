@@ -368,42 +368,26 @@ void SetupTextures(void) {
   // Create 4 texture objects and load them up
   glGenTextures(4, wallTextureID);
 
-  GLint w, h, c;
-  GLenum format;
-  GLbyte* texels;
-
+  const char* const wallFiles[4] = {"WRHS.tga",
+                                    "MAMS.tga",
+                                    "WPI.tga",
+                                    "Babson.tga"};
   for (int i = 0; i < 4; i++) {
-    switch (i) {
-      case 0:
-        texels = gltLoadTGA("WRHS.tga", &w, &h, &c, &format);
-        break;
-      case 1:
-        texels = gltLoadTGA("MAMS.tga", &w, &h, &c, &format);
-        break;
-      case 2:
-        texels = gltLoadTGA("WPI.tga", &w, &h, &c, &format);
-        break;
-      case 3:
-        texels = gltLoadTGA("Babson.tga", &w, &h, &c, &format);
-        break;
-      default:
-        break;
-    }
+    const GltImage image = gltLoadImage(wallFiles[i]);
 
-    assert(c == GL_RGB8);
+    assert(image.components == GL_RGB8);
 
     glBindTexture(GL_TEXTURE_2D, wallTextureID[i]);
     glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, 1);
     glTexImage2D(GL_TEXTURE_2D,
                  0,
-                 c,
-                 w,
-                 h,
+                 image.components,
+                 image.width,
+                 image.height,
                  0,
-                 format,
+                 image.format,
                  GL_UNSIGNED_BYTE,
-                 texels);
-    free(texels);
+                 image.pixels.data());
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D,

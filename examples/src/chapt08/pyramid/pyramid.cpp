@@ -48,10 +48,6 @@ void ChangeSize(int w, int h) {
 // context.  Here it sets up and initializes the lighting for
 // the scene.
 void SetupRC() {
-  GLbyte* pBytes;
-  GLint iWidth, iHeight, iComponents;
-  GLenum eFormat;
-
   // Light values and coordinates
   GLfloat whiteLight[] = {0.05f, 0.05f, 0.05f, 1.0f};
   GLfloat sourceLight[] = {0.25f, 0.25f, 0.25f, 1.0f};
@@ -82,21 +78,19 @@ void SetupRC() {
 
   // Load texture
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-  pBytes = gltLoadTGA("stone.tga", &iWidth, &iHeight, &iComponents, &eFormat);
+  const GltImage image = gltLoadImage("stone.tga");
   glTexImage2D(GL_TEXTURE_2D,
                0,
-               iComponents,
-               iWidth,
-               iHeight,
+               image.components,
+               image.width,
+               image.height,
                0,
-               eFormat,
+               image.format,
                GL_UNSIGNED_BYTE,
-               pBytes);
+               image.pixels.data());
   glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-  free(pBytes);
 }
 
 // Respond to arrow keys

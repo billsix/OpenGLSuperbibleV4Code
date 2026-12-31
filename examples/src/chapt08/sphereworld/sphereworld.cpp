@@ -95,26 +95,17 @@ void SetupRC() {
   glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
 
   for (i = 0; i < NUM_TEXTURES; i++) {
-    GLbyte* pBytes;
-    GLint iWidth, iHeight, iComponents;
-    GLenum eFormat;
-
     glBindTexture(GL_TEXTURE_2D, textureObjects[i]);
 
     // Load this texture map
-    pBytes = gltLoadTGA(szTextureFiles[i],
-                        &iWidth,
-                        &iHeight,
-                        &iComponents,
-                        &eFormat);
+    const GltImage image = gltLoadImage(szTextureFiles[i]);
     gluBuild2DMipmaps(GL_TEXTURE_2D,
-                      iComponents,
-                      iWidth,
-                      iHeight,
-                      eFormat,
+                      image.components,
+                      image.width,
+                      image.height,
+                      image.format,
                       GL_UNSIGNED_BYTE,
-                      pBytes);
-    free(pBytes);
+                      image.pixels.data());
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D,

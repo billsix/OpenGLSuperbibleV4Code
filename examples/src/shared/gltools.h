@@ -4,7 +4,6 @@
 // Code by Richard S. Wright Jr.
 // All Macros prefixed with GLT_, all functions prefixed with glt... This
 // should avoid most namespace problems
-// Some of these functions allocate memory. Use CRT functions to free
 // Report bugs to rwright@starstonesoftware.com
 
 #ifndef __GLTOOLS__LIBRARY
@@ -76,6 +75,8 @@ typedef GLvoid(_stdcall* CallBack)();  // Visual C++ style
 // Universal includes
 #include <math.h>
 
+#include <vector>
+
 ///////////////////////////////////////////////////////
 // Macros for big/little endian happiness
 // These are intentionally written to be easy to understand what they
@@ -124,7 +125,22 @@ inline void LITTLE_ENDIAN_DWORD(void* pWord) {
 ///////////////////////////////////////////////////////////////////////////////
 
 /////////////////////////////////////////////////////////////////////////////////////
-// Load a .TGA file
+// A picture read from a .TGA file, as glTexImage2D and glDrawPixels take it
+struct GltImage {
+  GLint width = 0;
+  GLint height = 0;
+  GLint components = GL_RGB8;     // internal format of the texture
+  GLenum format = GL_BGR_EXT;     // order of the channels in pixels
+  std::vector<GLubyte> pixels{};  // rows from the bottom up, tightly packed
+};
+
+// Load a .TGA file: 8, 24 or 32 bits a pixel, no palette, no RLE encoding. A
+// demo cannot go on without its picture, so a file that cannot be read is named
+// on stderr and ends the program with status 1.
+[[nodiscard]] GltImage gltLoadImage(const char* szFileName);
+
+// The same as in the book: returns a block from malloc, which the caller frees,
+// or NULL. Only the programs of chapters 19 and 20 call it.
 GLbyte* gltLoadTGA(const char* szFileName,
                    GLint* iWidth,
                    GLint* iHeight,

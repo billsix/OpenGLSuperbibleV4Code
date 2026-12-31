@@ -20,10 +20,6 @@ void SetupRC() {
 ///////////////////////////////////////////////////////////////////////
 // Called to draw scene
 void RenderScene(void) {
-  GLbyte* pImage = NULL;
-  GLint iWidth, iHeight, iComponents;
-  GLenum eFormat;
-
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -31,17 +27,20 @@ void RenderScene(void) {
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
   // Load the TGA file, get width, height, and component/format information
-  pImage = gltLoadTGA("Fire.tga", &iWidth, &iHeight, &iComponents, &eFormat);
+  const GltImage image = gltLoadImage("Fire.tga");
 
   // Use Window coordinates to set raster position
   glRasterPos2i(0, 0);
 
   // Draw the pixmap
-  if (pImage != NULL)
-    glDrawPixels(iWidth, iHeight, eFormat, GL_UNSIGNED_BYTE, pImage);
+  if (image.pixels.data() != NULL)
+    glDrawPixels(image.width,
+                 image.height,
+                 image.format,
+                 GL_UNSIGNED_BYTE,
+                 image.pixels.data());
 
   // Don't need the image data anymore
-  free(pImage);
 
   // Do the buffer Swap
   glutSwapBuffers();

@@ -360,14 +360,13 @@ void RenderScene(void) {
 
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 
-        GLubyte* texels = (GLubyte*)malloc(envMapSize * envMapSize * 4);
-        assert(texels);
+        std::vector<GLubyte> texels(envMapSize * envMapSize * 4);
 
         for (GLenum i = GL_TEXTURE_CUBE_MAP_POSITIVE_X;
              i < GL_TEXTURE_CUBE_MAP_POSITIVE_X + 6;
              i++) {
           // Grab the cubemap face
-          glGetTexImage(i, 0, GL_RGBA, GL_UNSIGNED_BYTE, texels);
+          glGetTexImage(i, 0, GL_RGBA, GL_UNSIGNED_BYTE, texels.data());
           glTexImage2D(GL_TEXTURE_2D,
                        0,
                        GL_RGBA8,
@@ -376,7 +375,7 @@ void RenderScene(void) {
                        0,
                        GL_RGBA,
                        GL_UNSIGNED_BYTE,
-                       texels);
+                       texels.data());
 
           const gl_state::PushedMatrix pushed_matrix;
 
@@ -418,8 +417,6 @@ void RenderScene(void) {
           glVertex2f(-1.0f, 1.0f);
           glEnd();
         }
-
-        free(texels);
       }
       glMatrixMode(GL_PROJECTION);
     }
@@ -458,42 +455,26 @@ void SetupTextures(void) {
   // Create 5 texture objects and load up 4 of them
   glGenTextures(5, wallTextureID);
 
-  GLint w, h, c;
-  GLenum format;
-  GLbyte* texels;
-
+  const char* const wallFiles[4] = {"WRHS.tga",
+                                    "MAMS.tga",
+                                    "WPI.tga",
+                                    "Babson.tga"};
   for (int i = 0; i < 4; i++) {
-    switch (i) {
-      case 0:
-        texels = gltLoadTGA("WRHS.tga", &w, &h, &c, &format);
-        break;
-      case 1:
-        texels = gltLoadTGA("MAMS.tga", &w, &h, &c, &format);
-        break;
-      case 2:
-        texels = gltLoadTGA("WPI.tga", &w, &h, &c, &format);
-        break;
-      case 3:
-        texels = gltLoadTGA("Babson.tga", &w, &h, &c, &format);
-        break;
-      default:
-        break;
-    }
+    const GltImage image = gltLoadImage(wallFiles[i]);
 
-    assert(c == GL_RGB8);
+    assert(image.components == GL_RGB8);
 
     glBindTexture(GL_TEXTURE_2D, wallTextureID[i]);
     glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, 1);
     glTexImage2D(GL_TEXTURE_2D,
                  0,
-                 c,
-                 w,
-                 h,
+                 image.components,
+                 image.width,
+                 image.height,
                  0,
-                 format,
+                 image.format,
                  GL_UNSIGNED_BYTE,
-                 texels);
-    free(texels);
+                 image.pixels.data());
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D,

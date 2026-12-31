@@ -120,10 +120,6 @@ void RenderScene(void) {
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  GLbyte* pBytes;                      // Texture bytes
-  GLint iComponents, iWidth, iHeight;  // Texture sizes
-  GLenum eFormat;                      // Texture format
-
   glEnable(GL_DEPTH_TEST);  // Hidden surface removal
   glFrontFace(GL_CCW);      // Counter clock-wise polygons face out
   glEnable(GL_CULL_FACE);   // Do not calculate inside of jet
@@ -140,17 +136,16 @@ void SetupRC() {
   ///////////////////////////////////////////
   // Load the main texture
   glBindTexture(GL_TEXTURE_2D, toTextures[0]);
-  pBytes = gltLoadTGA("stripes.tga", &iWidth, &iHeight, &iComponents, &eFormat);
+  GltImage image = gltLoadImage("stripes.tga");
   glTexImage2D(GL_TEXTURE_2D,
                0,
-               iComponents,
-               iWidth,
-               iHeight,
+               image.components,
+               image.width,
+               image.height,
                0,
-               eFormat,
+               image.format,
                GL_UNSIGNED_BYTE,
-               (void*)pBytes);
-  free(pBytes);
+               image.pixels.data());
 
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -161,18 +156,16 @@ void SetupRC() {
   ///////////////////////////////////////////
   // Load environment map
   glBindTexture(GL_TEXTURE_2D, toTextures[1]);
-  pBytes =
-      gltLoadTGA("Environment.tga", &iWidth, &iHeight, &iComponents, &eFormat);
+  image = gltLoadImage("Environment.tga");
   glTexImage2D(GL_TEXTURE_2D,
                0,
-               iComponents,
-               iWidth,
-               iHeight,
+               image.components,
+               image.width,
+               image.height,
                0,
-               eFormat,
+               image.format,
                GL_UNSIGNED_BYTE,
-               (void*)pBytes);
-  free(pBytes);
+               image.pixels.data());
 
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);

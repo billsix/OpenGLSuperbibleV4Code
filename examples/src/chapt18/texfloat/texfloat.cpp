@@ -24,7 +24,7 @@
 GLint windowWidth = 1024;  // window size
 GLint windowHeight = 768;
 
-GLfloat* fTexels;  // read back the framebuffer to here
+std::vector<GLfloat> fTexels;  // read back the framebuffer to here
 
 GLfloat fCursorX = 0.0f;  // float cursor position [-1,1]
 GLfloat fCursorY = 0.0f;
@@ -102,7 +102,7 @@ void RenderScene(void) {
               (v >= npotTextureHeight))
             continue;
 
-          ptr = fTexels + ((v * potTextureWidth + u) * 3);
+          ptr = fTexels.data() + ((v * potTextureWidth + u) * 3);
 
           newMaxR = (ptr[0] > newMaxR) ? ptr[0] : newMaxR;
           newMaxG = (ptr[1] > newMaxG) ? ptr[1] : newMaxG;
@@ -239,10 +239,8 @@ void SetupTextures(int whichEXR) {
     exit(1);
   }
 
-  if (fTexels) free(fTexels);
-  fTexels = (GLfloat*)malloc(potTextureWidth * potTextureHeight * 3 *
-                             sizeof(GLfloat));
-  GLfloat* ptr = fTexels;
+  fTexels.resize(potTextureWidth * potTextureHeight * 3);
+  GLfloat* ptr = fTexels.data();
   for (int v = 0; v < potTextureHeight; v++) {
     for (int u = 0; u < potTextureWidth; u++) {
       if ((v >= npotTextureHeight) || (u >= npotTextureWidth)) {
@@ -272,7 +270,7 @@ void SetupTextures(int whichEXR) {
                0,
                GL_RGB,
                GL_FLOAT,
-               fTexels);
+               fTexels.data());
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D,
                   GL_TEXTURE_MIN_FILTER,
@@ -485,8 +483,6 @@ int main(int argc, char* argv[]) {
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   glutMainLoop();
-
-  free(fTexels);
 
   return 0;
 }

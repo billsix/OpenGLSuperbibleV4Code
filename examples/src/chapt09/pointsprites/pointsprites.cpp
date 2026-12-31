@@ -175,25 +175,21 @@ void SetupRC() {
 
   // Load our textures
   glGenTextures(2, textureObjects);
-  GLbyte* pBytes;
-  GLint iWidth, iHeight, iComponents;
-  GLenum eFormat;
 
   glBindTexture(GL_TEXTURE_2D, textureObjects[0]);
 
   // Load this texture map
   glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
-  pBytes = gltLoadTGA("star.tga", &iWidth, &iHeight, &iComponents, &eFormat);
+  GltImage image = gltLoadImage("star.tga");
   glTexImage2D(GL_TEXTURE_2D,
                0,
-               iComponents,
-               iWidth,
-               iHeight,
+               image.components,
+               image.width,
+               image.height,
                0,
-               eFormat,
+               image.format,
                GL_UNSIGNED_BYTE,
-               pBytes);
-  free(pBytes);
+               image.pixels.data());
 
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D,
@@ -204,17 +200,16 @@ void SetupRC() {
 
   glBindTexture(GL_TEXTURE_2D, textureObjects[1]);
   glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
-  pBytes = gltLoadTGA("moon.tga", &iWidth, &iHeight, &iComponents, &eFormat);
+  image = gltLoadImage("moon.tga");
   glTexImage2D(GL_TEXTURE_2D,
                0,
-               iComponents,
-               iWidth,
-               iHeight,
+               image.components,
+               image.width,
+               image.height,
                0,
-               eFormat,
+               image.format,
                GL_UNSIGNED_BYTE,
-               pBytes);
-  free(pBytes);
+               image.pixels.data());
 
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D,

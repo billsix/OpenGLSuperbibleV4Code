@@ -33,9 +33,6 @@ GLenum cube[6] = {GL_TEXTURE_CUBE_MAP_POSITIVE_X,
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  GLbyte* pBytes;
-  GLint iWidth, iHeight, iComponents;
-  GLenum eFormat;
   int i;
 
   // Cull backs of polygons
@@ -57,18 +54,16 @@ void SetupRC() {
   for (i = 0; i < 6; i++) {
     // Load this texture map
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_GENERATE_MIPMAP, GL_TRUE);
-    pBytes =
-        gltLoadTGA(szCubeFaces[i], &iWidth, &iHeight, &iComponents, &eFormat);
+    const GltImage image = gltLoadImage(szCubeFaces[i]);
     glTexImage2D(cube[i],
                  0,
-                 iComponents,
-                 iWidth,
-                 iHeight,
+                 image.components,
+                 image.width,
+                 image.height,
                  0,
-                 eFormat,
+                 image.format,
                  GL_UNSIGNED_BYTE,
-                 pBytes);
-    free(pBytes);
+                 image.pixels.data());
   }
 
   glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_REFLECTION_MAP);

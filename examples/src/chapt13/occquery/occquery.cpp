@@ -339,19 +339,16 @@ void SetupRC() {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   {
     GLfloat p[4] = {1.0f / 50.0f, 0.0f, 0.0f, -0.5f};
-    GLint w, h, c;
-    GLenum format;
-    GLbyte* texels = gltLoadTGA("logo.tga", &w, &h, &c, &format);
+    const GltImage image = gltLoadImage("logo.tga");
     glTexImage2D(GL_TEXTURE_2D,
                  0,
-                 c,
-                 w,
-                 h,
+                 image.components,
+                 image.width,
+                 image.height,
                  0,
-                 format,
+                 image.format,
                  GL_UNSIGNED_BYTE,
-                 texels);
-    free(texels);
+                 image.pixels.data());
     glTexGenfv(GL_S, GL_OBJECT_PLANE, p);
     p[0] = 0.0f;
     p[1] = 1.0f / 50.0f;

@@ -23,7 +23,6 @@ import typing
 import glfw
 import numpy as np
 import OpenGL.GL as GL
-import OpenGL.GL.shaders as shaders_mod
 import OpenGL.GLU as GLU
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
@@ -32,6 +31,7 @@ PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
 import _gl_blocks  # noqa: E402
+from _shader_loader import link_program, load_shader  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 import _primitives  # noqa: E402
@@ -173,20 +173,11 @@ def prepare_shader(shader_num: int) -> None:
         "shaders",
         f"{shader_names[shader_num]}.vs",
     )
-    f: typing.TextIO
-    with open(fname) as f:
-        vs_src: str = f.read()
-    state.v_shader[shader_num] = shaders_mod.compileShader(
-        vs_src,
+    state.v_shader[shader_num] = load_shader(
         GL.GL_VERTEX_SHADER,
+        fname,
     )
-    state.prog_obj[shader_num] = GL.glCreateProgram()
-    GL.glAttachShader(state.prog_obj[shader_num], state.v_shader[shader_num])
-    GL.glLinkProgram(state.prog_obj[shader_num])
-    if not GL.glGetProgramiv(state.prog_obj[shader_num], GL.GL_LINK_STATUS):
-        info: bytes = GL.glGetProgramInfoLog(state.prog_obj[shader_num])
-        sys.stderr.write(f"Program {shader_num} link error: {info}\n")
-        sys.exit(1)
+    state.prog_obj[shader_num] = link_program(state.v_shader[shader_num])
 
 
 def draw_models() -> None:

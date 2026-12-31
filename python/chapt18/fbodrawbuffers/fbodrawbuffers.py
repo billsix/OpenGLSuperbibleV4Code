@@ -22,7 +22,6 @@ import glfw
 import imageio.v3 as iio
 import numpy as np
 import OpenGL.GL as GL
-import OpenGL.GL.shaders as shaders_mod
 import OpenGL.GLU as GLU
 from gacalc.gl import gl_state
 from imgui_bundle import imgui
@@ -32,6 +31,7 @@ PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
 import _gl_blocks  # noqa: E402
+from _shader_loader import link_program, load_shader  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 import _primitives  # noqa: E402
@@ -259,17 +259,11 @@ def draw_models(_draw_teapot: bool) -> None:
 
 
 def prepare_shader(n: int) -> None:
-    f: typing.TextIO
-    with open(os.path.join(ASSET_DIR, "shaders", f"{shader_names[n]}.fs")) as f:
-        fs_src: str = f.read()
-    state.f_shader[n] = shaders_mod.compileShader(fs_src, GL.GL_FRAGMENT_SHADER)
-    state.prog_obj[n] = GL.glCreateProgram()
-    GL.glAttachShader(state.prog_obj[n], state.f_shader[n])
-    GL.glLinkProgram(state.prog_obj[n])
-    if not GL.glGetProgramiv(state.prog_obj[n], GL.GL_LINK_STATUS):
-        info: bytes = GL.glGetProgramInfoLog(state.prog_obj[n])
-        sys.stderr.write(f"Program {n} link error: {info}\n")
-        sys.exit(1)
+    state.f_shader[n] = load_shader(
+        GL.GL_FRAGMENT_SHADER,
+        os.path.join(ASSET_DIR, "shaders", f"{shader_names[n]}.fs"),
+    )
+    state.prog_obj[n] = link_program(state.f_shader[n])
 
 
 def setup_textures() -> None:

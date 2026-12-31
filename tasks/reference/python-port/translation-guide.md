@@ -132,10 +132,21 @@ Mechanical, uniform — new ports match these so students can read across demos.
   `window_hint(STENCIL_BITS, 8)`; `GLUT_MULTISAMPLE` → `window_hint(SAMPLES, 4)`.
 - **GUI:** GLUT right-click menus / bitmap text → imgui via `_common` (menubar
   convention — see `gl-and-imgui-gotchas.md` §1).
-- **Fixed-function stays fixed-function** (chapt01–16): `glPushMatrix`, `glRotatef`,
-  `glBegin/glEnd` exactly as upstream — no VAO/VBO-ification, no display lists unless
-  the C++ used them (the maintainer's constraint; `_primitives.py` only moves *when the
+- **Fixed-function stays fixed-function** (chapt01–16): the matrix stack, `glRotatef`,
+  `glBegin/glEnd` as upstream — no VAO/VBO-ification, no display lists unless the C++
+  used them (the maintainer's constraint; `_primitives.py` only moves *when the
   tessellation trig runs*, not how drawing happens).
+- **State that is set and put back is a `with` block**, the one place where the port
+  does not follow the book call for call (William Emerison Six <billsix@gmail.com>,
+  2026-12-31). `_gl_blocks.pushed_matrix()` is `glPushMatrix` / `glPopMatrix`;
+  `gacalc.gl.gl_state` has `enabled`, `disabled`, `use_program`, `bound_buffer` and
+  `bound_framebuffer`. The C++ demos have the guards of `examples/src/shared/gl_state.h`
+  in the same places. Bare calls stay where a block would be wrong: state set once in
+  `setup_rc`, pairs whose halves are in different blocks (`block`, `motionblur`,
+  `fboenvmap`), and a capability that is not on already when it is "restored" (texture
+  generation in `cubemap`, `multitexture`, `thundergl`, `vbo` and `texgen`).
+  `tools/capture_python_demos.sh` shows whether a change of this kind altered what a
+  demo draws.
 - **Shader era** (chapt17+): shader files keep the book's `.vs`/`.fs` names (students
   read along; the course's `.vert`/`.frag` convention does not apply here).
 - **Vectors:** the lit/shadow ports use gacalc's `Vector` and the plane helpers in

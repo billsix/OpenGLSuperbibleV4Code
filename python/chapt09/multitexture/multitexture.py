@@ -23,6 +23,7 @@ from OpenGL.constant import Constant
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 import _primitives  # noqa: E402
@@ -251,46 +252,42 @@ def apply_camera_transform() -> None:
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
 
-    GL.glPushMatrix()
-    apply_camera_transform()
+    with _gl_blocks.pushed_matrix():
+        apply_camera_transform()
 
-    # Skybox -- only TEXTURE1 active. Re-assert the cube map each frame
-    # (setup_rc enabled it once, but we disable it before imgui draws below,
-    # so it must be turned back on here).
-    GL.glActiveTexture(GL.GL_TEXTURE0)
-    GL.glDisable(GL.GL_TEXTURE_2D)
-    GL.glActiveTexture(GL.GL_TEXTURE1)
-    GL.glEnable(GL.GL_TEXTURE_CUBE_MAP)
-    GL.glDisable(GL.GL_TEXTURE_GEN_S)
-    GL.glDisable(GL.GL_TEXTURE_GEN_T)
-    GL.glDisable(GL.GL_TEXTURE_GEN_R)
-    draw_skybox()
+        # Skybox -- only TEXTURE1 active. Re-assert the cube map each frame
+        # (setup_rc enabled it once, but we disable it before imgui draws below,
+        # so it must be turned back on here).
+        GL.glActiveTexture(GL.GL_TEXTURE0)
+        GL.glDisable(GL.GL_TEXTURE_2D)
+        GL.glActiveTexture(GL.GL_TEXTURE1)
+        GL.glEnable(GL.GL_TEXTURE_CUBE_MAP)
+        GL.glDisable(GL.GL_TEXTURE_GEN_S)
+        GL.glDisable(GL.GL_TEXTURE_GEN_T)
+        GL.glDisable(GL.GL_TEXTURE_GEN_R)
+        draw_skybox()
 
-    # Sphere -- both texture units active
-    GL.glActiveTexture(GL.GL_TEXTURE0)
-    GL.glEnable(GL.GL_TEXTURE_2D)
-    GL.glActiveTexture(GL.GL_TEXTURE1)
-    GL.glEnable(GL.GL_TEXTURE_GEN_S)
-    GL.glEnable(GL.GL_TEXTURE_GEN_T)
-    GL.glEnable(GL.GL_TEXTURE_GEN_R)
+        # Sphere -- both texture units active
+        GL.glActiveTexture(GL.GL_TEXTURE0)
+        GL.glEnable(GL.GL_TEXTURE_2D)
+        GL.glActiveTexture(GL.GL_TEXTURE1)
+        GL.glEnable(GL.GL_TEXTURE_GEN_S)
+        GL.glEnable(GL.GL_TEXTURE_GEN_T)
+        GL.glEnable(GL.GL_TEXTURE_GEN_R)
 
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, -3.0)
+        with _gl_blocks.pushed_matrix():
+            GL.glTranslatef(0.0, 0.0, -3.0)
 
-    # Inverse-rotate TEXTURE1's texture matrix so reflections track the camera.
-    # GL_TEXTURE is per-unit; TEXTURE1 is the active unit here, so this only
-    # touches the cube map's matrix.
-    GL.glMatrixMode(GL.GL_TEXTURE)
-    GL.glPushMatrix()
-    GL.glRotatef(math.degrees(state.camera_yaw), 0.0, 1.0, 0.0)
+            # Inverse-rotate TEXTURE1's texture matrix so reflections track the
+            # camera. GL_TEXTURE is per-unit; TEXTURE1 is the active unit here,
+            # so this only touches the cube map's matrix.
+            GL.glMatrixMode(GL.GL_TEXTURE)
+            with _gl_blocks.pushed_matrix():
+                GL.glRotatef(math.degrees(state.camera_yaw), 0.0, 1.0, 0.0)
 
-    draw_sphere_multitex()
+                draw_sphere_multitex()
 
-    GL.glPopMatrix()
-    GL.glMatrixMode(GL.GL_MODELVIEW)
-    GL.glPopMatrix()
-
-    GL.glPopMatrix()
+            GL.glMatrixMode(GL.GL_MODELVIEW)
 
     # Leave a clean single-unit texture state for the imgui menubar, which is
     # drawn next via the fixed-function GL2 backend on whatever unit is active.

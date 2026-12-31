@@ -19,6 +19,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 
 @dataclasses.dataclass
@@ -76,21 +77,20 @@ def render_scene() -> None:
     GL.glColor3ub(0, 0, 220)
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
     GL.glMatrixMode(GL.GL_MODELVIEW)
-    GL.glPushMatrix()
-    GL.glRotatef(330.0, 1.0, 0.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(330.0, 1.0, 0.0, 0.0)
 
-    GLU.gluBeginSurface(state.p_nurb)
-    GLU.gluNurbsSurface(
-        state.p_nurb,
-        knots,
-        knots,
-        ctrl_points,
-        GL.GL_MAP2_VERTEX_3,
-    )
-    GLU.gluEndSurface(state.p_nurb)
+        GLU.gluBeginSurface(state.p_nurb)
+        GLU.gluNurbsSurface(
+            state.p_nurb,
+            knots,
+            knots,
+            ctrl_points,
+            GL.GL_MAP2_VERTEX_3,
+        )
+        GLU.gluEndSurface(state.p_nurb)
 
-    draw_points()
-    GL.glPopMatrix()
+        draw_points()
 
 
 def setup_rc() -> None:

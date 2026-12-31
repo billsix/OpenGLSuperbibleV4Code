@@ -12,12 +12,14 @@ import typing
 import glfw
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 
 @dataclasses.dataclass
@@ -36,55 +38,50 @@ state: AppState = AppState()
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
 
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, -1.0, -5.0)
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, -1.0, -5.0)
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
 
-    obj: typing.Any = GLU.gluNewQuadric()  # GLU quadric object
-    GLU.gluQuadricNormals(obj, GLU.GLU_SMOOTH)
+        obj: typing.Any = GLU.gluNewQuadric()  # GLU quadric object
+        GLU.gluQuadricNormals(obj, GLU.GLU_SMOOTH)
 
-    # Body
-    GL.glPushMatrix()
-    GL.glColor3f(1.0, 1.0, 1.0)
-    GLU.gluSphere(obj, 0.40, 26, 13)  # Bottom
+        # Body
+        with _gl_blocks.pushed_matrix():
+            GL.glColor3f(1.0, 1.0, 1.0)
+            GLU.gluSphere(obj, 0.40, 26, 13)  # Bottom
 
-    GL.glTranslatef(0.0, 0.55, 0.0)  # Mid
-    GLU.gluSphere(obj, 0.30, 26, 13)
+            GL.glTranslatef(0.0, 0.55, 0.0)  # Mid
+            GLU.gluSphere(obj, 0.30, 26, 13)
 
-    GL.glTranslatef(0.0, 0.45, 0.0)  # Head
-    GLU.gluSphere(obj, 0.24, 26, 13)
+            GL.glTranslatef(0.0, 0.45, 0.0)  # Head
+            GLU.gluSphere(obj, 0.24, 26, 13)
 
-    # Eyes
-    GL.glColor3f(0.0, 0.0, 0.0)
-    GL.glTranslatef(0.1, 0.1, 0.21)
-    GLU.gluSphere(obj, 0.02, 26, 13)
-    GL.glTranslatef(-0.2, 0.0, 0.0)
-    GLU.gluSphere(obj, 0.02, 26, 13)
+            # Eyes
+            GL.glColor3f(0.0, 0.0, 0.0)
+            GL.glTranslatef(0.1, 0.1, 0.21)
+            GLU.gluSphere(obj, 0.02, 26, 13)
+            GL.glTranslatef(-0.2, 0.0, 0.0)
+            GLU.gluSphere(obj, 0.02, 26, 13)
 
-    # Nose
-    GL.glColor3f(1.0, 0.3, 0.3)
-    GL.glTranslatef(0.1, -0.12, 0.0)
-    GLU.gluCylinder(obj, 0.04, 0.0, 0.3, 26, 13)
-    GL.glPopMatrix()
+            # Nose
+            GL.glColor3f(1.0, 0.3, 0.3)
+            GL.glTranslatef(0.1, -0.12, 0.0)
+            GLU.gluCylinder(obj, 0.04, 0.0, 0.3, 26, 13)
 
-    # Hat
-    GL.glPushMatrix()
-    GL.glColor3f(0.0, 0.0, 0.0)
-    GL.glTranslatef(0.0, 1.17, 0.0)
-    GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
-    GLU.gluCylinder(obj, 0.17, 0.17, 0.4, 26, 13)
+        # Hat
+        with _gl_blocks.pushed_matrix():
+            GL.glColor3f(0.0, 0.0, 0.0)
+            GL.glTranslatef(0.0, 1.17, 0.0)
+            GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
+            GLU.gluCylinder(obj, 0.17, 0.17, 0.4, 26, 13)
 
-    # Brim
-    GL.glDisable(GL.GL_CULL_FACE)
-    GLU.gluDisk(obj, 0.17, 0.28, 26, 13)
-    GL.glEnable(GL.GL_CULL_FACE)
+            # Brim
+            with gl_state.disabled(GL.GL_CULL_FACE):
+                GLU.gluDisk(obj, 0.17, 0.28, 26, 13)
 
-    GL.glTranslatef(0.0, 0.0, 0.4)
-    GLU.gluDisk(obj, 0.0, 0.17, 26, 13)
-    GL.glPopMatrix()
-
-    GL.glPopMatrix()
+            GL.glTranslatef(0.0, 0.0, 0.4)
+            GLU.gluDisk(obj, 0.0, 0.17, 26, 13)
 
 
 def setup_rc() -> None:

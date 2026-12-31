@@ -25,6 +25,7 @@ import imageio.v3 as iio
 import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 from OpenGL.constant import Constant
@@ -32,6 +33,7 @@ from OpenGL.constant import Constant
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 import _primitives  # noqa: E402
@@ -127,72 +129,71 @@ def draw_models(draw_center: bool) -> None:
     GL.glVertex3f(100.0, -25.0, -100.0)
     GL.glEnd()
 
-    GL.glEnable(GL.GL_TEXTURE_2D)
-    walls: list[tuple[Any, ...]] = [
-        (
-            state.wall_texture_id[0],
-            (1.0, 0.0, 0.0),
-            [
-                (-100, -25, 100),
-                (-100, 125, 100),
-                (-100, 125, -100),
-                (-100, -25, -100),
-            ],
-        ),
-        (
-            state.wall_texture_id[2],
-            (-1.0, 0.0, 0.0),
-            [
-                (100, -25, -100),
-                (100, 125, -100),
-                (100, 125, 100),
-                (100, -25, 100),
-            ],
-        ),
-        (
-            state.wall_texture_id[1],
-            (0.0, 0.0, 1.0),
-            [
-                (-100, -25, -100),
-                (-100, 125, -100),
-                (100, 125, -100),
-                (100, -25, -100),
-            ],
-        ),
-        (
-            state.wall_texture_id[3],
-            (0.0, 0.0, -1.0),
-            [
-                (100, -25, 100),
-                (100, 125, 100),
-                (-100, 125, 100),
-                (-100, -25, 100),
-            ],
-        ),
-    ]
-    GL.glColor3f(1.0, 1.0, 1.0)
-    uvs: list[tuple[float, float]] = [
-        (0.0, 0.0),
-        (0.0, 1.0),
-        (1.0, 1.0),
-        (1.0, 0.0),
-    ]
-    tex: int
-    nx: float
-    ny: float
-    nz: float
-    verts: list[tuple[int, int, int]]
-    for tex, (nx, ny, nz), verts in walls:
-        GL.glBindTexture(GL.GL_TEXTURE_2D, tex)
-        GL.glNormal3f(nx, ny, nz)
-        GL.glBegin(GL.GL_QUADS)
-        k: int
-        v: tuple[int, int, int]
-        for k, v in enumerate(verts):
-            GL.glTexCoord2f(*uvs[k])
-            GL.glVertex3f(*v)
-        GL.glEnd()
-    GL.glDisable(GL.GL_TEXTURE_2D)
+    with gl_state.enabled(GL.GL_TEXTURE_2D):
+        walls: list[tuple[Any, ...]] = [
+            (
+                state.wall_texture_id[0],
+                (1.0, 0.0, 0.0),
+                [
+                    (-100, -25, 100),
+                    (-100, 125, 100),
+                    (-100, 125, -100),
+                    (-100, -25, -100),
+                ],
+            ),
+            (
+                state.wall_texture_id[2],
+                (-1.0, 0.0, 0.0),
+                [
+                    (100, -25, -100),
+                    (100, 125, -100),
+                    (100, 125, 100),
+                    (100, -25, 100),
+                ],
+            ),
+            (
+                state.wall_texture_id[1],
+                (0.0, 0.0, 1.0),
+                [
+                    (-100, -25, -100),
+                    (-100, 125, -100),
+                    (100, 125, -100),
+                    (100, -25, -100),
+                ],
+            ),
+            (
+                state.wall_texture_id[3],
+                (0.0, 0.0, -1.0),
+                [
+                    (100, -25, 100),
+                    (100, 125, 100),
+                    (-100, 125, 100),
+                    (-100, -25, 100),
+                ],
+            ),
+        ]
+        GL.glColor3f(1.0, 1.0, 1.0)
+        uvs: list[tuple[float, float]] = [
+            (0.0, 0.0),
+            (0.0, 1.0),
+            (1.0, 1.0),
+            (1.0, 0.0),
+        ]
+        tex: int
+        nx: float
+        ny: float
+        nz: float
+        verts: list[tuple[int, int, int]]
+        for tex, (nx, ny, nz), verts in walls:
+            GL.glBindTexture(GL.GL_TEXTURE_2D, tex)
+            GL.glNormal3f(nx, ny, nz)
+            GL.glBegin(GL.GL_QUADS)
+            k: int
+            v: tuple[int, int, int]
+            for k, v in enumerate(verts):
+                GL.glTexCoord2f(*uvs[k])
+                GL.glVertex3f(*v)
+            GL.glEnd()
 
     GL.glColor3f(1.0, 0.6, 0.6)
     GL.glNormal3f(0.0, -1.0, 0.0)
@@ -232,31 +233,27 @@ def draw_models(draw_center: bool) -> None:
             GL.glMatrixMode(GL.GL_MODELVIEW)
 
     GL.glColor3f(0.0, 1.0, 0.0)
-    GL.glPushMatrix()
-    GL.glRotatef(state.animation_angle, 0.0, 1.0, 0.0)
-    GL.glTranslatef(-60.0, 0.0, 0.0)
-    _primitives.draw_mesh(SPHERE)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.animation_angle, 0.0, 1.0, 0.0)
+        GL.glTranslatef(-60.0, 0.0, 0.0)
+        _primitives.draw_mesh(SPHERE)
     GL.glColor3f(1.0, 1.0, 0.0)
-    GL.glPushMatrix()
-    GL.glRotatef(state.animation_angle, 0.0, 1.0, 0.0)
-    GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
-    GL.glTranslatef(60.0, 0.0, -24.0)
-    _primitives.draw_mesh(CONE, flat=True)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.animation_angle, 0.0, 1.0, 0.0)
+        GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
+        GL.glTranslatef(60.0, 0.0, -24.0)
+        _primitives.draw_mesh(CONE, flat=True)
     GL.glColor3f(1.0, 0.0, 1.0)
-    GL.glPushMatrix()
-    GL.glRotatef(state.animation_angle, 0.0, 1.0, 0.0)
-    GL.glTranslatef(0.0, 0.0, 60.0)
-    _primitives.draw_mesh(TORUS)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.animation_angle, 0.0, 1.0, 0.0)
+        GL.glTranslatef(0.0, 0.0, 60.0)
+        _primitives.draw_mesh(TORUS)
     GL.glColor3f(0.0, 1.0, 1.0)
-    GL.glPushMatrix()
-    GL.glRotatef(state.animation_angle, 0.0, 1.0, 0.0)
-    GL.glTranslatef(0.0, 0.0, -60.0)
-    GL.glScalef(25.0, 25.0, 25.0)
-    draw_solid_octahedron()
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.animation_angle, 0.0, 1.0, 0.0)
+        GL.glTranslatef(0.0, 0.0, -60.0)
+        GL.glScalef(25.0, 25.0, 25.0)
+        draw_solid_octahedron()
 
 
 CUBE_FACES: list[tuple[Constant, tuple[int, int, int, int, int, int]]] = [
@@ -362,63 +359,59 @@ def render_scene() -> None:
     if state.show_env_map:
         # Show the 6 cube faces tiled on a 3x2 grid.
         GL.glMatrixMode(GL.GL_PROJECTION)
-        GL.glPushMatrix()
-        GL.glLoadIdentity()
-        GL.glMatrixMode(GL.GL_MODELVIEW)
-        GL.glPushMatrix()
-        GL.glLoadIdentity()
-        GL.glEnable(GL.GL_TEXTURE_2D)
-        GL.glBindTexture(GL.GL_TEXTURE_2D, state.wall_texture_id[4])
-        GL.glDisable(GL.GL_LIGHTING)
-        GL.glColor4f(1.0, 1.0, 1.0, 1.0)
-        offsets: list[tuple[float, float]] = [
-            (0.25, 0.0),
-            (-0.75, 0.0),
-            (-0.25, -0.5),
-            (-0.25, 0.5),
-            (-0.25, 0.0),
-            (0.75, 0.0),
-        ]
-        face: Constant
-        ox: float
-        oy: float
-        for (face, _), (ox, oy) in zip(CUBE_FACES, offsets):
-            texels: np.ndarray = GL.glGetTexImage(
-                face,
-                0,
-                GL.GL_RGBA,
-                GL.GL_UNSIGNED_BYTE,
-            )
-            GL.glTexImage2D(
-                GL.GL_TEXTURE_2D,
-                0,
-                GL.GL_RGBA8,
-                state.env_map_size,
-                state.env_map_size,
-                0,
-                GL.GL_RGBA,
-                GL.GL_UNSIGNED_BYTE,
-                texels,
-            )
-            GL.glPushMatrix()
-            GL.glTranslatef(ox, oy, 0.0)
-            GL.glScalef(0.25, 0.25, 0.25)
-            GL.glBegin(GL.GL_QUADS)
-            GL.glTexCoord2f(0, 0)
-            GL.glVertex2f(-1, -1)
-            GL.glTexCoord2f(1, 0)
-            GL.glVertex2f(1, -1)
-            GL.glTexCoord2f(1, 1)
-            GL.glVertex2f(1, 1)
-            GL.glTexCoord2f(0, 1)
-            GL.glVertex2f(-1, 1)
-            GL.glEnd()
-            GL.glPopMatrix()
-        GL.glDisable(GL.GL_TEXTURE_2D)
-        GL.glEnable(GL.GL_LIGHTING)
-        GL.glPopMatrix()
-        GL.glMatrixMode(GL.GL_PROJECTION)
-        GL.glPopMatrix()
+        with _gl_blocks.pushed_matrix():
+            GL.glLoadIdentity()
+            GL.glMatrixMode(GL.GL_MODELVIEW)
+            with _gl_blocks.pushed_matrix():
+                GL.glLoadIdentity()
+                with gl_state.enabled(GL.GL_TEXTURE_2D):
+                    GL.glBindTexture(GL.GL_TEXTURE_2D, state.wall_texture_id[4])
+                    GL.glDisable(GL.GL_LIGHTING)
+                    GL.glColor4f(1.0, 1.0, 1.0, 1.0)
+                    offsets: list[tuple[float, float]] = [
+                        (0.25, 0.0),
+                        (-0.75, 0.0),
+                        (-0.25, -0.5),
+                        (-0.25, 0.5),
+                        (-0.25, 0.0),
+                        (0.75, 0.0),
+                    ]
+                    face: Constant
+                    ox: float
+                    oy: float
+                    for (face, _), (ox, oy) in zip(CUBE_FACES, offsets):
+                        texels: np.ndarray = GL.glGetTexImage(
+                            face,
+                            0,
+                            GL.GL_RGBA,
+                            GL.GL_UNSIGNED_BYTE,
+                        )
+                        GL.glTexImage2D(
+                            GL.GL_TEXTURE_2D,
+                            0,
+                            GL.GL_RGBA8,
+                            state.env_map_size,
+                            state.env_map_size,
+                            0,
+                            GL.GL_RGBA,
+                            GL.GL_UNSIGNED_BYTE,
+                            texels,
+                        )
+                        with _gl_blocks.pushed_matrix():
+                            GL.glTranslatef(ox, oy, 0.0)
+                            GL.glScalef(0.25, 0.25, 0.25)
+                            GL.glBegin(GL.GL_QUADS)
+                            GL.glTexCoord2f(0, 0)
+                            GL.glVertex2f(-1, -1)
+                            GL.glTexCoord2f(1, 0)
+                            GL.glVertex2f(1, -1)
+                            GL.glTexCoord2f(1, 1)
+                            GL.glVertex2f(1, 1)
+                            GL.glTexCoord2f(0, 1)
+                            GL.glVertex2f(-1, 1)
+                            GL.glEnd()
+                GL.glEnable(GL.GL_LIGHTING)
+            GL.glMatrixMode(GL.GL_PROJECTION)
         GL.glMatrixMode(GL.GL_MODELVIEW)
     else:
         draw_models(True)
@@ -547,22 +540,21 @@ def setup_rc() -> None:
     setup_textures()
 
     state.framebuffer_id = GL.glGenFramebuffers(1)
-    GL.glBindFramebuffer(GL.GL_FRAMEBUFFER, state.framebuffer_id)
-    state.renderbuffer_id = GL.glGenRenderbuffers(1)
-    GL.glBindRenderbuffer(GL.GL_RENDERBUFFER, state.renderbuffer_id)
-    GL.glRenderbufferStorage(
-        GL.GL_RENDERBUFFER,
-        GL.GL_DEPTH_COMPONENT32,
-        state.env_map_size,
-        state.env_map_size,
-    )
-    GL.glFramebufferRenderbuffer(
-        GL.GL_FRAMEBUFFER,
-        GL.GL_DEPTH_ATTACHMENT,
-        GL.GL_RENDERBUFFER,
-        state.renderbuffer_id,
-    )
-    GL.glBindFramebuffer(GL.GL_FRAMEBUFFER, 0)
+    with gl_state.bound_framebuffer(GL.GL_FRAMEBUFFER, state.framebuffer_id):
+        state.renderbuffer_id = GL.glGenRenderbuffers(1)
+        GL.glBindRenderbuffer(GL.GL_RENDERBUFFER, state.renderbuffer_id)
+        GL.glRenderbufferStorage(
+            GL.GL_RENDERBUFFER,
+            GL.GL_DEPTH_COMPONENT32,
+            state.env_map_size,
+            state.env_map_size,
+        )
+        GL.glFramebufferRenderbuffer(
+            GL.GL_FRAMEBUFFER,
+            GL.GL_DEPTH_ATTACHMENT,
+            GL.GL_RENDERBUFFER,
+            state.renderbuffer_id,
+        )
 
 
 def change_size(w: int, h: int) -> None:

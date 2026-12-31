@@ -30,6 +30,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 import _primitives  # noqa: E402
@@ -165,10 +166,9 @@ def prepare_shader(n: int) -> None:
 
 
 def draw_models() -> None:
-    GL.glPushMatrix()
-    GL.glRotatef(state.light_rotation, 0.0, 1.0, 0.0)
-    GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, light_pos)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.light_rotation, 0.0, 1.0, 0.0)
+        GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, light_pos)
 
     p: int = state.prog_obj[state.which_shader]
     loc: int = GL.glGetUniformLocation(p, "sampler0")
@@ -191,29 +191,25 @@ def draw_models() -> None:
     draw_solid_cube(48.0)
 
     GL.glColor3f(0.0, 1.0, 0.0)
-    GL.glPushMatrix()
-    GL.glTranslatef(-60.0, 0.0, 0.0)
-    _primitives.draw_mesh(SPHERE_BIG)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(-60.0, 0.0, 0.0)
+        _primitives.draw_mesh(SPHERE_BIG)
 
     GL.glColor3f(1.0, 0.0, 1.0)
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, 60.0)
-    _primitives.draw_mesh(TORUS)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, 60.0)
+        _primitives.draw_mesh(TORUS)
 
     GL.glColor3f(1.0, 1.0, 0.0)
-    GL.glPushMatrix()
-    GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
-    GL.glTranslatef(60.0, 0.0, -24.0)
-    _primitives.draw_mesh(CONE, flat=True)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
+        GL.glTranslatef(60.0, 0.0, -24.0)
+        _primitives.draw_mesh(CONE, flat=True)
 
     GL.glColor3f(0.0, 1.0, 1.0)
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, -60.0)
-    _primitives.draw_mesh(SPHERE_SMALL)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, -60.0)
+        _primitives.draw_mesh(SPHERE_SMALL)
 
 
 def render_scene() -> None:

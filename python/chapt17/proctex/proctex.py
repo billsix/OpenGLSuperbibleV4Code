@@ -26,6 +26,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 import _primitives  # noqa: E402
@@ -114,14 +115,13 @@ def prepare_shader(n: int) -> None:
 
 
 def draw_models() -> None:
-    GL.glPushMatrix()
-    GL.glRotatef(state.light_rotation, 0.0, 1.0, 0.0)
-    mv: np.ndarray = np.array(
-        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
-        dtype=np.float32,
-    ).flatten()
-    light_pos_eye: np.ndarray = transform_vec3(light_pos, mv)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.light_rotation, 0.0, 1.0, 0.0)
+        mv: np.ndarray = np.array(
+            GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
+            dtype=np.float32,
+        ).flatten()
+        light_pos_eye: np.ndarray = transform_vec3(light_pos, mv)
     p: int = state.prog_obj[state.which_shader]
     loc: int = GL.glGetUniformLocation(p, "lightPos")
     if loc != -1:

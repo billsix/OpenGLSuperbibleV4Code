@@ -26,6 +26,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 import _primitives  # noqa: E402
 
 
@@ -85,15 +86,14 @@ def draw_ground() -> None:
 
 def draw_geometry() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
-    GL.glPushMatrix()
-    draw_ground()
+    with _gl_blocks.pushed_matrix():
+        draw_ground()
 
-    GL.glColor3f(1.0, 0.0, 0.0)
-    GL.glTranslatef(0.0, 0.5, -3.5)
-    GL.glRotatef(-(state.y_rot * 2.0), 0.0, 1.0, 0.0)
-    GL.glTranslatef(1.0, 0.0, 0.0)
-    _primitives.draw_mesh(SPHERE)
-    GL.glPopMatrix()
+        GL.glColor3f(1.0, 0.0, 0.0)
+        GL.glTranslatef(0.0, 0.5, -3.5)
+        GL.glRotatef(-(state.y_rot * 2.0), 0.0, 1.0, 0.0)
+        GL.glTranslatef(1.0, 0.0, 0.0)
+        _primitives.draw_mesh(SPHERE)
 
 
 PASSES: int = 10

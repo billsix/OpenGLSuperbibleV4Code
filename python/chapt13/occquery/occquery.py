@@ -24,6 +24,7 @@ import imageio.v3 as iio
 import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 from OpenGL.constant import Constant
@@ -31,6 +32,7 @@ from OpenGL.constant import Constant
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 
@@ -114,29 +116,25 @@ def draw_occluder() -> None:
     axis: int
     d: float
     for axis in range(3):
-        GL.glPushMatrix()
-        if axis == 0:
-            GL.glScalef(30.0, 30.0, 1.0)
-            for d in (50.0, -50.0):
-                GL.glPushMatrix()
-                GL.glTranslatef(0.0, 0.0, d)
-                draw_solid_cube(10.0)
-                GL.glPopMatrix()
-        elif axis == 1:
-            GL.glScalef(1.0, 30.0, 30.0)
-            for d in (50.0, -50.0):
-                GL.glPushMatrix()
-                GL.glTranslatef(d, 0.0, 0.0)
-                draw_solid_cube(10.0)
-                GL.glPopMatrix()
-        else:
-            GL.glScalef(30.0, 1.0, 30.0)
-            for d in (50.0, -50.0):
-                GL.glPushMatrix()
-                GL.glTranslatef(0.0, d, 0.0)
-                draw_solid_cube(10.0)
-                GL.glPopMatrix()
-        GL.glPopMatrix()
+        with _gl_blocks.pushed_matrix():
+            if axis == 0:
+                GL.glScalef(30.0, 30.0, 1.0)
+                for d in (50.0, -50.0):
+                    with _gl_blocks.pushed_matrix():
+                        GL.glTranslatef(0.0, 0.0, d)
+                        draw_solid_cube(10.0)
+            elif axis == 1:
+                GL.glScalef(1.0, 30.0, 30.0)
+                for d in (50.0, -50.0):
+                    with _gl_blocks.pushed_matrix():
+                        GL.glTranslatef(d, 0.0, 0.0)
+                        draw_solid_cube(10.0)
+            else:
+                GL.glScalef(30.0, 1.0, 30.0)
+                for d in (50.0, -50.0):
+                    with _gl_blocks.pushed_matrix():
+                        GL.glTranslatef(0.0, d, 0.0)
+                        draw_solid_cube(10.0)
 
 
 def draw_sphere_at(idx: int) -> None:
@@ -171,19 +169,18 @@ def draw_models() -> None:
                 for b in range(3):
                     if state.show_bounding_volume:
                         GL.glColor3f(r * 0.5, g * 0.5, b * 0.5)
-                    GL.glPushMatrix()
-                    GL.glTranslatef(
-                        100.0 * r - 100.0,
-                        100.0 * g - 100.0,
-                        100.0 * b - 100.0,
-                    )
-                    GL.glBeginQuery(
-                        GL.GL_SAMPLES_PASSED,
-                        int(state.query_ids[r * 9 + g * 3 + b]),
-                    )
-                    draw_solid_cube(100.0)
-                    GL.glEndQuery(GL.GL_SAMPLES_PASSED)
-                    GL.glPopMatrix()
+                    with _gl_blocks.pushed_matrix():
+                        GL.glTranslatef(
+                            100.0 * r - 100.0,
+                            100.0 * g - 100.0,
+                            100.0 * b - 100.0,
+                        )
+                        GL.glBeginQuery(
+                            GL.GL_SAMPLES_PASSED,
+                            int(state.query_ids[r * 9 + g * 3 + b]),
+                        )
+                        draw_solid_cube(100.0)
+                        GL.glEndQuery(GL.GL_SAMPLES_PASSED)
         GL.glShadeModel(GL.GL_SMOOTH)
         GL.glEnable(GL.GL_LIGHTING)
         GL.glEnable(GL.GL_COLOR_MATERIAL)
@@ -191,26 +188,20 @@ def draw_models() -> None:
         GL.glColorMask(True, True, True, True)
         GL.glDepthMask(GL.GL_TRUE)
 
-    GL.glEnable(GL.GL_TEXTURE_2D)
-    GL.glEnable(GL.GL_TEXTURE_GEN_S)
-    GL.glEnable(GL.GL_TEXTURE_GEN_T)
-
-    for r in range(3):
-        for g in range(3):
-            for b in range(3):
-                GL.glColor3f(r * 0.5, g * 0.5, b * 0.5)
-                GL.glPushMatrix()
-                GL.glTranslatef(
-                    100.0 * r - 100.0,
-                    100.0 * g - 100.0,
-                    100.0 * b - 100.0,
-                )
-                draw_sphere_at(r * 9 + g * 3 + b)
-                GL.glPopMatrix()
-
-    GL.glDisable(GL.GL_TEXTURE_2D)
-    GL.glDisable(GL.GL_TEXTURE_GEN_S)
-    GL.glDisable(GL.GL_TEXTURE_GEN_T)
+    with gl_state.enabled(
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_GEN_S, GL.GL_TEXTURE_GEN_T
+    ):
+        for r in range(3):
+            for g in range(3):
+                for b in range(3):
+                    GL.glColor3f(r * 0.5, g * 0.5, b * 0.5)
+                    with _gl_blocks.pushed_matrix():
+                        GL.glTranslatef(
+                            100.0 * r - 100.0,
+                            100.0 * g - 100.0,
+                            100.0 * b - 100.0,
+                        )
+                        draw_sphere_at(r * 9 + g * 3 + b)
 
 
 def render_scene() -> None:

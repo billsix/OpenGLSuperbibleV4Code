@@ -23,6 +23,7 @@ from OpenGL.constant import Constant
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 from _geometry import find_normal  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
@@ -99,48 +100,47 @@ def render_scene() -> None:
     ]
 
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, -0.25, -4.0 - state.extra_radius)
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, -0.25, -4.0 - state.extra_radius)
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
 
-    GL.glColor3f(1.0, 1.0, 1.0)
-    GL.glBegin(GL.GL_TRIANGLES)
+        GL.glColor3f(1.0, 1.0, 1.0)
+        GL.glBegin(GL.GL_TRIANGLES)
 
-    # Bottom -- two triangles, normal points down
-    GL.glNormal3f(0.0, -1.0, 0.0)
-    GL.glTexCoord2f(1.0, 1.0)
-    GL.glVertex3f(*corners[2])
-    GL.glTexCoord2f(0.0, 0.0)
-    GL.glVertex3f(*corners[4])
-    GL.glTexCoord2f(0.0, 1.0)
-    GL.glVertex3f(*corners[1])
-    GL.glTexCoord2f(1.0, 1.0)
-    GL.glVertex3f(*corners[2])
-    GL.glTexCoord2f(1.0, 0.0)
-    GL.glVertex3f(*corners[3])
-    GL.glTexCoord2f(0.0, 0.0)
-    GL.glVertex3f(*corners[4])
-
-    # Front, left, back, right faces -- normal computed via mathutils
-    tri: tuple[Vector, Vector, Vector]
-    for tri in [
-        (corners[0], corners[4], corners[3]),
-        (corners[0], corners[1], corners[4]),
-        (corners[0], corners[2], corners[1]),
-        (corners[0], corners[3], corners[2]),
-    ]:
-        n: Vector = find_normal(*tri)
-        GL.glNormal3f(n.coeff_e_1, n.coeff_e_2, n.coeff_e_3)
-        GL.glTexCoord2f(0.5, 1.0)
-        GL.glVertex3f(*tri[0])
+        # Bottom -- two triangles, normal points down
+        GL.glNormal3f(0.0, -1.0, 0.0)
+        GL.glTexCoord2f(1.0, 1.0)
+        GL.glVertex3f(*corners[2])
         GL.glTexCoord2f(0.0, 0.0)
-        GL.glVertex3f(*tri[1])
+        GL.glVertex3f(*corners[4])
+        GL.glTexCoord2f(0.0, 1.0)
+        GL.glVertex3f(*corners[1])
+        GL.glTexCoord2f(1.0, 1.0)
+        GL.glVertex3f(*corners[2])
         GL.glTexCoord2f(1.0, 0.0)
-        GL.glVertex3f(*tri[2])
+        GL.glVertex3f(*corners[3])
+        GL.glTexCoord2f(0.0, 0.0)
+        GL.glVertex3f(*corners[4])
 
-    GL.glEnd()
-    GL.glPopMatrix()
+        # Front, left, back, right faces -- normal computed via mathutils
+        tri: tuple[Vector, Vector, Vector]
+        for tri in [
+            (corners[0], corners[4], corners[3]),
+            (corners[0], corners[1], corners[4]),
+            (corners[0], corners[2], corners[1]),
+            (corners[0], corners[3], corners[2]),
+        ]:
+            n: Vector = find_normal(*tri)
+            GL.glNormal3f(n.coeff_e_1, n.coeff_e_2, n.coeff_e_3)
+            GL.glTexCoord2f(0.5, 1.0)
+            GL.glVertex3f(*tri[0])
+            GL.glTexCoord2f(0.0, 0.0)
+            GL.glVertex3f(*tri[1])
+            GL.glTexCoord2f(1.0, 0.0)
+            GL.glVertex3f(*tri[2])
+
+        GL.glEnd()
 
 
 def setup_rc() -> None:

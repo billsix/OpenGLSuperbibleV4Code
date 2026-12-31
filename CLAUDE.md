@@ -104,7 +104,9 @@ display, `make type-check` runs the annotate-every-binding checker (`ty` is not 
 glfw/imgui stub friction), `make format` runs clang-format and ruff (`ruff.toml`),
 `make update-pins` re-resolves `python/constraints.txt`. One image serves both halves;
 the Python `/venv` is built by `entrypoint/03-install-python.sh`.
-`tools/run_python_demos_xvfb.sh` runs every port headless. The display flags (Wayland
+`tools/run_python_demos_xvfb.sh` runs every port headless, and
+`tools/capture_python_demos.sh OUT` records each demo's frames and OpenGL state, so a
+change that should alter nothing is checked with `diff -r`. The display flags (Wayland
 socket, `XDG_SESSION_TYPE`, `PYGLFW_LIBRARY` = Fedora's dual-build `libglfw`,
 `XAUTHORITY`, `/dev/dri`) are in the `Makefile` and explained in `python/README.md`
 ("Display"). A demo reads its assets through `_common.asset_dir()` (the same directory
@@ -135,8 +137,7 @@ Work lives in `tasks/` (the study that produced the reference set:
 `tasks/archive/2026/11/23/cmake-crossplatform-build.md`; the GLUT shim and glad:
 `tasks/archive/2026/12/22/glut-shim-on-glfw.md`). Open:
 `tasks/cmake-verify-macos-windows.md`, `tasks/chapt15-shaders-imgui-on-opengl-2.md`,
-`tasks/windows-blocks-shinyjet.md`,
-`tasks/cpp-const-and-constexpr-sweep.md`,
+`tasks/windows-blocks-shinyjet.md`, `tasks/cpp-const-and-constexpr-sweep.md`,
 `tasks/research-generated-cpp-and-glsl-from-gacalc.md` (for Fable),
 `tasks/glut-shim-desktop-check.md`, and the port's own:
 `tasks/python-port-follow-the-modernized-cpp.md`,
@@ -167,7 +168,9 @@ Work lives in `tasks/` (the study that produced the reference set:
   `examples/src/shared/gl_state.h` (`PushedMatrix`, `Enabled`, `Disabled`, …), whose
   closing brace is the undo; a new pair is written the same way. Every guard has a name
   (an unnamed one is undone at the semicolon). `glBegin` / `glEnd`, state set once in
-  `SetupRC`, and a pair whose two halves are in different blocks stay bare calls.
+  `SetupRC`, and a pair whose two halves are in different blocks stay bare calls. The
+  Python port has `with` blocks in the same places (`python/_gl_blocks.py` and gacalc's
+  `gl_state`).
 - The C++ is C++23. Text for a menu or a window title comes from `std::format`, and pi
   from `std::numbers`, except in `chapt03/lines` and `chapt03/triangle`, whose loops
   need a value a little below it (the comment there says why).

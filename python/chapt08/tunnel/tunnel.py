@@ -24,6 +24,7 @@ from OpenGL.constant import Constant
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 
@@ -135,65 +136,63 @@ def apply_filter(idx: int) -> None:
 
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
-    GL.glPushMatrix()
-    apply_camera_transform()
+    with _gl_blocks.pushed_matrix():
+        apply_camera_transform()
 
-    z: float = 60.0
-    while z >= 0.0:
-        # Floor
-        GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[TEXTURE_FLOOR])
-        GL.glBegin(GL.GL_QUADS)
-        GL.glTexCoord2f(0.0, 0.0)
-        GL.glVertex3f(-10.0, -10.0, z)
-        GL.glTexCoord2f(1.0, 0.0)
-        GL.glVertex3f(10.0, -10.0, z)
-        GL.glTexCoord2f(1.0, 1.0)
-        GL.glVertex3f(10.0, -10.0, z - 10.0)
-        GL.glTexCoord2f(0.0, 1.0)
-        GL.glVertex3f(-10.0, -10.0, z - 10.0)
-        GL.glEnd()
+        z: float = 60.0
+        while z >= 0.0:
+            # Floor
+            GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[TEXTURE_FLOOR])
+            GL.glBegin(GL.GL_QUADS)
+            GL.glTexCoord2f(0.0, 0.0)
+            GL.glVertex3f(-10.0, -10.0, z)
+            GL.glTexCoord2f(1.0, 0.0)
+            GL.glVertex3f(10.0, -10.0, z)
+            GL.glTexCoord2f(1.0, 1.0)
+            GL.glVertex3f(10.0, -10.0, z - 10.0)
+            GL.glTexCoord2f(0.0, 1.0)
+            GL.glVertex3f(-10.0, -10.0, z - 10.0)
+            GL.glEnd()
 
-        # Ceiling
-        GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[TEXTURE_CEILING])
-        GL.glBegin(GL.GL_QUADS)
-        GL.glTexCoord2f(0.0, 1.0)
-        GL.glVertex3f(-10.0, 10.0, z - 10.0)
-        GL.glTexCoord2f(1.0, 1.0)
-        GL.glVertex3f(10.0, 10.0, z - 10.0)
-        GL.glTexCoord2f(1.0, 0.0)
-        GL.glVertex3f(10.0, 10.0, z)
-        GL.glTexCoord2f(0.0, 0.0)
-        GL.glVertex3f(-10.0, 10.0, z)
-        GL.glEnd()
+            # Ceiling
+            GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[TEXTURE_CEILING])
+            GL.glBegin(GL.GL_QUADS)
+            GL.glTexCoord2f(0.0, 1.0)
+            GL.glVertex3f(-10.0, 10.0, z - 10.0)
+            GL.glTexCoord2f(1.0, 1.0)
+            GL.glVertex3f(10.0, 10.0, z - 10.0)
+            GL.glTexCoord2f(1.0, 0.0)
+            GL.glVertex3f(10.0, 10.0, z)
+            GL.glTexCoord2f(0.0, 0.0)
+            GL.glVertex3f(-10.0, 10.0, z)
+            GL.glEnd()
 
-        # Left wall
-        GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[TEXTURE_BRICK])
-        GL.glBegin(GL.GL_QUADS)
-        GL.glTexCoord2f(0.0, 0.0)
-        GL.glVertex3f(-10.0, -10.0, z)
-        GL.glTexCoord2f(1.0, 0.0)
-        GL.glVertex3f(-10.0, -10.0, z - 10.0)
-        GL.glTexCoord2f(1.0, 1.0)
-        GL.glVertex3f(-10.0, 10.0, z - 10.0)
-        GL.glTexCoord2f(0.0, 1.0)
-        GL.glVertex3f(-10.0, 10.0, z)
-        GL.glEnd()
+            # Left wall
+            GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[TEXTURE_BRICK])
+            GL.glBegin(GL.GL_QUADS)
+            GL.glTexCoord2f(0.0, 0.0)
+            GL.glVertex3f(-10.0, -10.0, z)
+            GL.glTexCoord2f(1.0, 0.0)
+            GL.glVertex3f(-10.0, -10.0, z - 10.0)
+            GL.glTexCoord2f(1.0, 1.0)
+            GL.glVertex3f(-10.0, 10.0, z - 10.0)
+            GL.glTexCoord2f(0.0, 1.0)
+            GL.glVertex3f(-10.0, 10.0, z)
+            GL.glEnd()
 
-        # Right wall
-        GL.glBegin(GL.GL_QUADS)
-        GL.glTexCoord2f(0.0, 1.0)
-        GL.glVertex3f(10.0, 10.0, z)
-        GL.glTexCoord2f(1.0, 1.0)
-        GL.glVertex3f(10.0, 10.0, z - 10.0)
-        GL.glTexCoord2f(1.0, 0.0)
-        GL.glVertex3f(10.0, -10.0, z - 10.0)
-        GL.glTexCoord2f(0.0, 0.0)
-        GL.glVertex3f(10.0, -10.0, z)
-        GL.glEnd()
+            # Right wall
+            GL.glBegin(GL.GL_QUADS)
+            GL.glTexCoord2f(0.0, 1.0)
+            GL.glVertex3f(10.0, 10.0, z)
+            GL.glTexCoord2f(1.0, 1.0)
+            GL.glVertex3f(10.0, 10.0, z - 10.0)
+            GL.glTexCoord2f(1.0, 0.0)
+            GL.glVertex3f(10.0, -10.0, z - 10.0)
+            GL.glTexCoord2f(0.0, 0.0)
+            GL.glVertex3f(10.0, -10.0, z)
+            GL.glEnd()
 
-        z -= 10.0
-
-    GL.glPopMatrix()
+            z -= 10.0
 
 
 def setup_rc() -> None:

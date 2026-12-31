@@ -29,6 +29,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 
@@ -228,14 +229,13 @@ def draw_models() -> None:
 
     # Upper arm: mv2 is the *forearm's* frame (rotated by elbow), so
     # vertices weighted toward bone-2 follow it.
-    GL.glPushMatrix()
-    GL.glRotatef(state.elbow_bend, 0.0, 0.0, 1.0)
-    GL.glTranslatef(-50.0, 0.0, 0.0)
-    mv2: np.ndarray = np.array(
-        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
-        dtype=np.float32,
-    ).flatten()
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.elbow_bend, 0.0, 0.0, 1.0)
+        GL.glTranslatef(-50.0, 0.0, 0.0)
+        mv2: np.ndarray = np.array(
+            GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
+            dtype=np.float32,
+        ).flatten()
     GL.glTranslatef(-50.0, 0.0, 0.0)
 
     GL.glUniformMatrix4fv(state.mv2_loc, 1, GL.GL_FALSE, mv2)
@@ -252,12 +252,11 @@ def draw_models() -> None:
     # Forearm: now mv2 is the *shoulder's* frame; vertices weighted
     # toward bone-2 stay attached to the upper arm.
     GL.glTranslatef(50.0, 0.0, 0.0)
-    GL.glPushMatrix()
-    mv2 = np.array(
-        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
-        dtype=np.float32,
-    ).flatten()
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        mv2 = np.array(
+            GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
+            dtype=np.float32,
+        ).flatten()
     GL.glRotatef(state.elbow_bend, 0.0, 0.0, 1.0)
 
     GL.glUniformMatrix4fv(state.mv2_loc, 1, GL.GL_FALSE, mv2)

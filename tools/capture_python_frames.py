@@ -1,11 +1,12 @@
-"""Run one demo of the Python port and write what each frame looked like.
+"""Run one demo of the Python port and record what each frame looked like.
 
-    python capture_frames.py python/chapt05/sphereworld/sphereworld.py FRAMES
+    python tools/capture_python_frames.py DEMO.py FRAMES
 
 One line per frame on standard output: a hash of the pixels in the back buffer,
-the capabilities that are on, the depth of the matrix stacks, and what is bound.
-The clock is replaced by one that moves 1/30 second a frame, and from the third
-frame on a key is pressed each frame, so two runs of the same code print the same.
+the capabilities that are on, the depth of the matrix stacks, and what is
+bound. The clock is replaced by one that moves 1/30 second a frame, and from
+the third frame on a key is pressed each frame, so two runs of the same code
+print the same lines. tools/capture_python_demos.sh runs it for every demo.
 """
 
 from __future__ import annotations
@@ -22,18 +23,29 @@ from typing import Any
 import glfw
 import OpenGL.GL as GL
 
-CAPABILITIES: tuple[str, ...] = (
-    "GL_ALPHA_TEST GL_AUTO_NORMAL GL_BLEND GL_COLOR_LOGIC_OP GL_COLOR_MATERIAL GL_CULL_FACE GL_DEPTH_TEST GL_DITHER "
-    "GL_FOG GL_LIGHT0 GL_LIGHT1 GL_LIGHT2 GL_LIGHTING GL_LINE_SMOOTH GL_LINE_STIPPLE GL_MULTISAMPLE GL_NORMALIZE "
-    "GL_POINT_SMOOTH GL_POINT_SPRITE GL_POLYGON_OFFSET_FILL GL_POLYGON_SMOOTH GL_POLYGON_STIPPLE GL_RESCALE_NORMAL "
-    "GL_SCISSOR_TEST GL_STENCIL_TEST GL_TEXTURE_1D GL_TEXTURE_2D GL_TEXTURE_CUBE_MAP GL_TEXTURE_GEN_Q GL_TEXTURE_GEN_R "
-    "GL_TEXTURE_GEN_S GL_TEXTURE_GEN_T GL_VERTEX_ARRAY GL_NORMAL_ARRAY GL_COLOR_ARRAY GL_TEXTURE_COORD_ARRAY"
-).split()
-INTEGERS: tuple[str, ...] = (
-    "GL_MODELVIEW_STACK_DEPTH GL_PROJECTION_STACK_DEPTH GL_TEXTURE_STACK_DEPTH GL_ATTRIB_STACK_DEPTH GL_MATRIX_MODE "
-    "GL_CURRENT_PROGRAM GL_ACTIVE_TEXTURE GL_TEXTURE_BINDING_2D GL_ARRAY_BUFFER_BINDING GL_ELEMENT_ARRAY_BUFFER_BINDING "
-    "GL_PIXEL_PACK_BUFFER_BINDING GL_PIXEL_UNPACK_BUFFER_BINDING GL_FRAMEBUFFER_BINDING"
-).split()
+CAPABILITIES: tuple[str, ...] = tuple(
+    """
+    GL_ALPHA_TEST GL_AUTO_NORMAL GL_BLEND GL_COLOR_LOGIC_OP
+    GL_COLOR_MATERIAL GL_CULL_FACE GL_DEPTH_TEST GL_DITHER GL_FOG
+    GL_LIGHT0 GL_LIGHT1 GL_LIGHT2 GL_LIGHTING GL_LINE_SMOOTH
+    GL_LINE_STIPPLE GL_MULTISAMPLE GL_NORMALIZE GL_POINT_SMOOTH
+    GL_POINT_SPRITE GL_POLYGON_OFFSET_FILL GL_POLYGON_SMOOTH
+    GL_POLYGON_STIPPLE GL_RESCALE_NORMAL GL_SCISSOR_TEST GL_STENCIL_TEST
+    GL_TEXTURE_1D GL_TEXTURE_2D GL_TEXTURE_CUBE_MAP GL_TEXTURE_GEN_Q
+    GL_TEXTURE_GEN_R GL_TEXTURE_GEN_S GL_TEXTURE_GEN_T GL_VERTEX_ARRAY
+    GL_NORMAL_ARRAY GL_COLOR_ARRAY GL_TEXTURE_COORD_ARRAY
+    """.split()
+)
+INTEGERS: tuple[str, ...] = tuple(
+    """
+    GL_MODELVIEW_STACK_DEPTH GL_PROJECTION_STACK_DEPTH
+    GL_TEXTURE_STACK_DEPTH GL_ATTRIB_STACK_DEPTH GL_MATRIX_MODE
+    GL_CURRENT_PROGRAM GL_ACTIVE_TEXTURE GL_TEXTURE_BINDING_2D
+    GL_ARRAY_BUFFER_BINDING GL_ELEMENT_ARRAY_BUFFER_BINDING
+    GL_PIXEL_PACK_BUFFER_BINDING GL_PIXEL_UNPACK_BUFFER_BINDING
+    GL_FRAMEBUFFER_BINDING
+    """.split()
+)
 KEYS: str = "WASD123456789 QERTYUIOPFGHJKLZXCVBNM0"
 
 
@@ -79,18 +91,32 @@ def main() -> None:
                 words.append(f"no:{name}")
         for name in INTEGERS:
             try:
-                words.append(f"{name[3:]}={GL.glGetIntegerv(getattr(GL, name))}")
+                words.append(
+                    f"{name[3:]}={GL.glGetIntegerv(getattr(GL, name))}"
+                )
             except Exception:
                 words.append(f"no:{name}")
         bound: int = GL.glGetIntegerv(GL.GL_PIXEL_PACK_BUFFER_BINDING)
         GL.glBindBuffer(GL.GL_PIXEL_PACK_BUFFER, 0)
         pixels: bytes = GL.glReadPixels(
-            0, 0, width, height, GL.GL_RGBA, GL.GL_UNSIGNED_BYTE, outputType=bytes
+            0,
+            0,
+            width,
+            height,
+            GL.GL_RGBA,
+            GL.GL_UNSIGNED_BYTE,
+            outputType=bytes,
         )
         GL.glBindBuffer(GL.GL_PIXEL_PACK_BUFFER, bound)
         digest: str = hashlib.sha256(pixels).hexdigest()[:16]
-        colors: int = len({pixels[i : i + 4] for i in range(0, len(pixels), 4 * 97)})
-        print(f"{frame[0]} {width}x{height} {digest} colors={colors} {' '.join(words)}", flush=True)
+        colors: int = len(
+            {pixels[i : i + 4] for i in range(0, len(pixels), 4 * 97)}
+        )
+        print(
+            f"{frame[0]} {width}x{height} {digest} colors={colors}",
+            *words,
+            flush=True,
+        )
         swap(window)
         frame[0] += 1
         clock[0] += 1.0 / 30.0

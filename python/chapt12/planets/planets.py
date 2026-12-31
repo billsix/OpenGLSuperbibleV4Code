@@ -18,12 +18,14 @@ import glfw
 import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 # Pick ids encoded as the red byte (0 reserved for background).
 SUN: int = 1
@@ -88,32 +90,29 @@ def _draw_scene(mode: str) -> None:
     pick_debug  = bright palette for the on-screen 'show selection
                   buffer' view (encoded ids 1..5 in R are too dim)"""
     GL.glMatrixMode(GL.GL_MODELVIEW)
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, -300.0)
-    color: tuple[float, float, float]
-    distance: float
-    radius: float
-    pid: int
-    for color, distance, radius, pid in _PLANETS:
-        GL.glPushMatrix()
-        GL.glTranslatef(distance, 0.0, 0.0)
-        if mode == "pick_encode":
-            GL.glColor3ub(pid, 0, 0)
-        elif mode == "pick_debug":
-            GL.glColor3f(*PICK_PALETTE[pid])
-        else:
-            GL.glColor3f(*color)
-        draw_sphere(radius)
-        GL.glPopMatrix()
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, -300.0)
+        color: tuple[float, float, float]
+        distance: float
+        radius: float
+        pid: int
+        for color, distance, radius, pid in _PLANETS:
+            with _gl_blocks.pushed_matrix():
+                GL.glTranslatef(distance, 0.0, 0.0)
+                if mode == "pick_encode":
+                    GL.glColor3ub(pid, 0, 0)
+                elif mode == "pick_debug":
+                    GL.glColor3f(*PICK_PALETTE[pid])
+                else:
+                    GL.glColor3f(*color)
+                draw_sphere(radius)
 
 
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
     if state.show_pick_buffer:
-        GL.glDisable(GL.GL_LIGHTING)
-        _draw_scene("pick_debug")
-        GL.glEnable(GL.GL_LIGHTING)
+        with gl_state.disabled(GL.GL_LIGHTING):
+            _draw_scene("pick_debug")
     else:
         _draw_scene("normal")
 
@@ -132,9 +131,8 @@ def process_selection(window: typing.Any, x_pos: float, y_pos: float) -> None:
     # Repaint the back buffer with picking colors; don't swap.
     GL.glClearColor(0.0, 0.0, 0.0, 1.0)
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
-    GL.glDisable(GL.GL_LIGHTING)
-    _draw_scene("pick_encode")
-    GL.glEnable(GL.GL_LIGHTING)
+    with gl_state.disabled(GL.GL_LIGHTING):
+        _draw_scene("pick_encode")
     GL.glClearColor(0.60, 0.60, 0.60, 1.0)
 
     GL.glReadBuffer(GL.GL_BACK)

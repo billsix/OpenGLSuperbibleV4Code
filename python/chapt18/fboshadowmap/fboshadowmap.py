@@ -22,12 +22,14 @@ import glfw
 import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 import _primitives  # noqa: E402
 
 ambient_light: list[float] = [0.2, 0.2, 0.2, 1.0]
@@ -152,27 +154,23 @@ def draw_models(draw_base: bool) -> None:
     GL.glColor3f(1.0, 0.0, 0.0)
     draw_solid_cube(48.0)
     GL.glColor3f(0.0, 1.0, 0.0)
-    GL.glPushMatrix()
-    GL.glTranslatef(-60.0, 0.0, 0.0)
-    _primitives.draw_mesh(SPHERE)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(-60.0, 0.0, 0.0)
+        _primitives.draw_mesh(SPHERE)
     GL.glColor3f(1.0, 1.0, 0.0)
-    GL.glPushMatrix()
-    GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
-    GL.glTranslatef(60.0, 0.0, -24.0)
-    _primitives.draw_mesh(CONE, flat=True)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
+        GL.glTranslatef(60.0, 0.0, -24.0)
+        _primitives.draw_mesh(CONE, flat=True)
     GL.glColor3f(1.0, 0.0, 1.0)
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, 60.0)
-    _primitives.draw_mesh(TORUS)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, 60.0)
+        _primitives.draw_mesh(TORUS)
     GL.glColor3f(0.0, 1.0, 1.0)
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, -60.0)
-    GL.glScalef(25.0, 25.0, 25.0)
-    draw_solid_octahedron()
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, -60.0)
+        GL.glScalef(25.0, 25.0, 25.0)
+        draw_solid_octahedron()
 
 
 def regenerate_shadow_map() -> None:
@@ -211,30 +209,26 @@ def regenerate_shadow_map() -> None:
         GL.glBindFramebuffer(GL.GL_FRAMEBUFFER, state.framebuffer_id)
     GL.glClear(GL.GL_DEPTH_BUFFER_BIT)
     GL.glShadeModel(GL.GL_FLAT)
-    GL.glDisable(GL.GL_LIGHTING)
-    GL.glDisable(GL.GL_COLOR_MATERIAL)
-    GL.glDisable(GL.GL_NORMALIZE)
-    GL.glColorMask(False, False, False, False)
-    GL.glEnable(GL.GL_POLYGON_OFFSET_FILL)
-    draw_models(False)
-    GL.glCopyTexImage2D(
-        GL.GL_TEXTURE_2D,
-        0,
-        GL.GL_DEPTH_COMPONENT,
-        0,
-        0,
-        state.shadow_width,
-        state.shadow_height,
-        0,
-    )
-    if state.use_fbo:
-        GL.glBindFramebuffer(GL.GL_FRAMEBUFFER, 0)
-    GL.glShadeModel(GL.GL_SMOOTH)
-    GL.glEnable(GL.GL_LIGHTING)
-    GL.glEnable(GL.GL_COLOR_MATERIAL)
-    GL.glEnable(GL.GL_NORMALIZE)
-    GL.glColorMask(True, True, True, True)
-    GL.glDisable(GL.GL_POLYGON_OFFSET_FILL)
+    with gl_state.disabled(
+        GL.GL_LIGHTING, GL.GL_COLOR_MATERIAL, GL.GL_NORMALIZE
+    ):
+        GL.glColorMask(False, False, False, False)
+        with gl_state.enabled(GL.GL_POLYGON_OFFSET_FILL):
+            draw_models(False)
+            GL.glCopyTexImage2D(
+                GL.GL_TEXTURE_2D,
+                0,
+                GL.GL_DEPTH_COMPONENT,
+                0,
+                0,
+                state.shadow_width,
+                state.shadow_height,
+                0,
+            )
+            if state.use_fbo:
+                GL.glBindFramebuffer(GL.GL_FRAMEBUFFER, 0)
+        GL.glShadeModel(GL.GL_SMOOTH)
+        GL.glColorMask(True, True, True, True)
 
     bias: np.ndarray = np.array(
         [
@@ -297,34 +291,35 @@ def render_scene() -> None:
         GL.glMatrixMode(GL.GL_MODELVIEW)
         GL.glLoadIdentity()
         GL.glMatrixMode(GL.GL_TEXTURE)
-        GL.glPushMatrix()
-        GL.glLoadIdentity()
-        GL.glEnable(GL.GL_TEXTURE_2D)
-        GL.glDisable(GL.GL_LIGHTING)
-        GL.glTexEnvi(GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_REPLACE)
-        GL.glTexParameteri(
-            GL.GL_TEXTURE_2D,
-            GL.GL_TEXTURE_COMPARE_MODE,
-            GL.GL_NONE,
-        )
-        # Stretch the depth texture to fill the entire window. The
-        # SuperBible original sized the quad to the texture's native
-        # pixel dimensions (so a 512×512 shadow map appeared in the
-        # bottom-left of a 1920×1080 window). For an educational
-        # debug view we want it to fill the screen.
-        GL.glBegin(GL.GL_QUADS)
-        GL.glTexCoord2f(0.0, 0.0)
-        GL.glVertex2f(-1.0, -1.0)
-        GL.glTexCoord2f(1.0, 0.0)
-        GL.glVertex2f(1.0, -1.0)
-        GL.glTexCoord2f(1.0, 1.0)
-        GL.glVertex2f(1.0, 1.0)
-        GL.glTexCoord2f(0.0, 1.0)
-        GL.glVertex2f(-1.0, 1.0)
-        GL.glEnd()
-        GL.glDisable(GL.GL_TEXTURE_2D)
-        GL.glEnable(GL.GL_LIGHTING)
-        GL.glPopMatrix()
+        with _gl_blocks.pushed_matrix():
+            GL.glLoadIdentity()
+            with (
+                gl_state.disabled(GL.GL_LIGHTING),
+                gl_state.enabled(GL.GL_TEXTURE_2D),
+            ):
+                GL.glTexEnvi(
+                    GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_REPLACE
+                )
+                GL.glTexParameteri(
+                    GL.GL_TEXTURE_2D,
+                    GL.GL_TEXTURE_COMPARE_MODE,
+                    GL.GL_NONE,
+                )
+                # Stretch the depth texture to fill the entire window. The
+                # SuperBible original sized the quad to the texture's native
+                # pixel dimensions (so a 512×512 shadow map appeared in the
+                # bottom-left of a 1920×1080 window). For an educational
+                # debug view we want it to fill the screen.
+                GL.glBegin(GL.GL_QUADS)
+                GL.glTexCoord2f(0.0, 0.0)
+                GL.glVertex2f(-1.0, -1.0)
+                GL.glTexCoord2f(1.0, 0.0)
+                GL.glVertex2f(1.0, -1.0)
+                GL.glTexCoord2f(1.0, 1.0)
+                GL.glVertex2f(1.0, 1.0)
+                GL.glTexCoord2f(0.0, 1.0)
+                GL.glVertex2f(-1.0, 1.0)
+                GL.glEnd()
         GL.glMatrixMode(GL.GL_MODELVIEW)
     elif state.no_shadows:
         GL.glLightfv(GL.GL_LIGHT0, GL.GL_AMBIENT, ambient_light)
@@ -342,28 +337,29 @@ def render_scene() -> None:
 
         GL.glLightfv(GL.GL_LIGHT0, GL.GL_AMBIENT, ambient_light)
         GL.glLightfv(GL.GL_LIGHT0, GL.GL_DIFFUSE, diffuse_light)
-        GL.glEnable(GL.GL_TEXTURE_2D)
-        GL.glTexEnvi(GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_MODULATE)
-        GL.glTexParameteri(
-            GL.GL_TEXTURE_2D,
-            GL.GL_TEXTURE_COMPARE_MODE,
-            GL.GL_COMPARE_R_TO_TEXTURE,
-        )
-        gen: typing.Any  # GL enum
-        for gen in (
-            GL.GL_TEXTURE_GEN_S,
-            GL.GL_TEXTURE_GEN_T,
-            GL.GL_TEXTURE_GEN_R,
-            GL.GL_TEXTURE_GEN_Q,
-        ):
-            GL.glEnable(gen)
-        GL.glTexGenfv(GL.GL_S, GL.GL_EYE_PLANE, state.texture_matrix[0])
-        GL.glTexGenfv(GL.GL_T, GL.GL_EYE_PLANE, state.texture_matrix[1])
-        GL.glTexGenfv(GL.GL_R, GL.GL_EYE_PLANE, state.texture_matrix[2])
-        GL.glTexGenfv(GL.GL_Q, GL.GL_EYE_PLANE, state.texture_matrix[3])
-        draw_models(True)
-        GL.glDisable(GL.GL_ALPHA_TEST)
-        GL.glDisable(GL.GL_TEXTURE_2D)
+        with gl_state.enabled(GL.GL_TEXTURE_2D):
+            GL.glTexEnvi(
+                GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_MODULATE
+            )
+            GL.glTexParameteri(
+                GL.GL_TEXTURE_2D,
+                GL.GL_TEXTURE_COMPARE_MODE,
+                GL.GL_COMPARE_R_TO_TEXTURE,
+            )
+            gen: typing.Any  # GL enum
+            for gen in (
+                GL.GL_TEXTURE_GEN_S,
+                GL.GL_TEXTURE_GEN_T,
+                GL.GL_TEXTURE_GEN_R,
+                GL.GL_TEXTURE_GEN_Q,
+            ):
+                GL.glEnable(gen)
+            GL.glTexGenfv(GL.GL_S, GL.GL_EYE_PLANE, state.texture_matrix[0])
+            GL.glTexGenfv(GL.GL_T, GL.GL_EYE_PLANE, state.texture_matrix[1])
+            GL.glTexGenfv(GL.GL_R, GL.GL_EYE_PLANE, state.texture_matrix[2])
+            GL.glTexGenfv(GL.GL_Q, GL.GL_EYE_PLANE, state.texture_matrix[3])
+            draw_models(True)
+            GL.glDisable(GL.GL_ALPHA_TEST)
         for gen in (
             GL.GL_TEXTURE_GEN_S,
             GL.GL_TEXTURE_GEN_T,
@@ -413,29 +409,28 @@ def setup_rc() -> None:
         GL.glTexGeni(axis, GL.GL_TEXTURE_GEN_MODE, GL.GL_EYE_LINEAR)
 
     state.framebuffer_id = GL.glGenFramebuffers(1)
-    GL.glBindFramebuffer(GL.GL_FRAMEBUFFER, state.framebuffer_id)
-    state.renderbuffer_id = GL.glGenRenderbuffers(1)
-    GL.glBindRenderbuffer(GL.GL_RENDERBUFFER, state.renderbuffer_id)
-    GL.glRenderbufferStorage(
-        GL.GL_RENDERBUFFER,
-        GL.GL_DEPTH_COMPONENT32,
-        state.max_tex_size,
-        state.max_tex_size,
-    )
-    GL.glFramebufferRenderbuffer(
-        GL.GL_FRAMEBUFFER,
-        GL.GL_DEPTH_ATTACHMENT,
-        GL.GL_RENDERBUFFER,
-        state.renderbuffer_id,
-    )
-    GL.glDrawBuffer(GL.GL_NONE)
-    GL.glReadBuffer(GL.GL_NONE)
-    if (
-        GL.glCheckFramebufferStatus(GL.GL_FRAMEBUFFER)
-        != GL.GL_FRAMEBUFFER_COMPLETE
-    ):
-        sys.stderr.write("FBO incomplete\n")
-    GL.glBindFramebuffer(GL.GL_FRAMEBUFFER, 0)
+    with gl_state.bound_framebuffer(GL.GL_FRAMEBUFFER, state.framebuffer_id):
+        state.renderbuffer_id = GL.glGenRenderbuffers(1)
+        GL.glBindRenderbuffer(GL.GL_RENDERBUFFER, state.renderbuffer_id)
+        GL.glRenderbufferStorage(
+            GL.GL_RENDERBUFFER,
+            GL.GL_DEPTH_COMPONENT32,
+            state.max_tex_size,
+            state.max_tex_size,
+        )
+        GL.glFramebufferRenderbuffer(
+            GL.GL_FRAMEBUFFER,
+            GL.GL_DEPTH_ATTACHMENT,
+            GL.GL_RENDERBUFFER,
+            state.renderbuffer_id,
+        )
+        GL.glDrawBuffer(GL.GL_NONE)
+        GL.glReadBuffer(GL.GL_NONE)
+        if (
+            GL.glCheckFramebufferStatus(GL.GL_FRAMEBUFFER)
+            != GL.GL_FRAMEBUFFER_COMPLETE
+        ):
+            sys.stderr.write("FBO incomplete\n")
 
     regenerate_shadow_map()
 

@@ -18,6 +18,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 
 @dataclasses.dataclass
@@ -84,25 +85,23 @@ def imgui_menubar() -> None:
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT)
 
-    GL.glPushMatrix()
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
 
-    sizes: np.ndarray = np.zeros(2, dtype=np.float32)
-    GL.glGetFloatv(GL.GL_LINE_WIDTH_RANGE, sizes)
-    cur_size: float = float(sizes[0])
+        sizes: np.ndarray = np.zeros(2, dtype=np.float32)
+        GL.glGetFloatv(GL.GL_LINE_WIDTH_RANGE, sizes)
+        cur_size: float = float(sizes[0])
 
-    y: float = -90.0
-    while y < 90.0:
-        GL.glLineWidth(cur_size)
-        GL.glBegin(GL.GL_LINES)
-        GL.glVertex2f(-80.0, y)
-        GL.glVertex2f(80.0, y)
-        GL.glEnd()
-        cur_size += 1.0
-        y += 20.0
-
-    GL.glPopMatrix()
+        y: float = -90.0
+        while y < 90.0:
+            GL.glLineWidth(cur_size)
+            GL.glBegin(GL.GL_LINES)
+            GL.glVertex2f(-80.0, y)
+            GL.glVertex2f(80.0, y)
+            GL.glEnd()
+            cur_size += 1.0
+            y += 20.0
 
 
 def setup_rc() -> None:

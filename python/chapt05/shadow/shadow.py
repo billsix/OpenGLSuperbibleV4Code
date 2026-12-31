@@ -18,12 +18,14 @@ import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
 from gacalc.g3 import Vector
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 import _primitives  # noqa: E402
 from _geometry import find_normal, plane_equation  # noqa: E402
 
@@ -223,33 +225,27 @@ def render_scene() -> None:
     GL.glVertex3f(400.0, -150.0, 200.0)
     GL.glEnd()
 
-    GL.glPushMatrix()
-
-    GL.glEnable(GL.GL_LIGHTING)
-    GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, light_pos)
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
-    draw_jet(0)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glEnable(GL.GL_LIGHTING)
+        GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, light_pos)
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+        draw_jet(0)
 
     # Shadow pass: same jet, projected onto the ground
-    GL.glDisable(GL.GL_DEPTH_TEST)
-    GL.glDisable(GL.GL_LIGHTING)
-    GL.glPushMatrix()
-    GL.glMultMatrixf(state.shadow_mat)
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
-    draw_jet(1)
-    GL.glPopMatrix()
+    with gl_state.disabled(GL.GL_DEPTH_TEST):
+        GL.glDisable(GL.GL_LIGHTING)
+        with _gl_blocks.pushed_matrix():
+            GL.glMultMatrixf(state.shadow_mat)
+            GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+            GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+            draw_jet(1)
 
-    # Light source visualization (yellow sphere where the light is)
-    GL.glPushMatrix()
-    GL.glTranslatef(light_pos[0], light_pos[1], light_pos[2])
-    GL.glColor3ub(255, 255, 0)
-    _primitives.draw_mesh(SPHERE_LIGHT)
-    GL.glPopMatrix()
-
-    GL.glEnable(GL.GL_DEPTH_TEST)
+        # Light source visualization (yellow sphere where the light is)
+        with _gl_blocks.pushed_matrix():
+            GL.glTranslatef(light_pos[0], light_pos[1], light_pos[2])
+            GL.glColor3ub(255, 255, 0)
+            _primitives.draw_mesh(SPHERE_LIGHT)
 
 
 def setup_rc() -> None:

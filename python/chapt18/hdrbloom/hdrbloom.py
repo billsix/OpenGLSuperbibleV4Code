@@ -22,12 +22,14 @@ import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GL.shaders as shaders_mod
 import OpenGL.GLU as GLU
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 import _primitives  # noqa: E402
@@ -163,19 +165,17 @@ def prepare_shader(n: int) -> None:
 
 
 def draw_models() -> None:
-    GL.glPushMatrix()
-    GL.glRotatef(state.light_rotation, 0.0, 1.0, 0.0)
-    mv: np.ndarray = np.array(
-        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
-        dtype=np.float32,
-    ).flatten()
-    light_pos_eye: np.ndarray = transform_vec3(light_pos, mv)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.light_rotation, 0.0, 1.0, 0.0)
+        mv: np.ndarray = np.array(
+            GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
+            dtype=np.float32,
+        ).flatten()
+        light_pos_eye: np.ndarray = transform_vec3(light_pos, mv)
     GL.glUniform3fv(state.light_pos_loc, 1, light_pos_eye)
-    GL.glPushMatrix()
-    GL.glRotatef(state.animation_angle / 5.0, 0.0, 1.0, 0.0)
-    _primitives.draw_mesh(state.sphere_mesh)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.animation_angle / 5.0, 0.0, 1.0, 0.0)
+        _primitives.draw_mesh(state.sphere_mesh)
 
 
 def first_pass() -> None:
@@ -183,10 +183,9 @@ def first_pass() -> None:
     GL.glBindFramebuffer(GL.GL_FRAMEBUFFER, state.framebuffer_id[0])
     GL.glViewport(0, 0, state.fbo_width, state.fbo_height)
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
-    GL.glEnable(GL.GL_DEPTH_TEST)
-    GL.glUniform1f(state.star_intensity_loc, abs(state.angle_increment))
-    draw_models()
-    GL.glDisable(GL.GL_DEPTH_TEST)
+    with gl_state.enabled(GL.GL_DEPTH_TEST):
+        GL.glUniform1f(state.star_intensity_loc, abs(state.angle_increment))
+        draw_models()
 
 
 def second_pass() -> None:
@@ -217,19 +216,18 @@ def final_pass() -> None:
     GL.glBindFramebuffer(GL.GL_FRAMEBUFFER, 0)
     GL.glViewport(0, 0, state.window_width, state.window_height)
     GL.glActiveTexture(GL.GL_TEXTURE5)
-    GL.glBindBuffer(GL.GL_PIXEL_UNPACK_BUFFER, state.pbo_id)
-    GL.glTexImage2D(
-        GL.GL_TEXTURE_2D,
-        0,
-        GL.GL_RGB8,
-        state.fbo_width,
-        state.fbo_height,
-        0,
-        GL.GL_RGB,
-        GL.GL_UNSIGNED_BYTE,
-        None,
-    )
-    GL.glBindBuffer(GL.GL_PIXEL_UNPACK_BUFFER, 0)
+    with gl_state.bound_buffer(GL.GL_PIXEL_UNPACK_BUFFER, state.pbo_id):
+        GL.glTexImage2D(
+            GL.GL_TEXTURE_2D,
+            0,
+            GL.GL_RGB8,
+            state.fbo_width,
+            state.fbo_height,
+            0,
+            GL.GL_RGB,
+            GL.GL_UNSIGNED_BYTE,
+            None,
+        )
     GL.glActiveTexture(GL.GL_TEXTURE0)
 
     if state.which_stop_point == ORIG_SCENE:
@@ -319,21 +317,20 @@ def render_scene() -> None:
     second_pass()
     final_pass()
 
-    GL.glBindBuffer(GL.GL_PIXEL_PACK_BUFFER, state.pbo_id)
-    # With a pack buffer bound, the last argument is a byte offset into it.
-    # Pass the integer 0: PyOpenGL turns None into a fresh client array and
-    # passes that array's address, which GL reads as a huge offset and
-    # rejects with GL_INVALID_OPERATION.
-    GL.glReadPixels(
-        0,
-        0,
-        state.fbo_width,
-        state.fbo_height,
-        GL.GL_RGB,
-        GL.GL_UNSIGNED_BYTE,
-        0,
-    )
-    GL.glBindBuffer(GL.GL_PIXEL_PACK_BUFFER, 0)
+    with gl_state.bound_buffer(GL.GL_PIXEL_PACK_BUFFER, state.pbo_id):
+        # With a pack buffer bound, the last argument is a byte offset into it.
+        # Pass the integer 0: PyOpenGL turns None into a fresh client array and
+        # passes that array's address, which GL reads as a huge offset and
+        # rejects with GL_INVALID_OPERATION.
+        GL.glReadPixels(
+            0,
+            0,
+            state.fbo_width,
+            state.fbo_height,
+            GL.GL_RGB,
+            GL.GL_UNSIGNED_BYTE,
+            0,
+        )
     state.after_glow_valid = True
     GL.glUseProgram(0)
 
@@ -439,29 +436,27 @@ def setup_rc() -> None:
         state.prog_obj[COMBINE],
         "afterGlow",
     )
-    GL.glUseProgram(state.prog_obj[SHOW2D])
-    s = GL.glGetUniformLocation(state.prog_obj[SHOW2D], "sampler0")
-    if s != -1:
-        GL.glUniform1i(s, 0)
-    GL.glUseProgram(0)
+    with gl_state.use_program(state.prog_obj[SHOW2D]):
+        s = GL.glGetUniformLocation(state.prog_obj[SHOW2D], "sampler0")
+        if s != -1:
+            GL.glUniform1i(s, 0)
 
     setup_textures()
 
     state.pbo_id = GL.glGenBuffers(1)
-    GL.glBindBuffer(GL.GL_PIXEL_PACK_BUFFER, state.pbo_id)
-    # Allocate the PBO at its real size now. change_size only resizes it
-    # when the size *changes* from the initial, so at the default size it
-    # would stay the old 1-byte placeholder and the after-glow
-    # glReadPixels-into-PBO would read past the end -> GL_INVALID_OPERATION
-    # on startup. Same pitch as change_size.
-    _pbo_pitch: int = ((state.fbo_width * 3) + 3) & ~0x3
-    GL.glBufferData(
-        GL.GL_PIXEL_PACK_BUFFER,
-        state.fbo_height * _pbo_pitch,
-        None,
-        GL.GL_STREAM_COPY,
-    )
-    GL.glBindBuffer(GL.GL_PIXEL_PACK_BUFFER, 0)
+    with gl_state.bound_buffer(GL.GL_PIXEL_PACK_BUFFER, state.pbo_id):
+        # Allocate the PBO at its real size now. change_size only resizes it
+        # when the size *changes* from the initial, so at the default size it
+        # would stay the old 1-byte placeholder and the after-glow
+        # glReadPixels-into-PBO would read past the end -> GL_INVALID_OPERATION
+        # on startup. Same pitch as change_size.
+        _pbo_pitch: int = ((state.fbo_width * 3) + 3) & ~0x3
+        GL.glBufferData(
+            GL.GL_PIXEL_PACK_BUFFER,
+            state.fbo_height * _pbo_pitch,
+            None,
+            GL.GL_STREAM_COPY,
+        )
 
     state.renderbuffer_id = GL.glGenRenderbuffers(1)
     GL.glBindRenderbuffer(GL.GL_RENDERBUFFER, state.renderbuffer_id)
@@ -515,15 +510,14 @@ def change_size(w: int, h: int) -> None:
     if state.fbo_height > state.max_tex_size:
         state.fbo_height = state.max_tex_size
     if (state.fbo_width, state.fbo_height) != orig and state.pbo_id != 0:
-        GL.glBindBuffer(GL.GL_PIXEL_PACK_BUFFER, state.pbo_id)
-        pitch: int = ((state.fbo_width * 3) + 3) & ~0x3
-        GL.glBufferData(
-            GL.GL_PIXEL_PACK_BUFFER,
-            state.fbo_height * pitch,
-            None,
-            GL.GL_STREAM_COPY,
-        )
-        GL.glBindBuffer(GL.GL_PIXEL_PACK_BUFFER, 0)
+        with gl_state.bound_buffer(GL.GL_PIXEL_PACK_BUFFER, state.pbo_id):
+            pitch: int = ((state.fbo_width * 3) + 3) & ~0x3
+            GL.glBufferData(
+                GL.GL_PIXEL_PACK_BUFFER,
+                state.fbo_height * pitch,
+                None,
+                GL.GL_STREAM_COPY,
+            )
         state.after_glow_valid = False
         GL.glBindRenderbuffer(GL.GL_RENDERBUFFER, state.renderbuffer_id)
         GL.glRenderbufferStorage(
@@ -644,9 +638,8 @@ def imgui_menubar() -> None:
             )
             state.bloom_limit = bloom_slider[1]
             if bloom_slider[0]:
-                GL.glUseProgram(state.prog_obj[HDRBALL])
-                GL.glUniform1f(state.bloom_limit_loc, state.bloom_limit)
-                GL.glUseProgram(0)
+                with gl_state.use_program(state.prog_obj[HDRBALL]):
+                    GL.glUniform1f(state.bloom_limit_loc, state.bloom_limit)
             imgui.end_menu()
         paused_item: tuple[bool, bool] = imgui.menu_item(
             "Paused",

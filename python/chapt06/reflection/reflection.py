@@ -16,12 +16,14 @@ import typing
 import glfw
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 import _primitives  # noqa: E402
 
 f_light_pos: tuple[float, float, float, float] = (-100.0, 100.0, 50.0, 1.0)
@@ -95,46 +97,41 @@ def draw_ground() -> None:
 
 def draw_world() -> None:
     GL.glColor3f(1.0, 0.0, 0.0)
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.5, -3.5)
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.5, -3.5)
 
-    GL.glPushMatrix()
-    GL.glRotatef(-state.y_rot * 2.0, 0.0, 1.0, 0.0)
-    GL.glTranslatef(1.0, 0.0, 0.0)
-    _primitives.draw_mesh(SPHERE)
-    GL.glPopMatrix()
+        with _gl_blocks.pushed_matrix():
+            GL.glRotatef(-state.y_rot * 2.0, 0.0, 1.0, 0.0)
+            GL.glTranslatef(1.0, 0.0, 0.0)
+            _primitives.draw_mesh(SPHERE)
 
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
-    _primitives.draw_mesh(TORUS)
-    GL.glPopMatrix()
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+        _primitives.draw_mesh(TORUS)
 
 
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
 
-    GL.glPushMatrix()
-    apply_camera_transform()
-    # Mirrored world: flip light below the floor too
-    GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, f_light_pos_mirror)
-    GL.glPushMatrix()
-    GL.glFrontFace(GL.GL_CW)  # geometry mirrored, so CW now points "out"
-    GL.glScalef(1.0, -1.0, 1.0)
-    draw_world()
-    GL.glFrontFace(GL.GL_CCW)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        apply_camera_transform()
+        # Mirrored world: flip light below the floor too
+        GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, f_light_pos_mirror)
+        with _gl_blocks.pushed_matrix():
+            GL.glFrontFace(
+                GL.GL_CW
+            )  # geometry mirrored, so CW now points "out"
+            GL.glScalef(1.0, -1.0, 1.0)
+            draw_world()
+            GL.glFrontFace(GL.GL_CCW)
 
-    # Transparent floor on top of the reflection
-    GL.glDisable(GL.GL_LIGHTING)
-    GL.glEnable(GL.GL_BLEND)
-    GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
-    draw_ground()
-    GL.glDisable(GL.GL_BLEND)
-    GL.glEnable(GL.GL_LIGHTING)
+        # Transparent floor on top of the reflection
+        with gl_state.disabled(GL.GL_LIGHTING), gl_state.enabled(GL.GL_BLEND):
+            GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
+            draw_ground()
 
-    # The real world above the floor
-    GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, f_light_pos)
-    draw_world()
-    GL.glPopMatrix()
+        # The real world above the floor
+        GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, f_light_pos)
+        draw_world()
 
 
 def setup_rc() -> None:

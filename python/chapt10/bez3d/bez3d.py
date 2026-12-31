@@ -17,6 +17,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 
 @dataclasses.dataclass
@@ -54,24 +55,23 @@ def draw_points() -> None:
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT)
     GL.glMatrixMode(GL.GL_MODELVIEW)
-    GL.glPushMatrix()
-    GL.glRotatef(45.0, 0.0, 1.0, 0.0)
-    GL.glRotatef(60.0, 1.0, 0.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(45.0, 0.0, 1.0, 0.0)
+        GL.glRotatef(60.0, 1.0, 0.0, 0.0)
 
-    # PyOpenGL's glMap2f has a non-standard 6-arg signature -- it omits
-    # the C ustride/uorder/vstride/vorder ints and infers them from the
-    # numpy array's shape (uorder=3, vorder=3, vstride=3, ustride=9 for
-    # a (3,3,3) array).  This swaps U and V relative to the C++ original
-    # but the surface is identical because the parametric range and the
-    # grid sampling are symmetric.
-    GL.glMap2f(GL.GL_MAP2_VERTEX_3, 0.0, 10.0, 0.0, 10.0, ctrl_points)
-    GL.glEnable(GL.GL_MAP2_VERTEX_3)
+        # PyOpenGL's glMap2f has a non-standard 6-arg signature -- it omits
+        # the C ustride/uorder/vstride/vorder ints and infers them from the
+        # numpy array's shape (uorder=3, vorder=3, vstride=3, ustride=9 for
+        # a (3,3,3) array).  This swaps U and V relative to the C++ original
+        # but the surface is identical because the parametric range and the
+        # grid sampling are symmetric.
+        GL.glMap2f(GL.GL_MAP2_VERTEX_3, 0.0, 10.0, 0.0, 10.0, ctrl_points)
+        GL.glEnable(GL.GL_MAP2_VERTEX_3)
 
-    GL.glMapGrid2f(10, 0.0, 10.0, 10, 0.0, 10.0)
-    GL.glEvalMesh2(GL.GL_LINE, 0, 10, 0, 10)
+        GL.glMapGrid2f(10, 0.0, 10.0, 10, 0.0, 10.0)
+        GL.glEvalMesh2(GL.GL_LINE, 0, 10, 0, 10)
 
-    draw_points()
-    GL.glPopMatrix()
+        draw_points()
 
 
 def setup_rc() -> None:

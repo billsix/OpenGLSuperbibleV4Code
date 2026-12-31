@@ -24,12 +24,14 @@ import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GL.shaders as shaders_mod
 import OpenGL.GLU as GLU
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 import _primitives  # noqa: E402
@@ -152,72 +154,71 @@ def draw_models(_draw_teapot: bool) -> None:
     GL.glVertex3f(100.0, -25.0, -100.0)
     GL.glEnd()
 
-    GL.glEnable(GL.GL_TEXTURE_2D)
-    walls: list[tuple[Any, ...]] = [
-        (
-            state.wall_texture_id[0],
-            (1.0, 0.0, 0.0),
-            [
-                (-100, -25, 100),
-                (-100, 125, 100),
-                (-100, 125, -100),
-                (-100, -25, -100),
-            ],
-        ),
-        (
-            state.wall_texture_id[2],
-            (-1.0, 0.0, 0.0),
-            [
-                (100, -25, -100),
-                (100, 125, -100),
-                (100, 125, 100),
-                (100, -25, 100),
-            ],
-        ),
-        (
-            state.wall_texture_id[1],
-            (0.0, 0.0, 1.0),
-            [
-                (-100, -25, -100),
-                (-100, 125, -100),
-                (100, 125, -100),
-                (100, -25, -100),
-            ],
-        ),
-        (
-            state.wall_texture_id[3],
-            (0.0, 0.0, -1.0),
-            [
-                (100, -25, 100),
-                (100, 125, 100),
-                (-100, 125, 100),
-                (-100, -25, 100),
-            ],
-        ),
-    ]
-    GL.glColor3f(1.0, 1.0, 1.0)
-    uvs: list[tuple[float, float]] = [
-        (0.0, 0.0),
-        (0.0, 1.0),
-        (1.0, 1.0),
-        (1.0, 0.0),
-    ]
-    tex: int
-    nx: float
-    ny: float
-    nz: float
-    verts: list[tuple[int, int, int]]
-    for tex, (nx, ny, nz), verts in walls:
-        GL.glBindTexture(GL.GL_TEXTURE_2D, tex)
-        GL.glNormal3f(nx, ny, nz)
-        GL.glBegin(GL.GL_QUADS)
-        k: int
-        v: tuple[int, int, int]
-        for k, v in enumerate(verts):
-            GL.glTexCoord2f(*uvs[k])
-            GL.glVertex3f(*v)
-        GL.glEnd()
-    GL.glDisable(GL.GL_TEXTURE_2D)
+    with gl_state.enabled(GL.GL_TEXTURE_2D):
+        walls: list[tuple[Any, ...]] = [
+            (
+                state.wall_texture_id[0],
+                (1.0, 0.0, 0.0),
+                [
+                    (-100, -25, 100),
+                    (-100, 125, 100),
+                    (-100, 125, -100),
+                    (-100, -25, -100),
+                ],
+            ),
+            (
+                state.wall_texture_id[2],
+                (-1.0, 0.0, 0.0),
+                [
+                    (100, -25, -100),
+                    (100, 125, -100),
+                    (100, 125, 100),
+                    (100, -25, 100),
+                ],
+            ),
+            (
+                state.wall_texture_id[1],
+                (0.0, 0.0, 1.0),
+                [
+                    (-100, -25, -100),
+                    (-100, 125, -100),
+                    (100, 125, -100),
+                    (100, -25, -100),
+                ],
+            ),
+            (
+                state.wall_texture_id[3],
+                (0.0, 0.0, -1.0),
+                [
+                    (100, -25, 100),
+                    (100, 125, 100),
+                    (-100, 125, 100),
+                    (-100, -25, 100),
+                ],
+            ),
+        ]
+        GL.glColor3f(1.0, 1.0, 1.0)
+        uvs: list[tuple[float, float]] = [
+            (0.0, 0.0),
+            (0.0, 1.0),
+            (1.0, 1.0),
+            (1.0, 0.0),
+        ]
+        tex: int
+        nx: float
+        ny: float
+        nz: float
+        verts: list[tuple[int, int, int]]
+        for tex, (nx, ny, nz), verts in walls:
+            GL.glBindTexture(GL.GL_TEXTURE_2D, tex)
+            GL.glNormal3f(nx, ny, nz)
+            GL.glBegin(GL.GL_QUADS)
+            k: int
+            v: tuple[int, int, int]
+            for k, v in enumerate(verts):
+                GL.glTexCoord2f(*uvs[k])
+                GL.glVertex3f(*v)
+            GL.glEnd()
 
     GL.glColor3f(1.0, 0.6, 0.6)
     GL.glNormal3f(0.0, -1.0, 0.0)
@@ -230,36 +231,31 @@ def draw_models(_draw_teapot: bool) -> None:
 
     # C++ used glutSolidTeapot here; substituting another sphere.
     GL.glColor3f(1.0, 0.6, 0.4)
-    GL.glPushMatrix()
-    _primitives.draw_mesh(SPHERE_CENTER)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        _primitives.draw_mesh(SPHERE_CENTER)
 
     GL.glColor3f(0.0, 1.0, 0.0)
-    GL.glPushMatrix()
-    GL.glRotatef(state.animation_angle, 0.0, 1.0, 0.0)
-    GL.glTranslatef(-60.0, 0.0, 0.0)
-    _primitives.draw_mesh(SPHERE)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.animation_angle, 0.0, 1.0, 0.0)
+        GL.glTranslatef(-60.0, 0.0, 0.0)
+        _primitives.draw_mesh(SPHERE)
     GL.glColor3f(1.0, 1.0, 0.0)
-    GL.glPushMatrix()
-    GL.glRotatef(state.animation_angle, 0.0, 1.0, 0.0)
-    GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
-    GL.glTranslatef(60.0, 0.0, -24.0)
-    _primitives.draw_mesh(CONE, flat=True)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.animation_angle, 0.0, 1.0, 0.0)
+        GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
+        GL.glTranslatef(60.0, 0.0, -24.0)
+        _primitives.draw_mesh(CONE, flat=True)
     GL.glColor3f(1.0, 0.0, 1.0)
-    GL.glPushMatrix()
-    GL.glRotatef(state.animation_angle, 0.0, 1.0, 0.0)
-    GL.glTranslatef(0.0, 0.0, 60.0)
-    _primitives.draw_mesh(TORUS)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.animation_angle, 0.0, 1.0, 0.0)
+        GL.glTranslatef(0.0, 0.0, 60.0)
+        _primitives.draw_mesh(TORUS)
     GL.glColor3f(0.0, 1.0, 1.0)
-    GL.glPushMatrix()
-    GL.glRotatef(state.animation_angle, 0.0, 1.0, 0.0)
-    GL.glTranslatef(0.0, 0.0, -60.0)
-    GL.glScalef(25.0, 25.0, 25.0)
-    draw_solid_octahedron()
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.animation_angle, 0.0, 1.0, 0.0)
+        GL.glTranslatef(0.0, 0.0, -60.0)
+        GL.glScalef(25.0, 25.0, 25.0)
+        draw_solid_octahedron()
 
 
 def prepare_shader(n: int) -> None:

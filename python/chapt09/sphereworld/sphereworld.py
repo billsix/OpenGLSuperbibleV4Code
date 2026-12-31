@@ -20,6 +20,7 @@ import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
 from gacalc.g3 import Vector
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 from OpenGL.constant import Constant
@@ -27,6 +28,7 @@ from OpenGL.constant import Constant
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 from _geometry import plane_equation  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
@@ -199,28 +201,25 @@ def draw_inhabitants(n_shadow: int) -> None:
     sy: float
     sz: float
     for sx, sy, sz in state.sphere_positions:
-        GL.glPushMatrix()
-        GL.glTranslatef(sx, sy, sz)
-        _primitives.draw_mesh(SPHERE_BIG, textured=True)
-        GL.glPopMatrix()
+        with _gl_blocks.pushed_matrix():
+            GL.glTranslatef(sx, sy, sz)
+            _primitives.draw_mesh(SPHERE_BIG, textured=True)
 
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.1, -2.5)
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.1, -2.5)
 
-    GL.glPushMatrix()
-    GL.glRotatef(-state.y_rot * 2.0, 0.0, 1.0, 0.0)
-    GL.glTranslatef(1.0, 0.0, 0.0)
-    _primitives.draw_mesh(SPHERE_SMALL, textured=True)
-    GL.glPopMatrix()
+        with _gl_blocks.pushed_matrix():
+            GL.glRotatef(-state.y_rot * 2.0, 0.0, 1.0, 0.0)
+            GL.glTranslatef(1.0, 0.0, 0.0)
+            _primitives.draw_mesh(SPHERE_SMALL, textured=True)
 
-    if n_shadow == 0:
-        GL.glMaterialfv(GL.GL_FRONT, GL.GL_SPECULAR, f_bright_light)
+        if n_shadow == 0:
+            GL.glMaterialfv(GL.GL_FRONT, GL.GL_SPECULAR, f_bright_light)
 
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
-    GL.glBindTexture(GL.GL_TEXTURE_2D, state.texture_objects[TORUS_TEXTURE])
-    _primitives.draw_mesh(TORUS, textured=True)
-    GL.glMaterialfv(GL.GL_FRONT, GL.GL_SPECULAR, f_no_light)
-    GL.glPopMatrix()
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+        GL.glBindTexture(GL.GL_TEXTURE_2D, state.texture_objects[TORUS_TEXTURE])
+        _primitives.draw_mesh(TORUS, textured=True)
+        GL.glMaterialfv(GL.GL_FRONT, GL.GL_SPECULAR, f_no_light)
 
 
 def render_scene() -> None:
@@ -230,31 +229,28 @@ def render_scene() -> None:
         | GL.GL_STENCIL_BUFFER_BIT
     )
 
-    GL.glPushMatrix()
-    apply_camera_transform()
-    GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, f_light_pos)
+    with _gl_blocks.pushed_matrix():
+        apply_camera_transform()
+        GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, f_light_pos)
 
-    GL.glColor3f(1.0, 1.0, 1.0)
-    draw_ground()
+        GL.glColor3f(1.0, 1.0, 1.0)
+        draw_ground()
 
-    GL.glDisable(GL.GL_DEPTH_TEST)
-    GL.glDisable(GL.GL_LIGHTING)
-    GL.glDisable(GL.GL_TEXTURE_2D)
-    GL.glEnable(GL.GL_BLEND)
-    GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
-    GL.glEnable(GL.GL_STENCIL_TEST)
-    GL.glPushMatrix()
-    GL.glMultMatrixf(state.shadow_mat)
-    draw_inhabitants(1)
-    GL.glPopMatrix()
-    GL.glDisable(GL.GL_STENCIL_TEST)
-    GL.glDisable(GL.GL_BLEND)
-    GL.glEnable(GL.GL_LIGHTING)
-    GL.glEnable(GL.GL_TEXTURE_2D)
-    GL.glEnable(GL.GL_DEPTH_TEST)
+        with (
+            gl_state.disabled(
+                GL.GL_DEPTH_TEST, GL.GL_LIGHTING, GL.GL_TEXTURE_2D
+            ),
+            gl_state.enabled(GL.GL_BLEND),
+        ):
+            GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
+            with (
+                gl_state.enabled(GL.GL_STENCIL_TEST),
+                _gl_blocks.pushed_matrix(),
+            ):
+                GL.glMultMatrixf(state.shadow_mat)
+                draw_inhabitants(1)
 
-    draw_inhabitants(0)
-    GL.glPopMatrix()
+        draw_inhabitants(0)
 
 
 def setup_rc() -> None:

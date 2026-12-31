@@ -23,6 +23,7 @@ import numpy as np
 import OpenEXR
 import OpenGL.GL as GL
 import OpenGL.GL.shaders as shaders_mod
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
@@ -102,11 +103,10 @@ def prepare_shader(n: int) -> None:
         info: bytes = GL.glGetProgramInfoLog(state.prog_obj[n])
         sys.stderr.write(f"Program {n} link error: {info}\n")
         sys.exit(1)
-    GL.glUseProgram(state.prog_obj[n])
-    loc: int = GL.glGetUniformLocation(state.prog_obj[n], "sampler0")
-    if loc != -1:
-        GL.glUniform1i(loc, 0)
-    GL.glUseProgram(0)
+    with gl_state.use_program(state.prog_obj[n]):
+        loc: int = GL.glGetUniformLocation(state.prog_obj[n], "sampler0")
+        if loc != -1:
+            GL.glUniform1i(loc, 0)
 
 
 def alter_aspect() -> None:
@@ -178,47 +178,44 @@ def setup_textures(which: int) -> None:
 
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT)
-    GL.glUseProgram(state.prog_obj[state.current_shader])
+    with gl_state.use_program(state.prog_obj[state.current_shader]):
+        if (
+            state.current_shader in (IRIS, WHITEBALANCE)
+            and state.f_texels is not None
+        ):
+            center_u: int = int(
+                ((state.f_cursor_x / state.x_aspect) + 1.0) * 0.5 * state.npot_w
+            )
+            center_v: int = int(
+                ((state.f_cursor_y / state.y_aspect) + 1.0) * 0.5 * state.npot_h
+            )
+            u0: int = max(0, center_u - 25)
+            u1: int = min(state.npot_w, center_u + 26)
+            v0: int = max(0, center_v - 25)
+            v1: int = min(state.npot_h, center_v + 26)
+            if u1 > u0 and v1 > v0:
+                patch: np.ndarray = state.f_texels[v0:v1, u0:u1]
+                new_max: np.ndarray = patch.reshape(-1, 3).max(axis=0)
+                state.max_r += (new_max[0] - state.max_r) * 0.01
+                state.max_g += (new_max[1] - state.max_g) * 0.01
+                state.max_b += (new_max[2] - state.max_b) * 0.01
+            loc: int = GL.glGetUniformLocation(
+                state.prog_obj[state.current_shader],
+                "max",
+            )
+            if loc != -1:
+                GL.glUniform3f(loc, state.max_r, state.max_g, state.max_b)
 
-    if (
-        state.current_shader in (IRIS, WHITEBALANCE)
-        and state.f_texels is not None
-    ):
-        center_u: int = int(
-            ((state.f_cursor_x / state.x_aspect) + 1.0) * 0.5 * state.npot_w
-        )
-        center_v: int = int(
-            ((state.f_cursor_y / state.y_aspect) + 1.0) * 0.5 * state.npot_h
-        )
-        u0: int = max(0, center_u - 25)
-        u1: int = min(state.npot_w, center_u + 26)
-        v0: int = max(0, center_v - 25)
-        v1: int = min(state.npot_h, center_v + 26)
-        if u1 > u0 and v1 > v0:
-            patch: np.ndarray = state.f_texels[v0:v1, u0:u1]
-            new_max: np.ndarray = patch.reshape(-1, 3).max(axis=0)
-            state.max_r += (new_max[0] - state.max_r) * 0.01
-            state.max_g += (new_max[1] - state.max_g) * 0.01
-            state.max_b += (new_max[2] - state.max_b) * 0.01
-        loc: int = GL.glGetUniformLocation(
-            state.prog_obj[state.current_shader],
-            "max",
-        )
-        if loc != -1:
-            GL.glUniform3f(loc, state.max_r, state.max_g, state.max_b)
-
-    GL.glBegin(GL.GL_QUADS)
-    GL.glTexCoord2f(0.0, 0.0)
-    GL.glVertex2f(-state.x_aspect, -state.y_aspect)
-    GL.glTexCoord2f(0.0, state.npot_h / state.pot_h)
-    GL.glVertex2f(-state.x_aspect, state.y_aspect)
-    GL.glTexCoord2f(state.npot_w / state.pot_w, state.npot_h / state.pot_h)
-    GL.glVertex2f(state.x_aspect, state.y_aspect)
-    GL.glTexCoord2f(state.npot_w / state.pot_w, 0.0)
-    GL.glVertex2f(state.x_aspect, -state.y_aspect)
-    GL.glEnd()
-
-    GL.glUseProgram(0)
+        GL.glBegin(GL.GL_QUADS)
+        GL.glTexCoord2f(0.0, 0.0)
+        GL.glVertex2f(-state.x_aspect, -state.y_aspect)
+        GL.glTexCoord2f(0.0, state.npot_h / state.pot_h)
+        GL.glVertex2f(-state.x_aspect, state.y_aspect)
+        GL.glTexCoord2f(state.npot_w / state.pot_w, state.npot_h / state.pot_h)
+        GL.glVertex2f(state.x_aspect, state.y_aspect)
+        GL.glTexCoord2f(state.npot_w / state.pot_w, 0.0)
+        GL.glVertex2f(state.x_aspect, -state.y_aspect)
+        GL.glEnd()
 
     if state.current_shader in (IRIS, WHITEBALANCE):
         hw: float = 51.0 * state.x_aspect / state.npot_w

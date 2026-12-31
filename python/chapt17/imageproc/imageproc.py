@@ -19,12 +19,14 @@ import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GL.shaders as shaders_mod
 import OpenGL.GLU as GLU
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 import _primitives  # noqa: E402
@@ -131,10 +133,9 @@ def prepare_shader(n: int) -> None:
 
 
 def draw_models() -> None:
-    GL.glPushMatrix()
-    GL.glRotatef(state.light_rotation, 0.0, 1.0, 0.0)
-    GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, light_pos)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.light_rotation, 0.0, 1.0, 0.0)
+        GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, light_pos)
 
     GL.glColor3f(0.0, 0.0, 0.90)
     GL.glNormal3f(0.0, 1.0, 0.0)
@@ -147,26 +148,22 @@ def draw_models() -> None:
     GL.glColor3f(1.0, 0.0, 0.0)
     draw_solid_cube(48.0)
     GL.glColor3f(0.0, 1.0, 0.0)
-    GL.glPushMatrix()
-    GL.glTranslatef(-60.0, 0.0, 0.0)
-    _primitives.draw_mesh(SPHERE_BIG)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(-60.0, 0.0, 0.0)
+        _primitives.draw_mesh(SPHERE_BIG)
     GL.glColor3f(1.0, 0.0, 1.0)
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, 60.0)
-    _primitives.draw_mesh(TORUS)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, 60.0)
+        _primitives.draw_mesh(TORUS)
     GL.glColor3f(1.0, 1.0, 0.0)
-    GL.glPushMatrix()
-    GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
-    GL.glTranslatef(60.0, 0.0, -24.0)
-    _primitives.draw_mesh(CONE, flat=True)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
+        GL.glTranslatef(60.0, 0.0, -24.0)
+        _primitives.draw_mesh(CONE, flat=True)
     GL.glColor3f(0.0, 1.0, 1.0)
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, -60.0)
-    _primitives.draw_mesh(SPHERE_SMALL)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, -60.0)
+        _primitives.draw_mesh(SPHERE_SMALL)
 
 
 def render_scene() -> None:
@@ -212,47 +209,48 @@ def render_scene() -> None:
     draw_models()
 
     p: int = state.prog_obj[state.which_shader]
-    GL.glUseProgram(p)
-    loc: int = GL.glGetUniformLocation(p, "sampler0")
-    if loc != -1:
-        GL.glUniform1i(loc, 0)
-    loc = GL.glGetUniformLocation(p, "tc_offset")
-    if loc != -1:
-        GL.glUniform2fv(loc, 9, state.tex_coord_offsets)
+    with gl_state.use_program(p):
+        loc: int = GL.glGetUniformLocation(p, "sampler0")
+        if loc != -1:
+            GL.glUniform1i(loc, 0)
+        loc = GL.glGetUniformLocation(p, "tc_offset")
+        if loc != -1:
+            GL.glUniform2fv(loc, 9, state.tex_coord_offsets)
 
-    GL.glDisable(GL.GL_DEPTH_TEST)
-    GL.glMatrixMode(GL.GL_PROJECTION)
-    GL.glLoadIdentity()
-    GL.glMatrixMode(GL.GL_MODELVIEW)
-    GL.glLoadIdentity()
+        with gl_state.disabled(GL.GL_DEPTH_TEST):
+            GL.glMatrixMode(GL.GL_PROJECTION)
+            GL.glLoadIdentity()
+            GL.glMatrixMode(GL.GL_MODELVIEW)
+            GL.glLoadIdentity()
 
-    for _ in range(state.num_passes):
-        GL.glCopyTexImage2D(
-            GL.GL_TEXTURE_2D,
-            0,
-            GL.GL_RGBA8,
-            (state.window_width - state.texture_width) // 2,
-            (state.window_height - state.texture_height) // 2,
-            state.texture_width,
-            state.texture_height,
-            0,
-        )
-        GL.glClear(GL.GL_COLOR_BUFFER_BIT)
-        wx: float = float(state.texture_width) / float(state.window_width)
-        wy: float = float(state.texture_height) / float(state.window_height)
-        GL.glBegin(GL.GL_QUADS)
-        GL.glMultiTexCoord2f(GL.GL_TEXTURE0, 0.0, 0.0)
-        GL.glVertex2f(-wx, -wy)
-        GL.glMultiTexCoord2f(GL.GL_TEXTURE0, 0.0, 1.0)
-        GL.glVertex2f(-wx, wy)
-        GL.glMultiTexCoord2f(GL.GL_TEXTURE0, 1.0, 1.0)
-        GL.glVertex2f(wx, wy)
-        GL.glMultiTexCoord2f(GL.GL_TEXTURE0, 1.0, 0.0)
-        GL.glVertex2f(wx, -wy)
-        GL.glEnd()
-
-    GL.glEnable(GL.GL_DEPTH_TEST)
-    GL.glUseProgram(0)
+            for _ in range(state.num_passes):
+                GL.glCopyTexImage2D(
+                    GL.GL_TEXTURE_2D,
+                    0,
+                    GL.GL_RGBA8,
+                    (state.window_width - state.texture_width) // 2,
+                    (state.window_height - state.texture_height) // 2,
+                    state.texture_width,
+                    state.texture_height,
+                    0,
+                )
+                GL.glClear(GL.GL_COLOR_BUFFER_BIT)
+                wx: float = float(state.texture_width) / float(
+                    state.window_width
+                )
+                wy: float = float(state.texture_height) / float(
+                    state.window_height
+                )
+                GL.glBegin(GL.GL_QUADS)
+                GL.glMultiTexCoord2f(GL.GL_TEXTURE0, 0.0, 0.0)
+                GL.glVertex2f(-wx, -wy)
+                GL.glMultiTexCoord2f(GL.GL_TEXTURE0, 0.0, 1.0)
+                GL.glVertex2f(-wx, wy)
+                GL.glMultiTexCoord2f(GL.GL_TEXTURE0, 1.0, 1.0)
+                GL.glVertex2f(wx, wy)
+                GL.glMultiTexCoord2f(GL.GL_TEXTURE0, 1.0, 0.0)
+                GL.glVertex2f(wx, -wy)
+                GL.glEnd()
 
 
 def _nudge_light(d: float) -> None:

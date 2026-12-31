@@ -18,6 +18,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 
 @dataclasses.dataclass
@@ -43,17 +44,16 @@ ctrl_points: np.ndarray = np.array(
 
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
-    GL.glPushMatrix()
-    GL.glRotatef(45.0, 0.0, 1.0, 0.0)
-    GL.glRotatef(60.0, 1.0, 0.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(45.0, 0.0, 1.0, 0.0)
+        GL.glRotatef(60.0, 1.0, 0.0, 0.0)
 
-    # PyOpenGL's glMap2f is a 6-arg wrapper -- strides/orders come from
-    # the array shape, not from explicit ints like the C signature.
-    GL.glMap2f(GL.GL_MAP2_VERTEX_3, 0.0, 10.0, 0.0, 10.0, ctrl_points)
-    GL.glEnable(GL.GL_MAP2_VERTEX_3)
-    GL.glMapGrid2f(10, 0.0, 10.0, 10, 0.0, 10.0)
-    GL.glEvalMesh2(GL.GL_FILL, 0, 10, 0, 10)
-    GL.glPopMatrix()
+        # PyOpenGL's glMap2f is a 6-arg wrapper -- strides/orders come from
+        # the array shape, not from explicit ints like the C signature.
+        GL.glMap2f(GL.GL_MAP2_VERTEX_3, 0.0, 10.0, 0.0, 10.0, ctrl_points)
+        GL.glEnable(GL.GL_MAP2_VERTEX_3)
+        GL.glMapGrid2f(10, 0.0, 10.0, 10, 0.0, 10.0)
+        GL.glEvalMesh2(GL.GL_FILL, 0, 10, 0, 10)
 
 
 def setup_rc() -> None:

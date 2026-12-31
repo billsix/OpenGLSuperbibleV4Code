@@ -21,6 +21,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 import _primitives  # noqa: E402
 
 
@@ -134,23 +135,20 @@ def draw_unit_axes() -> None:
     each with a small cone arrowhead."""
     # +X axis -- red, rotated about Y so cylinder runs along +X
     GL.glColor3f(1.0, 0.0, 0.0)
-    GL.glPushMatrix()
-    GL.glRotatef(90.0, 0.0, 1.0, 0.0)
-    _draw_axis_arrow()
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(90.0, 0.0, 1.0, 0.0)
+        _draw_axis_arrow()
 
     # +Y axis -- green, rotated about X so cylinder runs along +Y
     GL.glColor3f(0.0, 1.0, 0.0)
-    GL.glPushMatrix()
-    GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
-    _draw_axis_arrow()
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
+        _draw_axis_arrow()
 
     # +Z axis -- blue, default orientation
     GL.glColor3f(0.0, 0.0, 1.0)
-    GL.glPushMatrix()
-    _draw_axis_arrow()
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        _draw_axis_arrow()
 
     # White sphere at the origin -- the original gltDrawUnitAxes finished
     # with gluSphere(0.05, 15, 15).
@@ -168,12 +166,11 @@ def _draw_axis_arrow() -> None:
 
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, -5.0)
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
-    draw_unit_axes()
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, -5.0)
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+        draw_unit_axes()
 
 
 def setup_rc() -> None:

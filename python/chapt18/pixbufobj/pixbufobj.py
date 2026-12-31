@@ -24,6 +24,7 @@ import glfw
 import imageio.v3 as iio
 import numpy as np
 import OpenGL.GL as GL
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
@@ -190,26 +191,25 @@ def render_scene() -> None:
     GL.glEnd()
 
     if state.use_pbos:
-        GL.glBindBuffer(
-            GL.GL_PIXEL_PACK_BUFFER,
-            state.pbo_ids[state.current_frame],
-        )
-        GL.glReadPixels(
-            state.data_offset_x,
-            state.data_offset_y,
-            state.data_width,
-            state.data_height,
-            GL.GL_RGB,
-            GL.GL_UNSIGNED_BYTE,
-            # NOT None: PyOpenGL turns None into a freshly-allocated client
-            # array and passes its pointer. With a PBO bound to
-            # GL_PIXEL_PACK_BUFFER, glReadPixels reads that pointer as a byte
-            # OFFSET into the buffer -> huge -> GL_INVALID_OPERATION (1282).
-            # ctypes.c_void_p(0) is the real NULL/offset-0 the C code uses.
-            ctypes.c_void_p(0),
-        )
-        _check_gl("glReadPixels into PBO")
-        GL.glBindBuffer(GL.GL_PIXEL_PACK_BUFFER, 0)
+        with gl_state.bound_buffer(
+            GL.GL_PIXEL_PACK_BUFFER, state.pbo_ids[state.current_frame]
+        ):
+            GL.glReadPixels(
+                state.data_offset_x,
+                state.data_offset_y,
+                state.data_width,
+                state.data_height,
+                GL.GL_RGB,
+                GL.GL_UNSIGNED_BYTE,
+                # NOT None: PyOpenGL turns None into a freshly-allocated client
+                # array and passes its pointer. With a PBO bound to
+                # GL_PIXEL_PACK_BUFFER, glReadPixels reads that pointer as a
+                # byte OFFSET into the buffer -> huge -> GL_INVALID_OPERATION
+                # (1282). ctypes.c_void_p(0) is the real NULL/offset-0 the C
+                # code uses.
+                ctypes.c_void_p(0),
+            )
+            _check_gl("glReadPixels into PBO")
     else:
         state.pixels[state.current_frame] = GL.glReadPixels(
             state.data_offset_x,
@@ -373,14 +373,15 @@ def change_size(w: int, h: int) -> None:
         if not state.use_pbos:
             state.pixels[i] = bytes(state.data_height * state.data_pitch)
         else:
-            GL.glBindBuffer(GL.GL_PIXEL_PACK_BUFFER, state.pbo_ids[i])
-            GL.glBufferData(
-                GL.GL_PIXEL_PACK_BUFFER,
-                state.data_height * state.data_pitch,
-                None,
-                usage_hint,
-            )
-            GL.glBindBuffer(GL.GL_PIXEL_PACK_BUFFER, 0)
+            with gl_state.bound_buffer(
+                GL.GL_PIXEL_PACK_BUFFER, state.pbo_ids[i]
+            ):
+                GL.glBufferData(
+                    GL.GL_PIXEL_PACK_BUFFER,
+                    state.data_height * state.data_pitch,
+                    None,
+                    usage_hint,
+                )
 
 
 def on_framebuffer_size(_window: typing.Any, w: int, h: int) -> None:

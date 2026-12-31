@@ -44,6 +44,7 @@ make check        # [HOST] import every module (no display): tools/check_python_
 make type-check   # [HOST] every binding annotated: tools/check_local_annotations.py
 make format       # [HOST] clang-format for the C++, ruff (ruff.toml) for python/ and tools/
 make shell-exec SCRIPT=tools/run_python_demos_xvfb.sh   # [HOST] run every demo under Xvfb, record alive/crashed
+make shell-exec CMD='tools/capture_python_demos.sh build/before'   # [HOST] record every frame, to diff after a change
 ```
 
 `ty` is not a gate: its diagnostics are glfw and imgui stub friction. Demos run by path,
@@ -58,6 +59,7 @@ E402 is ignored for `python/` in `ruff.toml`); each opens its window only under
 | `python/chaptNN/<demo>/<File>.py` | one script per demo, named like the C++ file |
 | `python/_common.py` | window and fullscreen state, the Dear ImGui menubar, the walk-around `Camera`, `asset_dir()` |
 | `python/_primitives.py` | precomputed tessellation replacing `glutSolid*` |
+| `python/_gl_blocks.py` | `pushed_matrix()`, the `with` block for `glPushMatrix` / `glPopMatrix` |
 | `python/_geometry.py` | `find_normal` and `plane_equation` (frozen copy from the course repository) |
 | `python/chapt11/_thunderbird_data.py` | the Thunderbird mesh shared by three chapter 11 demos |
 | `python/chapt15/shaders/shaders.{vs,fs}` | the only asset files kept beside the Python: the C++ embeds this GLSL |
@@ -74,6 +76,7 @@ the GL, imgui and GLFW traps are in
 | GLUT (`glutInit`, `glutMainLoop`, `glutDisplayFunc`, `glutReshapeFunc`, `glutTimerFunc`) | GLFW polling loop |
 | `glutKeyboardFunc` / `glutSpecialFunc` | `glfw.set_key_callback` or `glfw.get_key` polling |
 | `glutCreateMenu`, `glutBitmapCharacter`, GLUI | `imgui_bundle` (Dear ImGui) menubar and overlays |
+| State set and put back: the guards of `gl_state.h` | `with` blocks: `_gl_blocks.pushed_matrix()`, gacalc's `gl_state` |
 | `glutSolidCube` / `glutWireCube` / `glutSolidSphere` / etc. | inline draw calls (`glBegin`/`glEnd`), no GLUT dependency |
 | `M3DVector3f` / `M3DMatrix44f` | `numpy.ndarray`, or gacalc's `Vector` where vector algebra is used |
 | `m3dFindNormal`, `m3dGetPlaneEquation` | `find_normal`, `plane_equation` from `_geometry` |

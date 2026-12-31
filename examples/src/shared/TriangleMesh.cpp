@@ -16,50 +16,21 @@
 
 #include "TriangleMesh.h"
 
-///////////////////////////////////////////////////////////
-// Constructor, does what constructors do... set everything to zero or NULL
-CTriangleMesh::CTriangleMesh(void) {
-  pIndexes = NULL;
-  pVerts = NULL;
-  pNorms = NULL;
-  pTexCoords = NULL;
-
-  nMaxIndexes = 0;
-  nNumIndexes = 0;
-  nNumVerts = 0;
-}
-
-////////////////////////////////////////////////////////////
-// Free any dynamically allocated memory. For those C programmers
-// coming to C++, it is perfectly valid to delete a NULL pointer.
-CTriangleMesh::~CTriangleMesh(void) {
-  delete[] pIndexes;
-  delete[] pVerts;
-  delete[] pNorms;
-  delete[] pTexCoords;
-}
-
 ////////////////////////////////////////////////////////////
 // Start assembling a mesh. You need to specify a maximum amount
-// of indexes that you expect. The EndMesh will clean up any uneeded
-// memory. This is far better than shreading your heap with STL containers...
-// At least that's my humble opinion.
+// of indexes that you expect, so that the arrays are allocated once.
+// EndMesh gives back any unneeded memory.
 void CTriangleMesh::BeginMesh(GLuint nMaxVerts) {
   // Just in case this gets called more than once...
-  delete[] pIndexes;
-  delete[] pVerts;
-  delete[] pNorms;
-  delete[] pTexCoords;
+  indexes.clear();
+  verts.clear();
+  norms.clear();
+  texCoords.clear();
 
-  nMaxIndexes = nMaxVerts;
-  nNumIndexes = 0;
-  nNumVerts = 0;
-
-  // Allocate new blocks
-  pIndexes = new GLushort[nMaxIndexes];
-  pVerts = new M3DVector3f[nMaxIndexes];
-  pNorms = new M3DVector3f[nMaxIndexes];
-  pTexCoords = new M3DVector2f[nMaxIndexes];
+  indexes.reserve(nMaxVerts);
+  verts.reserve(nMaxVerts);
+  norms.reserve(nMaxVerts);
+  texCoords.reserve(nMaxVerts);
 }
 
 /////////////////////////////////////////////////////////////////
@@ -67,7 +38,7 @@ void CTriangleMesh::BeginMesh(GLuint nMaxVerts) {
 // (well, almost identical - these are floats you know...) verts. If one is
 // found, it is added to the index array. If not, it is added to both the index
 // array and the vertex array grows by one as well.
-void CTriangleMesh::AddTriangle(M3DVector3f verts[3],
+void CTriangleMesh::AddTriangle(M3DVector3f vVerts[3],
                                 M3DVector3f vNorms[3],
                                 M3DVector2f vTexCoords[3]) {
   const float e = 0.000001;  // How small a difference to equate
@@ -80,36 +51,36 @@ void CTriangleMesh::AddTriangle(M3DVector3f verts[3],
 
   // Search for match - triangle consists of three verts
   for (GLuint iVertex = 0; iVertex < 3; iVertex++) {
-    GLuint iMatch = 0;
-    for (iMatch = 0; iMatch < nNumVerts; iMatch++) {
+    size_t iMatch = 0;
+    for (iMatch = 0; iMatch < verts.size(); iMatch++) {
       // If the vertex positions are the same
-      if (m3dCloseEnough(pVerts[iMatch][0], verts[iVertex][0], e) &&
-          m3dCloseEnough(pVerts[iMatch][1], verts[iVertex][1], e) &&
-          m3dCloseEnough(pVerts[iMatch][2], verts[iVertex][2], e) &&
+      if (m3dCloseEnough(verts[iMatch][0], vVerts[iVertex][0], e) &&
+          m3dCloseEnough(verts[iMatch][1], vVerts[iVertex][1], e) &&
+          m3dCloseEnough(verts[iMatch][2], vVerts[iVertex][2], e) &&
 
           // AND the Normal is the same...
-          m3dCloseEnough(pNorms[iMatch][0], vNorms[iVertex][0], e) &&
-          m3dCloseEnough(pNorms[iMatch][1], vNorms[iVertex][1], e) &&
-          m3dCloseEnough(pNorms[iMatch][2], vNorms[iVertex][2], e) &&
+          m3dCloseEnough(norms[iMatch][0], vNorms[iVertex][0], e) &&
+          m3dCloseEnough(norms[iMatch][1], vNorms[iVertex][1], e) &&
+          m3dCloseEnough(norms[iMatch][2], vNorms[iVertex][2], e) &&
 
           // And Texture is the same...
-          m3dCloseEnough(pTexCoords[iMatch][0], vTexCoords[iVertex][0], e) &&
-          m3dCloseEnough(pTexCoords[iMatch][1], vTexCoords[iVertex][1], e)) {
+          m3dCloseEnough(texCoords[iMatch][0], vTexCoords[iVertex][0], e) &&
+          m3dCloseEnough(texCoords[iMatch][1], vTexCoords[iVertex][1], e)) {
         // Then add the index only
-        pIndexes[nNumIndexes] = iMatch;
-        nNumIndexes++;
+        indexes.push_back(static_cast<GLushort>(iMatch));
         break;
       }
     }
 
     // No match for this vertex, add to end of list
-    if (iMatch == nNumVerts) {
-      memcpy(pVerts[nNumVerts], verts[iVertex], sizeof(M3DVector3f));
-      memcpy(pNorms[nNumVerts], vNorms[iVertex], sizeof(M3DVector3f));
-      memcpy(pTexCoords[nNumVerts], &vTexCoords[iVertex], sizeof(M3DVector2f));
-      pIndexes[nNumIndexes] = nNumVerts;
-      nNumIndexes++;
-      nNumVerts++;
+    if (iMatch == verts.size()) {
+      const GLfloat* v = vVerts[iVertex];
+      const GLfloat* n = vNorms[iVertex];
+      const GLfloat* s = vTexCoords[iVertex];
+      verts.push_back({v[0], v[1], v[2]});
+      norms.push_back({n[0], n[1], n[2]});
+      texCoords.push_back({s[0], s[1]});
+      indexes.push_back(static_cast<GLushort>(iMatch));
     }
   }
 }
@@ -119,27 +90,8 @@ void CTriangleMesh::AddTriangle(M3DVector3f verts[3],
 // save the results of the indexing for future use if the model data
 // is static (doesn't change).
 void CTriangleMesh::EndMesh(void) {
-  // Allocate smaller arrays
-  GLushort* pPackedIndexes = new GLushort[nNumIndexes];
-  M3DVector3f* pPackedVerts = new M3DVector3f[nNumVerts];
-  M3DVector3f* pPackedNorms = new M3DVector3f[nNumVerts];
-  M3DVector2f* pPackedTex = new M3DVector2f[nNumVerts];
-
-  // Copy data to smaller arrays
-  memcpy(pPackedIndexes, pIndexes, sizeof(GLushort) * nNumIndexes);
-  memcpy(pPackedVerts, pVerts, sizeof(M3DVector3f) * nNumVerts);
-  memcpy(pPackedNorms, pNorms, sizeof(M3DVector3f) * nNumVerts);
-  memcpy(pPackedTex, pTexCoords, sizeof(M3DVector2f) * nNumVerts);
-
-  // Free older, larger arrays
-  delete[] pIndexes;
-  delete[] pVerts;
-  delete[] pNorms;
-  delete[] pTexCoords;
-
-  // Reasign pointers
-  pIndexes = pPackedIndexes;
-  pVerts = pPackedVerts;
-  pNorms = pPackedNorms;
-  pTexCoords = pPackedTex;
+  indexes.shrink_to_fit();
+  verts.shrink_to_fit();
+  norms.shrink_to_fit();
+  texCoords.shrink_to_fit();
 }

@@ -331,7 +331,8 @@ void togglePBOs(void) {
                    pixels[i].data(),
                    usageHint);
 
-      pixels[i] = {};
+      pixels[i].clear();
+      pixels[i].shrink_to_fit();
     }
     glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
   } else {

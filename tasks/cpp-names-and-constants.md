@@ -1,44 +1,34 @@
-# Names for numbers, constexpr for macros, locals where they are used
+# Names for numbers, `constexpr` for macros, locals where they are used
 
-**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-31)
+**Status:** done, 2026-12-31 (asked for by William Emerison Six <billsix@gmail.com>)
 
-**Priority:** 5
+- Numeric macros are `constexpr`. `M_PI` in `chapt12/select` stays a macro inside its
+  `#ifndef`, since the system may define it.
+- A loop counter is declared in its loop wherever nothing reads it afterwards, and a
+  local is declared where it is first set.
+- The values of 22 menus have names (`MENU_…`), as `constexpr int` and not an
+  `enum class`, because GLUT takes and returns plain integers. `chapt01/block`'s steps
+  and `chapt17/imageproc`'s pass counts stay numbers: the number is the meaning. The
+  menus built from a table of shader names keep their index arithmetic.
+- `chapt13/occquery` and `chapt18/texfloat` read their shape and file names from a
+  table, in place of switches that listed them again.
+- The matrix guards inside another guard's scope are named for what they place.
+- `CStopWatch` reads `std::chrono::steady_clock`.
 
-**Difficulty:** 5
+## A defect found on the way
 
-## BLUF
-
-Small changes that make the demos easier to read. Done means: no numeric `#define` in
-the built demos, menu entries with names in place of the numbered `case`s, a loop
-variable declared in its loop, `CStopWatch` on `std::chrono::steady_clock`, and no scope
-guard that hides an outer one.
-
-## Context (read first)
-
-- `CLAUDE.md` ("Conventions"): the rule against modernizing `examples/`, and the
-  exceptions the maintainer has made to it.
-- `tasks/reference/gltools-framework.md`: what is in `examples/src/shared/`.
-- The survey behind this task (2026-12-31) read the shared library, sampled the demos,
-  compiled everything with Clang's `-Wall -Wextra -Wshadow`, and ran 85 demos under
-  AddressSanitizer.
-- `tools/probe_demo_frames.sh` compares two builds frame by frame (picture and OpenGL
-  state). Build `master` and the branch with the same compiler and `diff` the logs.
-- Chapters 19, 20 and 22 are Windows, macOS and OpenGL ES programs that no build here
-  compiles. They are not edited, and what they call in `shared/` keeps working.
-
-## Decisions
-
-- Menu entries are `constexpr int`, not an `enum class`: GLUT takes and returns plain
-  `int`, so a scoped enum would need a cast at every `glutAddMenuEntry`.
-- Left alone: `glBegin`, the shape of `SetupRC` / `RenderScene` / `ChangeSize` and their
-  globals (GLUT callbacks take no user data), the `M3DVector3f` arrays, Hungarian names,
-  C casts, `NULL`.
+Four demos (`shadowmap`, `fboshadowmap`, `fboenvmap`, `imageproc`) look for the largest
+power of two that fits the window. For a height of 0 the search shifted by -1, which is
+undefined. It starts at 1, which gives the same answer for every other size. This runs
+only on hardware without textures of any size, and a window of height 0 was not tried.
 
 ## Milestones
 
-1. `constexpr`, loop variables and the stopwatch.
-2. Menu names.
-3. Guard names: a nested `PushedMatrix` is named for what it places. Check: Clang's
-   `-Wshadow` reports no first-party code.
+1. All of it. Commit: `235f1c2`.
 
-Check for each: the frame probe matches `master`.
+## How it was checked
+
+`tools/probe_demo_frames.sh` on this branch and on `master`, built by the same g++: the
+logs of 87 demos are identical in every frame. `chapt18/fboenvmap` does not finish in
+the time given; it matches for the frames it reached. Not checked: macOS and Windows
+(`tasks/cmake-verify-macos-windows.md`).

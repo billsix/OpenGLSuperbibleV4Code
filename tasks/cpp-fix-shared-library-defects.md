@@ -1,52 +1,34 @@
-# Fix the defects the C++ survey found
+# Defects in the shared library
 
-**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-31)
+**Status:** done, 2026-12-31 (asked for by William Emerison Six <billsix@gmail.com>)
 
-**Priority:** 1
+## What was wrong, and what was done
 
-**Difficulty:** 3
+- `GLFrame::GetMatrix` copied four floats out of three-float vectors, an out-of-bounds
+  read in every demo that placed an object with a `GLFrame`. It copies three.
+- The double version of the 4x4 matrix product computed a 3x3 product, and the double
+  3x3 product did not link: the two definitions had each other's names. No demo calls
+  either; both were checked against products worked out separately.
+- A demo that could not load a file or a shader exited with status 0. It exits with 1.
+  The quit keys, and closing the window of `chapt21/GLXBasics`, still exit with 0.
+- `chapt15/shaders` prints its shader errors on stderr.
+- Removed, with no callers: the hour-angle macros (whose conversions were backwards),
+  `gltLoadShaderPair`, `bLoadShaderFile` and `MAX_SHADER_LENGTH`.
+- `CLAUDE.md` ("Conventions") says what stays as in the book and what is modern C++.
 
-## BLUF
+## Left as it is
 
-The survey for the modernization found code that is wrong, not only old. Done means that
-no demo reads out of bounds under AddressSanitizer, a demo that cannot start says why
-and exits with a nonzero status, and no string literal is held in a `char*`.
-
-## Context (read first)
-
-- `CLAUDE.md` ("Conventions"): the rule against modernizing `examples/`, and the
-  exceptions the maintainer has made to it.
-- `tasks/reference/gltools-framework.md`: what is in `examples/src/shared/`.
-- The survey behind this task (2026-12-31) read the shared library, sampled the demos,
-  compiled everything with Clang's `-Wall -Wextra -Wshadow`, and ran 85 demos under
-  AddressSanitizer.
-- `tools/probe_demo_frames.sh` compares two builds frame by frame (picture and OpenGL
-  state). Build `master` and the branch with the same compiler and `diff` the logs.
-- Chapters 19, 20 and 22 are Windows, macOS and OpenGL ES programs that no build here
-  compiles. They are not edited, and what they call in `shared/` keeps working.
-
-## What is wrong
-
-1. `GLFrame::GetMatrix` (`examples/src/shared/glframe.h`) passes three-float vectors to
-   `m3dSetMatrixColumn44`, which copies four. All eight sphere-world demos read past the
-   end of a local. AddressSanitizer stops at the first report, so run them again after
-   the fix. Fix: overloads of `m3dSetMatrixColumn44` cannot tell the two apart (both
-   decay to `const float*`), so `GetMatrix` copies its three floats itself.
-2. A shader that does not compile, link or validate, and a missing extension, end in
-   `exit(0)`, which reports success. `chapt15/shaders` also prints nothing, because its
-   messages are commented out.
-3. 54 string literals are stored in `char*`, ill-formed since C++11.
-4. `m3dDegToHr` has unbalanced parentheses and the hour conversions are inverted.
-   Nothing uses the four macros: delete them.
-5. `math3d.cpp` gives two double-precision products the wrong names. What it defines as
-   `m3dMatrixMultiply44` is the 3x3 product, and the 4x4 one is called
-   `m3dMatrixMultiply`, which no header declares. So the declared 4x4 call computes a
-   3x3 product without a word, and the declared 3x3 one does not link. No demo calls
-   either.
-6. `gltLoadShaderPair` and `bLoadShaderFile` have no caller, and test an array against
-   `NULL`: delete them.
+72 lines of the demos are tests like `if (key > 356.0f) xRot = 0.0f;`, where the book
+must have meant `xRot`. No key code is that large, so the test never succeeds, and
+nothing is lost: OpenGL takes any angle.
 
 ## Milestones
 
-1. All of the above. Check: the frame probe matches `master`; AddressSanitizer reports
-   nothing for the demos it runs.
+1. The defects. Commit: `84edfbc`.
+
+## How it was checked
+
+`tools/probe_demo_frames.sh` on this branch and on `master`, built by the same g++: the
+logs of 87 demos are identical in every frame. `chapt18/fboenvmap` does not finish in
+the time given; it matches for the frames it reached. Not checked: macOS and Windows
+(`tasks/cmake-verify-macos-windows.md`).

@@ -83,6 +83,14 @@ state): run it before and after a change to the C++ that should not change what 
 draws. The audit's one-shot scripts and snapshot data are in git history under
 `tasks/adhoc/cmake-crossplatform-build/` (removed when the task archived).
 
+**The gates of the C++ demos** (both also run on the host, as `tools/lint_cpp.sh` and
+`tools/sanitize_demos.sh`): `make lint` compiles the first-party code with Clang's
+warnings as errors and runs clang-tidy; `.clang-tidy` gives the reason for each check
+that is off. `make sanitize` runs every demo under AddressSanitizer and
+UndefinedBehaviorSanitizer with the frame probe's input, in about a minute
+(`DEMO=chapt01/block` for one). Neither shows that a picture is unchanged; that is
+`tools/probe_demo_frames.sh`.
+
 ## Python port (`python/`, added 2026-11-24)
 
 `make run DEMO=chapt01/block` runs the Python port, `make run-c DEMO=chapt01/block` the
@@ -123,7 +131,8 @@ Work lives in `tasks/` (the study that produced the reference set:
 `tasks/archive/2026/11/23/cmake-crossplatform-build.md`; the GLUT shim and glad:
 `tasks/archive/2026/12/22/glut-shim-on-glfw.md`). Open:
 `tasks/cmake-verify-macos-windows.md`, `tasks/glut-shim-desktop-check.md`, and the
-port's own: `tasks/verify-motionblur-imaging-on-desktop.md`, `tasks/ports-ux-pass.md`,
+port's own: `tasks/python-port-follow-the-modernized-cpp.md`,
+`tasks/verify-motionblur-imaging-on-desktop.md`, `tasks/ports-ux-pass.md`,
 `tasks/pixbufobj-port-fidelity.md`, `tasks/v4-chapt14-shadowmap-fix.md`,
 `tasks/curate-superbible-v4-demos.md`; the 88-demo fixes:
 `tasks/archive/2026/11/23/headless-demo-gaps.md`. Completed work moves to
@@ -151,6 +160,7 @@ port's own: `tasks/verify-motionblur-imaging-on-desktop.md`, `tasks/ports-ux-pas
   closing brace is the undo; a new pair is written the same way. Every guard has a name
   (an unnamed one is undone at the semicolon). `glBegin` / `glEnd`, state set once in
   `SetupRC`, and a pair whose two halves are in different blocks stay bare calls.
+- A menu's values are `constexpr int MENU_…` constants declared above their first use.
 - Keep source edits minimal so the code stays like the book, but fixing a program that
   does not work is a valid reason to edit it (maintainer's rule, William Emerison Six
   <billsix@gmail.com>, 2026-11-23). Edits so far: `windows.h` guard in

@@ -1,34 +1,35 @@
-# Compiler warnings, clang-tidy and the sanitizers as make targets
+# `make lint` and `make sanitize`
 
-**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-31)
-
-**Priority:** 6
-
-**Difficulty:** 4
-
-## BLUF
+**Status:** done, 2026-12-31 (asked for by William Emerison Six <billsix@gmail.com>)
 
 Nothing in this repository would have caught the defects of
-`cpp-fix-shared-library-defects`. Done means `make lint` (warnings as errors on
-first-party code, then clang-tidy) and `make sanitize` (every demo under
-AddressSanitizer and UndefinedBehaviorSanitizer) exist, pass, and fail on a planted
-defect.
+`tasks/archive/2026/12/31/cpp-fix-shared-library-defects.md`. Two targets now do.
 
-## Context (read first)
+- `make lint` (`tools/lint_cpp.sh`): Clang's warnings as errors on first-party code (the
+  `SB4_LINT` option of `examples/CMakeLists.txt`; the vendored headers are system
+  headers), then clang-tidy with `.clang-tidy`. About 10 seconds.
+- `make sanitize` (`tools/sanitize_demos.sh`): every demo under AddressSanitizer and
+  UndefinedBehaviorSanitizer, with the frame probe's input. About a minute. It fails too
+  when a demo draws nothing. Leaks are not checked.
 
-- `CLAUDE.md` ("Conventions"): the rule against modernizing `examples/`, and the
-  exceptions the maintainer has made to it.
-- `tasks/reference/gltools-framework.md`: what is in `examples/src/shared/`.
-- The survey behind this task (2026-12-31) read the shared library, sampled the demos,
-  compiled everything with Clang's `-Wall -Wextra -Wshadow`, and ran 85 demos under
-  AddressSanitizer.
-- `tools/probe_demo_frames.sh` compares two builds frame by frame (picture and OpenGL
-  state). Build `master` and the branch with the same compiler and `diff` the logs.
-- Chapters 19, 20 and 22 are Windows, macOS and OpenGL ES programs that no build here
-  compiles. They are not edited, and what they call in `shared/` keeps working.
+Both run in the project's container and are clean on the branch: 88 demos, no report.
+The two `chapt21` programs are built and checked by both, but `GLXBasics` has no GLUT,
+so its frames are not counted.
+
+## Proof that they fail
+
+With `GetMatrix` copying four floats again, `make sanitize` names `glframe.h` and exits
+with 1, and clang-tidy reports the same line without running anything. A shadowed name
+and a switch without a default each make `make lint` exit with 1.
 
 ## Milestones
 
-1. `make lint`. Check: exit 0 on the branch, nonzero with a planted warning.
-2. `make sanitize`. Check: exit 0 on the branch, nonzero with the `GetMatrix` defect put
-   back.
+1. `make lint`. Commit: `208959d`.
+2. `make sanitize`. Commit: `62dcf00`.
+
+## How it was checked
+
+`tools/probe_demo_frames.sh` on this branch and on `master`, built by the same g++: the
+logs of 87 demos are identical in every frame. `chapt18/fboenvmap` does not finish in
+the time given; it matches for the frames it reached. Not checked: macOS and Windows
+(`tasks/cmake-verify-macos-windows.md`).

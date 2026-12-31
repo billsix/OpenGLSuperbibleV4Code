@@ -1,7 +1,8 @@
 # Investigate: how much further the C++ can be modernized, starting with const and constexpr
 
-**Status:** proposed, needs go-ahead (asked for by William Emerison Six
-<billsix@gmail.com>, 2026-12-31, as an investigation: it changes no demo)
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>,
+2026-12-31). An investigation: it changes no demo on `master`; the two samples are on
+the branch `cpp-const-and-constexpr-sweep`
 
 **Priority:** 3
 

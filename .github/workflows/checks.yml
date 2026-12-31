@@ -1,0 +1,56 @@
+# Checks on every push and pull request. Nothing here changes the repository.
+#
+# The Linux jobs only call `make`, so the same command runs locally, and
+# `make ci-local` runs them all. A make target runs in a Linux container, so the
+# macOS and Windows job runs README.md's two CMake commands instead; it compiles
+# the demos and does not start them, since the runners have no usable OpenGL.
+name: checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: make check-format
+        run: make check-format
+
+  cpp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: make build-c
+        run: make build-c
+      - name: make lint
+        run: make lint
+      - name: make sanitize
+        run: make sanitize
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: make check
+        run: make check
+      - name: make type-check
+        run: make type-check
+
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+        glut: [freeglut, glfw]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: configure
+        run: cmake -B build/cmake -DSB4_GLUT=${{ matrix.glut }}
+      - name: build
+        run: cmake --build build/cmake --config Release --parallel

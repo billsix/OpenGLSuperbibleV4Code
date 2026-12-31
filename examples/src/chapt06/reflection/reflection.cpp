@@ -56,13 +56,12 @@ void DrawGround() {
   constexpr GLfloat fStep = 0.5f;
   constexpr GLfloat y = 0.0f;
   GLfloat fColor;
-  GLfloat iStrip, iRun;
   GLint iBounce = 0;
 
   glShadeModel(GL_FLAT);
-  for (iStrip = -fExtent; iStrip <= fExtent; iStrip += fStep) {
+  for (GLfloat iStrip = -fExtent; iStrip <= fExtent; iStrip += fStep) {
     glBegin(GL_TRIANGLE_STRIP);
-    for (iRun = fExtent; iRun >= -fExtent; iRun -= fStep) {
+    for (GLfloat iRun = fExtent; iRun >= -fExtent; iRun -= fStep) {
       if ((iBounce % 2) == 0)
         fColor = 1.0f;
       else

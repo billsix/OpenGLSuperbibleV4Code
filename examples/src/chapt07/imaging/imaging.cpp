@@ -200,7 +200,6 @@ static std::vector<GLubyte> ProcessImage(GLint iMode) {
 // Called to draw scene
 void RenderScene() {
   GLint iViewport[4];  // Viewport
-  GLint iLargest;      // Largest histogram value
 
   static GLint histoGram[256];  // Storeage for histogram statistics
 
@@ -227,12 +226,12 @@ void RenderScene() {
   if (bHistogram == GL_TRUE) {
     // 256 luminance values, using our conversion formula
     const int nBytes = PixelBytes();
-    for (GLint i = 0; i < 256; i++) histoGram[i] = 0;
+    for (GLint& count : histoGram) count = 0;
     for (GLint i = 0; i < image.width * image.height; i++)
       histoGram[Luminance(processed.data() + i * nBytes)]++;
 
     // Find largest value for scaling graph down
-    iLargest = 1;
+    GLint iLargest = 1;  // Largest histogram value
     for (GLint i = 0; i < 255; i++)
       if (iLargest < histoGram[i]) iLargest = histoGram[i];
 

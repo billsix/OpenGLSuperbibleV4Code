@@ -30,17 +30,17 @@ GLuint bodyList, glassList;
 // Draw the Thunderbirds body
 void DrawBody() {
   glBegin(GL_TRIANGLES);
-  for (int iFace = 0; iFace < 3704; iFace++)    // Each new triangle starts here
+  for (const auto& face : face_indicies)        // Each new triangle starts here
     for (int iPoint = 0; iPoint < 3; iPoint++)  // Each vertex specified here
     {
       // Lookup the texture value
-      glTexCoord2fv(textures[face_indicies[iFace][iPoint + 6]]);
+      glTexCoord2fv(textures[face[iPoint + 6]]);
 
       // Lookup the normal value
-      glNormal3fv(normals[face_indicies[iFace][iPoint + 3]]);
+      glNormal3fv(normals[face[iPoint + 3]]);
 
       // Lookup the vertex value
-      glVertex3fv(vertices[face_indicies[iFace][iPoint]]);
+      glVertex3fv(vertices[face[iPoint]]);
     }
   glEnd();
 }
@@ -49,17 +49,17 @@ void DrawBody() {
 // Draw the Thunderbird's canopy
 void DrawGlass() {
   glBegin(GL_TRIANGLES);
-  for (int iFace = 0; iFace < 352; iFace++)     // Each new triangle starts here
+  for (const auto& face : face_indiciesGlass)   // Each new triangle starts here
     for (int iPoint = 0; iPoint < 3; iPoint++)  // Each vertex specified here
     {
       // Lookup the texture value
-      glTexCoord2fv(texturesGlass[face_indiciesGlass[iFace][iPoint + 6]]);
+      glTexCoord2fv(texturesGlass[face[iPoint + 6]]);
 
       // Lookup the normal value
-      glNormal3fv(normalsGlass[face_indiciesGlass[iFace][iPoint + 3]]);
+      glNormal3fv(normalsGlass[face[iPoint + 3]]);
 
       // Lookup the vertex value
-      glVertex3fv(verticesGlass[face_indiciesGlass[iFace][iPoint]]);
+      glVertex3fv(verticesGlass[face[iPoint]]);
     }
   glEnd();
 }

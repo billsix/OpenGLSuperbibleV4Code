@@ -82,13 +82,11 @@ void SpecialKeys(int key, int x, int y) {
 
 // Called to draw scene
 void RenderScene() {
-  float fZ, bZ;
-
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  fZ = 100.0f;
-  bZ = -100.0f;
+  constexpr float fZ = 100.0f;
+  constexpr float bZ = -100.0f;
 
   // Save the matrix state and do the rotations
   {

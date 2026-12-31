@@ -94,7 +94,7 @@ void DrawModels(GLboolean drawBasePlane) {
 
 // Called to regenerate the shadow map
 void RegenerateShadowMap() {
-  GLfloat lightToSceneDistance, nearPlane, fieldOfView;
+  GLfloat lightToSceneDistance;
   GLfloat lightModelview[16], lightProjection[16];
   constexpr GLfloat sceneBoundingRadius = 95.0f;  // based on objects in scene
 
@@ -102,9 +102,9 @@ void RegenerateShadowMap() {
   lightToSceneDistance =
       sqrt(lightPos[0] * lightPos[0] + lightPos[1] * lightPos[1] +
            lightPos[2] * lightPos[2]);
-  nearPlane = lightToSceneDistance - sceneBoundingRadius;
+  const GLfloat nearPlane = lightToSceneDistance - sceneBoundingRadius;
   // Keep the scene filling the depth texture
-  fieldOfView = (GLfloat)m3dRadToDeg(
+  const GLfloat fieldOfView = (GLfloat)m3dRadToDeg(
       2.0f * atan(sceneBoundingRadius / lightToSceneDistance));
 
   glMatrixMode(GL_PROJECTION);
@@ -426,7 +426,6 @@ void SetupRC() {
 }
 
 void ChangeSize(int w, int h) {
-  GLint i;
   const GLint origShadowWidth = shadowWidth;
   const GLint origShadowHeight = shadowHeight;
 
@@ -446,7 +445,7 @@ void ChangeSize(int w, int h) {
     // Find the largest power of two that will fit in window.
 
     // Try each width until we get one that's too big
-    i = 1;
+    GLint i = 1;
     while ((1 << i) <= shadowWidth) i++;
     shadowWidth = (1 << (i - 1));
 

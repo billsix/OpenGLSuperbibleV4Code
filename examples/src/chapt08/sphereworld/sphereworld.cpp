@@ -83,11 +83,11 @@ void SetupRC() {
   glMateriali(GL_FRONT, GL_SHININESS, 128);
 
   // Randomly place the sphere inhabitants
-  for (int iSphere = 0; iSphere < NUM_SPHERES; iSphere++) {
+  for (GLFrame& sphere : spheres) {
     // Pick a random location between -20 and 20 at .1 increments
-    spheres[iSphere].SetOrigin(((float)((rand() % 400) - 200) * 0.1f),
-                               0.0,
-                               (float)((rand() % 400) - 200) * 0.1f);
+    sphere.SetOrigin(((float)((rand() % 400) - 200) * 0.1f),
+                     0.0,
+                     (float)((rand() % 400) - 200) * 0.1f);
   }
 
   // Set up texture maps
@@ -130,7 +130,6 @@ void DrawGround() {
   constexpr GLfloat fExtent = 20.0f;
   constexpr GLfloat fStep = 1.0f;
   constexpr GLfloat y = -0.4f;
-  GLfloat iStrip, iRun;
   GLfloat s = 0.0f;
   GLfloat t = 0.0f;
   constexpr GLfloat texStep = 1.0f / (fExtent * .075f);
@@ -139,11 +138,11 @@ void DrawGround() {
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
-  for (iStrip = -fExtent; iStrip <= fExtent; iStrip += fStep) {
+  for (GLfloat iStrip = -fExtent; iStrip <= fExtent; iStrip += fStep) {
     t = 0.0f;
     glBegin(GL_TRIANGLE_STRIP);
 
-    for (iRun = fExtent; iRun >= -fExtent; iRun -= fStep) {
+    for (GLfloat iRun = fExtent; iRun >= -fExtent; iRun -= fStep) {
       glTexCoord2f(s, t);
       glNormal3f(0.0f, 1.0f, 0.0f);  // All Point up
       glVertex3f(iStrip, y, iRun);
@@ -172,9 +171,9 @@ void DrawInhabitants(GLint nShadow) {
 
   // Draw the randomly located spheres
   glBindTexture(GL_TEXTURE_2D, textureObjects[SPHERE_TEXTURE]);
-  for (GLint i = 0; i < NUM_SPHERES; i++) {
+  for (GLFrame& sphere : spheres) {
     const gl_state::PushedMatrix pushed_matrix;
-    spheres[i].ApplyActorTransform();
+    sphere.ApplyActorTransform();
     gltDrawSphere(0.3f, 21, 11);
   }
 

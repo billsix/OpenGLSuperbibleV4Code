@@ -47,22 +47,18 @@ bool gltGetOpenGLVersion(int& nMajor, int& nMinor) {
 // This function determines if the named OpenGL Extension is supported
 // Returns 1 or 0
 int gltIsExtSupported(const char* extension) {
-  const GLubyte* extensions = nullptr;
-  const GLubyte* start;
-  GLubyte *where, *terminator;
+  if (strchr(extension, ' ') || *extension == '\0') return 0;
 
-  where = (GLubyte*)strchr(extension, ' ');
-  if (where || *extension == '\0') return 0;
+  const GLubyte* extensions = glGetString(GL_EXTENSIONS);
 
-  extensions = (GLubyte*)glGetString(GL_EXTENSIONS);
-
-  start = extensions;
+  const GLubyte* start = extensions;
   for (;;) {
-    where = (GLubyte*)strstr((const char*)start, extension);
+    const GLubyte* where =
+        (const GLubyte*)strstr((const char*)start, extension);
 
     if (!where) break;
 
-    terminator = where + strlen(extension);
+    const GLubyte* terminator = where + strlen(extension);
 
     if (where == start || *(where - 1) == ' ') {
       if (*terminator == ' ' || *terminator == '\0') return 1;
@@ -299,7 +295,6 @@ typedef struct {
 // glFinish for single buffered contexts before calling this function.
 // Returns 0 if an error occurs, or 1 on success.
 GLint gltWriteTGA(const char* szFileName) {
-  FILE* pFile;          // File pointer
   TGAHEADER tgaHeader;  // TGA file header
   GLint iViewport[4];   // Viewport in pixels
   GLenum lastBuffer;    // Storage for the current read buffer setting
@@ -345,7 +340,7 @@ GLint gltWriteTGA(const char* szFileName) {
   tgaHeader.descriptor = 0;
 
   // Attempt to open the file
-  pFile = fopen(szFileName, "wb");
+  FILE* pFile = fopen(szFileName, "wb");
   if (pFile == nullptr) return 0;
 
   // Write the header

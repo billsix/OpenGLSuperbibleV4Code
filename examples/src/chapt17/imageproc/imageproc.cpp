@@ -180,10 +180,9 @@ void RenderScene() {
   DrawModels();
 
   // Redraw from texture w/ fragment shader
-  GLint uniformLoc;
   {
     const gl_state::UsedProgram used_program{progObj[whichShader]};
-    uniformLoc = glGetUniformLocation(progObj[whichShader], "sampler0");
+    GLint uniformLoc = glGetUniformLocation(progObj[whichShader], "sampler0");
     if (uniformLoc != -1) {
       glUniform1i(uniformLoc, 0);
     }
@@ -398,9 +397,6 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 void ChangeSize(int w, int h) {
-  GLint i;
-  GLfloat xInc, yInc;
-
   windowWidth = textureWidth = w;
   windowHeight = textureHeight = h;
 
@@ -409,7 +405,7 @@ void ChangeSize(int w, int h) {
     // Find the largest power of two that will fit in window.
 
     // Try each width until we get one that's too big
-    i = 1;
+    GLint i = 1;
     while ((1 << i) <= textureWidth) i++;
     textureWidth = (1 << (i - 1));
 
@@ -426,10 +422,10 @@ void ChangeSize(int w, int h) {
     textureHeight = maxTexSize;
   }
 
-  xInc = 1.0f / (GLfloat)textureWidth;
-  yInc = 1.0f / (GLfloat)textureHeight;
+  const GLfloat xInc = 1.0f / (GLfloat)textureWidth;
+  const GLfloat yInc = 1.0f / (GLfloat)textureHeight;
 
-  for (i = 0; i < 3; i++) {
+  for (GLint i = 0; i < 3; i++) {
     for (GLint j = 0; j < 3; j++) {
       texCoordOffsets[(((i * 3) + j) * 2) + 0] =
           (-1.0f * xInc) + ((GLfloat)i * xInc);

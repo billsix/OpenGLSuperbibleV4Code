@@ -28,11 +28,11 @@ void SetupRC() {
   glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
   // Randomly place the sphere inhabitants
-  for (int iSphere = 0; iSphere < NUM_SPHERES; iSphere++) {
+  for (GLFrame& sphere : spheres) {
     // Pick a random location between -20 and 20 at .1 increments
     const float x = ((float)((rand() % 400) - 200) * 0.1f);
     const float z = (float)((rand() % 400) - 200) * 0.1f;
-    spheres[iSphere].SetOrigin(x, 0.0f, z);
+    sphere.SetOrigin(x, 0.0f, z);
   }
 }
 
@@ -42,10 +42,9 @@ void DrawGround() {
   constexpr GLfloat fExtent = 20.0f;
   constexpr GLfloat fStep = 1.0f;
   constexpr GLfloat y = -0.4f;
-  GLfloat iLine;
 
   glBegin(GL_LINES);
-  for (iLine = -fExtent; iLine <= fExtent; iLine += fStep) {
+  for (GLfloat iLine = -fExtent; iLine <= fExtent; iLine += fStep) {
     glVertex3f(iLine, y, fExtent);  // Draw Z lines
     glVertex3f(iLine, y, -fExtent);
 
@@ -72,9 +71,9 @@ void RenderScene() {
     DrawGround();
 
     // Draw the randomly located spheres
-    for (int i = 0; i < NUM_SPHERES; i++) {
+    for (GLFrame& sphere : spheres) {
       const gl_state::PushedMatrix sphere_matrix;
-      spheres[i].ApplyActorTransform();
+      sphere.ApplyActorTransform();
       glutSolidSphere(0.1f, 13, 26);
     }
 

@@ -56,22 +56,21 @@ GLfloat lightRotation = 90.0f;
 GLvoid CreateRivetMap() {
   GLfloat texels[128 * 128 * 4];
   const GLint texSize = (maxTexSize > 128) ? 128 : maxTexSize;
-  GLfloat x, y, radius, nx, ny, nz, scale;
 
   for (GLint v = 0; v < texSize; v++) {
-    y = ((GLfloat)v - (((GLfloat)texSize - 1.0f) * 0.5f)) /
-        (((GLfloat)texSize - 1.0f) * 0.5f);
+    const GLfloat y = ((GLfloat)v - (((GLfloat)texSize - 1.0f) * 0.5f)) /
+                      (((GLfloat)texSize - 1.0f) * 0.5f);
 
     for (GLint u = 0; u < texSize; u++) {
-      x = ((GLfloat)u - (((GLfloat)texSize - 1.0f) * 0.5f)) /
-          (((GLfloat)texSize - 1.0f) * 0.5f);
-      radius = (x * x) + (y * y);
+      const GLfloat x = ((GLfloat)u - (((GLfloat)texSize - 1.0f) * 0.5f)) /
+                        (((GLfloat)texSize - 1.0f) * 0.5f);
+      const GLfloat radius = (x * x) + (y * y);
 
       if (radius <= 0.64f) {
-        nx = x * 1.25f;
-        ny = y * 1.25f;
-        nz = (GLfloat)sqrt(0.64 - radius) * 1.25f;
-        scale = 1.0f / sqrt((nx * nx) + (ny * ny) + (nz * nz));
+        const GLfloat nx = x * 1.25f;
+        const GLfloat ny = y * 1.25f;
+        const GLfloat nz = (GLfloat)sqrt(0.64 - radius) * 1.25f;
+        const GLfloat scale = 1.0f / sqrt((nx * nx) + (ny * ny) + (nz * nz));
 
         texels[(v * texSize * 4) + (u * 4) + 0] = (nx * scale * 0.5f) + 0.5f;
         texels[(v * texSize * 4) + (u * 4) + 1] = (ny * scale * 0.5f) + 0.5f;
@@ -101,15 +100,15 @@ GLvoid CreateRivetMap() {
 GLvoid CreatePyramidMap() {
   GLfloat texels[128 * 128 * 4];
   const GLint texSize = (maxTexSize > 128) ? 128 : maxTexSize;
-  GLfloat x, y, nx, ny, nz, scale;
+  GLfloat nx, ny;
 
   for (GLint v = 0; v < texSize; v++) {
-    y = ((GLfloat)v - (((GLfloat)texSize - 1.0f) * 0.5f)) /
-        (((GLfloat)texSize - 1.0f) * 0.5f);
+    const GLfloat y = ((GLfloat)v - (((GLfloat)texSize - 1.0f) * 0.5f)) /
+                      (((GLfloat)texSize - 1.0f) * 0.5f);
 
     for (GLint u = 0; u < texSize; u++) {
-      x = ((GLfloat)u - (((GLfloat)texSize - 1.0f) * 0.5f)) /
-          (((GLfloat)texSize - 1.0f) * 0.5f);
+      const GLfloat x = ((GLfloat)u - (((GLfloat)texSize - 1.0f) * 0.5f)) /
+                        (((GLfloat)texSize - 1.0f) * 0.5f);
 
       if ((fabs(x) + fabs(y)) <= 0.8f) {
         if ((x >= 0) && (y >= 0)) {
@@ -125,8 +124,8 @@ GLvoid CreatePyramidMap() {
           nx = -0.75f;
           ny = -0.75f;
         }
-        nz = 1.0f;
-        scale = 1.0f / sqrt((nx * nx) + (ny * ny) + (nz * nz));
+        constexpr GLfloat nz = 1.0f;
+        const GLfloat scale = 1.0f / sqrt((nx * nx) + (ny * ny) + (nz * nz));
 
         texels[(v * texSize * 4) + (u * 4) + 0] = (nx * scale * 0.5f) + 0.5f;
         texels[(v * texSize * 4) + (u * 4) + 1] = (ny * scale * 0.5f) + 0.5f;

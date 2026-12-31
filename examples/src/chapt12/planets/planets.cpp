@@ -124,13 +124,11 @@ void ProcessPlanet(GLuint id) {
 // click at (xPos, yPos).
 constexpr int BUFFER_LENGTH = 64;
 void ProcessSelection(int xPos, int yPos) {
-  GLfloat fAspect;
-
   // Space for selection buffer
   static GLuint selectBuff[BUFFER_LENGTH];
 
   // Hit counter and viewport storage
-  GLint hits, viewport[4];
+  GLint viewport[4];
 
   // Setup selection buffer
   glSelectBuffer(BUFFER_LENGTH, selectBuff);
@@ -153,14 +151,14 @@ void ProcessSelection(int xPos, int yPos) {
     gluPickMatrix(xPos, viewport[3] - yPos + viewport[1], 2, 2, viewport);
 
     // Apply perspective matrix
-    fAspect = (float)viewport[2] / (float)viewport[3];
+    const GLfloat fAspect = (float)viewport[2] / (float)viewport[3];
     gluPerspective(45.0f, fAspect, 1.0, 425.0);
 
     // Draw the scene
     RenderScene();
 
     // Collect the hits
-    hits = glRenderMode(GL_RENDER);
+    const GLint hits = glRenderMode(GL_RENDER);
 
     // If a single hit occurred, display the info.
     if (hits == 1)

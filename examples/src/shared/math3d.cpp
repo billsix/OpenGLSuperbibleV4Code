@@ -163,13 +163,10 @@ void m3dRotationMatrix33(M3DMatrix33f m,
                          float x,
                          float y,
                          float z) {
-  float mag, s, c;
-  float xx, yy, zz, xy, yz, zx, xs, ys, zs, one_c;
+  const float s = float(sin(angle));
+  const float c = float(cos(angle));
 
-  s = float(sin(angle));
-  c = float(cos(angle));
-
-  mag = float(sqrt(x * x + y * y + z * z));
+  const float mag = float(sqrt(x * x + y * y + z * z));
 
   // Identity matrix
   if (mag == 0.0f) {
@@ -182,16 +179,16 @@ void m3dRotationMatrix33(M3DMatrix33f m,
   y /= mag;
   z /= mag;
 
-  xx = x * x;
-  yy = y * y;
-  zz = z * z;
-  xy = x * y;
-  yz = y * z;
-  zx = z * x;
-  xs = x * s;
-  ys = y * s;
-  zs = z * s;
-  one_c = 1.0f - c;
+  const float xx = x * x;
+  const float yy = y * y;
+  const float zz = z * z;
+  const float xy = x * y;
+  const float yz = y * z;
+  const float zx = z * x;
+  const float xs = x * s;
+  const float ys = y * s;
+  const float zs = z * s;
+  const float one_c = 1.0f - c;
 
   M33(0, 0) = (one_c * xx) + c;
   M33(0, 1) = (one_c * xy) - zs;
@@ -215,13 +212,10 @@ void m3dRotationMatrix44(M3DMatrix44f m,
                          float x,
                          float y,
                          float z) {
-  float mag, s, c;
-  float xx, yy, zz, xy, yz, zx, xs, ys, zs, one_c;
+  const float s = float(sin(angle));
+  const float c = float(cos(angle));
 
-  s = float(sin(angle));
-  c = float(cos(angle));
-
-  mag = float(sqrt(x * x + y * y + z * z));
+  const float mag = float(sqrt(x * x + y * y + z * z));
 
   // Identity matrix
   if (mag == 0.0f) {
@@ -236,16 +230,16 @@ void m3dRotationMatrix44(M3DMatrix44f m,
 
 #define M(row, col) m[(col) * 4 + (row)]
 
-  xx = x * x;
-  yy = y * y;
-  zz = z * z;
-  xy = x * y;
-  yz = y * z;
-  zx = z * x;
-  xs = x * s;
-  ys = y * s;
-  zs = z * s;
-  one_c = 1.0f - c;
+  const float xx = x * x;
+  const float yy = y * y;
+  const float zz = z * z;
+  const float xy = x * y;
+  const float yz = y * z;
+  const float zx = z * x;
+  const float xs = x * s;
+  const float ys = y * s;
+  const float zs = z * s;
+  const float one_c = 1.0f - c;
 
   M(0, 0) = (one_c * xx) + c;
   M(0, 1) = (one_c * xy) - zs;
@@ -277,13 +271,10 @@ void m3dRotationMatrix33(M3DMatrix33d m,
                          double x,
                          double y,
                          double z) {
-  double mag, s, c;
-  double xx, yy, zz, xy, yz, zx, xs, ys, zs, one_c;
+  const double s = sin(angle);
+  const double c = cos(angle);
 
-  s = sin(angle);
-  c = cos(angle);
-
-  mag = sqrt(x * x + y * y + z * z);
+  const double mag = sqrt(x * x + y * y + z * z);
 
   // Identity matrix
   if (mag == 0.0) {
@@ -298,16 +289,16 @@ void m3dRotationMatrix33(M3DMatrix33d m,
 
 #define M(row, col) m[(col) * 3 + (row)]
 
-  xx = x * x;
-  yy = y * y;
-  zz = z * z;
-  xy = x * y;
-  yz = y * z;
-  zx = z * x;
-  xs = x * s;
-  ys = y * s;
-  zs = z * s;
-  one_c = 1.0 - c;
+  const double xx = x * x;
+  const double yy = y * y;
+  const double zz = z * z;
+  const double xy = x * y;
+  const double yz = y * z;
+  const double zx = z * x;
+  const double xs = x * s;
+  const double ys = y * s;
+  const double zs = z * s;
+  const double one_c = 1.0 - c;
 
   M(0, 0) = (one_c * xx) + c;
   M(0, 1) = (one_c * xy) - zs;
@@ -331,13 +322,10 @@ void m3dRotationMatrix44(M3DMatrix44d m,
                          double x,
                          double y,
                          double z) {
-  double mag, s, c;
-  double xx, yy, zz, xy, yz, zx, xs, ys, zs, one_c;
+  const double s = sin(angle);
+  const double c = cos(angle);
 
-  s = sin(angle);
-  c = cos(angle);
-
-  mag = sqrt(x * x + y * y + z * z);
+  const double mag = sqrt(x * x + y * y + z * z);
 
   // Identity matrix
   if (mag == 0.0) {
@@ -352,16 +340,16 @@ void m3dRotationMatrix44(M3DMatrix44d m,
 
 #define M(row, col) m[(col) * 4 + (row)]
 
-  xx = x * x;
-  yy = y * y;
-  zz = z * z;
-  xy = x * y;
-  yz = y * z;
-  zx = z * x;
-  xs = x * s;
-  ys = y * s;
-  zs = z * s;
-  one_c = 1.0f - c;
+  const double xx = x * x;
+  const double yy = y * y;
+  const double zz = z * z;
+  const double xy = x * y;
+  const double yz = y * z;
+  const double zx = z * x;
+  const double xs = x * s;
+  const double ys = y * s;
+  const double zs = z * s;
+  const double one_c = 1.0f - c;
 
   M(0, 0) = (one_c * xx) + c;
   M(0, 1) = (one_c * xy) - zs;
@@ -402,7 +390,6 @@ bool m3dInvertMatrix44(M3DMatrix44f dst, const M3DMatrix44f src) {
 #define MAT(m, r, c) (m)[(c) * 4 + (r)]
 
   float wtmp[4][8];
-  float m0, m1, m2, m3, s;
   float *r0, *r1, *r2, *r3;
 
   r0 = wtmp[0], r1 = wtmp[1], r2 = wtmp[2], r3 = wtmp[3];
@@ -426,10 +413,10 @@ bool m3dInvertMatrix44(M3DMatrix44f dst, const M3DMatrix44f src) {
   if (0.0 == r0[0]) return false;
 
   /* eliminate first variable     */
-  m1 = r1[0] / r0[0];
-  m2 = r2[0] / r0[0];
-  m3 = r3[0] / r0[0];
-  s = r0[1];
+  float m1 = r1[0] / r0[0];
+  float m2 = r2[0] / r0[0];
+  float m3 = r3[0] / r0[0];
+  float s = r0[1];
   r1[1] -= m1 * s;
   r2[1] -= m2 * s;
   r3[1] -= m3 * s;
@@ -524,7 +511,7 @@ bool m3dInvertMatrix44(M3DMatrix44f dst, const M3DMatrix44f src) {
   m1 = r1[3];
   r1[4] -= r3[4] * m1, r1[5] -= r3[5] * m1, r1[6] -= r3[6] * m1,
       r1[7] -= r3[7] * m1;
-  m0 = r0[3];
+  float m0 = r0[3];
   r0[4] -= r3[4] * m0, r0[5] -= r3[5] * m0, r0[6] -= r3[6] * m0,
       r0[7] -= r3[7] * m0;
 
@@ -568,7 +555,6 @@ bool m3dInvertMatrix44(M3DMatrix44d dst, const M3DMatrix44d src) {
 #define MAT(m, r, c) (m)[(c) * 4 + (r)]
 
   double wtmp[4][8];
-  double m0, m1, m2, m3, s;
   double *r0, *r1, *r2, *r3;
 
   r0 = wtmp[0], r1 = wtmp[1], r2 = wtmp[2], r3 = wtmp[3];
@@ -592,10 +578,10 @@ bool m3dInvertMatrix44(M3DMatrix44d dst, const M3DMatrix44d src) {
   if (0.0 == r0[0]) return false;
 
   // eliminate first variable
-  m1 = r1[0] / r0[0];
-  m2 = r2[0] / r0[0];
-  m3 = r3[0] / r0[0];
-  s = r0[1];
+  double m1 = r1[0] / r0[0];
+  double m2 = r2[0] / r0[0];
+  double m3 = r3[0] / r0[0];
+  double s = r0[1];
   r1[1] -= m1 * s;
   r2[1] -= m2 * s;
   r3[1] -= m3 * s;
@@ -690,7 +676,7 @@ bool m3dInvertMatrix44(M3DMatrix44d dst, const M3DMatrix44d src) {
   m1 = r1[3];
   r1[4] -= r3[4] * m1, r1[5] -= r3[5] * m1, r1[6] -= r3[6] * m1,
       r1[7] -= r3[7] * m1;
-  m0 = r0[3];
+  double m0 = r0[3];
   r0[4] -= r3[4] * m0, r0[5] -= r3[5] * m0, r0[6] -= r3[6] * m0,
       r0[7] -= r3[7] * m0;
 
@@ -1021,15 +1007,14 @@ void m3dCalculateTangentBasis(const M3DVector3f vTriangle[3],
                               const M3DVector3f N,
                               M3DVector3f vTangent) {
   M3DVector3f dv2v1, dv3v1;
-  float dc2c1t, dc2c1b, dc3c1t, dc3c1b;
 
   m3dSubtractVectors3(dv2v1, vTriangle[1], vTriangle[0]);
   m3dSubtractVectors3(dv3v1, vTriangle[2], vTriangle[0]);
 
-  dc2c1t = vTexCoords[1][0] - vTexCoords[0][0];
-  dc2c1b = vTexCoords[1][1] - vTexCoords[0][1];
-  dc3c1t = vTexCoords[2][0] - vTexCoords[0][0];
-  dc3c1b = vTexCoords[2][1] - vTexCoords[0][1];
+  const float dc2c1t = vTexCoords[1][0] - vTexCoords[0][0];
+  const float dc2c1b = vTexCoords[1][1] - vTexCoords[0][1];
+  const float dc3c1t = vTexCoords[2][0] - vTexCoords[0][0];
+  const float dc3c1b = vTexCoords[2][1] - vTexCoords[0][1];
 
   float M = (dc2c1t * dc3c1b) - (dc3c1t * dc2c1b);
   M = 1.0f / M;

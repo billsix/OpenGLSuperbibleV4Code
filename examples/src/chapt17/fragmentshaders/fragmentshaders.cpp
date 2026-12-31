@@ -57,10 +57,9 @@ GLfloat density = 1.0f;
 GLvoid CreateHeatSigMap(GLfloat r, GLfloat g, GLfloat b) {
   GLfloat texels[512 * 4];
   const GLint texSize = (maxTexSize > 512) ? 512 : maxTexSize;
-  GLfloat p;
 
   for (GLint x = 0; x < texSize; x++) {
-    p = (float)((double)x / (double)(texSize - 1));
+    GLfloat p = (float)((double)x / (double)(texSize - 1));
 
     // Gradient from black to blue to green to yellow to red
     if (p < 0.25f) {

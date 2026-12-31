@@ -69,13 +69,12 @@ void DrawGround() {
   constexpr GLfloat fStep = 0.5f;
   constexpr GLfloat y = 0.0f;
   GLfloat fColor;
-  GLfloat iStrip, iRun;
   GLint iBounce = 0;
 
   glShadeModel(GL_FLAT);
-  for (iStrip = -fExtent; iStrip <= fExtent; iStrip += fStep) {
+  for (GLfloat iStrip = -fExtent; iStrip <= fExtent; iStrip += fStep) {
     glBegin(GL_TRIANGLE_STRIP);
-    for (iRun = fExtent; iRun >= -fExtent; iRun -= fStep) {
+    for (GLfloat iRun = fExtent; iRun >= -fExtent; iRun -= fStep) {
       if ((iBounce % 2) == 0)
         fColor = 1.0f;
       else
@@ -170,13 +169,12 @@ void AddTexture(GLuint texture, GLfloat weight) {
 // frame blended with the last. The current rotation is advanced each
 // time to create the illusion of motion blur.
 void RenderScene() {
-  GLfloat fPass;
   constexpr GLfloat fPasses = 10.0f;
 
   // Set the current rotation back a few degrees
   yRot = 35.0f;
 
-  for (fPass = 0.0f; fPass < fPasses; fPass += 1.0f) {
+  for (GLfloat fPass = 0.0f; fPass < fPasses; fPass += 1.0f) {
     yRot += .75f;  // 1.0f / (fPass+1.0f);
 
     // Draw sphere
@@ -219,8 +217,8 @@ void ChangeSize(int w, int h) {
   nHeight = h;
   if (!bHasAccum) {
     const GLuint textures[2] = {texPass, texSum};
-    for (int i = 0; i < 2; i++) {
-      glBindTexture(GL_TEXTURE_2D, textures[i]);
+    for (const GLuint texture : textures) {
+      glBindTexture(GL_TEXTURE_2D, texture);
       glTexImage2D(GL_TEXTURE_2D,
                    0,
                    GL_RGBA8,
@@ -269,8 +267,8 @@ int main(int argc, char* argv[]) {
     glGenTextures(1, &texPass);
     glGenTextures(1, &texSum);
     const GLuint textures[2] = {texPass, texSum};
-    for (int i = 0; i < 2; i++) {
-      glBindTexture(GL_TEXTURE_2D, textures[i]);
+    for (const GLuint texture : textures) {
+      glBindTexture(GL_TEXTURE_2D, texture);
       // one level, no mipmaps, so the default filter must change
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);

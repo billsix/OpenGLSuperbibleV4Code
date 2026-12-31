@@ -609,7 +609,6 @@ void SetupRC() {
 
 void ChangeSize(int w, int h) {
   const GLint origEnvMapSize = envMapSize;
-  GLint i;
   windowWidth = w;
   windowHeight = h;
 
@@ -625,7 +624,7 @@ void ChangeSize(int w, int h) {
     // Find the largest power of two that will fit in window.
 
     // Try each size until we get one that's too big
-    i = 1;
+    GLint i = 1;
     while ((1 << i) <= envMapSize) i++;
     envMapSize = (1 << (i - 1));
   }

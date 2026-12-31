@@ -34,7 +34,6 @@ void DrawTorus(int numMajor, int numMinor) {
   constexpr float minorRadius = 0.15F;
   const double majorStep = 2.0F * std::numbers::pi / numMajor;
   const double minorStep = 2.0F * std::numbers::pi / numMinor;
-  float c, r, z;
 
   const gl_state::Enabled enabled{GL_NORMALIZE};
   for (int i = 0; i < numMajor; ++i) {
@@ -48,9 +47,9 @@ void DrawTorus(int numMajor, int numMinor) {
     glBegin(GL_TRIANGLE_STRIP);
     for (int j = 0; j <= numMinor; ++j) {
       const double b = j * minorStep;
-      c = (float)cos(b);
-      r = minorRadius * c + majorRadius;
-      z = minorRadius * (GLfloat)sin(b);
+      const float c = (float)cos(b);
+      const float r = minorRadius * c + majorRadius;
+      const float z = minorRadius * (GLfloat)sin(b);
 
       glTexCoord2f((float)i / (float)numMajor, (float)j / (float)numMinor);
       glNormal3f(x0 * c, y0 * c, z / minorRadius);
@@ -154,9 +153,6 @@ void MakeSelection(int nChoice) {
   // Space for the feedback buffer
   static GLfloat feedBackBuff[FEED_BUFF_SIZE];
 
-  // Storage for counters, etc.
-  int size, i, count;
-
   // Initial minimum and maximum values
   boundingRect.right = boundingRect.bottom = -999999;
   boundingRect.left = boundingRect.top = 999999;
@@ -171,11 +167,11 @@ void MakeSelection(int nChoice) {
   DrawObjects();
 
   // Leave feedback mode
-  size = glRenderMode(GL_RENDER);
+  const int size = glRenderMode(GL_RENDER);
 
   // Parse the feedback buffer and get the
   // min and max X and Y window coordinates
-  i = 0;
+  int i = 0;
   while (i < size) {
     // Search for appropriate token
     if (feedBackBuff[i] == GL_PASS_THROUGH_TOKEN)
@@ -186,7 +182,7 @@ void MakeSelection(int nChoice) {
           // Just get the polygons
           if (feedBackBuff[i] == GL_POLYGON_TOKEN) {
             // Get all the values for this polygon
-            count = (int)feedBackBuff[++i];  // How many vertices
+            const int count = (int)feedBackBuff[++i];  // How many vertices
             i++;
 
             for (int j = 0; j < count; j++)  // Loop for each vertex

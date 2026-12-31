@@ -19,8 +19,6 @@ static GLfloat yRot = 0.0f;
 
 // Called to draw scene
 void RenderScene() {
-  GLfloat x, y, z, angle;  // Storeage for coordinates and angles
-
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -33,10 +31,10 @@ void RenderScene() {
     // Call only once for all remaining points
     glBegin(GL_POINTS);
 
-    z = -50.0f;
-    for (angle = 0.0f; angle <= (2.0f * GL_PI) * 3.0f; angle += 0.1f) {
-      x = 50.0f * sin(angle);
-      y = 50.0f * cos(angle);
+    GLfloat z = -50.0f;
+    for (GLfloat angle = 0.0f; angle <= (2.0f * GL_PI) * 3.0f; angle += 0.1f) {
+      const GLfloat x = 50.0f * sin(angle);
+      const GLfloat y = 50.0f * cos(angle);
 
       // Specify the point and move the Z value up a little
       glVertex3f(x, y, z);

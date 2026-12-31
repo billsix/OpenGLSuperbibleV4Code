@@ -90,14 +90,13 @@ void RenderScene() {
 // Parse the selection buffer to see which
 // planet/moon was selected
 void ProcessPlanet(const GLuint* pSelectBuff) {
-  int id, count;
   const char* cMessage = "Error, no selection detected";
 
   // How many names on the name stack
-  count = pSelectBuff[0];
+  const int count = pSelectBuff[0];
 
   // Bottom of the name stack
-  id = pSelectBuff[3];
+  const int id = pSelectBuff[3];
 
   // Select on earth or mars, whichever was picked
   switch (id) {
@@ -137,13 +136,11 @@ void ProcessPlanet(const GLuint* pSelectBuff) {
 // click at (xPos, yPos).
 constexpr int BUFFER_LENGTH = 64;
 void ProcessSelection(int xPos, int yPos) {
-  GLfloat fAspect;  // Screen aspect ratio
-
   // Space for selection buffer
   GLuint selectBuff[BUFFER_LENGTH];
 
   // Hit counter and viewport storeage
-  GLint hits, viewport[4];
+  GLint viewport[4];
 
   // Setup selection buffer
   glSelectBuffer(BUFFER_LENGTH, selectBuff);
@@ -169,14 +166,15 @@ void ProcessSelection(int xPos, int yPos) {
     gluPickMatrix(xPos, viewport[3] - yPos + viewport[1], 2, 2, viewport);
 
     // Apply perspective matrix
-    fAspect = (float)viewport[2] / (float)viewport[3];
+    const GLfloat fAspect =
+        (float)viewport[2] / (float)viewport[3];  // Screen aspect ratio
     gluPerspective(45.0f, fAspect, 1.0, 425.0);
 
     // Draw the scene
     RenderScene();
 
     // Collect the hits
-    hits = glRenderMode(GL_RENDER);
+    const GLint hits = glRenderMode(GL_RENDER);
 
     // If a single hit occured, display the info.
     if (hits == 1)

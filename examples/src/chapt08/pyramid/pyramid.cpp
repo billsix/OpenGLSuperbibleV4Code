@@ -137,9 +137,9 @@ void RenderScene() {
                           0))  // The second parameter is the label previewed
                                // before opening the combo.
     {
-      for (int n = 0; n < IM_ARRAYSIZE(items); n++) {
-        const bool is_selected = (item_current == items[n]);
-        if (ImGui::Selectable(items[n], is_selected)) item_current = items[n];
+      for (const char* item : items) {
+        const bool is_selected = (item_current == item);
+        if (ImGui::Selectable(item, is_selected)) item_current = item;
         if (is_selected)
           ImGui::SetItemDefaultFocus();  // Set the initial focus when opening
                                          // the combo (scrolling + for keyboard
@@ -166,10 +166,9 @@ void RenderScene() {
                             0))  // The second parameter is the label previewed
                                  // before opening the combo.
       {
-        for (int n = 0; n < IM_ARRAYSIZE(minFilterItems); n++) {
-          const bool is_selected = (minFilterCurrent == minFilterItems[n]);
-          if (ImGui::Selectable(minFilterItems[n], is_selected))
-            minFilterCurrent = minFilterItems[n];
+        for (const char* item : minFilterItems) {
+          const bool is_selected = (minFilterCurrent == item);
+          if (ImGui::Selectable(item, is_selected)) minFilterCurrent = item;
           if (is_selected)
             ImGui::SetItemDefaultFocus();  // Set the initial focus when opening
                                            // the combo (scrolling + for
@@ -197,10 +196,9 @@ void RenderScene() {
                             0))  // The second parameter is the label previewed
                                  // before opening the combo.
       {
-        for (int n = 0; n < IM_ARRAYSIZE(magFilterItems); n++) {
-          const bool is_selected = (magFilterCurrent == magFilterItems[n]);
-          if (ImGui::Selectable(magFilterItems[n], is_selected))
-            magFilterCurrent = magFilterItems[n];
+        for (const char* item : magFilterItems) {
+          const bool is_selected = (magFilterCurrent == item);
+          if (ImGui::Selectable(item, is_selected)) magFilterCurrent = item;
           if (is_selected)
             ImGui::SetItemDefaultFocus();  // Set the initial focus when opening
                                            // the combo (scrolling + for

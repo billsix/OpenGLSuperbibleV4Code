@@ -36,7 +36,7 @@ void DrawPoints() {
 
   // Draw all the points in the array
   glBegin(GL_POINTS);
-  for (int i = 0; i < 4; i++) glVertex3fv(ctrlPoints[i]);
+  for (const auto& point : ctrlPoints) glVertex3fv(point);
   glEnd();
 }
 

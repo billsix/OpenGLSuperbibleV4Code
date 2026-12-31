@@ -167,22 +167,21 @@ void RenderScene() {
 // context.
 void SetupRC() {
   // Populate star list
-  for (int i = 0; i < SMALL_STARS; i++) {
-    vSmallStars[i][0] = (GLfloat)(rand() % SCREEN_X);
-    vSmallStars[i][1] = (GLfloat)(rand() % (SCREEN_Y - 100)) + 100.0f;
+  for (M3DVector2f& star : vSmallStars) {
+    star[0] = (GLfloat)(rand() % SCREEN_X);
+    star[1] = (GLfloat)(rand() % (SCREEN_Y - 100)) + 100.0f;
   }
 
   // Populate star list
-  for (int i = 0; i < MEDIUM_STARS; i++) {
-    vMediumStars[i][0] = (GLfloat)(rand() % SCREEN_X * 10) / 10.0f;
-    vMediumStars[i][1] = (GLfloat)(rand() % (SCREEN_Y - 100)) + 100.0f;
+  for (M3DVector2f& star : vMediumStars) {
+    star[0] = (GLfloat)(rand() % SCREEN_X * 10) / 10.0f;
+    star[1] = (GLfloat)(rand() % (SCREEN_Y - 100)) + 100.0f;
   }
 
   // Populate star list
-  for (int i = 0; i < LARGE_STARS; i++) {
-    vLargeStars[i][0] = (GLfloat)(rand() % SCREEN_X * 10) / 10.0f;
-    vLargeStars[i][1] =
-        (GLfloat)(rand() % (SCREEN_Y - 100) * 10.0f) / 10.0f + 100.0f;
+  for (M3DVector2f& star : vLargeStars) {
+    star[0] = (GLfloat)(rand() % SCREEN_X * 10) / 10.0f;
+    star[1] = (GLfloat)(rand() % (SCREEN_Y - 100) * 10.0f) / 10.0f + 100.0f;
   }
 
   // Black background

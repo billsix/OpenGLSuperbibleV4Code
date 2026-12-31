@@ -13,6 +13,7 @@ Checks: >
   performance-*,
   cppcoreguidelines-no-malloc,
   misc-const-correctness,
+  modernize-loop-convert,
   modernize-redundant-void-arg,
   modernize-use-nullptr,
   -bugprone-easily-swappable-parameters,

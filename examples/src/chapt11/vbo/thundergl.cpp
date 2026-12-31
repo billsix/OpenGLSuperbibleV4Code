@@ -166,17 +166,17 @@ void SetupRC() {
   thunderBirdBody.BeginMesh(3704 * 3);
 
   // Loop through all the faces
-  for (int iFace = 0; iFace < 3704; iFace++) {
+  for (const auto& face : face_indicies) {
     // Assemble the triangle
     for (int iPoint = 0; iPoint < 3; iPoint++) {
       memcpy(&vVerts[iPoint][0],
-             &vertices[face_indicies[iFace][iPoint]][0],
+             &vertices[face[iPoint]][0],
              sizeof(M3DVector3f));
       memcpy(&vNorms[iPoint][0],
-             &normals[face_indicies[iFace][iPoint + 3]][0],
+             &normals[face[iPoint + 3]][0],
              sizeof(M3DVector3f));
       memcpy(&vTex[iPoint][0],
-             &textures[face_indicies[iFace][iPoint + 6]][0],
+             &textures[face[iPoint + 6]][0],
              sizeof(M3DVector2f));
     }
 
@@ -190,17 +190,17 @@ void SetupRC() {
   // Now do the same for the canopy
   thunderBirdGlass.BeginMesh(352 * 3);
 
-  for (int iFace = 0; iFace < 352; iFace++) {
+  for (const auto& face : face_indiciesGlass) {
     // Assemble the triangle
     for (int iPoint = 0; iPoint < 3; iPoint++) {
       memcpy(&vVerts[iPoint][0],
-             &verticesGlass[face_indiciesGlass[iFace][iPoint]][0],
+             &verticesGlass[face[iPoint]][0],
              sizeof(M3DVector3f));
       memcpy(&vNorms[iPoint][0],
-             &normalsGlass[face_indiciesGlass[iFace][iPoint + 3]][0],
+             &normalsGlass[face[iPoint + 3]][0],
              sizeof(M3DVector3f));
       memcpy(&vTex[iPoint][0],
-             &texturesGlass[face_indiciesGlass[iFace][iPoint + 6]][0],
+             &texturesGlass[face[iPoint + 6]][0],
              sizeof(M3DVector2f));
     }
 

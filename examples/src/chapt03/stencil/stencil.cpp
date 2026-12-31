@@ -23,7 +23,6 @@ GLfloat windowHeight;
 // Called to draw scene
 void RenderScene() {
   GLdouble dRadius = 0.1;  // Initial radius of spiral
-  GLdouble dAngle;         // Looping variable
 
   // Clear blue window
   glClearColor(0.0f, 0.0f, 1.0f, 0.0f);
@@ -46,7 +45,7 @@ void RenderScene() {
   // stencil function prevents them from being drawn
   glColor3f(1.0f, 1.0f, 1.0f);
   glBegin(GL_LINE_STRIP);
-  for (dAngle = 0; dAngle < 400.0; dAngle += 0.1) {
+  for (GLdouble dAngle = 0; dAngle < 400.0; dAngle += 0.1) {
     glVertex2d(dRadius * cos(dAngle), dRadius * sin(dAngle));
     dRadius *= 1.002;
   }

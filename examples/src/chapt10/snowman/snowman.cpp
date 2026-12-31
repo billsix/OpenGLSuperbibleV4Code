@@ -84,8 +84,6 @@ void SpecialKeys(int key, int x, int y) {
 
 // Called to draw scene
 void RenderScene() {
-  GLUquadricObj* pObj;  // Quadric Object
-
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -98,7 +96,7 @@ void RenderScene() {
     glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
     // Draw something
-    pObj = gluNewQuadric();
+    GLUquadricObj* pObj = gluNewQuadric();
     gluQuadricNormals(pObj, GLU_SMOOTH);
 
     // Main Body

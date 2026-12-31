@@ -29,8 +29,8 @@ constexpr int MENU_LINEAR_MIPMAP_LINEAR = 5;
 ///////////////////////////////////////////////////////////////////////////////
 // Change texture filter for each texture object
 void ProcessMenu(int value) {
-  for (GLint iLoop = 0; iLoop < TEXTURE_COUNT; iLoop++) {
-    glBindTexture(GL_TEXTURE_2D, textures[iLoop]);
+  for (const GLuint texture : textures) {
+    glBindTexture(GL_TEXTURE_2D, texture);
 
     switch (value) {
       case MENU_NEAREST:
@@ -153,8 +153,6 @@ void ChangeSize(int w, int h) {
 ///////////////////////////////////////////////////////
 // Called to draw scene
 void RenderScene() {
-  GLfloat z;
-
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -165,7 +163,7 @@ void RenderScene() {
     glTranslatef(0.0f, 0.0f, zPos);
 
     // Floor
-    for (z = 60.0f; z >= 0.0f; z -= 10) {
+    for (GLfloat z = 60.0f; z >= 0.0f; z -= 10) {
       glBindTexture(GL_TEXTURE_2D, textures[TEXTURE_FLOOR]);
       glBegin(GL_QUADS);
       glTexCoord2f(0.0f, 0.0f);

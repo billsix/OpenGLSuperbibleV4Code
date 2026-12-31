@@ -22,8 +22,8 @@ void DrawPoints() {
 
   // Loop through all control points for this example
   glBegin(GL_POINTS);
-  for (int i = 0; i < nNumPoints; i++)
-    for (int j = 0; j < 3; j++) glVertex3fv(ctrlPoints[i][j]);
+  for (const auto& row : ctrlPoints)
+    for (const auto& point : row) glVertex3fv(point);
   glEnd();
 }
 

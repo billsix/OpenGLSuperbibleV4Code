@@ -256,7 +256,6 @@ void RenderScene() {
   DrawModels(GL_TRUE);
 
   if (doProcessing) {
-    GLint uniformLoc;
     int loopCount;
     // The passes below draw one full-screen quad each
     const gl_state::Disabled disabled{GL_DEPTH_TEST};
@@ -289,7 +288,7 @@ void RenderScene() {
       }
 
       glUseProgram(progObj[shaderNum]);
-      uniformLoc = glGetUniformLocation(progObj[shaderNum], "sampler0");
+      GLint uniformLoc = glGetUniformLocation(progObj[shaderNum], "sampler0");
       if (uniformLoc != -1) {
         glUniform1i(uniformLoc, 0);
       }
@@ -325,7 +324,7 @@ void RenderScene() {
     glViewport(0, 0, windowWidth, windowHeight);
 
     glUseProgram(progObj[1]);
-    uniformLoc = glGetUniformLocation(progObj[1], "sampler0");
+    GLint uniformLoc = glGetUniformLocation(progObj[1], "sampler0");
     if (uniformLoc != -1) {
       glUniform1i(uniformLoc, 0);
     }
@@ -555,11 +554,8 @@ void SetupRC() {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat xInc, yInc;
-
   const GLint origWidth = fboWidth;
   const GLint origHeight = fboHeight;
-  GLint i;
   windowWidth = fboWidth = w;
   windowHeight = fboHeight = h;
 
@@ -567,7 +563,7 @@ void ChangeSize(int w, int h) {
   // or next larger power of two if necessary
   if (!npotTexturesAvailable) {
     // Try each size until we get one larger than the window
-    i = 0;
+    GLint i = 0;
     while ((1 << i) <= windowWidth) i++;
     fboWidth = (1 << i);
 
@@ -591,7 +587,7 @@ void ChangeSize(int w, int h) {
                              fboHeight);
 
     // 1 for 1st pass, up to 4 for 2nd pass
-    for (i = 0; i < maxDrawBuffers + 1; i++) {
+    for (GLint i = 0; i < maxDrawBuffers + 1; i++) {
       glBindTexture(GL_TEXTURE_2D, renderTextureID[i]);
       glTexImage2D(GL_TEXTURE_2D,
                    0,
@@ -604,10 +600,10 @@ void ChangeSize(int w, int h) {
                    nullptr);
     }
 
-    xInc = 1.0f / (GLfloat)fboWidth;
-    yInc = 1.0f / (GLfloat)fboHeight;
+    const GLfloat xInc = 1.0f / (GLfloat)fboWidth;
+    const GLfloat yInc = 1.0f / (GLfloat)fboHeight;
 
-    for (i = 0; i < 3; i++) {
+    for (GLint i = 0; i < 3; i++) {
       for (GLint j = 0; j < 3; j++) {
         texCoordOffsets[(((i * 3) + j) * 2) + 0] =
             (-1.0f * xInc) + ((GLfloat)i * xInc);

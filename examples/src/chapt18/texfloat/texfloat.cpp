@@ -83,8 +83,6 @@ void RenderScene() {
       GLfloat newMaxG = 0.0f;
       GLfloat newMaxB = 0.0f;
 
-      GLfloat* ptr;
-
       // map cursor location [-1,1] to texel address [0,u/v]
       const GLint centerU = (GLint)((((fCursorX / xAspect) + 1.0f) * 0.5f) *
                                     (GLfloat)npotTextureWidth);
@@ -98,7 +96,7 @@ void RenderScene() {
               (v >= npotTextureHeight))
             continue;
 
-          ptr = fTexels.data() + ((v * potTextureWidth + u) * 3);
+          const GLfloat* ptr = fTexels.data() + ((v * potTextureWidth + u) * 3);
 
           newMaxR = (ptr[0] > newMaxR) ? ptr[0] : newMaxR;
           newMaxG = (ptr[1] > newMaxG) ? ptr[1] : newMaxG;

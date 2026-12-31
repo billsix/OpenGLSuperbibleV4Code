@@ -42,10 +42,10 @@ GLfloat maxB = 0.0f;
 
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-char* shaderNames[TOTAL_SHADERS] = {"clamped",
-                                    "trivial",
-                                    "iris",
-                                    "whitebalance"};
+const char* shaderNames[TOTAL_SHADERS] = {"clamped",
+                                          "trivial",
+                                          "iris",
+                                          "whitebalance"};
 int currentShader = TRIVIAL;
 
 GLint npotTextureWidth, npotTextureHeight;  // texture size
@@ -96,7 +96,7 @@ void PrepareShader(GLint shaderNum) {
   if (!fsString) {
     fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
     Sleep(5000);
-    exit(0);
+    exit(1);
   }
   fShader[shaderNum] = glCreateShader(GL_FRAGMENT_SHADER);
   fsStringPtr[0] = fsString;
@@ -112,7 +112,7 @@ void PrepareShader(GLint shaderNum) {
     fprintf(stderr, "Error in fragment shader #%d compilation!\n", shaderNum);
     fprintf(stderr, "Info log: %s\n", infoLog);
     Sleep(10000);
-    exit(0);
+    exit(1);
   } else {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
     glGetShaderInfoLog(fShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
@@ -132,7 +132,7 @@ void PrepareShader(GLint shaderNum) {
     fprintf(stderr, "Error in program #%d linkage!\n", shaderNum);
     fprintf(stderr, "Info log: %s\n", infoLog);
     Sleep(10000);
-    exit(0);
+    exit(1);
   } else {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
     glGetProgramInfoLog(progObj[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
@@ -309,7 +309,7 @@ void SetupTextures(int whichEXR) {
   if ((potTextureWidth > maxTexSize) || (potTextureHeight > maxTexSize)) {
     fprintf(stderr, "Texture is too big!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   if (fTexels) free(fTexels);
@@ -382,7 +382,7 @@ void SetupRC() {
   if (!GLEE_ARB_texture_float) {
     fprintf(stderr, "GL_ARB_texture_float extension is not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   if (GLEE_ARB_texture_non_power_of_two) {

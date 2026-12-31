@@ -22,14 +22,14 @@
 
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-char* shaderNames[TOTAL_SHADERS] = {"passthrough",
-                                    "blur",
-                                    "sharpen",
-                                    "dilation",
-                                    "erosion",
-                                    "laplacian",
-                                    "sobel",
-                                    "prewitt"};
+const char* shaderNames[TOTAL_SHADERS] = {"passthrough",
+                                          "blur",
+                                          "sharpen",
+                                          "dilation",
+                                          "erosion",
+                                          "laplacian",
+                                          "sobel",
+                                          "prewitt"};
 
 GLint whichShader = PASS_THROUGH;  // current shader
 
@@ -93,7 +93,7 @@ void PrepareShader(GLint shaderNum) {
   if (!fsString) {
     fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
     Sleep(5000);
-    exit(0);
+    exit(1);
   }
   fShader[shaderNum] = glCreateShader(GL_FRAGMENT_SHADER);
   fsStringPtr[0] = fsString;
@@ -109,7 +109,7 @@ void PrepareShader(GLint shaderNum) {
     fprintf(stderr, "Error in fragment shader #%d compilation!\n", shaderNum);
     fprintf(stderr, "Info log: %s\n", infoLog);
     Sleep(10000);
-    exit(0);
+    exit(1);
   } else {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
     glGetShaderInfoLog(fShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
@@ -129,7 +129,7 @@ void PrepareShader(GLint shaderNum) {
     fprintf(stderr, "Error in program #%d linkage!\n", shaderNum);
     fprintf(stderr, "Info log: %s\n", infoLog);
     Sleep(10000);
-    exit(0);
+    exit(1);
   } else {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
     glGetProgramInfoLog(progObj[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
@@ -258,7 +258,7 @@ void RenderScene(void) {
       fprintf(stderr, "Error in program #%d validation!\n", whichShader);
       fprintf(stderr, "Info log: %s\n", infoLog);
       Sleep(10000);
-      exit(0);
+      exit(1);
     }
 
     needsValidation[whichShader] = GL_FALSE;
@@ -334,7 +334,7 @@ void SetupRC() {
        !GLEE_ARB_shading_language_100)) {
     fprintf(stderr, "GLSL extensions not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   if (GLEE_VERSION_2_0 || GLEE_ARB_texture_non_power_of_two) {
@@ -356,7 +356,7 @@ void SetupRC() {
             "Neither OpenGL 1.3 nor necessary"
             " extensions are available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTexSize);

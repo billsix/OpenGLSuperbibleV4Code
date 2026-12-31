@@ -76,10 +76,6 @@ typedef GLvoid(_stdcall* CallBack)();  // Visual C++ style
 // Universal includes
 #include <math.h>
 
-// There is a static block allocated for loading shaders to prevent heap
-// fragmentation
-#define MAX_SHADER_LENGTH 8192
-
 ///////////////////////////////////////////////////////
 // Macros for big/little endian happiness
 // These are intentionally written to be easy to understand what they
@@ -149,11 +145,6 @@ void gltDrawSphere(GLfloat fRadius, GLint iSlices, GLint iStacks);
 
 // Draw a 3D unit Axis set
 void gltDrawUnitAxes(void);
-
-// Shader loading support
-bool bLoadShaderFile(const char* szFile, GLhandleARB shader);
-GLhandleARB gltLoadShaderPair(const char* szVertexProg,
-                              const char* szFragmentProg);
 
 // Get the OpenGL version, returns fals on error
 bool gltGetOpenGLVersion(int& nMajor, int& nMinor);

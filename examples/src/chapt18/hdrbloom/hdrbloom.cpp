@@ -22,10 +22,10 @@ GLuint fShader[TOTAL_SHADER_SETS];  // shader object names
 GLuint vShader[TOTAL_SHADER_SETS];
 GLuint progObj[TOTAL_SHADER_SETS];
 GLboolean needsValidation[TOTAL_SHADER_SETS];
-char* shaderNames[TOTAL_SHADER_SETS] = {"hdrball",
-                                        "gaussian",
-                                        "combine",
-                                        "show2d"};
+const char* shaderNames[TOTAL_SHADER_SETS] = {"hdrball",
+                                              "gaussian",
+                                              "combine",
+                                              "show2d"};
 
 GLboolean npotTexturesAvailable = GL_FALSE;
 
@@ -113,7 +113,7 @@ void PrepareShader(GLint shaderNum) {
   if (!shString) {
     fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
     Sleep(5000);
-    exit(0);
+    exit(1);
   }
   vShader[shaderNum] = glCreateShader(GL_VERTEX_SHADER);
   shStringPtr[0] = shString;
@@ -129,7 +129,7 @@ void PrepareShader(GLint shaderNum) {
     fprintf(stderr, "Error in vertex shader #%d compilation!\n", shaderNum);
     fprintf(stderr, "Info log: %s\n", infoLog);
     Sleep(10000);
-    exit(0);
+    exit(1);
   }
 
   sprintf(fullFileName, "./shaders/%s.fs", shaderNames[shaderNum]);
@@ -137,7 +137,7 @@ void PrepareShader(GLint shaderNum) {
   if (!shString) {
     fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
     Sleep(5000);
-    exit(0);
+    exit(1);
   }
   fShader[shaderNum] = glCreateShader(GL_FRAGMENT_SHADER);
   shStringPtr[0] = shString;
@@ -153,7 +153,7 @@ void PrepareShader(GLint shaderNum) {
     fprintf(stderr, "Error in fragment shader #%d compilation!\n", shaderNum);
     fprintf(stderr, "Info log: %s\n", infoLog);
     Sleep(10000);
-    exit(0);
+    exit(1);
   } else {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
     glGetShaderInfoLog(fShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
@@ -174,7 +174,7 @@ void PrepareShader(GLint shaderNum) {
     fprintf(stderr, "Error in program #%d linkage!\n", shaderNum);
     fprintf(stderr, "Info log: %s\n", infoLog);
     Sleep(10000);
-    exit(0);
+    exit(1);
   } else {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
     glGetProgramInfoLog(progObj[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
@@ -232,7 +232,7 @@ void FirstPass(void) {
       fprintf(stderr, "Error in program #%d validation!\n", HDRBALL);
       fprintf(stderr, "Info log: %s\n", infoLog);
       Sleep(10000);
-      exit(0);
+      exit(1);
     }
 
     needsValidation[HDRBALL] = GL_FALSE;
@@ -266,7 +266,7 @@ void SecondPass(void) {
       fprintf(stderr, "Error in program #%d validation!\n", GAUSSIAN);
       fprintf(stderr, "Info log: %s\n", infoLog);
       Sleep(10000);
-      exit(0);
+      exit(1);
     }
 
     needsValidation[GAUSSIAN] = GL_FALSE;
@@ -338,7 +338,7 @@ void FinalPass(void) {
       fprintf(stderr, "Error in program #%d validation!\n", GAUSSIAN);
       fprintf(stderr, "Info log: %s\n", infoLog);
       Sleep(10000);
-      exit(0);
+      exit(1);
     }
 
     needsValidation[GAUSSIAN] = GL_FALSE;
@@ -598,20 +598,20 @@ void SetupRC() {
        !GLEE_ARB_shading_language_100)) {
     fprintf(stderr, "GLSL extensions not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   // Make sure required functionality is available!
   if (!GLEE_EXT_framebuffer_object) {
     fprintf(stderr, "GL_EXT_framebuffer_object extension is unavailable!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   if (!GLEE_ARB_texture_float) {
     fprintf(stderr, "GL_ARB_texture_float extension is not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   if (GLEE_ARB_texture_non_power_of_two) {
@@ -638,7 +638,7 @@ void SetupRC() {
             "Support for at least 4 draw buffers and 6 texture units "
             "is unavailable!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTexSize);

@@ -291,7 +291,7 @@ void SetupRC() {
             "Neither OpenGL 1.5 nor GL_ARB_occlusion_query"
             " extension is available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   // Make sure query counter bits is non-zero
@@ -300,7 +300,7 @@ void SetupRC() {
     fprintf(stderr, "Occlusion queries not really supported!\n");
     fprintf(stderr, "Available query counter bits: 0\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   // Generate occlusion query names

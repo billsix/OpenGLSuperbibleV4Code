@@ -6,6 +6,8 @@
 #include "../../shared/gltools.h"
 #include "../../shared/gl_state.h"  // Scope guards
 
+#include <stdio.h>
+
 #include "imgui.h"
 
 #include "imgui_impl_glut.h"
@@ -45,12 +47,9 @@ void Link(GLboolean firstTime) {
   if (!success) {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
     glGetProgramInfoLog(progObj, MAX_INFO_LOG_SIZE, NULL, infoLog);
-    glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
-    // gltPrintf(GLUT_BITMAP_9_BY_15, 0, 0, "Error in program linkage!  Info
-    // log:"); gltPrintf(GLUT_BITMAP_HELVETICA_10, 2, 0, "%s", infoLog);
-    glutSwapBuffers();
+    fprintf(stderr, "Error in program linkage!  Info log:\n%s\n", infoLog);
     Sleep(5000);
-    exit(0);
+    exit(1);
   }
 
   if (firstTime) glUseProgram(progObj);
@@ -217,12 +216,9 @@ void RenderScene(void) {
     if (!success) {
       GLchar infoLog[MAX_INFO_LOG_SIZE];
       glGetProgramInfoLog(progObj, MAX_INFO_LOG_SIZE, NULL, infoLog);
-      glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
-      // gltPrintf(GLUT_BITMAP_9_BY_15, 0, 0, "Error in program validation! Info
-      // log:"); gltPrintf(GLUT_BITMAP_HELVETICA_10, 2, 0, "%s", infoLog);
-      glutSwapBuffers();
+      fprintf(stderr, "Error in program validation!  Info log:\n%s\n", infoLog);
       Sleep(5000);
-      exit(0);
+      exit(1);
     }
 
     needsValidation = GL_FALSE;
@@ -321,19 +317,17 @@ void SetupRC() {
   if (!GLEE_VERSION_2_0 &&
       (!GLEE_ARB_vertex_shader || !GLEE_ARB_fragment_shader ||
        !GLEE_ARB_shader_objects || !GLEE_ARB_shading_language_100)) {
-    // gltPrintf(GLUT_BITMAP_9_BY_15, 0, 3, "GLSL extensions not available!");
-    glutSwapBuffers();
+    fprintf(stderr, "GLSL extensions not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   if (!GLEE_VERSION_1_4 && !GLEE_EXT_secondary_color) {
-    // gltPrintf(GLUT_BITMAP_9_BY_15, 0, 3, "Neither OpenGL 1.4 nor
-    // GL_EXT_secondary_color"); gltPrintf(GLUT_BITMAP_9_BY_15, 1, 3, "
-    // extension is available!");
-    glutSwapBuffers();
+    fprintf(stderr,
+            "Neither OpenGL 1.4 nor GL_EXT_secondary_color"
+            " extension is available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   // Black background
@@ -360,23 +354,22 @@ void SetupRC() {
   if (!success) {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
     glGetShaderInfoLog(vShader, MAX_INFO_LOG_SIZE, NULL, infoLog);
-    // gltPrintf(GLUT_BITMAP_9_BY_15, 0, 0, "Error in vertex shader compilation!
-    // Info log:"); gltPrintf(GLUT_BITMAP_HELVETICA_10, 2, 0, "%s", infoLog);
-    glutSwapBuffers();
+    fprintf(stderr,
+            "Error in vertex shader compilation!  Info log:\n%s\n",
+            infoLog);
     Sleep(5000);
-    exit(0);
+    exit(1);
   }
   glCompileShader(fShader);
   glGetShaderiv(fShader, GL_COMPILE_STATUS, &success);
   if (!success) {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
     glGetShaderInfoLog(fShader, MAX_INFO_LOG_SIZE, NULL, infoLog);
-    // gltPrintf(GLUT_BITMAP_9_BY_15, 0, 0, "Error in fragment shader
-    // compilation!  Info log:"); gltPrintf(GLUT_BITMAP_HELVETICA_10, 2, 0,
-    // "%s", infoLog);
-    glutSwapBuffers();
+    fprintf(stderr,
+            "Error in fragment shader compilation!  Info log:\n%s\n",
+            infoLog);
     Sleep(5000);
-    exit(0);
+    exit(1);
   }
 
   // Create program object, attach shaders, then link

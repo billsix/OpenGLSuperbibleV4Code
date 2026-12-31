@@ -19,7 +19,9 @@ GLuint fShader[TOTAL_SHADER_SETS];  // shader object names
 GLuint vShader[TOTAL_SHADER_SETS];
 GLuint progObj[TOTAL_SHADER_SETS];
 GLboolean needsValidation[TOTAL_SHADER_SETS];
-char* shaderNames[TOTAL_SHADER_SETS] = {"checkerboard", "beachball", "toyball"};
+const char* shaderNames[TOTAL_SHADER_SETS] = {"checkerboard",
+                                              "beachball",
+                                              "toyball"};
 
 GLint whichShader = CHECKERBOARD;  // current shader
 
@@ -74,7 +76,7 @@ void PrepareShader(GLint shaderNum) {
   if (!shString) {
     fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
     Sleep(5000);
-    exit(0);
+    exit(1);
   }
   vShader[shaderNum] = glCreateShader(GL_VERTEX_SHADER);
   shStringPtr[0] = shString;
@@ -90,7 +92,7 @@ void PrepareShader(GLint shaderNum) {
     fprintf(stderr, "Error in vertex shader #%d compilation!\n", shaderNum);
     fprintf(stderr, "Info log: %s\n", infoLog);
     Sleep(10000);
-    exit(0);
+    exit(1);
   }
 
   sprintf(fullFileName, "./shaders/%s.fs", shaderNames[shaderNum]);
@@ -98,7 +100,7 @@ void PrepareShader(GLint shaderNum) {
   if (!shString) {
     fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
     Sleep(5000);
-    exit(0);
+    exit(1);
   }
   fShader[shaderNum] = glCreateShader(GL_FRAGMENT_SHADER);
   shStringPtr[0] = shString;
@@ -114,7 +116,7 @@ void PrepareShader(GLint shaderNum) {
     fprintf(stderr, "Error in fragment shader #%d compilation!\n", shaderNum);
     fprintf(stderr, "Info log: %s\n", infoLog);
     Sleep(10000);
-    exit(0);
+    exit(1);
   } else {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
     glGetShaderInfoLog(fShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
@@ -135,7 +137,7 @@ void PrepareShader(GLint shaderNum) {
     fprintf(stderr, "Error in program #%d linkage!\n", shaderNum);
     fprintf(stderr, "Info log: %s\n", infoLog);
     Sleep(10000);
-    exit(0);
+    exit(1);
   } else {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
     glGetProgramInfoLog(progObj[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
@@ -224,7 +226,7 @@ void RenderScene(void) {
       fprintf(stderr, "Error in program #%d validation!\n", whichShader);
       fprintf(stderr, "Info log: %s\n", infoLog);
       Sleep(10000);
-      exit(0);
+      exit(1);
     }
 
     needsValidation[whichShader] = GL_FALSE;
@@ -252,7 +254,7 @@ void SetupRC() {
        !GLEE_ARB_shader_objects || !GLEE_ARB_shading_language_100)) {
     fprintf(stderr, "GLSL extensions not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   fprintf(stdout, "Controls:\n");

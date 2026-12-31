@@ -24,16 +24,16 @@
 
 GLuint vShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-char* shaderNames[TOTAL_SHADERS] = {"simple",
-                                    "diffuse",
-                                    "specular",
-                                    "sepspec",
-                                    "texspec",
-                                    "3lights",
-                                    "fogcoord",
-                                    "fog",
-                                    "ptsize",
-                                    "stretch"};
+const char* shaderNames[TOTAL_SHADERS] = {"simple",
+                                          "diffuse",
+                                          "specular",
+                                          "sepspec",
+                                          "texspec",
+                                          "3lights",
+                                          "fogcoord",
+                                          "fog",
+                                          "ptsize",
+                                          "stretch"};
 
 GLint whichShader = SIMPLE;  // current shader
 
@@ -130,7 +130,7 @@ void PrepareShader(GLint shaderNum) {
   if (!vsString) {
     fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
     Sleep(5000);
-    exit(0);
+    exit(1);
   }
   vShader[shaderNum] = glCreateShader(GL_VERTEX_SHADER);
   vsStringPtr[0] = vsString;
@@ -146,7 +146,7 @@ void PrepareShader(GLint shaderNum) {
     fprintf(stderr, "Error in vertex shader #%d compilation!\n", shaderNum);
     fprintf(stderr, "Info log: %s\n", infoLog);
     Sleep(10000);
-    exit(0);
+    exit(1);
   }
 
   // Create program object, attach shader, then link
@@ -161,7 +161,7 @@ void PrepareShader(GLint shaderNum) {
     fprintf(stderr, "Error in program #%d linkage!\n", shaderNum);
     fprintf(stderr, "Info log: %s\n", infoLog);
     Sleep(10000);
-    exit(0);
+    exit(1);
   }
 
   // Program object has changed, so we should revalidate
@@ -331,7 +331,7 @@ void RenderScene(void) {
       fprintf(stderr, "Error in program #%d validation!\n", whichShader);
       fprintf(stderr, "Info log: %s\n", infoLog);
       Sleep(10000);
-      exit(0);
+      exit(1);
     }
 
     needsValidation[whichShader] = GL_FALSE;
@@ -359,7 +359,7 @@ void SetupRC() {
        !GLEE_ARB_shading_language_100)) {
     fprintf(stderr, "GLSL extensions not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   // Make sure we have multitexture, cube maps, and texenv add!
@@ -370,7 +370,7 @@ void SetupRC() {
             "Neither OpenGL 1.3 nor necessary"
             " extensions are available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTexSize);

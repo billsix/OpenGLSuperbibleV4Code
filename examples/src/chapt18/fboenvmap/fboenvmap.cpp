@@ -553,7 +553,7 @@ void SetupRC() {
   if (!GLEE_VERSION_1_4) {
     fprintf(stderr, "OpenGL 1.4 is not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   if (GLEE_ARB_texture_non_power_of_two) {
@@ -568,7 +568,7 @@ void SetupRC() {
   if (!GLEE_EXT_framebuffer_object) {
     fprintf(stderr, "GL_EXT_framebuffer_object extension is unavailable!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   glGetIntegerv(GL_MAX_CUBE_MAP_TEXTURE_SIZE, &maxCubeTexSize);

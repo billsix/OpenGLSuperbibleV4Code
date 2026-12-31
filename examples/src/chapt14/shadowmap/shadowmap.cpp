@@ -315,7 +315,7 @@ void SetupRC() {
             "Neither OpenGL 1.4 nor GL_ARB_shadow"
             " extension is available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   // Check for optional extensions

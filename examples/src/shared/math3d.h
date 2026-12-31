@@ -58,13 +58,6 @@ typedef double
 #define m3dDegToRad(x) ((x) * M3D_PI_DIV_180)
 #define m3dRadToDeg(x) ((x) * M3D_INV_PI_DIV_180)
 
-// Hour angles
-#define m3dHrToDeg(x) ((x) * (1.0 / 15.0))
-#define m3dHrToRad(x) m3dDegToRad(m3dHrToDeg(x))
-
-#define m3dDegToHr(x)	((x) * 15.0))
-#define m3dRadToHr(x) m3dDegToHr(m3dRadToDeg(x))
-
 // Returns the same number if it is a power of
 // two. Returns a larger integer if it is not a
 // power of two. The larger integer is the next

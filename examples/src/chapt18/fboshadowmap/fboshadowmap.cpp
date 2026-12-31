@@ -330,7 +330,7 @@ void SetupRC() {
             "Neither OpenGL 1.4 nor GL_ARB_shadow"
             " extension is available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   // Check for optional extensions
@@ -352,7 +352,7 @@ void SetupRC() {
   if (!GLEE_EXT_framebuffer_object) {
     fprintf(stderr, "GL_EXT_framebuffer_object extension is unavailable!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTexSize);

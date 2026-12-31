@@ -30,7 +30,7 @@ GLint maxColorAttachments;  // maximum number of FBO color attachments
 #define TOTAL_SHADERS 6
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-char* shaderNames[TOTAL_SHADERS] =
+const char* shaderNames[TOTAL_SHADERS] =
     {"multirender", "combine", "blur", "laplacian", "grayscale", "colorinvert"};
 
 GLuint framebufferID[2];    // FBO names
@@ -86,7 +86,7 @@ void PrepareShader(GLint shaderNum) {
   if (!fsString) {
     fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
     Sleep(5000);
-    exit(0);
+    exit(1);
   }
   fShader[shaderNum] = glCreateShader(GL_FRAGMENT_SHADER);
   fsStringPtr[0] = fsString;
@@ -102,7 +102,7 @@ void PrepareShader(GLint shaderNum) {
     fprintf(stderr, "Error in fragment shader #%d compilation!\n", shaderNum);
     fprintf(stderr, "Info log: %s\n", infoLog);
     Sleep(10000);
-    exit(0);
+    exit(1);
   } else {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
     glGetShaderInfoLog(fShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
@@ -122,7 +122,7 @@ void PrepareShader(GLint shaderNum) {
     fprintf(stderr, "Error in program #%d linkage!\n", shaderNum);
     fprintf(stderr, "Info log: %s\n", infoLog);
     Sleep(10000);
-    exit(0);
+    exit(1);
   } else {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
     glGetProgramInfoLog(progObj[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
@@ -334,7 +334,7 @@ void RenderScene(void) {
         fprintf(stderr, "Error in program #%d validation!\n", whichShader);
         fprintf(stderr, "Info log: %s\n", infoLog);
         Sleep(10000);
-        exit(0);
+        exit(1);
       }
 
       needsValidation[whichShader] = GL_FALSE;
@@ -552,7 +552,7 @@ void SetupRC() {
   if (!GLEE_VERSION_1_4) {
     fprintf(stderr, "OpenGL 1.4 is not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   if (GLEE_ARB_texture_non_power_of_two) {
@@ -568,7 +568,7 @@ void SetupRC() {
   if (!GLEE_EXT_framebuffer_object) {
     fprintf(stderr, "GL_EXT_framebuffer_object extension is unavailable!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   // we'll use up to 4 render targets if they're available
@@ -586,7 +586,7 @@ void SetupRC() {
       (maxDrawBuffers != 4)) {
     fprintf(stderr, "Support for at least 4 draw buffers is unavailable!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTexSize);

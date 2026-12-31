@@ -254,7 +254,7 @@ void SetupRC() {
   if (!GLEE_VERSION_2_1 && !GLEE_ARB_pixel_buffer_object) {
     fprintf(stderr, "PBO extension is not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   if (GLEE_ARB_texture_non_power_of_two) {
@@ -271,13 +271,13 @@ void SetupRC() {
   if (intVal < 3) {
     fprintf(stderr, "Fewer than 3 texture units available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, &intVal);
   if (intVal < 1024) {
     fprintf(stderr, "1024x1024 texture not supported!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   fprintf(stdout, "Controls:\n");

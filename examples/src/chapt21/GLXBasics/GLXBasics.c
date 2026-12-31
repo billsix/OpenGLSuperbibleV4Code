@@ -51,7 +51,7 @@ void CreateWindow(RenderContext* rcx) {
   if (nMajorVer == 1 && nMinorVer < 2) {
     printf("ERROR: GLX 1.2 or greater is necessary\n");
     XCloseDisplay(rcx->dpy);
-    exit(0);
+    exit(1);
   }
 
   // Get a new visual that meets our attrib requirements

@@ -90,6 +90,11 @@ UndefinedBehaviorSanitizer with the frame probe's input, in about a minute
 (`DEMO=chapt01/block` for one). Neither shows that a picture is unchanged; that is
 `tools/probe_demo_frames.sh`.
 
+**CI** (`.github/workflows/checks.yml`, every push): the Linux jobs call `make`
+(`check-format`, `build-c`, `lint`, `sanitize`, `check`, `type-check`), and one job
+compiles the C++ on macOS and Windows with both GLUTs. It draws nothing there.
+`make ci-local` runs the Linux jobs here; run it before asking to merge.
+
 ## Python port (`python/`, added 2026-11-24)
 
 `make run DEMO=chapt01/block` runs the Python port, `make run-c DEMO=chapt01/block` the
@@ -130,8 +135,9 @@ Work lives in `tasks/` (the study that produced the reference set:
 `tasks/archive/2026/11/23/cmake-crossplatform-build.md`; the GLUT shim and glad:
 `tasks/archive/2026/12/22/glut-shim-on-glfw.md`). Open:
 `tasks/cmake-verify-macos-windows.md`, `tasks/chapt15-shaders-imgui-on-opengl-2.md`,
-`tasks/windows-blocks-shinyjet.md`, `tasks/glut-shim-desktop-check.md`, and the port's
-own: `tasks/python-port-follow-the-modernized-cpp.md`,
+`tasks/ci-on-three-systems.md`, `tasks/windows-blocks-shinyjet.md`,
+`tasks/glut-shim-desktop-check.md`, and the port's own:
+`tasks/python-port-follow-the-modernized-cpp.md`,
 `tasks/verify-motionblur-imaging-on-desktop.md`, `tasks/ports-ux-pass.md`,
 `tasks/pixbufobj-port-fidelity.md`, `tasks/v4-chapt14-shadowmap-fix.md`,
 `tasks/curate-superbible-v4-demos.md`; the 88-demo fixes:
@@ -160,6 +166,9 @@ own: `tasks/python-port-follow-the-modernized-cpp.md`,
   closing brace is the undo; a new pair is written the same way. Every guard has a name
   (an unnamed one is undone at the semicolon). `glBegin` / `glEnd`, state set once in
   `SetupRC`, and a pair whose two halves are in different blocks stay bare calls.
+- The C++ is C++23. Text for a menu or a window title comes from `std::format`, and pi
+  from `std::numbers`, except in `chapt03/lines` and `chapt03/triangle`, whose loops
+  need a value a little below it (the comment there says why).
 - A menu's values are `constexpr int MENU_…` constants declared above their first use.
 - Keep source edits minimal so the code stays like the book, but fixing a program that
   does not work is a valid reason to edit it (maintainer's rule, William Emerison Six

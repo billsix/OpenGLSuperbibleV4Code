@@ -74,7 +74,7 @@ is the core placement abstraction (sphereworld camera, jet, etc.).
 `gltools.h` is the master include (106 demos) — brings in the loader header
 `sb4_gl_loader.h` and the platform GL/GLU/GLUT headers (per-platform blocks), and
 defines `glutCreateWindow` as `sb4CreateWindowAndLoadGL` so the loader runs once the
-window's context exists. It also holds the endian swap helpers.
+window's context exists.
 
 - **Geometry (immediate-mode `glBegin`/`glEnd`):** `gltDrawTorus` `gltools.cpp:180` (12
   demos), `gltDrawSphere` `:227` (6), `gltDrawUnitAxes` `:114` (GLU-quadric RGB axis

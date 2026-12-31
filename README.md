@@ -42,6 +42,9 @@ make run DEMO=chapt01/block                  # the Python port of a demo, on you
 make run-c DEMO=chapt01/block                # the C++ original of the same demo, on X11 (freeglut)
 make run-c DEMO=chapt01/block GLUT=glfw      # the same through the GLUT shim, native Wayland
 make check                                   # import every Python module, no display
+make lint                                    # Clang's warnings and clang-tidy on the C++
+make sanitize                                # run the C++ demos under the sanitizers
+make ci-local                                # everything CI runs on Linux
 ```
 
 ## Which demos build

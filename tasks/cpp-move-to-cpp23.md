@@ -1,37 +1,34 @@
-# Build the C++ as C++23
+# The C++ is C++23
 
-**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-31)
+**Status:** done, 2026-12-31 (go-ahead: William Emerison Six <billsix@gmail.com>)
 
-**Priority:** 3
+`CMakeLists.txt` asks for C++23, and the demos use two library features:
 
-**Difficulty:** 2
+- **`std::numbers::pi`** in place of pi written out by hand.
+- **`std::format`** in place of `sprintf` into a fixed buffer, for menu entries and
+  window titles. GLUT copies the text, so the result goes straight into the call.
 
-**Created:** 2026-12-31
+`std::span` was considered and has no use: no function of the built demos takes a
+pointer and a count. `std::print` was left out: it gains little over `fprintf` and needs
+newer compilers.
 
-## BLUF
+## The two demos that keep `3.1415f`
 
-`CMakeLists.txt` pins C++17; the maintainer's C++ standard uses C++23. Done means C++23
-in `CMakeLists.txt`, the two library features that make the demos plainer in use, and a
-build on all three systems.
+`chapt03/lines` and `chapt03/triangle` add up fractions of pi until they reach it. With
+the exact value rounding ended the loop one step early, and triangle's cone lost a
+wedge. The picture comparison found it; a comment in each says why the value stays.
 
-## Context (read first)
+## How it was checked
 
-- The C++17 build works on Linux, macOS and Windows
-  (`tasks/cmake-verify-macos-windows.md`). Fedora's g++ and Clang build every demo as
-  C++23 without a change.
-- **`std::numbers::pi`** replaces the hand-written values of pi, some of which have only
-  four decimals.
-- **`std::format`** replaces `sprintf` into a fixed buffer (menu entries, window
-  titles).
-- **`std::span` has no use here:** no function of the built demos takes a pointer and a
-  count.
-- `std::print` is left out: it gains little over `fprintf` and needs newer compilers.
-- On Windows CMake turns the setting into the compiler's preview mode.
+`tools/probe_demo_frames.sh` gives the logs it gave before for every demo but
+`chapt18/texfloat`, whose iris choice was repaired in the same branch. The menu entries
+and titles of the 11 demos that build them were recorded before and after: the same
+text. The builds on macOS and Windows are checked by the first CI run
+(`tasks/ci-on-three-systems.md`).
 
 ## Milestones
 
-1. The pin. Check: g++ and Clang build every demo.
-2. `std::numbers::pi`. Check: `tools/probe_demo_frames.sh` against the branch's start; a
-   demo whose picture changes is looked at.
-3. `std::format`. Check: the same, and the menus read as before.
-4. The build on macOS and Windows: `tasks/ci-on-three-systems.md`, milestone 2.
+1. The pin; g++ and Clang build every demo with no change to a source file. Commit:
+   `687108c`.
+2. `std::numbers::pi`, and
+3. `std::format`, in one commit because `bumpmap.cpp` has both: `b9835a6`.

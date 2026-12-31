@@ -11,12 +11,6 @@
 
 #include <ImfArray.h>
 
-#ifdef _WIN32
-#pragma comment(lib, "IlmImf.lib")
-#pragma comment(lib, "Imath.lib")
-#pragma comment(lib, "zlib.lib")
-#endif
-
 #include <assert.h>
 
 #include <stdio.h>

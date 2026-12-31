@@ -344,16 +344,6 @@ GLint gltWriteTGA(const char* szFileName) {
   tgaHeader.bits = 24;
   tgaHeader.descriptor = 0;
 
-  // Do byte swap for big vs little endian
-#ifdef __APPLE__
-  LITTLE_ENDIAN_WORD(&tgaHeader.colorMapStart);
-  LITTLE_ENDIAN_WORD(&tgaHeader.colorMapLength);
-  LITTLE_ENDIAN_WORD(&tgaHeader.xstart);
-  LITTLE_ENDIAN_WORD(&tgaHeader.ystart);
-  LITTLE_ENDIAN_WORD(&tgaHeader.width);
-  LITTLE_ENDIAN_WORD(&tgaHeader.height);
-#endif
-
   // Attempt to open the file
   pFile = fopen(szFileName, "wb");
   if (pFile == NULL) return 0;

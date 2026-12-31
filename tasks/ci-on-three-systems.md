@@ -2,8 +2,7 @@
 
 **Status:** blocked (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-31)
 
-**Blocked on:** the first run on GitHub, which the maintainer's push starts (milestone
-2\)
+**Blocked on:** milestone 2, the first run on GitHub, which the maintainer's push starts
 
 **Recheck:**
 `curl -s https://api.github.com/repos/billsix/OpenGLSuperbibleV4Code/actions/runs?per_page=1`

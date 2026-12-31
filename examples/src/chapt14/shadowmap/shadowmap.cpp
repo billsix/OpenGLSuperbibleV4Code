@@ -382,40 +382,57 @@ void SetupRC() {
   RegenerateShadowMap();
 }
 
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_TOGGLE_SHADOWS = 1;
+constexpr int MENU_TOGGLE_SHADOW_MAP = 2;
+constexpr int MENU_TOGGLE_CONTROL = 3;
+
 void ProcessMenu(int value) {
   switch (value) {
-    case 1:
+    case MENU_TOGGLE_SHADOWS:
       noShadows = !noShadows;
       showShadowMap = GL_FALSE;
       if (noShadows) {
-        glutChangeToMenuEntry(1, "Toggle shadows (currently OFF)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle shadows (currently OFF)",
+                              MENU_TOGGLE_SHADOWS);
       } else {
-        glutChangeToMenuEntry(1, "Toggle shadows (currently ON)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle shadows (currently ON)",
+                              MENU_TOGGLE_SHADOWS);
       }
-      glutChangeToMenuEntry(2, "Toggle show shadowmap (currently OFF)", 2);
+      glutChangeToMenuEntry(2,
+                            "Toggle show shadowmap (currently OFF)",
+                            MENU_TOGGLE_SHADOW_MAP);
       break;
 
-    case 2:
+    case MENU_TOGGLE_SHADOW_MAP:
       showShadowMap = !showShadowMap;
       noShadows = GL_FALSE;
       if (showShadowMap) {
-        glutChangeToMenuEntry(2, "Toggle show shadowmap (currently ON)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle show shadowmap (currently ON)",
+                              MENU_TOGGLE_SHADOW_MAP);
       } else {
-        glutChangeToMenuEntry(2, "Toggle show shadowmap (currently OFF)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle show shadowmap (currently OFF)",
+                              MENU_TOGGLE_SHADOW_MAP);
       }
-      glutChangeToMenuEntry(1, "Toggle shadows (currently ON)", 1);
+      glutChangeToMenuEntry(1,
+                            "Toggle shadows (currently ON)",
+                            MENU_TOGGLE_SHADOWS);
       break;
 
-    case 3:
+    case MENU_TOGGLE_CONTROL:
       controlCamera = !controlCamera;
       if (controlCamera) {
         glutChangeToMenuEntry(3,
                               "Switch to LIGHT control (currently CAMERA)",
-                              3);
+                              MENU_TOGGLE_CONTROL);
       } else {
         glutChangeToMenuEntry(3,
                               "Switch to CAMERA control (currently LIGHT)",
-                              3);
+                              MENU_TOGGLE_CONTROL);
       }
       break;
 
@@ -479,6 +496,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // We don't need to regenerate the shadow map
@@ -537,12 +556,12 @@ void ChangeSize(int w, int h) {
     // Find the largest power of two that will fit in window.
 
     // Try each width until we get one that's too big
-    i = 0;
+    i = 1;
     while ((1 << i) <= shadowWidth) i++;
     shadowWidth = (1 << (i - 1));
 
     // Now for height
-    i = 0;
+    i = 1;
     while ((1 << i) <= shadowHeight) i++;
     shadowHeight = (1 << (i - 1));
   }
@@ -569,9 +588,11 @@ int main(int argc, char* argv[]) {
 
   // Create the Menu
   glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Toggle shadows (currently ON)", 1);
-  glutAddMenuEntry("Toggle show shadowmap (currently OFF)", 2);
-  glutAddMenuEntry("Switch to LIGHT control (currently CAMERA)", 3);
+  glutAddMenuEntry("Toggle shadows (currently ON)", MENU_TOGGLE_SHADOWS);
+  glutAddMenuEntry("Toggle show shadowmap (currently OFF)",
+                   MENU_TOGGLE_SHADOW_MAP);
+  glutAddMenuEntry("Switch to LIGHT control (currently CAMERA)",
+                   MENU_TOGGLE_CONTROL);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   SetupRC();

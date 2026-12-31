@@ -84,7 +84,7 @@ void DrawWorld(void) {
   glTranslatef(0.0f, 0.5f, -3.5f);
 
   {
-    const gl_state::PushedMatrix pushed_matrix;
+    const gl_state::PushedMatrix moon_matrix;
     glRotatef(-yRot * 2.0f, 0.0f, 1.0f, 0.0f);
     glTranslatef(1.0f, 0.0f, 0.0f);
     glutSolidSphere(0.1f, 17, 9);
@@ -105,7 +105,7 @@ void RenderScene(void) {
     // Move light under floor to light the "reflected" world
     glLightfv(GL_LIGHT0, GL_POSITION, fLightPosMirror);
     {
-      const gl_state::PushedMatrix pushed_matrix;
+      const gl_state::PushedMatrix reflection_matrix;
       glFrontFace(GL_CW);  // geometry is mirrored, swap orientation
       glScalef(1.0f, -1.0f, 1.0f);
       DrawWorld();
@@ -143,15 +143,13 @@ void TimerFunction(int value) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
-
   // Prevent a divide by zero, when window is too short
   // (you cant make a window of zero width).
   if (h == 0) h = 1;
 
   glViewport(0, 0, w, h);
 
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

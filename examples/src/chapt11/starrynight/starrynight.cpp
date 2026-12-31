@@ -10,21 +10,26 @@
 #include <math.h>
 
 // Array of small stars
-#define SMALL_STARS 100
+constexpr int SMALL_STARS = 100;
 M3DVector2f vSmallStars[SMALL_STARS];
 
-#define MEDIUM_STARS 40
+constexpr int MEDIUM_STARS = 40;
 M3DVector2f vMediumStars[MEDIUM_STARS];
 
-#define LARGE_STARS 15
+constexpr int LARGE_STARS = 15;
 M3DVector2f vLargeStars[LARGE_STARS];
 
-#define SCREEN_X 800
-#define SCREEN_Y 600
+constexpr int SCREEN_X = 800;
+constexpr int SCREEN_Y = 600;
 
 int drawMode = 1;  // Normal points
 
 GLuint textureObjects[2];  // Texture Objects
+
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_NORMAL_POINTS = 1;
+constexpr int MENU_ANTIALIASED_POINTS = 2;
+constexpr int MENU_POINT_SPRITES = 3;
 
 ///////////////////////////////////////////////////////////////////////
 // Reset flags as appropriate in response to menu selections
@@ -32,7 +37,7 @@ void ProcessMenu(int value) {
   drawMode = value;
 
   switch (value) {
-    case 1:
+    case MENU_NORMAL_POINTS:
       // Turn off blending and all smoothing
       glDisable(GL_BLEND);
       glDisable(GL_LINE_SMOOTH);
@@ -41,7 +46,7 @@ void ProcessMenu(int value) {
       glDisable(GL_POINT_SPRITE);
       break;
 
-    case 2:
+    case MENU_ANTIALIASED_POINTS:
       // Turn on antialiasing, and give hint to do the best
       // job possible.
       glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -54,7 +59,7 @@ void ProcessMenu(int value) {
       glDisable(GL_POINT_SPRITE);
       break;
 
-    case 3:  // Point Sprites
+    case MENU_POINT_SPRITES:  // Point Sprites
       glEnable(GL_BLEND);
       glBlendFunc(GL_SRC_COLOR, GL_ONE_MINUS_SRC_COLOR);
       glDisable(GL_LINE_SMOOTH);
@@ -73,11 +78,8 @@ void ProcessMenu(int value) {
 ///////////////////////////////////////////////////
 // Called to draw scene
 void RenderScene(void) {
-  int i;               // Loop variable
-  GLfloat x = 700.0f;  // Location and radius of moon
+  GLfloat x = 700.0f;  // Location of moon
   GLfloat y = 500.0f;
-  GLfloat r = 50.0f;
-  GLfloat angle = 0.0f;  // Another looping variable
 
   // Clear the window
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -164,22 +166,20 @@ void RenderScene(void) {
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  int i;
-
   // Populate star list
-  for (i = 0; i < SMALL_STARS; i++) {
+  for (int i = 0; i < SMALL_STARS; i++) {
     vSmallStars[i][0] = (GLfloat)(rand() % SCREEN_X);
     vSmallStars[i][1] = (GLfloat)(rand() % (SCREEN_Y - 100)) + 100.0f;
   }
 
   // Populate star list
-  for (i = 0; i < MEDIUM_STARS; i++) {
+  for (int i = 0; i < MEDIUM_STARS; i++) {
     vMediumStars[i][0] = (GLfloat)(rand() % SCREEN_X * 10) / 10.0f;
     vMediumStars[i][1] = (GLfloat)(rand() % (SCREEN_Y - 100)) + 100.0f;
   }
 
   // Populate star list
-  for (i = 0; i < LARGE_STARS; i++) {
+  for (int i = 0; i < LARGE_STARS; i++) {
     vLargeStars[i][0] = (GLfloat)(rand() % SCREEN_X * 10) / 10.0f;
     vLargeStars[i][1] =
         (GLfloat)(rand() % (SCREEN_Y - 100) * 10.0f) / 10.0f + 100.0f;
@@ -275,9 +275,9 @@ int main(int argc, char* argv[]) {
   // Create the Menu
   glutCreateMenu(ProcessMenu);
 
-  glutAddMenuEntry("Normal Points", 1);
-  glutAddMenuEntry("Antialiased Points", 2);
-  glutAddMenuEntry("Point Sprites", 3);
+  glutAddMenuEntry("Normal Points", MENU_NORMAL_POINTS);
+  glutAddMenuEntry("Antialiased Points", MENU_ANTIALIASED_POINTS);
+  glutAddMenuEntry("Point Sprites", MENU_POINT_SPRITES);
 
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 

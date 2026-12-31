@@ -15,21 +15,17 @@ GLfloat ctrlPoints[4][3] = {{-4.0f, 0.0f, 0.0f},  // End Point
 
 // This function is used to superimpose the control points over the curve
 void DrawPoints(void) {
-  int i;  // Counting variable
-
   // Set point size larger to make more visible
   glPointSize(5.0f);
 
   // Loop through all control points for this example
   glBegin(GL_POINTS);
-  for (i = 0; i < nNumPoints; i++) glVertex2fv(ctrlPoints[i]);
+  for (int i = 0; i < nNumPoints; i++) glVertex2fv(ctrlPoints[i]);
   glEnd();
 }
 
 // Called to draw scene
 void RenderScene(void) {
-  int i;
-
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -48,7 +44,7 @@ void RenderScene(void) {
 
   // Use a line strip to "connect-the-dots"
   glBegin(GL_LINE_STRIP);
-  for (i = 0; i <= 100; i++) {
+  for (int i = 0; i <= 100; i++) {
     // Evaluate the curve at this point
     glEvalCoord1f((GLfloat)i);
   }

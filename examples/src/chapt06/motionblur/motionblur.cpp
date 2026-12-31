@@ -205,8 +205,6 @@ void RenderScene(void) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
-
   // Prevent a divide by zero, when window is too short
   // (you cant make a window of zero width).
   if (h == 0) h = 1;
@@ -232,7 +230,7 @@ void ChangeSize(int w, int h) {
     }
   }
 
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

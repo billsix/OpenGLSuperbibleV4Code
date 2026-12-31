@@ -37,7 +37,7 @@ GLint flickerLocation = -1;
 GLfloat cameraPos[] = {100.0f, 150.0f, 200.0f, 1.0f};
 GLdouble cameraZoom = 0.6;
 
-#define MAX_INFO_LOG_SIZE 2048
+constexpr int MAX_INFO_LOG_SIZE = 2048;
 
 void Link(GLboolean firstTime) {
   GLint success;
@@ -68,7 +68,6 @@ void Relink() { Link(GL_FALSE); }
 
 // Our state
 static bool show_demo_window = true;
-static bool show_another_window = false;
 static ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
 
 void my_display_code() {
@@ -82,8 +81,6 @@ void my_display_code() {
   {
     static bool shaderWindow = true;
     ImGui::Begin("Shader window", &shaderWindow);
-    static float f = 0.0f;
-    static int counter = 0;
 
     ImGui::Text("Hello from shader window!");
 
@@ -380,40 +377,57 @@ void SetupRC() {
   Link(GL_TRUE);
 }
 
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_TOGGLE_VERTEX_SHADER = 1;
+constexpr int MENU_TOGGLE_FRAGMENT_SHADER = 2;
+constexpr int MENU_TOGGLE_FLICKER = 3;
+
 void ProcessMenu(int value) {
   switch (value) {
-    case 1:
+    case MENU_TOGGLE_VERTEX_SHADER:
       useVertexShader = !useVertexShader;
       if (useVertexShader) {
-        glutChangeToMenuEntry(1, "Toggle vertex shader (currently ON)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle vertex shader (currently ON)",
+                              MENU_TOGGLE_VERTEX_SHADER);
         glAttachShader(progObj, vShader);
       } else {
-        glutChangeToMenuEntry(1, "Toggle vertex shader (currently OFF)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle vertex shader (currently OFF)",
+                              MENU_TOGGLE_VERTEX_SHADER);
         glDetachShader(progObj, vShader);
       }
 
       Relink();
       break;
 
-    case 2:
+    case MENU_TOGGLE_FRAGMENT_SHADER:
       useFragmentShader = !useFragmentShader;
       if (useFragmentShader) {
-        glutChangeToMenuEntry(2, "Toggle fragment shader (currently ON)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle fragment shader (currently ON)",
+                              MENU_TOGGLE_FRAGMENT_SHADER);
         glAttachShader(progObj, fShader);
       } else {
-        glutChangeToMenuEntry(2, "Toggle fragment shader (currently OFF)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle fragment shader (currently OFF)",
+                              MENU_TOGGLE_FRAGMENT_SHADER);
         glDetachShader(progObj, fShader);
       }
 
       Relink();
       break;
 
-    case 3:
+    case MENU_TOGGLE_FLICKER:
       doBlink = !doBlink;
       if (doBlink) {
-        glutChangeToMenuEntry(3, "Toggle flicker (currently ON)", 3);
+        glutChangeToMenuEntry(3,
+                              "Toggle flicker (currently ON)",
+                              MENU_TOGGLE_FLICKER);
       } else {
-        glutChangeToMenuEntry(3, "Toggle flicker (currently OFF)", 3);
+        glutChangeToMenuEntry(3,
+                              "Toggle flicker (currently OFF)",
+                              MENU_TOGGLE_FLICKER);
       }
       if (!doBlink && (flickerLocation != -1))
         glUniform1f(flickerLocation, 1.0f);
@@ -457,6 +471,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
 #else
       exit(0);
 #endif
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -517,9 +533,11 @@ int main(int argc, char* argv[]) {
 
   // Create the Menu
   glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Toggle vertex shader (currently ON)", 1);
-  glutAddMenuEntry("Toggle fragment shader (currently ON)", 2);
-  glutAddMenuEntry("Toggle flicker (currently OFF)", 3);
+  glutAddMenuEntry("Toggle vertex shader (currently ON)",
+                   MENU_TOGGLE_VERTEX_SHADER);
+  glutAddMenuEntry("Toggle fragment shader (currently ON)",
+                   MENU_TOGGLE_FRAGMENT_SHADER);
+  glutAddMenuEntry("Toggle flicker (currently OFF)", MENU_TOGGLE_FLICKER);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   SetupRC();

@@ -17,8 +17,8 @@ struct Rectangle {
 
 ///////////////////////////
 // Object Names
-#define TORUS 1
-#define SPHERE 2
+constexpr int TORUS = 1;
+constexpr int SPHERE = 2;
 
 struct Rectangle boundingRect;  // Bounding rectangle
 GLuint selectedObject = 0;      // Who is selected
@@ -36,11 +36,10 @@ void DrawTorus(int numMajor, int numMinor) {
   float minorRadius = 0.15F;
   double majorStep = 2.0F * M_PI / numMajor;
   double minorStep = 2.0F * M_PI / numMinor;
-  int i, j;
   float c, r, z;
 
   const gl_state::Enabled enabled{GL_NORMALIZE};
-  for (i = 0; i < numMajor; ++i) {
+  for (int i = 0; i < numMajor; ++i) {
     double a0 = i * majorStep;
     double a1 = a0 + majorStep;
     GLfloat x0 = (GLfloat)cos(a0);
@@ -49,7 +48,7 @@ void DrawTorus(int numMajor, int numMinor) {
     GLfloat y1 = (GLfloat)sin(a1);
 
     glBegin(GL_TRIANGLE_STRIP);
-    for (j = 0; j <= numMinor; ++j) {
+    for (int j = 0; j <= numMinor; ++j) {
       double b = j * minorStep;
       c = (float)cos(b);
       r = minorRadius * c + majorRadius;
@@ -71,8 +70,7 @@ void DrawTorus(int numMajor, int numMinor) {
 ///////////////////////////////////////////////////////////
 // Just draw a sphere of some given radius
 void DrawSphere(float radius) {
-  GLUquadricObj* pObj;
-  pObj = gluNewQuadric();
+  GLUquadricObj* pObj = gluNewQuadric();
   gluQuadricNormals(pObj, GLU_SMOOTH);
   gluSphere(pObj, radius, 26, 13);
   gluDeleteQuadric(pObj);
@@ -153,13 +151,13 @@ void RenderScene(void) {
 
 ///////////////////////////////////////////////////////////
 // Go into feedback mode and draw a rectangle around the object
-#define FEED_BUFF_SIZE 32768
+constexpr int FEED_BUFF_SIZE = 32768;
 void MakeSelection(int nChoice) {
   // Space for the feedback buffer
   static GLfloat feedBackBuff[FEED_BUFF_SIZE];
 
   // Storage for counters, etc.
-  int size, i, j, count;
+  int size, i, count;
 
   // Initial minimum and maximum values
   boundingRect.right = boundingRect.bottom = -999999;
@@ -193,7 +191,7 @@ void MakeSelection(int nChoice) {
             count = (int)feedBackBuff[++i];  // How many vertices
             i++;
 
-            for (j = 0; j < count; j++)  // Loop for each vertex
+            for (int j = 0; j < count; j++)  // Loop for each vertex
             {
               // Min and Max X
               if (feedBackBuff[i] > boundingRect.right)
@@ -223,7 +221,7 @@ void MakeSelection(int nChoice) {
 ///////////////////////////////////////////////////////////
 // Process the selection, which is triggered by a right mouse
 // click at (xPos, yPos).
-#define BUFFER_LENGTH 64
+constexpr int BUFFER_LENGTH = 64;
 void ProcessSelection(int xPos, int yPos) {
   // Space for selection buffer
   static GLuint selectBuff[BUFFER_LENGTH];

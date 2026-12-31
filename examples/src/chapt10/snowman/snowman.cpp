@@ -13,15 +13,13 @@ static GLfloat yRot = 0.0f;
 ////////////////////////////////////////////////////////////////////////////
 // Change viewing volume and viewport.  Called when window is resized
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
-
   // Prevent a divide by zero
   if (h == 0) h = 1;
 
   // Set Viewport to window dimensions
   glViewport(0, 0, w, h);
 
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset coordinate system
   glMatrixMode(GL_PROJECTION);
@@ -105,7 +103,7 @@ void RenderScene(void) {
 
     // Main Body
     {
-      const gl_state::PushedMatrix pushed_matrix;
+      const gl_state::PushedMatrix body_matrix;
       glColor3f(1.0f, 1.0f, 1.0f);
       gluSphere(pObj, .40f, 26, 13);  // Bottom
 
@@ -131,7 +129,7 @@ void RenderScene(void) {
 
     // Hat
     {
-      const gl_state::PushedMatrix pushed_matrix;
+      const gl_state::PushedMatrix hat_matrix;
       glColor3f(0.0f, 0.0f, 0.0f);
       glTranslatef(0.0f, 1.17f, 0.0f);
       glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);

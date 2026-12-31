@@ -5,10 +5,6 @@
 #include "../../shared/gltools.h"   // OpenGL toolkit
 #include "../../shared/gl_state.h"  // Scope guards
 
-// Rotation amounts
-static GLfloat xRot = 0.0f;
-static GLfloat yRot = 0.0f;
-
 // Called to draw scene
 void RenderScene(void) {
   // Angle of revolution around the nucleus
@@ -87,22 +83,6 @@ void SetupRC() {
 }
 
 void SpecialKeys(int key, int x, int y) {
-  if (key == GLUT_KEY_UP) xRot -= 5.0f;
-
-  if (key == GLUT_KEY_DOWN) xRot += 5.0f;
-
-  if (key == GLUT_KEY_LEFT) yRot -= 5.0f;
-
-  if (key == GLUT_KEY_RIGHT) yRot += 5.0f;
-
-  if (key > 356.0f) xRot = 0.0f;
-
-  if (key < -1.0f) xRot = 355.0f;
-
-  if (key > 356.0f) yRot = 0.0f;
-
-  if (key < -1.0f) yRot = 355.0f;
-
   // Refresh the Window
   glutPostRedisplay();
 }

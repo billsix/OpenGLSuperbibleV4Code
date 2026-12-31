@@ -8,42 +8,46 @@
 
 #include <math.h>
 
-// Define a constant for the value of PI
-#define GL_PI 3.1415f
-
 // Rotation amounts
 static GLfloat xRot = 0.0f;
 static GLfloat yRot = 0.0f;
 
 // Flags for effects
-#define MODE_SOLID 0
-#define MODE_LINE 1
-#define MODE_POINT 2
+constexpr int MODE_SOLID = 0;
+constexpr int MODE_LINE = 1;
+constexpr int MODE_POINT = 2;
 
 int iMode = MODE_SOLID;
 GLboolean bEdgeFlag = GL_TRUE;
+
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_SOLID = 1;
+constexpr int MENU_OUTLINE = 2;
+constexpr int MENU_POINTS = 3;
+constexpr int MENU_EDGES_ON = 4;
+constexpr int MENU_EDGES_OFF = 5;
 
 ///////////////////////////////////////////////////////////////////////////////
 // Reset flags as appropriate in response to menu selections
 void ProcessMenu(int value) {
   switch (value) {
-    case 1:
+    case MENU_SOLID:
       iMode = MODE_SOLID;
       break;
 
-    case 2:
+    case MENU_OUTLINE:
       iMode = MODE_LINE;
       break;
 
-    case 3:
+    case MENU_POINTS:
       iMode = MODE_POINT;
       break;
 
-    case 4:
+    case MENU_EDGES_ON:
       bEdgeFlag = GL_TRUE;
       break;
 
-    case 5:
+    case MENU_EDGES_OFF:
     default:
       bEdgeFlag = GL_FALSE;
       break;
@@ -174,25 +178,21 @@ void ChangeSize(int w, int h) {
 }
 
 int main(int argc, char* argv[]) {
-  int nModeMenu;
-  int nEdgeMenu;
-  int nMainMenu;
-
   glutInit(&argc, argv);
   glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
   glutCreateWindow("Solid and Outlined Star");
 
   // Create the Menu
-  nModeMenu = glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Solid", 1);
-  glutAddMenuEntry("Outline", 2);
-  glutAddMenuEntry("Points", 3);
+  int nModeMenu = glutCreateMenu(ProcessMenu);
+  glutAddMenuEntry("Solid", MENU_SOLID);
+  glutAddMenuEntry("Outline", MENU_OUTLINE);
+  glutAddMenuEntry("Points", MENU_POINTS);
 
-  nEdgeMenu = glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("On", 4);
-  glutAddMenuEntry("Off", 5);
+  int nEdgeMenu = glutCreateMenu(ProcessMenu);
+  glutAddMenuEntry("On", MENU_EDGES_ON);
+  glutAddMenuEntry("Off", MENU_EDGES_OFF);
 
-  nMainMenu = glutCreateMenu(ProcessMenu);
+  glutCreateMenu(ProcessMenu);
   glutAddSubMenu("Mode", nModeMenu);
   glutAddSubMenu("Edges", nEdgeMenu);
   glutAttachMenu(GLUT_RIGHT_BUTTON);

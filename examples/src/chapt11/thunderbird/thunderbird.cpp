@@ -20,8 +20,8 @@ extern GLfloat verticesGlass[197][3];
 extern GLfloat normalsGlass[227][3];
 extern GLfloat texturesGlass[227][2];
 
-#define BODY_TEXTURE 0
-#define GLASS_TEXTURE 1
+constexpr int BODY_TEXTURE = 0;
+constexpr int GLASS_TEXTURE = 1;
 GLuint textureObjects[2];
 
 GLuint bodyList, glassList;
@@ -29,10 +29,9 @@ GLuint bodyList, glassList;
 /////////////////////////////////////////////////////////
 // Draw the Thunderbirds body
 void DrawBody(void) {
-  int iFace, iPoint;
   glBegin(GL_TRIANGLES);
-  for (iFace = 0; iFace < 3704; iFace++)    // Each new triangle starts here
-    for (iPoint = 0; iPoint < 3; iPoint++)  // Each vertex specified here
+  for (int iFace = 0; iFace < 3704; iFace++)    // Each new triangle starts here
+    for (int iPoint = 0; iPoint < 3; iPoint++)  // Each vertex specified here
     {
       // Lookup the texture value
       glTexCoord2fv(textures[face_indicies[iFace][iPoint + 6]]);
@@ -49,10 +48,9 @@ void DrawBody(void) {
 //////////////////////////////////////////////////////////
 // Draw the Thunderbird's canopy
 void DrawGlass(void) {
-  int iFace, iPoint;
   glBegin(GL_TRIANGLES);
-  for (iFace = 0; iFace < 352; iFace++)     // Each new triangle starts here
-    for (iPoint = 0; iPoint < 3; iPoint++)  // Each vertex specified here
+  for (int iFace = 0; iFace < 352; iFace++)     // Each new triangle starts here
+    for (int iPoint = 0; iPoint < 3; iPoint++)  // Each vertex specified here
     {
       // Lookup the texture value
       glTexCoord2fv(texturesGlass[face_indiciesGlass[iFace][iPoint + 6]]);
@@ -73,7 +71,6 @@ void SetupRC() {
   GLfloat fDiffLight[] = {1.0f, 1.0f, 1.0f, 0.0f};
   GLfloat fSpecLight[] = {0.5f, 0.5f, 0.5f, 0.0f};
   GLfloat lightPos[] = {-100.0f, 100.0f, 100.0f, 1.0f};
-  GLfloat fScale = 0.01f;
 
   // Bluish background
   glClearColor(0.0f, 0.0f, .50f, 1.0f);
@@ -177,7 +174,7 @@ void RenderScene(void) {
     glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
     {
-      const gl_state::PushedMatrix pushed_matrix;
+      const gl_state::PushedMatrix body_matrix;
       glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
       glBindTexture(GL_TEXTURE_2D, textureObjects[BODY_TEXTURE]);
       glScalef(.01, .01, .01);
@@ -212,15 +209,13 @@ void TimerFunction(int value) {
 //////////////////////////////////////////////////////////
 // Window has changed size
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
-
   // Prevent a divide by zero, when window is too short
   // (you cant make a window of zero width).
   if (h == 0) h = 1;
 
   glViewport(0, 0, w, h);
 
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

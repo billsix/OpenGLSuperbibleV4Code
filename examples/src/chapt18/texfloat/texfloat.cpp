@@ -21,6 +21,8 @@
 
 #include <stdio.h>
 
+#include <string>
+
 GLint windowWidth = 1024;  // window size
 GLint windowHeight = 768;
 
@@ -35,11 +37,11 @@ GLfloat maxR = 0.0f;
 GLfloat maxG = 0.0f;
 GLfloat maxB = 0.0f;
 
-#define CLAMPED 0
-#define TRIVIAL 1
-#define IRIS 2
-#define WHITEBALANCE 3
-#define TOTAL_SHADERS 4
+constexpr int CLAMPED = 0;
+constexpr int TRIVIAL = 1;
+constexpr int IRIS = 2;
+constexpr int WHITEBALANCE = 3;
+constexpr int TOTAL_SHADERS = 4;
 
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
@@ -179,40 +181,30 @@ void AlterAspect() {
 using namespace Imf;
 using namespace Imath;
 
+// The images, in the order of the menu
+constexpr int NUM_EXRS = 8;
+const char* const exrNames[NUM_EXRS] = {"Blobbies.exr",
+                                        "Desk.exr",
+                                        "GoldenGate.exr",
+                                        "MtTamWest.exr",
+                                        "Ocean.exr",
+                                        "Spirals.exr",
+                                        "StillLife.exr",
+                                        "Tree.exr"};
+
+// What each menu entry passes to ProcessMenu. The entry of an image passes
+// MENU_FIRST_EXR plus its index.
+constexpr int MENU_CLAMPED = 1;
+constexpr int MENU_TRIVIAL = 2;
+constexpr int MENU_IRIS = 3;
+constexpr int MENU_WHITEBALANCE = 4;
+constexpr int MENU_FIRST_EXR = 5;
+
 void SetupTextures(int whichEXR) {
   Array2D<Rgba> pixels;
-  char name[256];
-
-  switch (whichEXR) {
-    case 0:
-      strcpy(name, "openexr-images/Blobbies.exr");
-      break;
-    case 1:
-      strcpy(name, "openexr-images/Desk.exr");
-      break;
-    case 2:
-      strcpy(name, "openexr-images/GoldenGate.exr");
-      break;
-    case 3:
-      strcpy(name, "openexr-images/MtTamWest.exr");
-      break;
-    case 4:
-      strcpy(name, "openexr-images/Ocean.exr");
-      break;
-    case 5:
-      strcpy(name, "openexr-images/Spirals.exr");
-      break;
-    case 6:
-      strcpy(name, "openexr-images/StillLife.exr");
-      break;
-    case 7:
-      strcpy(name, "openexr-images/Tree.exr");
-      break;
-    default:
-      assert(0);
-      break;
-  }
-  RgbaInputFile file(name);
+  assert(whichEXR >= 0 && whichEXR < NUM_EXRS);
+  const std::string name = std::string{"openexr-images/"} + exrNames[whichEXR];
+  RgbaInputFile file(name.c_str());
   Box2i dw = file.dataWindow();
 
   npotTextureWidth = dw.max.x - dw.min.x + 1;
@@ -338,24 +330,24 @@ void SetupRC() {
 
 void ProcessMenu(int value) {
   switch (value) {
-    case 1:
+    case MENU_CLAMPED:
       currentShader = CLAMPED;
       break;
 
-    case 2:
+    case MENU_TRIVIAL:
       currentShader = TRIVIAL;
       break;
 
-    case 3:
+    case MENU_IRIS:
       currentShader = IRIS;
       break;
 
-    case 4:
+    case MENU_WHITEBALANCE:
       currentShader = WHITEBALANCE;
       break;
 
     default:
-      SetupTextures(value - 5);
+      SetupTextures(value - MENU_FIRST_EXR);
       break;
   }
 
@@ -369,6 +361,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -462,20 +456,15 @@ int main(int argc, char* argv[]) {
 
   // Create the menus
   shaderMenu = glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("CLAMPED", 1);
-  glutAddMenuEntry("TRIVIAL", 2);
-  glutAddMenuEntry("IRIS", 3);
-  glutAddMenuEntry("WHITEBALANCE", 4);
+  glutAddMenuEntry("CLAMPED", MENU_CLAMPED);
+  glutAddMenuEntry("TRIVIAL", MENU_TRIVIAL);
+  glutAddMenuEntry("IRIS", MENU_IRIS);
+  glutAddMenuEntry("WHITEBALANCE", MENU_WHITEBALANCE);
 
   textureMenu = glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Blobbies.exr", 5);
-  glutAddMenuEntry("Desk.exr", 6);
-  glutAddMenuEntry("GoldenGate.exr", 7);
-  glutAddMenuEntry("MtTamWest.exr", 8);
-  glutAddMenuEntry("Ocean.exr", 9);
-  glutAddMenuEntry("Spirals.exr", 10);
-  glutAddMenuEntry("StillLife.exr", 11);
-  glutAddMenuEntry("Tree.exr", 12);
+  for (int i = 0; i < NUM_EXRS; i++) {
+    glutAddMenuEntry(exrNames[i], MENU_FIRST_EXR + i);
+  }
 
   mainMenu = glutCreateMenu(ProcessMenu);
   glutAddSubMenu("Choose tone mapping", shaderMenu);

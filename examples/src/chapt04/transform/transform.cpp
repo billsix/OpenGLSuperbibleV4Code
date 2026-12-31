@@ -19,9 +19,8 @@ void DrawTorus(M3DMatrix44f mTransform) {
   M3DVector3f transformedVertex;  // New Transformed vertex
   double majorStep = 2.0f * M3D_PI / numMajor;
   double minorStep = 2.0f * M3D_PI / numMinor;
-  int i, j;
 
-  for (i = 0; i < numMajor; ++i) {
+  for (int i = 0; i < numMajor; ++i) {
     double a0 = i * majorStep;
     double a1 = a0 + majorStep;
     GLfloat x0 = (GLfloat)cos(a0);
@@ -30,7 +29,7 @@ void DrawTorus(M3DMatrix44f mTransform) {
     GLfloat y1 = (GLfloat)sin(a1);
 
     glBegin(GL_TRIANGLE_STRIP);
-    for (j = 0; j <= numMinor; ++j) {
+    for (int j = 0; j <= numMinor; ++j) {
       double b = j * minorStep;
       GLfloat c = (GLfloat)cos(b);
       GLfloat r = minorRadius * c + majorRadius;
@@ -99,15 +98,13 @@ void TimerFunction(int value) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
-
   // Prevent a divide by zero, when window is too short
   // (you cant make a window of zero width).
   if (h == 0) h = 1;
 
   glViewport(0, 0, w, h);
 
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

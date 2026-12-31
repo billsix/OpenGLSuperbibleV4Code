@@ -11,15 +11,13 @@ static GLfloat yRot = 0.0f;
 
 // Change viewing volume and viewport.  Called when window is resized
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
-
   // Prevent a divide by zero
   if (h == 0) h = 1;
 
   // Set Viewport to window dimensions
   glViewport(0, 0, w, h);
 
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset coordinate system
   glMatrixMode(GL_PROJECTION);

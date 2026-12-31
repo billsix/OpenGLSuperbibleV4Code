@@ -5,8 +5,8 @@
 
 #include "math3d.h"
 
-#ifndef _ORTHO_FRAME_
-#define _ORTHO_FRAME_
+#ifndef GLFRAME_HEADER
+#define GLFRAME_HEADER
 
 // The GLFrame (OrthonormalFrame) class. Possibly the most useful little piece
 // of 3D graphics code for OpenGL immersive environments. Richard S. Wright Jr.
@@ -181,7 +181,7 @@ class GLFrame {
 
 // Matrix has no translation information and is
 // transposed.... (rows instead of columns)
-#define M(row, col) m[col * 4 + row]
+#define M(row, col) m[(col) * 4 + (row)]
     M(0, 0) = x[0];
     M(0, 1) = x[1];
     M(0, 2) = x[2];

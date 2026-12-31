@@ -6,8 +6,8 @@
 // should avoid most namespace problems
 // Report bugs to rwright@starstonesoftware.com
 
-#ifndef __GLTOOLS__LIBRARY
-#define __GLTOOLS__LIBRARY
+#ifndef GLTOOLS_HEADER
+#define GLTOOLS_HEADER
 
 // #define FREEGLUT_STATIC
 

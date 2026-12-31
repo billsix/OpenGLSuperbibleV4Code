@@ -14,7 +14,7 @@
 GLboolean useBlending = GL_TRUE;
 GLboolean showBones = GL_FALSE;
 
-#define TOTAL_SHADERS 1
+constexpr int TOTAL_SHADERS = 1;
 GLuint vShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
 const char* shaderNames[TOTAL_SHADERS] = {"skinning"};
@@ -41,9 +41,8 @@ GLfloat sphereOfInfluence = 1.0f;  // how much of each limb gets blended
 GLvoid CreatePowMap(GLfloat r, GLfloat g, GLfloat b) {
   GLfloat texels[512 * 4];
   GLint texSize = (maxTexSize > 512) ? 512 : maxTexSize;
-  GLint x;
 
-  for (x = 0; x < texSize; x++) {
+  for (GLint x = 0; x < texSize; x++) {
     // Incoming N.H has been scaled by 8 and biased by -7 to take better
     // advantage of the texture space.  Otherwise, the texture will be
     // entirely zeros until ~7/8 of the way into it.  This way, we expand
@@ -98,9 +97,7 @@ void DrawCylinder(GLfloat length,
   int numFacets = 50;
   int numSections = 50;
   GLfloat angleIncr = (2.0f * 3.14159f) / (float)numFacets;
-  GLfloat sectionLength = length / numSections;
   GLfloat wEnd, influenceStart;
-  int i, j;
 
   // Determine where our influence starts for this limb
   if (startWeight == 0.5f) {
@@ -110,7 +107,7 @@ void DrawCylinder(GLfloat length,
   }
 
   // Skin
-  for (i = 0; i < numFacets; i++) {
+  for (int i = 0; i < numFacets; i++) {
     // Calculate geometry for this facet
     GLfloat angle1 = i * angleIncr;
     GLfloat angle2 = ((i + 1) % numFacets) * angleIncr;
@@ -136,7 +133,7 @@ void DrawCylinder(GLfloat length,
     glNormal3f(0.0f, n2y, n2z);
     glVertex3f(0.0f, y2AtFirstEnd, z2AtFirstEnd);
 
-    for (j = 0; j < numSections; j++) {
+    for (int j = 0; j < numSections; j++) {
       // Calculate geometry for end of this quad
       GLfloat paramEnd = (float)(j + 1) / (float)numSections;
       GLfloat lengthEnd = paramEnd * length;
@@ -201,7 +198,6 @@ void DrawModels(void) {
   M3DMatrix44f mv, mv2;
   M3DMatrix44f mv2IT_4x4;
   GLfloat mv2IT_3x3[9];
-  GLint i;
 
   // Transform light position to eye space
   glGetFloatv(GL_MODELVIEW_MATRIX, mv);
@@ -223,7 +219,7 @@ void DrawModels(void) {
   m3dInvertMatrix44(mv2IT_4x4, mv2);
 
   // Take upper left 3x3 for 2nd normal matrix
-  for (i = 0; i < 9; i++) {
+  for (GLint i = 0; i < 9; i++) {
     mv2IT_3x3[i] = mv2IT_4x4[((i / 3) * 4) + (i % 3)];
   }
   glUniformMatrix3fv(mv2ITLoc, 1, GL_TRUE, mv2IT_3x3);
@@ -246,7 +242,7 @@ void DrawModels(void) {
   m3dInvertMatrix44(mv2IT_4x4, mv2);
 
   // Take upper left 3x3 for 2nd normal matrix
-  for (i = 0; i < 9; i++) {
+  for (GLint i = 0; i < 9; i++) {
     mv2IT_3x3[i] = mv2IT_4x4[((i / 3) * 4) + (i % 3)];
   }
   glUniformMatrix3fv(mv2ITLoc, 1, GL_TRUE, mv2IT_3x3);
@@ -314,8 +310,6 @@ void RenderScene(void) {
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  GLint i;
-
   fprintf(stdout, "Vertex Blending Demo\n\n");
 
   // Make sure required functionality is available!
@@ -372,7 +366,7 @@ void SetupRC() {
   glEnable(GL_TEXTURE_1D);
 
   // Load and compile shaders
-  for (i = 0; i < TOTAL_SHADERS; i++) {
+  for (GLint i = 0; i < TOTAL_SHADERS; i++) {
     PrepareShader(i);
   }
 
@@ -380,23 +374,35 @@ void SetupRC() {
   glUseProgram(progObj[0]);
 }
 
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_TOGGLE_BLENDING = 1;
+constexpr int MENU_TOGGLE_BONES = 2;
+
 void ProcessMenu(int value) {
   switch (value) {
-    case 1:
+    case MENU_TOGGLE_BLENDING:
       useBlending = !useBlending;
       if (useBlending) {
-        glutChangeToMenuEntry(1, "Toggle vertex blending (currently ON)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle vertex blending (currently ON)",
+                              MENU_TOGGLE_BLENDING);
       } else {
-        glutChangeToMenuEntry(1, "Toggle vertex blending (currently OFF)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle vertex blending (currently OFF)",
+                              MENU_TOGGLE_BLENDING);
       }
       break;
 
-    case 2:
+    case MENU_TOGGLE_BONES:
       showBones = !showBones;
       if (showBones) {
-        glutChangeToMenuEntry(2, "Show bones (currently ON)", 2);
+        glutChangeToMenuEntry(2,
+                              "Show bones (currently ON)",
+                              MENU_TOGGLE_BONES);
       } else {
-        glutChangeToMenuEntry(2, "Show bones (currently OFF)", 2);
+        glutChangeToMenuEntry(2,
+                              "Show bones (currently OFF)",
+                              MENU_TOGGLE_BONES);
       }
       break;
 
@@ -432,6 +438,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -470,8 +478,6 @@ void ChangeSize(int w, int h) {
 }
 
 int main(int argc, char* argv[]) {
-  GLint i;
-
   glutInit(&argc, argv);
   glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
   glutInitWindowSize(windowWidth, windowHeight);
@@ -485,14 +491,15 @@ int main(int argc, char* argv[]) {
 
   // Create the menus
   mainMenu = glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Toggle vertex blending (currently ON)", 1);
-  glutAddMenuEntry("Show bones (currently OFF)", 2);
+  glutAddMenuEntry("Toggle vertex blending (currently ON)",
+                   MENU_TOGGLE_BLENDING);
+  glutAddMenuEntry("Show bones (currently OFF)", MENU_TOGGLE_BONES);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   glutMainLoop();
 
   if (glDeleteProgram && glDeleteShader) {
-    for (i = 0; i < TOTAL_SHADERS; i++) {
+    for (GLint i = 0; i < TOTAL_SHADERS; i++) {
       glDeleteProgram(progObj[i]);
       glDeleteShader(vShader[i]);
     }

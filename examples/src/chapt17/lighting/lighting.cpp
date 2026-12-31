@@ -11,11 +11,11 @@
 
 #include <stdio.h>
 
-#define SIMPLE 0
-#define DIFFUSE 1
-#define SPECULAR 2
-#define THREELIGHTS 3
-#define TOTAL_SHADER_SETS 4
+constexpr int SIMPLE = 0;
+constexpr int DIFFUSE = 1;
+constexpr int SPECULAR = 2;
+constexpr int THREELIGHTS = 3;
+constexpr int TOTAL_SHADER_SETS = 4;
 
 GLuint fShader[TOTAL_SHADER_SETS];  // shader object names
 GLuint vShader[TOTAL_SHADER_SETS];
@@ -194,8 +194,6 @@ void RenderScene(void) {
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  GLint i;
-
   fprintf(stdout, "Lighting Demo\n\n");
 
   // Make sure required functionality is available!
@@ -224,7 +222,7 @@ void SetupRC() {
   glShadeModel(GL_SMOOTH);
 
   // Load and compile shaders
-  for (i = 0; i < TOTAL_SHADER_SETS; i++) {
+  for (GLint i = 0; i < TOTAL_SHADER_SETS; i++) {
     PrepareShader(i);
   }
 
@@ -272,6 +270,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -306,8 +306,6 @@ void ChangeSize(int w, int h) {
 }
 
 int main(int argc, char* argv[]) {
-  GLint i;
-
   glutInit(&argc, argv);
   glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
   glutInitWindowSize(windowWidth, windowHeight);
@@ -321,7 +319,7 @@ int main(int argc, char* argv[]) {
 
   // Create the menus
   shaderMenu = glutCreateMenu(ProcessMenu);
-  for (i = 0; i < TOTAL_SHADER_SETS; i++) {
+  for (GLint i = 0; i < TOTAL_SHADER_SETS; i++) {
     char menuEntry[128];
     sprintf(menuEntry, "\"%s\"", shaderNames[i]);
     glutAddMenuEntry(menuEntry, 1 + i);
@@ -340,7 +338,7 @@ int main(int argc, char* argv[]) {
   glutMainLoop();
 
   if (glDeleteProgram && glDeleteShader) {
-    for (i = 0; i < TOTAL_SHADER_SETS; i++) {
+    for (GLint i = 0; i < TOTAL_SHADER_SETS; i++) {
       glDeleteProgram(progObj[i]);
       glDeleteShader(vShader[i]);
       glDeleteShader(fShader[i]);

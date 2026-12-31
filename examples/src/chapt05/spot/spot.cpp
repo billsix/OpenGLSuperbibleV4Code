@@ -18,36 +18,43 @@ GLfloat ambientLight[] = {0.5f, 0.5f, 0.5f, 1.0f};
 GLfloat spotDir[] = {0.0f, 0.0f, -1.0f};
 
 // Flags for effects
-#define MODE_FLAT 1
-#define MODE_SMOOTH 2
-#define MODE_VERYLOW 3
-#define MODE_MEDIUM 4
-#define MODE_VERYHIGH 5
+constexpr int MODE_FLAT = 1;
+constexpr int MODE_SMOOTH = 2;
+constexpr int MODE_VERYLOW = 3;
+constexpr int MODE_MEDIUM = 4;
+constexpr int MODE_VERYHIGH = 5;
 
 int iShade = MODE_FLAT;
 int iTess = MODE_VERYLOW;
+
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_FLAT_SHADING = 1;
+constexpr int MENU_SMOOTH_SHADING = 2;
+constexpr int MENU_LOW_TESS = 3;
+constexpr int MENU_MEDIUM_TESS = 4;
+constexpr int MENU_HIGH_TESS = 5;
 
 ///////////////////////////////////////////////////////////////////////////////
 // Reset flags as appropriate in response to menu selections
 void ProcessMenu(int value) {
   switch (value) {
-    case 1:
+    case MENU_FLAT_SHADING:
       iShade = MODE_FLAT;
       break;
 
-    case 2:
+    case MENU_SMOOTH_SHADING:
       iShade = MODE_SMOOTH;
       break;
 
-    case 3:
+    case MENU_LOW_TESS:
       iTess = MODE_VERYLOW;
       break;
 
-    case 4:
+    case MENU_MEDIUM_TESS:
       iTess = MODE_MEDIUM;
       break;
 
-    case 5:
+    case MENU_HIGH_TESS:
     default:
       iTess = MODE_VERYHIGH;
       break;
@@ -179,8 +186,6 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
-
   // Prevent a divide by zero
   if (h == 0) h = 1;
 
@@ -192,7 +197,7 @@ void ChangeSize(int w, int h) {
   glLoadIdentity();
 
   // Establish viewing volume
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
   gluPerspective(35.0f, fAspect, 1.0f, 500.0f);
 
   glMatrixMode(GL_MODELVIEW);
@@ -201,20 +206,18 @@ void ChangeSize(int w, int h) {
 }
 
 int main(int argc, char* argv[]) {
-  int nMenu;
-
   glutInit(&argc, argv);
   glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
   glutInitWindowSize(800, 600);
   glutCreateWindow("Spot Light");
 
   // Create the Menu
-  nMenu = glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Flat Shading", 1);
-  glutAddMenuEntry("Smooth Shading", 2);
-  glutAddMenuEntry("VL Tess", 3);
-  glutAddMenuEntry("MD Tess", 4);
-  glutAddMenuEntry("VH Tess", 5);
+  glutCreateMenu(ProcessMenu);
+  glutAddMenuEntry("Flat Shading", MENU_FLAT_SHADING);
+  glutAddMenuEntry("Smooth Shading", MENU_SMOOTH_SHADING);
+  glutAddMenuEntry("VL Tess", MENU_LOW_TESS);
+  glutAddMenuEntry("MD Tess", MENU_MEDIUM_TESS);
+  glutAddMenuEntry("VH Tess", MENU_HIGH_TESS);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   glutReshapeFunc(ChangeSize);

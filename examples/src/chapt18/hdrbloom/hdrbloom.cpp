@@ -13,11 +13,11 @@
 
 #include <assert.h>
 
-#define HDRBALL 0
-#define GAUSSIAN 1
-#define COMBINE 2
-#define SHOW2D 3
-#define TOTAL_SHADER_SETS 4
+constexpr int HDRBALL = 0;
+constexpr int GAUSSIAN = 1;
+constexpr int COMBINE = 2;
+constexpr int SHOW2D = 3;
+constexpr int TOTAL_SHADER_SETS = 4;
 
 GLuint fShader[TOTAL_SHADER_SETS];  // shader object names
 GLuint vShader[TOTAL_SHADER_SETS];
@@ -60,14 +60,14 @@ GLfloat lightRotation = 30.0f;
 GLfloat bloomLimit = 1.0f;
 GLint tess = 75;
 
-#define ORIG_SCENE 0
-#define BRIGHT_PASS 1
-#define PRE_BLUR 2
-#define POST_BLUR 3
-#define JUST_BLOOM 4
-#define NO_AFTER_GLOW 5
-#define JUST_AFTER_GLOW 6
-#define FULL_SCENE 7
+constexpr int ORIG_SCENE = 0;
+constexpr int BRIGHT_PASS = 1;
+constexpr int PRE_BLUR = 2;
+constexpr int POST_BLUR = 3;
+constexpr int JUST_BLOOM = 4;
+constexpr int NO_AFTER_GLOW = 5;
+constexpr int JUST_AFTER_GLOW = 6;
+constexpr int FULL_SCENE = 7;
 GLint whichStopPoint = FULL_SCENE;
 
 GLboolean afterGlowValid = GL_FALSE;
@@ -449,8 +449,6 @@ void SetupTextures(void) {
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  GLint i;
-
   fprintf(stdout, "High Dynamic Range Bloom Demo\n\n");
 
   // Make sure required functionality is available!
@@ -527,7 +525,7 @@ void SetupRC() {
   glHint(GL_GENERATE_MIPMAP_HINT, GL_NICEST);
 
   // Load and compile shaders
-  for (i = 0; i < TOTAL_SHADER_SETS; i++) {
+  for (GLint i = 0; i < TOTAL_SHADER_SETS; i++) {
     PrepareShader(i);
   }
 
@@ -543,7 +541,7 @@ void SetupRC() {
   glUseProgram(progObj[GAUSSIAN]);
   offsetsLoc = glGetUniformLocation(progObj[GAUSSIAN], "tc_offset");
   assert(offsetsLoc != -1);
-  GLuint samplerLoc = glGetUniformLocation(progObj[GAUSSIAN], "sampler0");
+  GLint samplerLoc = glGetUniformLocation(progObj[GAUSSIAN], "sampler0");
   assert(samplerLoc != -1);
   glUniform1i(samplerLoc, 0);
   glUseProgram(progObj[COMBINE]);
@@ -613,7 +611,7 @@ void SetupRC() {
                             0);
 
   // in 2nd pass (actually 4 passes) we'll render to one 2D texture at a time
-  for (i = 0; i < 4; i++) {
+  for (GLint i = 0; i < 4; i++) {
     glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, framebufferID[1 + i]);
     glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT,
                               GL_COLOR_ATTACHMENT0_EXT,
@@ -695,6 +693,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -739,7 +739,7 @@ void ChangeSize(int w, int h) {
 
   GLint origWidth = fboWidth;
   GLint origHeight = fboHeight;
-  GLint i, j;
+  GLint i;
   windowWidth = fboWidth = w;
   windowHeight = fboHeight = h;
 
@@ -809,7 +809,7 @@ void ChangeSize(int w, int h) {
       yInc = 1.0f / (GLfloat)(fboHeight >> k);
 
       for (i = 0; i < 5; i++) {
-        for (j = 0; j < 5; j++) {
+        for (GLint j = 0; j < 5; j++) {
           texCoordOffsets[k][(((i * 5) + j) * 2) + 0] =
               (-1.0f * xInc) + ((GLfloat)i * xInc);
           texCoordOffsets[k][(((i * 5) + j) * 2) + 1] =
@@ -821,8 +821,6 @@ void ChangeSize(int w, int h) {
 }
 
 int main(int argc, char* argv[]) {
-  GLint i;
-
   glutInit(&argc, argv);
   glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_MULTISAMPLE);
   glutInitWindowSize(windowWidth, windowHeight);
@@ -838,7 +836,7 @@ int main(int argc, char* argv[]) {
 
   // Create the menus
   showMenu = glutCreateMenu(ProcessMenu);
-  for (i = ORIG_SCENE; i <= FULL_SCENE; i++) {
+  for (GLint i = ORIG_SCENE; i <= FULL_SCENE; i++) {
     char menuEntry[128];
     switch (i) {
       case ORIG_SCENE:
@@ -887,7 +885,7 @@ int main(int argc, char* argv[]) {
   if (glDeleteRenderbuffersEXT) glDeleteRenderbuffersEXT(1, &renderbufferID);
 
   if (glDeleteProgram && glDeleteShader) {
-    for (i = 0; i < TOTAL_SHADER_SETS; i++) {
+    for (GLint i = 0; i < TOTAL_SHADER_SETS; i++) {
       glDeleteProgram(progObj[i]);
       glDeleteShader(vShader[i]);
       glDeleteShader(fShader[i]);

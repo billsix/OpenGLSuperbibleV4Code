@@ -78,10 +78,9 @@ int gltIsWGLExtSupported(HDC hDC, const char* szExtension) {
   GLubyte* extensions = NULL;
   const GLubyte* start;
   GLubyte *where, *terminator;
-  PFNWGLGETEXTENSIONSSTRINGARBPROC wglGetExtensionsStringARB;
 
   // Just look or the entry point
-  wglGetExtensionsStringARB =
+  PFNWGLGETEXTENSIONSSTRINGARBPROC wglGetExtensionsStringARB =
       (PFNWGLGETEXTENSIONSSTRINGARBPROC)wglGetProcAddress(
           "wglGetExtensionsStringARB");
   if (wglGetExtensionsStringARB == NULL) return 0;
@@ -116,8 +115,6 @@ int gltIsWGLExtSupported(HDC hDC, const char* szExtension) {
 // be lit. These are all built using the quadric shapes. For best
 // results, put this in a display list.
 void gltDrawUnitAxes(void) {
-  GLUquadricObj* pObj;  // Temporary, used for quadrics
-
   // Measurements
   float fAxisRadius = 0.025f;
   float fAxisHeight = 1.0f;
@@ -125,7 +122,7 @@ void gltDrawUnitAxes(void) {
   float fArrowHeight = 0.1f;
 
   // Setup the quadric object
-  pObj = gluNewQuadric();
+  GLUquadricObj* pObj = gluNewQuadric();
   gluQuadricDrawStyle(pObj, GLU_FILL);
   gluQuadricNormals(pObj, GLU_SMOOTH);
   gluQuadricOrientation(pObj, GLU_OUTSIDE);
@@ -188,9 +185,8 @@ void gltDrawTorus(GLfloat majorRadius,
   M3DVector3f vNormal;
   double majorStep = 2.0f * M3D_PI / numMajor;
   double minorStep = 2.0f * M3D_PI / numMinor;
-  int i, j;
 
-  for (i = 0; i < numMajor; ++i) {
+  for (int i = 0; i < numMajor; ++i) {
     double a0 = i * majorStep;
     double a1 = a0 + majorStep;
     GLfloat x0 = (GLfloat)cos(a0);
@@ -199,7 +195,7 @@ void gltDrawTorus(GLfloat majorRadius,
     GLfloat y1 = (GLfloat)sin(a1);
 
     glBegin(GL_TRIANGLE_STRIP);
-    for (j = 0; j <= numMinor; ++j) {
+    for (int j = 0; j <= numMinor; ++j) {
       double b = j * minorStep;
       GLfloat c = (GLfloat)cos(b);
       GLfloat r = minorRadius * c + majorRadius;
@@ -237,9 +233,8 @@ void gltDrawSphere(GLfloat fRadius, GLint iSlices, GLint iStacks) {
   GLfloat dt = 1.0f / (GLfloat)iStacks;
   GLfloat t = 1.0f;
   GLfloat s = 0.0f;
-  GLint i, j;  // Looping variables
 
-  for (i = 0; i < iStacks; i++) {
+  for (GLint i = 0; i < iStacks; i++) {
     GLfloat rho = (GLfloat)i * drho;
     GLfloat srho = (GLfloat)(sin(rho));
     GLfloat crho = (GLfloat)(cos(rho));
@@ -251,7 +246,7 @@ void gltDrawSphere(GLfloat fRadius, GLint iSlices, GLint iStacks) {
     // artifacts at the poles on some OpenGL implementations
     glBegin(GL_TRIANGLE_STRIP);
     s = 0.0f;
-    for (j = 0; j <= iSlices; j++) {
+    for (GLint j = 0; j <= iSlices; j++) {
       GLfloat theta = (j == iSlices) ? 0.0f : j * dtheta;
       GLfloat stheta = (GLfloat)(-sin(theta));
       GLfloat ctheta = (GLfloat)(cos(theta));
@@ -443,6 +438,7 @@ GLbyte* gltLoadTGA(const char* szFileName,
   *eFormat = found.format;
   if (!image) return NULL;
 
+  // NOLINTNEXTLINE(cppcoreguidelines-no-malloc): the caller calls free()
   GLbyte* pBits = (GLbyte*)malloc(found.pixels.size());
   if (pBits != NULL) memcpy(pBits, found.pixels.data(), found.pixels.size());
   return pBits;

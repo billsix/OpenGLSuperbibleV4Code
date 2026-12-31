@@ -10,18 +10,18 @@
 
 #include <stdio.h>
 
-#define BUMPMAP 0
-#define SHOWBUMP 1
-#define TOTAL_SHADER_SETS 2
+constexpr int BUMPMAP = 0;
+constexpr int SHOWBUMP = 1;
+constexpr int TOTAL_SHADER_SETS = 2;
 
-#define BOX 0
-#define CYLINDER 1
-#define TORUS 2
-#define TOTAL_SHAPES 3
+constexpr int BOX = 0;
+constexpr int CYLINDER = 1;
+constexpr int TORUS = 2;
+constexpr int TOTAL_SHAPES = 3;
 
-#define RIVETS 0
-#define PYRAMIDS 1
-#define TOTAL_BUMPMAPS 2
+constexpr int RIVETS = 0;
+constexpr int PYRAMIDS = 1;
+constexpr int TOTAL_BUMPMAPS = 2;
 
 GLuint fShader[TOTAL_SHADER_SETS];  // shader object names
 GLuint vShader[TOTAL_SHADER_SETS];
@@ -52,13 +52,12 @@ GLvoid CreateRivetMap() {
   GLfloat texels[128 * 128 * 4];
   GLint texSize = (maxTexSize > 128) ? 128 : maxTexSize;
   GLfloat x, y, radius, nx, ny, nz, scale;
-  GLint u, v;
 
-  for (v = 0; v < texSize; v++) {
+  for (GLint v = 0; v < texSize; v++) {
     y = ((GLfloat)v - (((GLfloat)texSize - 1.0f) * 0.5f)) /
         (((GLfloat)texSize - 1.0f) * 0.5f);
 
-    for (u = 0; u < texSize; u++) {
+    for (GLint u = 0; u < texSize; u++) {
       x = ((GLfloat)u - (((GLfloat)texSize - 1.0f) * 0.5f)) /
           (((GLfloat)texSize - 1.0f) * 0.5f);
       radius = (x * x) + (y * y);
@@ -98,13 +97,12 @@ GLvoid CreatePyramidMap() {
   GLfloat texels[128 * 128 * 4];
   GLint texSize = (maxTexSize > 128) ? 128 : maxTexSize;
   GLfloat x, y, nx, ny, nz, scale;
-  GLint u, v;
 
-  for (v = 0; v < texSize; v++) {
+  for (GLint v = 0; v < texSize; v++) {
     y = ((GLfloat)v - (((GLfloat)texSize - 1.0f) * 0.5f)) /
         (((GLfloat)texSize - 1.0f) * 0.5f);
 
-    for (u = 0; u < texSize; u++) {
+    for (GLint u = 0; u < texSize; u++) {
       x = ((GLfloat)u - (((GLfloat)texSize - 1.0f) * 0.5f)) /
           (((GLfloat)texSize - 1.0f) * 0.5f);
 
@@ -168,11 +166,10 @@ void DrawCylinder(GLfloat radius,
                   GLfloat xTexScale,
                   GLfloat yTexScale) {
   GLfloat angleInc = (2.0f * 3.14159265f) / (GLfloat)slices;
-  GLint i;
 
   glBegin(GL_QUAD_STRIP);
 
-  for (i = 0; i <= slices; i++) {
+  for (GLint i = 0; i <= slices; i++) {
     glMultiTexCoord2f(GL_TEXTURE0, xTexScale * i / (GLfloat)slices, 0.0f);
     glMultiTexCoord3f(GL_TEXTURE1,
                       cos((angleInc * i) + (3.14159265f * 0.5f)),
@@ -202,7 +199,7 @@ void DrawCylinder(GLfloat radius,
   glMultiTexCoord3f(GL_TEXTURE3, 0.0f, 1.0f, 0.0f);  // normal
   glVertex3f(0.0f, height * 0.5f, 0.0f);
 
-  for (i = 0; i <= slices; i++) {
+  for (GLint i = 0; i <= slices; i++) {
     glMultiTexCoord2f(GL_TEXTURE0,
                       xTexScale * cos(angleInc * i) * 0.159155f,
                       xTexScale * sin(angleInc * i) * 0.159155f);
@@ -221,7 +218,7 @@ void DrawCylinder(GLfloat radius,
   glMultiTexCoord3f(GL_TEXTURE3, 0.0f, -1.0f, 0.0f);  // normal
   glVertex3f(0.0f, -height * 0.5f, 0.0f);
 
-  for (i = 0; i <= slices; i++) {
+  for (GLint i = 0; i <= slices; i++) {
     glMultiTexCoord2f(GL_TEXTURE0,
                       xTexScale * cos(angleInc * i) * 0.159155f,
                       xTexScale * sin(angleInc * i) * 0.159155f);
@@ -241,12 +238,11 @@ void DrawTorus(GLfloat innerRadius,
                GLfloat yTexScale) {
   GLfloat sliceAngleInc = (2.0f * 3.14159265f) / (GLfloat)slices;
   GLfloat ringAngleInc = (2.0f * 3.14159265f) / (GLfloat)rings;
-  GLint i, j;
 
-  for (i = 0; i <= rings; i++) {
+  for (GLint i = 0; i <= rings; i++) {
     glBegin(GL_QUAD_STRIP);
 
-    for (j = 0; j <= slices; j++) {
+    for (GLint j = 0; j <= slices; j++) {
       glMultiTexCoord2f(GL_TEXTURE0,
                         xTexScale * (i + 1) / (GLfloat)rings,
                         yTexScale * j / (GLfloat)slices);
@@ -442,8 +438,6 @@ void RenderScene(void) {
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  GLint i;
-
   fprintf(stdout, "Bump Mapping Demo\n\n");
 
   // Make sure required functionality is available!
@@ -510,7 +504,7 @@ void SetupRC() {
   lightPos0[2] = 300.0f * sin(-lightRotation * 3.14159265f / 180.0f);
 
   // Load and compile shaders
-  for (i = 0; i < TOTAL_SHADER_SETS; i++) {
+  for (GLint i = 0; i < TOTAL_SHADER_SETS; i++) {
     PrepareShader(i);
   }
 
@@ -575,6 +569,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -614,8 +610,6 @@ void ChangeSize(int w, int h) {
 }
 
 int main(int argc, char* argv[]) {
-  GLint i;
-
   glutInit(&argc, argv);
   glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
   glutInitWindowSize(windowWidth, windowHeight);
@@ -629,21 +623,21 @@ int main(int argc, char* argv[]) {
 
   // Create the menus
   shapeMenu = glutCreateMenu(ProcessMenu);
-  for (i = 0; i < TOTAL_SHAPES; i++) {
+  for (GLint i = 0; i < TOTAL_SHAPES; i++) {
     char menuEntry[128];
     sprintf(menuEntry, "\"%s\"", shapeNames[i]);
     glutAddMenuEntry(menuEntry, 1 + i);
   }
 
   shaderMenu = glutCreateMenu(ProcessMenu);
-  for (i = 0; i < TOTAL_SHADER_SETS; i++) {
+  for (GLint i = 0; i < TOTAL_SHADER_SETS; i++) {
     char menuEntry[128];
     sprintf(menuEntry, "\"%s\"", shaderNames[i]);
     glutAddMenuEntry(menuEntry, 1 + TOTAL_SHAPES + i);
   }
 
   bumpmapMenu = glutCreateMenu(ProcessMenu);
-  for (i = 0; i < TOTAL_BUMPMAPS; i++) {
+  for (GLint i = 0; i < TOTAL_BUMPMAPS; i++) {
     char menuEntry[128];
     sprintf(menuEntry, "\"%s\"", bumpmapNames[i]);
     glutAddMenuEntry(menuEntry, 1 + TOTAL_SHAPES + TOTAL_SHADER_SETS + i);
@@ -664,7 +658,7 @@ int main(int argc, char* argv[]) {
   glutMainLoop();
 
   if (glDeleteProgram && glDeleteShader) {
-    for (i = 0; i < TOTAL_SHADER_SETS; i++) {
+    for (GLint i = 0; i < TOTAL_SHADER_SETS; i++) {
       glDeleteProgram(progObj[i]);
       glDeleteShader(vShader[i]);
       glDeleteShader(fShader[i]);

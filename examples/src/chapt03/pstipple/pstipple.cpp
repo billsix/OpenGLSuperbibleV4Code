@@ -7,9 +7,6 @@
 
 #include <math.h>
 
-// Define a constant for the value of PI
-#define GL_PI 3.1415f
-
 // Rotation amounts
 static GLfloat xRot = 0.0f;
 static GLfloat yRot = 0.0f;

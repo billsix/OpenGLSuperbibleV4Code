@@ -68,15 +68,14 @@ void RenderScene(void) {
   }
 
   // Draw objects in the scene
-  int i;
   glBegin(GL_QUADS);
-  for (i = 0; i < 3; i++) glMultiTexCoord2f(GL_TEXTURE0 + i, 0.0f, 0.0f);
+  for (int i = 0; i < 3; i++) glMultiTexCoord2f(GL_TEXTURE0 + i, 0.0f, 0.0f);
   glVertex2f(-1.0f, -1.0f);
-  for (i = 0; i < 3; i++) glMultiTexCoord2f(GL_TEXTURE0 + i, 0.0f, 1.0f);
+  for (int i = 0; i < 3; i++) glMultiTexCoord2f(GL_TEXTURE0 + i, 0.0f, 1.0f);
   glVertex2f(-1.0f, 1.0f);
-  for (i = 0; i < 3; i++) glMultiTexCoord2f(GL_TEXTURE0 + i, 1.0f, 1.0f);
+  for (int i = 0; i < 3; i++) glMultiTexCoord2f(GL_TEXTURE0 + i, 1.0f, 1.0f);
   glVertex2f(1.0f, 1.0f);
-  for (i = 0; i < 3; i++) glMultiTexCoord2f(GL_TEXTURE0 + i, 1.0f, 0.0f);
+  for (int i = 0; i < 3; i++) glMultiTexCoord2f(GL_TEXTURE0 + i, 1.0f, 0.0f);
   glVertex2f(1.0f, -1.0f);
   glEnd();
 
@@ -161,10 +160,9 @@ void RenderScene(void) {
 
   // Do periodic frame rate calculation
   if (iFrames == 101) {
-    float fps;
     char cBuffer[64];
 
-    fps = 100.0f / frameTimer.GetElapsedSeconds();
+    float fps = 100.0f / frameTimer.GetElapsedSeconds();
     if (usePBOs)
       sprintf(cBuffer, "Draw scene with PBOs %.1f fps", fps);
     else
@@ -301,17 +299,34 @@ void SetupRC() {
   SetupTextures();
 }
 
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_TOGGLE_PBOS = 1;
+constexpr int MENU_TOGGLE_MOTION_BLUR = 2;
+constexpr int MENU_STREAM_DRAW = 3;
+constexpr int MENU_STREAM_READ = 4;
+constexpr int MENU_STREAM_COPY = 5;
+constexpr int MENU_STATIC_DRAW = 6;
+constexpr int MENU_STATIC_READ = 7;
+constexpr int MENU_STATIC_COPY = 8;
+constexpr int MENU_DYNAMIC_DRAW = 9;
+constexpr int MENU_DYNAMIC_READ = 10;
+constexpr int MENU_DYNAMIC_COPY = 11;
+
 void toggleMotionBlur(void) {
   useMotionBlur = !useMotionBlur;
 
   if (useMotionBlur) {
-    glutChangeToMenuEntry(2, "Toggle motion blur (currently ON)", 2);
+    glutChangeToMenuEntry(2,
+                          "Toggle motion blur (currently ON)",
+                          MENU_TOGGLE_MOTION_BLUR);
     glActiveTexture(GL_TEXTURE1);
     glLoadIdentity();
     glActiveTexture(GL_TEXTURE2);
     glEnable(GL_TEXTURE_2D);
   } else {
-    glutChangeToMenuEntry(2, "Toggle motion blur (currently OFF)", 2);
+    glutChangeToMenuEntry(2,
+                          "Toggle motion blur (currently OFF)",
+                          MENU_TOGGLE_MOTION_BLUR);
     glActiveTexture(GL_TEXTURE2);
     glDisable(GL_TEXTURE_2D);
   }
@@ -321,7 +336,9 @@ void togglePBOs(void) {
   usePBOs = !usePBOs;
 
   if (usePBOs) {
-    glutChangeToMenuEntry(1, "Toggle PBO usage (currently ON)", 1);
+    glutChangeToMenuEntry(1,
+                          "Toggle PBO usage (currently ON)",
+                          MENU_TOGGLE_PBOS);
 
     // first upload client memory to PBOs, then free them
     for (int i = 0; i < 3; i++) {
@@ -336,7 +353,9 @@ void togglePBOs(void) {
     }
     glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
   } else {
-    glutChangeToMenuEntry(1, "Toggle PBO usage (currently OFF)", 1);
+    glutChangeToMenuEntry(1,
+                          "Toggle PBO usage (currently OFF)",
+                          MENU_TOGGLE_PBOS);
 
     // allocate read buffer, size of window
     for (int i = 0; i < 3; i++) {
@@ -357,17 +376,17 @@ void togglePBOs(void) {
 
 void ProcessMenu(int value) {
   switch (value) {
-    case 1:
+    case MENU_TOGGLE_PBOS:
       togglePBOs();
       break;
 
-    case 2:
+    case MENU_TOGGLE_MOTION_BLUR:
       toggleMotionBlur();
       break;
 
     default:
       // we have a change of usage
-      usageHint = GL_STREAM_DRAW + (value - 3);
+      usageHint = GL_STREAM_DRAW + (value - MENU_STREAM_DRAW);
       if (usePBOs) {
         // destroy then recreate PBOs
         togglePBOs();
@@ -394,6 +413,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -472,19 +493,20 @@ int main(int argc, char* argv[]) {
 
   // Create the menus
   usageMenu = glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("GL_STREAM_DRAW", 3);
-  glutAddMenuEntry("GL_STREAM_READ", 4);
-  glutAddMenuEntry("GL_STREAM_COPY", 5);
-  glutAddMenuEntry("GL_STATIC_DRAW", 6);
-  glutAddMenuEntry("GL_STATIC_READ", 7);
-  glutAddMenuEntry("GL_STATIC_COPY", 8);
-  glutAddMenuEntry("GL_DYNAMIC_DRAW", 9);
-  glutAddMenuEntry("GL_DYNAMIC_READ", 10);
-  glutAddMenuEntry("GL_DYNAMIC_COPY", 11);
+  glutAddMenuEntry("GL_STREAM_DRAW", MENU_STREAM_DRAW);
+  glutAddMenuEntry("GL_STREAM_READ", MENU_STREAM_READ);
+  glutAddMenuEntry("GL_STREAM_COPY", MENU_STREAM_COPY);
+  glutAddMenuEntry("GL_STATIC_DRAW", MENU_STATIC_DRAW);
+  glutAddMenuEntry("GL_STATIC_READ", MENU_STATIC_READ);
+  glutAddMenuEntry("GL_STATIC_COPY", MENU_STATIC_COPY);
+  glutAddMenuEntry("GL_DYNAMIC_DRAW", MENU_DYNAMIC_DRAW);
+  glutAddMenuEntry("GL_DYNAMIC_READ", MENU_DYNAMIC_READ);
+  glutAddMenuEntry("GL_DYNAMIC_COPY", MENU_DYNAMIC_COPY);
 
   mainMenu = glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Toggle PBO usage (currently OFF)", 1);
-  glutAddMenuEntry("Toggle motion blur (currently ON)", 2);
+  glutAddMenuEntry("Toggle PBO usage (currently OFF)", MENU_TOGGLE_PBOS);
+  glutAddMenuEntry("Toggle motion blur (currently ON)",
+                   MENU_TOGGLE_MOTION_BLUR);
   glutAddSubMenu("Choose PBO usage (currently GL_STREAM_COPY)", usageMenu);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 

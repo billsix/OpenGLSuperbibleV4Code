@@ -33,8 +33,6 @@ GLenum cube[6] = {GL_TEXTURE_CUBE_MAP_POSITIVE_X,
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  int i;
-
   // Cull backs of polygons
   glCullFace(GL_BACK);
   glFrontFace(GL_CCW);
@@ -51,7 +49,7 @@ void SetupRC() {
   glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 
   // Load Cube Map images
-  for (i = 0; i < 6; i++) {
+  for (int i = 0; i < 6; i++) {
     // Load this texture map
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_GENERATE_MIPMAP, GL_TRUE);
     const GltImage image = gltLoadImage(szCubeFaces[i]);
@@ -189,12 +187,12 @@ void RenderScene(void) {
     glEnable(GL_TEXTURE_GEN_R);
 
     {
-      const gl_state::PushedMatrix pushed_matrix;
+      const gl_state::PushedMatrix sphere_matrix;
       glTranslatef(0.0f, 0.0f, -3.0f);
 
       glMatrixMode(GL_TEXTURE);
       {
-        const gl_state::PushedMatrix pushed_matrix;
+        const gl_state::PushedMatrix texture_matrix;
 
         // Invert camera matrix (rotation only) and apply to
         // texture coordinates
@@ -237,15 +235,13 @@ void TimerFunction(int value) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
-
   // Prevent a divide by zero, when window is too short
   // (you cant make a window of zero width).
   if (h == 0) h = 1;
 
   glViewport(0, 0, w, h);
 
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

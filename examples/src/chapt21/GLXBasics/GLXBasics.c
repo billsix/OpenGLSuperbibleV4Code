@@ -114,7 +114,7 @@ void SetupGLState(RenderContext* rcx) {
   glFrustum(fXLeft, fXRight, fYBottom, fYTop, 0.1f, 100.f);
 }
 
-void DrawCircle() {
+void DrawCircle(void) {
   float fx = 0.0;
   float fy = 0.0;
 

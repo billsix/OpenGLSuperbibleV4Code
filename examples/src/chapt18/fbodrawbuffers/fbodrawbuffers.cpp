@@ -28,7 +28,7 @@ GLint maxTexUnits;          // maximum number of texture image units
 GLint maxDrawBuffers;       // maximum number of drawbuffers supported
 GLint maxColorAttachments;  // maximum number of FBO color attachments
 
-#define TOTAL_SHADERS 6
+constexpr int TOTAL_SHADERS = 6;
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
 const char* shaderNames[TOTAL_SHADERS] =
@@ -559,7 +559,7 @@ void ChangeSize(int w, int h) {
 
   GLint origWidth = fboWidth;
   GLint origHeight = fboHeight;
-  GLint i, j;
+  GLint i;
   windowWidth = fboWidth = w;
   windowHeight = fboHeight = h;
 
@@ -608,7 +608,7 @@ void ChangeSize(int w, int h) {
     yInc = 1.0f / (GLfloat)fboHeight;
 
     for (i = 0; i < 3; i++) {
-      for (j = 0; j < 3; j++) {
+      for (GLint j = 0; j < 3; j++) {
         texCoordOffsets[(((i * 3) + j) * 2) + 0] =
             (-1.0f * xInc) + ((GLfloat)i * xInc);
         texCoordOffsets[(((i * 3) + j) * 2) + 1] =
@@ -618,25 +618,35 @@ void ChangeSize(int w, int h) {
   }
 }
 
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_TOGGLE_DRAW_BUFFERS = 1;
+constexpr int MENU_TOGGLE_POST_PROCESSING = 2;
+
 void ProcessMenu(int value) {
   switch (value) {
-    case 1:
+    case MENU_TOGGLE_DRAW_BUFFERS:
       useDrawBuffers = !useDrawBuffers;
       if (useDrawBuffers) {
-        glutChangeToMenuEntry(1, "Toggle draw buffers usage (currently ON)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle draw buffers usage (currently ON)",
+                              MENU_TOGGLE_DRAW_BUFFERS);
       } else {
         glutChangeToMenuEntry(1,
                               "Toggle draw buffers usage (currently OFF)",
-                              1);
+                              MENU_TOGGLE_DRAW_BUFFERS);
       }
       break;
 
-    case 2:
+    case MENU_TOGGLE_POST_PROCESSING:
       doProcessing = !doProcessing;
       if (doProcessing) {
-        glutChangeToMenuEntry(2, "Toggle post-processing (currently ON)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle post-processing (currently ON)",
+                              MENU_TOGGLE_POST_PROCESSING);
       } else {
-        glutChangeToMenuEntry(2, "Toggle post-processing (currently OFF)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle post-processing (currently OFF)",
+                              MENU_TOGGLE_POST_PROCESSING);
       }
       break;
 
@@ -672,26 +682,34 @@ void KeyPressFunc(unsigned char key, int x, int y) {
     case 'D':
       useDrawBuffers = !useDrawBuffers;
       if (useDrawBuffers) {
-        glutChangeToMenuEntry(1, "Toggle draw buffers usage (currently ON)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle draw buffers usage (currently ON)",
+                              MENU_TOGGLE_DRAW_BUFFERS);
       } else {
         glutChangeToMenuEntry(1,
                               "Toggle draw buffers usage (currently OFF)",
-                              1);
+                              MENU_TOGGLE_DRAW_BUFFERS);
       }
       break;
     case 'p':
     case 'P':
       doProcessing = !doProcessing;
       if (doProcessing) {
-        glutChangeToMenuEntry(2, "Toggle post-processing (currently ON)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle post-processing (currently ON)",
+                              MENU_TOGGLE_POST_PROCESSING);
       } else {
-        glutChangeToMenuEntry(2, "Toggle post-processing (currently OFF)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle post-processing (currently OFF)",
+                              MENU_TOGGLE_POST_PROCESSING);
       }
       break;
     case 'q':
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -733,8 +751,10 @@ int main(int argc, char* argv[]) {
 
   // Create the Menu
   glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Toggle draw buffers usage (currently ON)", 1);
-  glutAddMenuEntry("Toggle post-processing (currently ON)", 2);
+  glutAddMenuEntry("Toggle draw buffers usage (currently ON)",
+                   MENU_TOGGLE_DRAW_BUFFERS);
+  glutAddMenuEntry("Toggle post-processing (currently ON)",
+                   MENU_TOGGLE_POST_PROCESSING);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   SetupRC();

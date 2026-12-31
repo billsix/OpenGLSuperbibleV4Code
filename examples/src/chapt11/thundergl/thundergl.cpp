@@ -31,9 +31,9 @@ CTriangleMesh thunderBirdGlass;
 
 // Storeage for two texture objects
 GLuint textureObjects[3];
-#define CUBE_MAP 0
-#define BODY_TEXTURE 1
-#define GLASS_TEXTURE 2
+constexpr int CUBE_MAP = 0;
+constexpr int BODY_TEXTURE = 1;
+constexpr int GLASS_TEXTURE = 2;
 
 // Six sides of a cube map
 const char* szCubeFaces[6] = {"pos_x.tga",
@@ -55,7 +55,6 @@ GLenum cube[6] = {GL_TEXTURE_CUBE_MAP_POSITIVE_X,
 // context.
 void SetupRC() {
   GLfloat fScale = 0.01f;
-  int i;
 
   // Cull backs of polygons
   glCullFace(GL_BACK);
@@ -77,7 +76,7 @@ void SetupRC() {
   glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 
   // Load Cube Map images
-  for (i = 0; i < 6; i++) {
+  for (int i = 0; i < 6; i++) {
     // Load this texture map
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_GENERATE_MIPMAP, GL_TRUE);
     const GltImage image = gltLoadImage(szCubeFaces[i]);
@@ -410,7 +409,7 @@ void RenderScene(void) {
     glActiveTexture(GL_TEXTURE1);
     glMatrixMode(GL_TEXTURE);
     {
-      const gl_state::PushedMatrix pushed_matrix;
+      const gl_state::PushedMatrix texture_matrix;
 
       // Invert camera matrix (rotation only) and apply to
       // texture coordinates
@@ -434,7 +433,7 @@ void RenderScene(void) {
       // in formation.
       /*
       {
-        const gl_state::PushedMatrix pushed_matrix;
+        const gl_state::PushedMatrix bird_matrix;
         glTranslatef(0.0f, 21.5f, -7.0f);
         glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
         glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
@@ -443,7 +442,7 @@ void RenderScene(void) {
       }
 
       {
-        const gl_state::PushedMatrix pushed_matrix;
+        const gl_state::PushedMatrix bird_matrix;
         glTranslatef(0.85f, 20.75f, -6.5f);
         glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
         glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
@@ -452,7 +451,7 @@ void RenderScene(void) {
       }
 
       {
-        const gl_state::PushedMatrix pushed_matrix;
+        const gl_state::PushedMatrix bird_matrix;
         glTranslatef(-1.0f, 19.75f, -7.0f);
         glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
         glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
@@ -461,7 +460,7 @@ void RenderScene(void) {
       }
 
       {
-        const gl_state::PushedMatrix pushed_matrix;
+        const gl_state::PushedMatrix bird_matrix;
         glTranslatef(-0.15f, 19.0f, -6.5f);
         glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
         glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
@@ -509,15 +508,13 @@ void TimerFunction(int value) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
-
   // Prevent a divide by zero, when window is too short
   // (you cant make a window of zero width).
   if (h == 0) h = 1;
 
   glViewport(0, 0, w, h);
 
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

@@ -138,9 +138,6 @@ void RenderScene(void) {
 
     // Uniform colored surface, looks 2D and goofey
     case 2:
-      glutSolidCube(50.0f);
-      break;
-
     case 3:
       glutSolidCube(50.0f);
       break;
@@ -230,6 +227,8 @@ void RenderScene(void) {
       // Set drawing color to Black
       glColor3f(0.0f, 0.0f, 0.0f);
       glutSolidCube(50.0f);
+      break;
+    default:
       break;
   }
 

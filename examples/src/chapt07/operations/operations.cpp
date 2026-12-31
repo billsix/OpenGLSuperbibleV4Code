@@ -13,8 +13,19 @@
 // Module globals to save source image data
 static GltImage image;
 
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_SAVE_IMAGE = 0;
+constexpr int MENU_DRAW_PIXELS = 1;
+constexpr int MENU_FLIP_PIXELS = 2;
+constexpr int MENU_ZOOM_PIXELS = 3;
+constexpr int MENU_JUST_RED = 4;
+constexpr int MENU_JUST_GREEN = 5;
+constexpr int MENU_JUST_BLUE = 6;
+constexpr int MENU_BLACK_AND_WHITE = 7;
+constexpr int MENU_INVERT_COLORS = 8;
+
 // Global variable to store desired drawing mode
-static GLint iRenderMode = 1;
+static GLint iRenderMode = MENU_DRAW_PIXELS;
 
 //////////////////////////////////////////////////////////////////
 // This function does any needed initialization on the rendering
@@ -31,7 +42,7 @@ void SetupRC(void) {
 ///////////////////////////////////////////////////////////////////////////////
 // Reset flags as appropriate in response to menu selections
 void ProcessMenu(int value) {
-  if (value == 0)
+  if (value == MENU_SAVE_IMAGE)
     // Save image
     gltWriteTGA("ScreenShot.tga");
   else
@@ -48,7 +59,6 @@ void RenderScene(void) {
   GLint iViewport[4];
   std::vector<GLubyte> modifiedBytes;  // empty unless black & white
   GLfloat invertMap[256];
-  GLint i;
 
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT);
@@ -58,36 +68,36 @@ void RenderScene(void) {
 
   // Do image operation, depending on rendermode index
   switch (iRenderMode) {
-    case 2:  // Flip the pixels
+    case MENU_FLIP_PIXELS:  // Flip the pixels
       glPixelZoom(-1.0f, -1.0f);
       glRasterPos2i(image.width, image.height);
       break;
 
-    case 3:  // Zoom pixels to fill window
+    case MENU_ZOOM_PIXELS:  // Zoom pixels to fill window
       glGetIntegerv(GL_VIEWPORT, iViewport);
       glPixelZoom((GLfloat)iViewport[2] / (GLfloat)image.width,
                   (GLfloat)iViewport[3] / (GLfloat)image.height);
       break;
 
-    case 4:  // Just Red
+    case MENU_JUST_RED:  // Just Red
       glPixelTransferf(GL_RED_SCALE, 1.0f);
       glPixelTransferf(GL_GREEN_SCALE, 0.0f);
       glPixelTransferf(GL_BLUE_SCALE, 0.0f);
       break;
 
-    case 5:  // Just Green
+    case MENU_JUST_GREEN:  // Just Green
       glPixelTransferf(GL_RED_SCALE, 0.0f);
       glPixelTransferf(GL_GREEN_SCALE, 1.0f);
       glPixelTransferf(GL_BLUE_SCALE, 0.0f);
       break;
 
-    case 6:  // Just Blue
+    case MENU_JUST_BLUE:  // Just Blue
       glPixelTransferf(GL_RED_SCALE, 0.0f);
       glPixelTransferf(GL_GREEN_SCALE, 0.0f);
       glPixelTransferf(GL_BLUE_SCALE, 1.0f);
       break;
 
-    case 7:  // Black & White, more tricky
+    case MENU_BLACK_AND_WHITE:  // Black & White, more tricky
       // First draw image into color buffer
       glDrawPixels(image.width,
                    image.height,
@@ -118,9 +128,9 @@ void RenderScene(void) {
       glPixelTransferf(GL_BLUE_SCALE, 1.0f);
       break;
 
-    case 8:  // Invert colors
+    case MENU_INVERT_COLORS:  // Invert colors
       invertMap[0] = 1.0f;
-      for (i = 1; i < 256; i++)
+      for (GLint i = 1; i < 256; i++)
         invertMap[i] = 1.0f - (1.0f / 255.0f * (GLfloat)i);
 
       glPixelMapfv(GL_PIXEL_MAP_R_TO_R, 255, invertMap);
@@ -129,7 +139,7 @@ void RenderScene(void) {
       glPixelTransferi(GL_MAP_COLOR, GL_TRUE);
       break;
 
-    case 1:  // Just do a plain old image copy
+    case MENU_DRAW_PIXELS:  // Just do a plain old image copy
     default:
       // This line intentially left blank
       break;
@@ -191,15 +201,15 @@ int main(int argc, char* argv[]) {
 
   // Create the Menu and add choices
   glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Save Image", 0);
-  glutAddMenuEntry("Draw Pixels", 1);
-  glutAddMenuEntry("Flip Pixels", 2);
-  glutAddMenuEntry("Zoom Pixels", 3);
-  glutAddMenuEntry("Just Red Channel", 4);
-  glutAddMenuEntry("Just Green Channel", 5);
-  glutAddMenuEntry("Just Blue Channel", 6);
-  glutAddMenuEntry("Black and White", 7);
-  glutAddMenuEntry("Invert Colors", 8);
+  glutAddMenuEntry("Save Image", MENU_SAVE_IMAGE);
+  glutAddMenuEntry("Draw Pixels", MENU_DRAW_PIXELS);
+  glutAddMenuEntry("Flip Pixels", MENU_FLIP_PIXELS);
+  glutAddMenuEntry("Zoom Pixels", MENU_ZOOM_PIXELS);
+  glutAddMenuEntry("Just Red Channel", MENU_JUST_RED);
+  glutAddMenuEntry("Just Green Channel", MENU_JUST_GREEN);
+  glutAddMenuEntry("Just Blue Channel", MENU_JUST_BLUE);
+  glutAddMenuEntry("Black and White", MENU_BLACK_AND_WHITE);
+  glutAddMenuEntry("Invert Colors", MENU_INVERT_COLORS);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   SetupRC();  // Do setup

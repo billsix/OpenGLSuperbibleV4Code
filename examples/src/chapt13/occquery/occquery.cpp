@@ -20,7 +20,21 @@ GLint mainMenu, bboxMenu;  // menu handles
 GLboolean showMenu = GL_TRUE;
 GLboolean occlusionDetection = GL_TRUE;
 GLboolean showBoundingVolume = GL_FALSE;
-GLint boundingVolume = 0;
+
+// The shapes a bounding volume can have, and their names in the menu
+constexpr int SHAPE_CUBE = 0;
+constexpr int SHAPE_TETRAHEDRON = 1;
+constexpr int SHAPE_OCTAHEDRON = 2;
+constexpr int SHAPE_DODECAHEDRON = 3;
+constexpr int SHAPE_ICOSAHEDRON = 4;
+constexpr int NUM_SHAPES = 5;
+const char* const shapeNames[NUM_SHAPES] = {"BOX",
+                                            "TETRAHEDRON",
+                                            "OCTAHEDRON",
+                                            "DODECAHEDRON",
+                                            "ICOSAHEDRON"};
+
+GLint boundingVolume = SHAPE_CUBE;
 GLuint queryIDs[27];
 
 GLfloat ambientLight[] = {0.4f, 0.4f, 0.4f, 1.0f};
@@ -79,8 +93,6 @@ void DrawSphere(GLint sphereNum) {
 
 // Called to draw scene objects
 void DrawModels(void) {
-  GLint r, g, b;
-
   // Draw main occluder first
   DrawOccluder();
 
@@ -99,9 +111,9 @@ void DrawModels(void) {
     }
 
     // Draw 27 spheres in a color cube
-    for (r = 0; r < 3; r++) {
-      for (g = 0; g < 3; g++) {
-        for (b = 0; b < 3; b++) {
+    for (GLint r = 0; r < 3; r++) {
+      for (GLint g = 0; g < 3; g++) {
+        for (GLint b = 0; b < 3; b++) {
           if (showBoundingVolume) glColor3f(r * 0.5f, g * 0.5f, b * 0.5f);
 
           const gl_state::PushedMatrix pushed_matrix;
@@ -110,24 +122,26 @@ void DrawModels(void) {
                        100.0f * b - 100.0f);
           glBeginQuery(GL_SAMPLES_PASSED, queryIDs[(r * 9) + (g * 3) + b]);
           switch (boundingVolume) {
-            case 0:
+            case SHAPE_CUBE:
               glutSolidCube(100.0f);
               break;
-            case 1:
+            case SHAPE_TETRAHEDRON:
               glScalef(150.0f, 150.0f, 150.0f);
               glutSolidTetrahedron();
               break;
-            case 2:
+            case SHAPE_OCTAHEDRON:
               glScalef(90.0f, 90.0f, 90.0f);
               glutSolidOctahedron();
               break;
-            case 3:
+            case SHAPE_DODECAHEDRON:
               glScalef(40.0f, 40.0f, 40.0f);
               glutSolidDodecahedron();
               break;
-            case 4:
+            case SHAPE_ICOSAHEDRON:
               glScalef(65.0f, 65.0f, 65.0f);
               glutSolidIcosahedron();
+              break;
+            default:
               break;
           }
           glEndQuery(GL_SAMPLES_PASSED);
@@ -151,9 +165,9 @@ void DrawModels(void) {
                                   GL_TEXTURE_GEN_T};
 
   // Draw 27 spheres in a color cube
-  for (r = 0; r < 3; r++) {
-    for (g = 0; g < 3; g++) {
-      for (b = 0; b < 3; b++) {
+  for (GLint r = 0; r < 3; r++) {
+    for (GLint g = 0; g < 3; g++) {
+      for (GLint b = 0; b < 3; b++) {
         glColor3f(r * 0.5f, g * 0.5f, b * 0.5f);
 
         const gl_state::PushedMatrix pushed_matrix;
@@ -262,10 +276,9 @@ void RenderScene(void) {
 
   // Do periodic frame rate calculation
   if (iFrames == 101) {
-    float fps;
     char cBuffer[64];
 
-    fps = 100.0f / frameTimer.GetElapsedSeconds();
+    float fps = 100.0f / frameTimer.GetElapsedSeconds();
     if (occlusionDetection)
       sprintf(cBuffer, "Draw scene with occlusion detection %.1f fps", fps);
     else
@@ -356,56 +369,54 @@ void SetupRC() {
   }
 }
 
+// What each menu entry passes to ProcessMenu. The entry of a shape passes
+// MENU_FIRST_SHAPE plus the shape.
+constexpr int MENU_TOGGLE_OCCLUSION = 1;
+constexpr int MENU_TOGGLE_BOUNDING_VOLUME = 2;
+constexpr int MENU_FIRST_SHAPE = 3;
+
+// Name the current shape in the main menu
+void ShowBoundingVolumeInMenu(void) {
+  char menuEntry[128];
+  snprintf(menuEntry,
+           sizeof(menuEntry),
+           "Choose bounding volume (currently %s)",
+           shapeNames[boundingVolume]);
+  glutSetMenu(mainMenu);
+  glutChangeToSubMenu(3, menuEntry, bboxMenu);
+}
+
 void ProcessMenu(int value) {
   switch (value) {
-    case 1:
+    case MENU_TOGGLE_OCCLUSION:
       occlusionDetection = !occlusionDetection;
       if (occlusionDetection) {
-        glutChangeToMenuEntry(1, "Toggle occlusion culling (currently ON)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle occlusion culling (currently ON)",
+                              MENU_TOGGLE_OCCLUSION);
       } else {
-        glutChangeToMenuEntry(1, "Toggle occlusion culling (currently OFF)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle occlusion culling (currently OFF)",
+                              MENU_TOGGLE_OCCLUSION);
       }
       break;
 
-    case 2:
+    case MENU_TOGGLE_BOUNDING_VOLUME:
       showBoundingVolume = !showBoundingVolume;
       if (showBoundingVolume) {
-        glutChangeToMenuEntry(2, "Toggle bounding volume (currently ON)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle bounding volume (currently ON)",
+                              MENU_TOGGLE_BOUNDING_VOLUME);
       } else {
-        glutChangeToMenuEntry(2, "Toggle bounding volume (currently OFF)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle bounding volume (currently OFF)",
+                              MENU_TOGGLE_BOUNDING_VOLUME);
       }
       break;
 
     default:
-      boundingVolume = value - 3;
-      glutSetMenu(mainMenu);
-      switch (boundingVolume) {
-        case 0:
-          glutChangeToSubMenu(3,
-                              "Choose bounding volume (currently BOX)",
-                              bboxMenu);
-          break;
-        case 1:
-          glutChangeToSubMenu(3,
-                              "Choose bounding volume (currently TETRAHEDRON)",
-                              bboxMenu);
-          break;
-        case 2:
-          glutChangeToSubMenu(3,
-                              "Choose bounding volume (currently OCTAHEDRON)",
-                              bboxMenu);
-          break;
-        case 3:
-          glutChangeToSubMenu(3,
-                              "Choose bounding volume (currently DODECAHEDRON)",
-                              bboxMenu);
-          break;
-        case 4:
-          glutChangeToSubMenu(3,
-                              "Choose bounding volume (currently ICOSAHEDRON)",
-                              bboxMenu);
-          break;
-      }
+      boundingVolume = value - MENU_FIRST_SHAPE;
+      ShowBoundingVolumeInMenu();
       break;
   }
 
@@ -417,52 +428,33 @@ void KeyPressFunc(unsigned char key, int x, int y) {
   switch (key) {
     case 'b':
     case 'B':
-      boundingVolume = (boundingVolume + 1) % 5;
-      glutSetMenu(mainMenu);
-      switch (boundingVolume) {
-        case 0:
-          glutChangeToSubMenu(3,
-                              "Choose bounding volume (currently BOX)",
-                              bboxMenu);
-          break;
-        case 1:
-          glutChangeToSubMenu(3,
-                              "Choose bounding volume (currently TETRAHEDRON)",
-                              bboxMenu);
-          break;
-        case 2:
-          glutChangeToSubMenu(3,
-                              "Choose bounding volume (currently OCTAHEDRON)",
-                              bboxMenu);
-          break;
-        case 3:
-          glutChangeToSubMenu(3,
-                              "Choose bounding volume (currently DODECAHEDRON)",
-                              bboxMenu);
-          break;
-        case 4:
-          glutChangeToSubMenu(3,
-                              "Choose bounding volume (currently ICOSAHEDRON)",
-                              bboxMenu);
-          break;
-      }
+      boundingVolume = (boundingVolume + 1) % NUM_SHAPES;
+      ShowBoundingVolumeInMenu();
       break;
     case 's':
     case 'S':
       showBoundingVolume = !showBoundingVolume;
       if (showBoundingVolume) {
-        glutChangeToMenuEntry(2, "Toggle bounding volume (currently ON)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle bounding volume (currently ON)",
+                              MENU_TOGGLE_BOUNDING_VOLUME);
       } else {
-        glutChangeToMenuEntry(2, "Toggle bounding volume (currently OFF)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle bounding volume (currently OFF)",
+                              MENU_TOGGLE_BOUNDING_VOLUME);
       }
       break;
     case 'o':
     case 'O':
       occlusionDetection = !occlusionDetection;
       if (occlusionDetection) {
-        glutChangeToMenuEntry(1, "Toggle occlusion culling (currently ON)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle occlusion culling (currently ON)",
+                              MENU_TOGGLE_OCCLUSION);
       } else {
-        glutChangeToMenuEntry(1, "Toggle occlusion culling (currently OFF)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle occlusion culling (currently OFF)",
+                              MENU_TOGGLE_OCCLUSION);
       }
       break;
     case 'm':
@@ -491,6 +483,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -547,15 +541,16 @@ int main(int argc, char* argv[]) {
 
   // Create the Menu
   bboxMenu = glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("BOX (CUBE)", 3);
-  glutAddMenuEntry("TETRAHEDRON", 4);
-  glutAddMenuEntry("OCTAHEDRON", 5);
-  glutAddMenuEntry("DODECAHEDRON", 6);
-  glutAddMenuEntry("ICOSAHEDRON", 7);
+  glutAddMenuEntry("BOX (CUBE)", MENU_FIRST_SHAPE + SHAPE_CUBE);
+  for (int i = SHAPE_TETRAHEDRON; i < NUM_SHAPES; i++) {
+    glutAddMenuEntry(shapeNames[i], MENU_FIRST_SHAPE + i);
+  }
 
   mainMenu = glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Toggle occlusion query (currently ON)", 1);
-  glutAddMenuEntry("Show bounding volume (currently OFF)", 2);
+  glutAddMenuEntry("Toggle occlusion query (currently ON)",
+                   MENU_TOGGLE_OCCLUSION);
+  glutAddMenuEntry("Show bounding volume (currently OFF)",
+                   MENU_TOGGLE_BOUNDING_VOLUME);
   glutAddSubMenu("Choose bounding volume (currently BOX)", bboxMenu);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 

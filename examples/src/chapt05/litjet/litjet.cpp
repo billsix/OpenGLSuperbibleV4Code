@@ -286,7 +286,6 @@ void SpecialKeys(int key, int x, int y) {
 //////////////////////////////////////////////////////////
 // Reset projection and light position
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
   GLfloat lightPos[] = {-50.f, 50.0f, 100.0f, 1.0f};
 
   // Prevent a divide by zero
@@ -299,7 +298,7 @@ void ChangeSize(int w, int h) {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
 
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
   gluPerspective(45.0f, fAspect, 1.0f, 225.0f);
 
   glMatrixMode(GL_MODELVIEW);

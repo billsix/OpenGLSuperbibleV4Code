@@ -15,8 +15,17 @@
 // Module globals to save source image data
 static GltImage image;
 
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_SAVE_IMAGE = 0;
+constexpr int MENU_RAW_IMAGE = 1;
+constexpr int MENU_INCREASE_CONTRAST = 2;
+constexpr int MENU_INVERT_COLOR = 3;
+constexpr int MENU_EMBOSS = 4;
+constexpr int MENU_SHARPEN = 5;
+constexpr int MENU_HISTOGRAM = 6;
+
 // Global variable to store desired drawing mode
-static GLint iRenderMode = 1;
+static GLint iRenderMode = MENU_RAW_IMAGE;
 static GLboolean bHistogram = GL_FALSE;
 
 //////////////////////////////////////////////////////////////////
@@ -36,14 +45,14 @@ void SetupRC(void) {
 void ProcessMenu(int value) {
   // For historgram, do not change render mode, just set
   // histogram flag to true
-  if (value == 6)  // Histogram
+  if (value == MENU_HISTOGRAM)  // Histogram
   {
     bHistogram = GL_TRUE;
     glutPostRedisplay();
     return;
   }
 
-  if (value == 0)
+  if (value == MENU_SAVE_IMAGE)
     // Save image
     gltWriteTGA("ScreenShot.tga");
   else
@@ -156,30 +165,30 @@ static std::vector<GLubyte> ProcessImage(GLint iMode) {
   const GLubyte* pIn = image.pixels.data();
 
   switch (iMode) {
-    case 5:  // Sharpen image
+    case MENU_SHARPEN:  // Sharpen image
       Convolve3x3(pIn, out.data(), mSharpen);
       break;
 
-    case 4:  // Emboss image, then take the luminance
+    case MENU_EMBOSS:  // Emboss image, then take the luminance
       Convolve3x3(pIn, out.data(), mEmboss);
       ToLuminance(out.data());
       break;
 
-    case 3:  // Invert Image
+    case MENU_INVERT_COLOR:  // Invert Image
       for (size_t i = 0; i < nSize; i++) {
         int c = (int)(i % nBytes);
         out[i] = (c < nColor) ? (GLubyte)(255 - pIn[i]) : pIn[i];
       }
       break;
 
-    case 2:  // Brighten Image
+    case MENU_INCREASE_CONTRAST:  // Brighten Image
       for (size_t i = 0; i < nSize; i++) {
         int c = (int)(i % nBytes);
         out[i] = (c < nColor) ? ClampToByte(1.25f * pIn[i]) : pIn[i];
       }
       break;
 
-    case 1:  // Just do a plain old image copy
+    case MENU_RAW_IMAGE:  // Just do a plain old image copy
     default:
       for (size_t i = 0; i < nSize; i++) out[i] = pIn[i];
       break;
@@ -190,7 +199,6 @@ static std::vector<GLubyte> ProcessImage(GLint iMode) {
 ///////////////////////////////////////////////////////////////////////
 // Called to draw scene
 void RenderScene(void) {
-  GLint i;             // Looping variable
   GLint iViewport[4];  // Viewport
   GLint iLargest;      // Largest histogram value
 
@@ -219,19 +227,19 @@ void RenderScene(void) {
   if (bHistogram == GL_TRUE) {
     // 256 luminance values, using our conversion formula
     int nBytes = PixelBytes();
-    for (i = 0; i < 256; i++) histoGram[i] = 0;
-    for (i = 0; i < image.width * image.height; i++)
+    for (GLint i = 0; i < 256; i++) histoGram[i] = 0;
+    for (GLint i = 0; i < image.width * image.height; i++)
       histoGram[Luminance(processed.data() + i * nBytes)]++;
 
     // Find largest value for scaling graph down
     iLargest = 1;
-    for (i = 0; i < 255; i++)
+    for (GLint i = 0; i < 255; i++)
       if (iLargest < histoGram[i]) iLargest = histoGram[i];
 
     // White lines
     glColor3f(1.0f, 1.0f, 1.0f);
     glBegin(GL_LINE_STRIP);
-    for (i = 0; i < 255; i++)
+    for (GLint i = 0; i < 255; i++)
       glVertex2f((GLfloat)i,
                  (GLfloat)histoGram[i] / (GLfloat)iLargest * 128.0f);
     glEnd();
@@ -274,13 +282,13 @@ int main(int argc, char* argv[]) {
 
   // Create the Menu and add choices
   glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Save Image", 0);
-  glutAddMenuEntry("Raw Stretched Image", 1);
-  glutAddMenuEntry("Increase Contrast", 2);
-  glutAddMenuEntry("Invert Color", 3);
-  glutAddMenuEntry("Emboss Image", 4);
-  glutAddMenuEntry("Sharpen Image", 5);
-  glutAddMenuEntry("Histogram", 6);
+  glutAddMenuEntry("Save Image", MENU_SAVE_IMAGE);
+  glutAddMenuEntry("Raw Stretched Image", MENU_RAW_IMAGE);
+  glutAddMenuEntry("Increase Contrast", MENU_INCREASE_CONTRAST);
+  glutAddMenuEntry("Invert Color", MENU_INVERT_COLOR);
+  glutAddMenuEntry("Emboss Image", MENU_EMBOSS);
+  glutAddMenuEntry("Sharpen Image", MENU_SHARPEN);
+  glutAddMenuEntry("Histogram", MENU_HISTOGRAM);
 
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 

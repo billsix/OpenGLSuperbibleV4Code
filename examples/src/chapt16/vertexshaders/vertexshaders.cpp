@@ -11,17 +11,17 @@
 
 #include <stdio.h>
 
-#define SIMPLE 0
-#define DIFFUSE 1
-#define SPECULAR 2
-#define SEPSPEC 3
-#define TEXSPEC 4
-#define THREELIGHTS 5
-#define FOGCOORD 6
-#define FOG 7
-#define PTSIZE 8
-#define STRETCH 9
-#define TOTAL_SHADERS 10
+constexpr int SIMPLE = 0;
+constexpr int DIFFUSE = 1;
+constexpr int SPECULAR = 2;
+constexpr int SEPSPEC = 3;
+constexpr int TEXSPEC = 4;
+constexpr int THREELIGHTS = 5;
+constexpr int FOGCOORD = 6;
+constexpr int FOG = 7;
+constexpr int PTSIZE = 8;
+constexpr int STRETCH = 9;
+constexpr int TOTAL_SHADERS = 10;
 
 GLuint vShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
@@ -61,9 +61,8 @@ GLfloat density = 0.005f;
 GLvoid CreatePowMap(GLfloat r, GLfloat g, GLfloat b) {
   GLfloat texels[512 * 4];
   GLint texSize = (maxTexSize > 512) ? 512 : maxTexSize;
-  GLint x;
 
-  for (x = 0; x < texSize; x++) {
+  for (GLint x = 0; x < texSize; x++) {
     // Incoming N.H has been scaled by 8 and biased by -7 to take better
     // advantage of the texture space.  Otherwise, the texture will be
     // entirely zeros until ~7/8 of the way into it.  This way, we expand
@@ -182,8 +181,7 @@ void DrawModels(void) {
     rotatedSquashStretch[2] = squashStretch[1];
     rotatedSquashStretch[3] = squashStretch[3];
 
-    GLint uniformLoc =
-        glGetUniformLocation(progObj[whichShader], "squashStretch");
+    uniformLoc = glGetUniformLocation(progObj[whichShader], "squashStretch");
     if (uniformLoc != -1) {
       glUniform3fv(uniformLoc, 1, rotatedSquashStretch);
     }
@@ -270,8 +268,6 @@ void RenderScene(void) {
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  GLint i;
-
   fprintf(stdout, "Vertex Shaders Demo\n\n");
 
   // Make sure required functionality is available!
@@ -352,7 +348,7 @@ void SetupRC() {
   CreatePowMap(1.0, 1.0, 1.0);
 
   // Load and compile shaders
-  for (i = 0; i < TOTAL_SHADERS; i++) {
+  for (GLint i = 0; i < TOTAL_SHADERS; i++) {
     PrepareShader(i);
   }
 
@@ -468,6 +464,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -510,8 +508,6 @@ void ChangeSize(int w, int h) {
 }
 
 int main(int argc, char* argv[]) {
-  GLint i;
-
   glutInit(&argc, argv);
   glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
   glutInitWindowSize(windowWidth, windowHeight);
@@ -525,7 +521,7 @@ int main(int argc, char* argv[]) {
 
   // Create the menus
   shaderMenu = glutCreateMenu(ProcessMenu);
-  for (i = 0; i < TOTAL_SHADERS; i++) {
+  for (GLint i = 0; i < TOTAL_SHADERS; i++) {
     char menuEntry[128];
     sprintf(menuEntry, "\"%s\"", shaderNames[i]);
     glutAddMenuEntry(menuEntry, 1 + i);
@@ -544,7 +540,7 @@ int main(int argc, char* argv[]) {
   glutMainLoop();
 
   if (glDeleteShader && glDeleteProgram) {
-    for (i = 0; i < TOTAL_SHADERS; i++) {
+    for (GLint i = 0; i < TOTAL_SHADERS; i++) {
       glDeleteProgram(progObj[i]);
       glDeleteShader(vShader[i]);
     }

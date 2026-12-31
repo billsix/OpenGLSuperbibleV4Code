@@ -18,14 +18,13 @@ void toonDrawTorus(GLfloat majorRadius,
                    GLfloat minorRadius,
                    int numMajor,
                    int numMinor,
-                   M3DVector3f vLightDir) {
+                   M3DVector3f vLight) {
   M3DMatrix44f mModelViewMatrix;
   M3DMatrix44f mInvertedLight;
   M3DVector3f vNewLight;
   M3DVector3f vNormal;
   double majorStep = 2.0f * M3D_PI / numMajor;
   double minorStep = 2.0f * M3D_PI / numMinor;
-  int i, j;
 
   // Get the modelview matrix
   glGetFloatv(GL_MODELVIEW_MATRIX, mModelViewMatrix);
@@ -34,14 +33,14 @@ void toonDrawTorus(GLfloat majorRadius,
   // the light vector, we will transform the light into object
   // space by multiplying it by the inverse of the modelview matrix
   m3dInvertMatrix44(mInvertedLight, mModelViewMatrix);
-  m3dTransformVector3(vNewLight, vLightDir, mInvertedLight);
+  m3dTransformVector3(vNewLight, vLight, mInvertedLight);
   vNewLight[0] -= mInvertedLight[12];
   vNewLight[1] -= mInvertedLight[13];
   vNewLight[2] -= mInvertedLight[14];
   m3dNormalizeVector(vNewLight);
 
   // Draw torus as a series of triangle strips
-  for (i = 0; i < numMajor; ++i) {
+  for (int i = 0; i < numMajor; ++i) {
     double a0 = i * majorStep;
     double a1 = a0 + majorStep;
     GLfloat x0 = (GLfloat)cos(a0);
@@ -50,7 +49,7 @@ void toonDrawTorus(GLfloat majorRadius,
     GLfloat y1 = (GLfloat)sin(a1);
 
     glBegin(GL_TRIANGLE_STRIP);
-    for (j = 0; j <= numMinor; ++j) {
+    for (int j = 0; j <= numMinor; ++j) {
       double b = j * minorStep;
       GLfloat c = (GLfloat)cos(b);
       GLfloat r = minorRadius * c + majorRadius;
@@ -140,15 +139,13 @@ void TimerFunction(int value) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
-
   // Prevent a divide by zero, when window is too short
   // (you cant make a window of zero width).
   if (h == 0) h = 1;
 
   glViewport(0, 0, w, h);
 
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

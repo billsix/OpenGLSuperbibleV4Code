@@ -269,17 +269,17 @@ void RenderScene(void) {
 
   // Redraw from texture w/ fragment shader
   GLint uniformLoc;
-  glUseProgram(progObj[whichShader]);
-  uniformLoc = glGetUniformLocation(progObj[whichShader], "sampler0");
-  if (uniformLoc != -1) {
-    glUniform1i(uniformLoc, 0);
-  }
-  uniformLoc = glGetUniformLocation(progObj[whichShader], "tc_offset");
-  if (uniformLoc != -1) {
-    glUniform2fv(uniformLoc, 9, texCoordOffsets);
-  }
-
   {
+    const gl_state::UsedProgram used_program{progObj[whichShader]};
+    uniformLoc = glGetUniformLocation(progObj[whichShader], "sampler0");
+    if (uniformLoc != -1) {
+      glUniform1i(uniformLoc, 0);
+    }
+    uniformLoc = glGetUniformLocation(progObj[whichShader], "tc_offset");
+    if (uniformLoc != -1) {
+      glUniform2fv(uniformLoc, 9, texCoordOffsets);
+    }
+
     const gl_state::Disabled disabled{GL_DEPTH_TEST};
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
@@ -314,8 +314,6 @@ void RenderScene(void) {
       glEnd();
     }
   }
-
-  glUseProgram(0);
 
   if (glGetError() != GL_NO_ERROR) fprintf(stderr, "GL Error!\n");
 

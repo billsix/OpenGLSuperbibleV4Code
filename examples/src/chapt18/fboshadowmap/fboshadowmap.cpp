@@ -402,24 +402,25 @@ void SetupRC() {
 
   // Set up some renderbuffer state
   glGenFramebuffersEXT(1, &framebufferID);
-  glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, framebufferID);
-  glGenRenderbuffersEXT(1, &renderbufferID);
-  glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, renderbufferID);
-  glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT,
-                           GL_DEPTH_COMPONENT32,
-                           maxTexSize,
-                           maxTexSize);
-  glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT,
-                               GL_DEPTH_ATTACHMENT_EXT,
-                               GL_RENDERBUFFER_EXT,
-                               renderbufferID);
-  glDrawBuffer(GL_NONE);
-  glReadBuffer(GL_NONE);
-  GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
-  if (fboStatus != GL_FRAMEBUFFER_COMPLETE_EXT) {
-    fprintf(stderr, "FBO Error!\n");
+  {
+    const gl_state::BoundFramebuffer bound_framebuffer{framebufferID};
+    glGenRenderbuffersEXT(1, &renderbufferID);
+    glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, renderbufferID);
+    glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT,
+                             GL_DEPTH_COMPONENT32,
+                             maxTexSize,
+                             maxTexSize);
+    glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT,
+                                 GL_DEPTH_ATTACHMENT_EXT,
+                                 GL_RENDERBUFFER_EXT,
+                                 renderbufferID);
+    glDrawBuffer(GL_NONE);
+    glReadBuffer(GL_NONE);
+    GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
+    if (fboStatus != GL_FRAMEBUFFER_COMPLETE_EXT) {
+      fprintf(stderr, "FBO Error!\n");
+    }
   }
-  glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 
   RegenerateShadowMap();
 }

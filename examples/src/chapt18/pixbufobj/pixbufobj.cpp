@@ -3,7 +3,8 @@
 // Demonstrates use of Pixel Buffer Objects (PBOs)
 // Program by Benjamin Lipchak
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/glframe.h"  // OpenGL toolkit
 
@@ -81,7 +82,8 @@ void RenderScene(void) {
 
   // Now read back result
   if (usePBOs) {
-    glBindBuffer(GL_PIXEL_PACK_BUFFER, currentFrame + 1);
+    const gl_state::BoundBuffer bound_buffer{GL_PIXEL_PACK_BUFFER,
+                                             currentFrame + 1};
     glReadPixels(dataOffsetX,
                  dataOffsetY,
                  dataWidth,
@@ -89,7 +91,6 @@ void RenderScene(void) {
                  GL_RGB,
                  GL_UNSIGNED_BYTE,
                  (GLvoid*)0);
-    glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
   } else {
     glReadPixels(dataOffsetX,
                  dataOffsetY,
@@ -445,12 +446,12 @@ void ChangeSize(int w, int h) {
   for (int i = 0; i < 3; i++) {
     if (usePBOs) {
       assert(!pixels[i]);
-      glBindBuffer(GL_PIXEL_PACK_BUFFER, i + 1);
+      const gl_state::BoundBuffer bound_buffer{GL_PIXEL_PACK_BUFFER,
+                                               static_cast<GLuint>(i + 1)};
       glBufferData(GL_PIXEL_PACK_BUFFER,
                    dataHeight * dataPitch,
                    NULL,
                    usageHint);
-      glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
     } else {
       // pixels[i] may not be set up yet on 1st time through
       if (pixels[i]) free(pixels[i]);

@@ -79,6 +79,10 @@ class SavedCapabilities {
   std::vector<std::pair<GLenum, bool>> saved_;
 };
 
+// Texture capabilities (GL_TEXTURE_2D, GL_TEXTURE_GEN_S, ...) belong to the
+// active texture unit, so with Enabled and Disabled the unit that is active at
+// the closing brace has to be the one that was active at the guard.
+
 // Turns capabilities on; afterwards each is as it was.
 class Enabled : public SavedCapabilities {
  public:

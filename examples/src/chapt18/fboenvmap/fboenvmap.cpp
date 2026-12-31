@@ -612,7 +612,7 @@ void SetupRC() {
 
   // Set up some renderbuffer state
   glGenFramebuffersEXT(1, &framebufferID);
-  glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, framebufferID);
+  const gl_state::BoundFramebuffer bound_framebuffer{framebufferID};
   glGenRenderbuffersEXT(1, &renderbufferID);
   glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, renderbufferID);
   glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT,
@@ -627,7 +627,6 @@ void SetupRC() {
                                GL_STENCIL_ATTACHMENT_EXT,
                                GL_RENDERBUFFER_EXT,
                                renderbufferID);
-  glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 }
 
 void ChangeSize(int w, int h) {

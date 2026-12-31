@@ -3,7 +3,8 @@
 // Demonstrates use of floating-point textures
 // Program by Benjamin Lipchak
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include <ImfRgbaFile.h>  // OpenEXR headers
 
@@ -147,66 +148,66 @@ void RenderScene(void) {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT);
 
-  glUseProgram(progObj[currentShader]);
+  {
+    const gl_state::UsedProgram used_program{progObj[currentShader]};
 
-  if ((currentShader == IRIS) || (currentShader == WHITEBALANCE)) {
-    // rough simulation of an iris:
-    // find brightest spot in neighborhood (51x51)
-    // and map that to 1.0 in shader
+    if ((currentShader == IRIS) || (currentShader == WHITEBALANCE)) {
+      // rough simulation of an iris:
+      // find brightest spot in neighborhood (51x51)
+      // and map that to 1.0 in shader
 
-    GLfloat newMaxR = 0.0f;
-    GLfloat newMaxG = 0.0f;
-    GLfloat newMaxB = 0.0f;
+      GLfloat newMaxR = 0.0f;
+      GLfloat newMaxG = 0.0f;
+      GLfloat newMaxB = 0.0f;
 
-    GLfloat* ptr;
+      GLfloat* ptr;
 
-    // map cursor location [-1,1] to texel address [0,u/v]
-    GLint centerU = (GLint)((((fCursorX / xAspect) + 1.0f) * 0.5f) *
-                            (GLfloat)npotTextureWidth);
-    GLint centerV = (GLint)((((fCursorY / yAspect) + 1.0f) * 0.5f) *
-                            (GLfloat)npotTextureHeight);
+      // map cursor location [-1,1] to texel address [0,u/v]
+      GLint centerU = (GLint)((((fCursorX / xAspect) + 1.0f) * 0.5f) *
+                              (GLfloat)npotTextureWidth);
+      GLint centerV = (GLint)((((fCursorY / yAspect) + 1.0f) * 0.5f) *
+                              (GLfloat)npotTextureHeight);
 
-    for (int v = centerV - 25; v <= centerV + 25; v++) {
-      for (int u = centerU - 25; u <= centerU + 25; u++) {
-        // check for neighborhoods that fall off the texture
-        if ((u < 0) || (u >= npotTextureWidth) || (v < 0) ||
-            (v >= npotTextureHeight))
-          continue;
+      for (int v = centerV - 25; v <= centerV + 25; v++) {
+        for (int u = centerU - 25; u <= centerU + 25; u++) {
+          // check for neighborhoods that fall off the texture
+          if ((u < 0) || (u >= npotTextureWidth) || (v < 0) ||
+              (v >= npotTextureHeight))
+            continue;
 
-        ptr = fTexels + ((v * potTextureWidth + u) * 3);
+          ptr = fTexels + ((v * potTextureWidth + u) * 3);
 
-        newMaxR = (ptr[0] > newMaxR) ? ptr[0] : newMaxR;
-        newMaxG = (ptr[1] > newMaxG) ? ptr[1] : newMaxG;
-        newMaxB = (ptr[2] > newMaxB) ? ptr[2] : newMaxB;
+          newMaxR = (ptr[0] > newMaxR) ? ptr[0] : newMaxR;
+          newMaxG = (ptr[1] > newMaxG) ? ptr[1] : newMaxG;
+          newMaxB = (ptr[2] > newMaxB) ? ptr[2] : newMaxB;
+        }
+      }
+
+      // slowly adjust between new maximum and old,
+      // which simulates slow adjustment of iris
+      maxR += (newMaxR - maxR) * 0.01f;
+      maxG += (newMaxG - maxG) * 0.01f;
+      maxB += (newMaxB - maxB) * 0.01f;
+
+      GLint uniformLoc = glGetUniformLocation(progObj[currentShader], "max");
+      if (uniformLoc != -1) {
+        glUniform3f(uniformLoc, maxR, maxG, maxB);
       }
     }
 
-    // slowly adjust between new maximum and old,
-    // which simulates slow adjustment of iris
-    maxR += (newMaxR - maxR) * 0.01f;
-    maxG += (newMaxG - maxG) * 0.01f;
-    maxB += (newMaxB - maxB) * 0.01f;
-
-    GLint uniformLoc = glGetUniformLocation(progObj[currentShader], "max");
-    if (uniformLoc != -1) {
-      glUniform3f(uniformLoc, maxR, maxG, maxB);
-    }
+    // Draw objects in the scene
+    glBegin(GL_QUADS);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex2f(-1.0f * xAspect, -1.0f * yAspect);
+    glTexCoord2f(0.0f, (GLfloat)npotTextureHeight / (GLfloat)potTextureHeight);
+    glVertex2f(-1.0f * xAspect, 1.0f * yAspect);
+    glTexCoord2f((GLfloat)npotTextureWidth / (GLfloat)potTextureWidth,
+                 (GLfloat)npotTextureHeight / (GLfloat)potTextureHeight);
+    glVertex2f(1.0f * xAspect, 1.0f * yAspect);
+    glTexCoord2f((GLfloat)npotTextureWidth / (GLfloat)potTextureWidth, 0.0f);
+    glVertex2f(1.0f * xAspect, -1.0f * yAspect);
+    glEnd();
   }
-
-  // Draw objects in the scene
-  glBegin(GL_QUADS);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex2f(-1.0f * xAspect, -1.0f * yAspect);
-  glTexCoord2f(0.0f, (GLfloat)npotTextureHeight / (GLfloat)potTextureHeight);
-  glVertex2f(-1.0f * xAspect, 1.0f * yAspect);
-  glTexCoord2f((GLfloat)npotTextureWidth / (GLfloat)potTextureWidth,
-               (GLfloat)npotTextureHeight / (GLfloat)potTextureHeight);
-  glVertex2f(1.0f * xAspect, 1.0f * yAspect);
-  glTexCoord2f((GLfloat)npotTextureWidth / (GLfloat)potTextureWidth, 0.0f);
-  glVertex2f(1.0f * xAspect, -1.0f * yAspect);
-  glEnd();
-
-  glUseProgram(0);
 
   if ((currentShader == IRIS) || (currentShader == WHITEBALANCE)) {
     GLfloat halfWidth = 51.0f * xAspect / npotTextureWidth;

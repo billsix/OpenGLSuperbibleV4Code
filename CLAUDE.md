@@ -137,6 +137,13 @@ port's own: `tasks/verify-motionblur-imaging-on-desktop.md`, `tasks/ports-ux-pas
   with `DisableFormat: true`, and `examples/src/shared/.clang-format-ignore` lists the
   SGI header `wglext.h`. Numeric tables whose packing carries meaning are fenced with
   `clang-format off` and a reason.
+- **One exception to that rule: scope guards for OpenGL state** (William Emerison Six
+  <billsix@gmail.com>, 2026-12-31). Where a C++ demo sets state and puts it back, it
+  uses the guards of `examples/src/shared/gl_state.h` (`PushedMatrix`, `Enabled`,
+  `Disabled`, …), whose closing brace is the undo; a new pair is written the same way.
+  Every guard has a name (an unnamed one is undone at the semicolon). `glBegin` /
+  `glEnd`, state set once in `SetupRC`, and a pair whose two halves are in different
+  blocks stay bare calls.
 - Keep source edits minimal so the code stays like the book, but fixing a program that
   does not work is a valid reason to edit it (maintainer's rule, William Emerison Six
   <billsix@gmail.com>, 2026-11-23). Edits so far: `windows.h` guard in

@@ -7,6 +7,8 @@
 #define MATH3D_HEADER
 
 #include <math.h>
+
+#include <numbers>
 #include <memory.h>
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -47,10 +49,10 @@ typedef double
 
 ///////////////////////////////////////////////////////////////////////////////
 // Useful constants
-constexpr double M3D_PI = 3.14159265358979323846;
+constexpr double M3D_PI = std::numbers::pi;
 constexpr double M3D_2PI = 2.0 * M3D_PI;
-constexpr double M3D_PI_DIV_180 = 0.017453292519943296;
-constexpr double M3D_INV_PI_DIV_180 = 57.2957795130823229;
+constexpr double M3D_PI_DIV_180 = M3D_PI / 180.0;
+constexpr double M3D_INV_PI_DIV_180 = 180.0 / M3D_PI;
 
 ///////////////////////////////////////////////////////////////////////////////
 // Useful shortcuts and macros

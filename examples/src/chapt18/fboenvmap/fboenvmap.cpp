@@ -12,6 +12,8 @@
 
 #include <stdio.h>
 
+#include <format>
+
 GLboolean npotTexturesAvailable = GL_FALSE;
 GLboolean useEnvMap = GL_TRUE;    // just basemap
 GLboolean showEnvMap = GL_FALSE;  // show the envmap texture
@@ -436,15 +438,11 @@ void RenderScene(void) {
 
   // Do periodic frame rate calculation
   if (iFrames == 101) {
-    char cBuffer[64];
-
     float fps = 100.0f / frameTimer.GetElapsedSeconds();
-    if (useFBO)
-      sprintf(cBuffer, "Draw scene with FBOs %.1f fps", fps);
-    else
-      sprintf(cBuffer, "Draw scene without FBOs %.1f fps", fps);
-
-    glutSetWindowTitle(cBuffer);
+    glutSetWindowTitle(std::format("Draw scene {} FBOs {:.1f} fps",
+                                   useFBO ? "with" : "without",
+                                   fps)
+                           .c_str());
     frameTimer.Reset();
     iFrames = 1;
   }

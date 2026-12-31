@@ -1,6 +1,6 @@
-// fancy.fs
+// iris.fs
 //
-// Fancier tone mapping: map [0,max] -> [0,1]
+// Iris tone mapping: map [0,max] -> [0,1]
 // for a local maximum "max" set externally
 
 uniform sampler2D sampler0;
@@ -11,7 +11,10 @@ void main(void)
     vec4 sample = texture2D(sampler0, 
                             gl_TexCoord[0].st);
 
-    // invert color components
-    gl_FragColor.rgb = sample.rgb / max;
+    // scale all color channels evenly
+    float maxMax = (max.r > max.g) ? max.r : max.g;
+    maxMax = (maxMax > max.b) ? maxMax : max.b;
+
+    gl_FragColor.rgb = sample.rgb / maxMax;
     gl_FragColor.a = 1.0;
 }

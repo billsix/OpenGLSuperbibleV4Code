@@ -9,8 +9,6 @@
 #ifndef GLTOOLS_HEADER
 #define GLTOOLS_HEADER
 
-// #define FREEGLUT_STATIC
-
 // Bring in OpenGL
 // Windows
 #ifdef WIN32
@@ -59,61 +57,10 @@ typedef GLvoid(_stdcall* CallBack)();  // Visual C++ style
 typedef GLvoid (*CallBack)();  // Linux and macOS
 #endif
 
-// Needed for NURBS callbacks... VC++ vs. GNU
-/*#ifndef WIN32
-#define CALLBACK (GLvoid (*)(...))
-#else
-#define CALLBACK (GLvoid (__stdcall*)())
-#endif
-*/
-
 // Universal includes
 #include <math.h>
 
 #include <vector>
-
-///////////////////////////////////////////////////////
-// Macros for big/little endian happiness
-// These are intentionally written to be easy to understand what they
-// are doing... no flames please on the inefficiency of these.
-#ifdef __BIG_ENDIAN__
-///////////////////////////////////////////////////////////
-// This function says, "this pointer is a little endian value"
-// If the value must be changed it is... otherwise, this
-// function is defined away below (on Intel systems for example)
-inline void LITTLE_ENDIAN_WORD(void* pWord) {
-  unsigned char* pBytes = (unsigned char*)pWord;
-  unsigned char temp;
-
-  temp = pBytes[0];
-  pBytes[0] = pBytes[1];
-  pBytes[1] = temp;
-}
-
-///////////////////////////////////////////////////////////
-// This function says, "this pointer is a little endian value"
-// If the value must be changed it is... otherwise, this
-// function is defined away below (on Intel systems for example)
-inline void LITTLE_ENDIAN_DWORD(void* pWord) {
-  unsigned char* pBytes = (unsigned char*)pWord;
-  unsigned char temp;
-
-  // Swap outer bytes
-  temp = pBytes[3];
-  pBytes[3] = pBytes[0];
-  pBytes[0] = temp;
-
-  // Swap inner bytes
-  temp = pBytes[1];
-  pBytes[1] = pBytes[2];
-  pBytes[2] = temp;
-}
-#else
-
-// Define them away on little endian systems
-#define LITTLE_ENDIAN_WORD
-#define LITTLE_ENDIAN_DWORD
-#endif
 
 ///////////////////////////////////////////////////////////////////////////////
 //         THE LIBRARY....

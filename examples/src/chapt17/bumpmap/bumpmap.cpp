@@ -10,6 +10,11 @@
 
 #include <stdio.h>
 
+#include <numbers>
+
+#include <format>
+
+constexpr float PI = std::numbers::pi_v<float>;
 constexpr int BUMPMAP = 0;
 constexpr int SHOWBUMP = 1;
 constexpr int TOTAL_SHADER_SETS = 2;
@@ -165,17 +170,17 @@ void DrawCylinder(GLfloat radius,
                   GLint slices,
                   GLfloat xTexScale,
                   GLfloat yTexScale) {
-  GLfloat angleInc = (2.0f * 3.14159265f) / (GLfloat)slices;
+  GLfloat angleInc = (2.0f * PI) / (GLfloat)slices;
 
   glBegin(GL_QUAD_STRIP);
 
   for (GLint i = 0; i <= slices; i++) {
     glMultiTexCoord2f(GL_TEXTURE0, xTexScale * i / (GLfloat)slices, 0.0f);
     glMultiTexCoord3f(GL_TEXTURE1,
-                      cos((angleInc * i) + (3.14159265f * 0.5f)),
+                      cos((angleInc * i) + (PI * 0.5f)),
                       0.0f,
-                      sin((angleInc * i) + (3.14159265f * 0.5f)));  // tangent
-    glMultiTexCoord3f(GL_TEXTURE2, 0.0f, 1.0f, 0.0f);               // binormal
+                      sin((angleInc * i) + (PI * 0.5f)));  // tangent
+    glMultiTexCoord3f(GL_TEXTURE2, 0.0f, 1.0f, 0.0f);      // binormal
     glMultiTexCoord3f(GL_TEXTURE3,
                       cos(angleInc * i),
                       0.0f,
@@ -236,8 +241,8 @@ void DrawTorus(GLfloat innerRadius,
                GLint slices,
                GLfloat xTexScale,
                GLfloat yTexScale) {
-  GLfloat sliceAngleInc = (2.0f * 3.14159265f) / (GLfloat)slices;
-  GLfloat ringAngleInc = (2.0f * 3.14159265f) / (GLfloat)rings;
+  GLfloat sliceAngleInc = (2.0f * PI) / (GLfloat)slices;
+  GLfloat ringAngleInc = (2.0f * PI) / (GLfloat)rings;
 
   for (GLint i = 0; i <= rings; i++) {
     glBegin(GL_QUAD_STRIP);
@@ -248,12 +253,12 @@ void DrawTorus(GLfloat innerRadius,
                         yTexScale * j / (GLfloat)slices);
       glMultiTexCoord3f(
           GL_TEXTURE1,
-          cos((ringAngleInc * (i + 1)) + (3.14159265f * 0.5f)),
+          cos((ringAngleInc * (i + 1)) + (PI * 0.5f)),
           0.0f,
-          sin((ringAngleInc * (i + 1)) + (3.14159265f * 0.5f)));  // tangent
+          sin((ringAngleInc * (i + 1)) + (PI * 0.5f)));  // tangent
       glMultiTexCoord3f(GL_TEXTURE2,
                         0.0f,
-                        sin((sliceAngleInc * j) + (3.14159265f * 0.5f)),
+                        sin((sliceAngleInc * j) + (PI * 0.5f)),
                         0.0f);  // binormal
       glMultiTexCoord3f(GL_TEXTURE3,
                         cos(ringAngleInc * (i + 1)),
@@ -268,14 +273,13 @@ void DrawTorus(GLfloat innerRadius,
       glMultiTexCoord2f(GL_TEXTURE0,
                         xTexScale * i / (GLfloat)rings,
                         yTexScale * j / (GLfloat)slices);
-      glMultiTexCoord3f(
-          GL_TEXTURE1,
-          cos((ringAngleInc * i) + (3.14159265f * 0.5f)),
-          0.0f,
-          sin((ringAngleInc * i) + (3.14159265f * 0.5f)));  // tangent
+      glMultiTexCoord3f(GL_TEXTURE1,
+                        cos((ringAngleInc * i) + (PI * 0.5f)),
+                        0.0f,
+                        sin((ringAngleInc * i) + (PI * 0.5f)));  // tangent
       glMultiTexCoord3f(GL_TEXTURE2,
                         0.0f,
-                        sin((sliceAngleInc * j) + (3.14159265f * 0.5f)),
+                        sin((sliceAngleInc * j) + (PI * 0.5f)),
                         0.0f);  // binormal
       glMultiTexCoord3f(GL_TEXTURE3,
                         cos(ringAngleInc * i),
@@ -499,9 +503,9 @@ void SetupRC() {
   CreatePyramidMap();
   glBindTexture(GL_TEXTURE_2D, 0);
 
-  lightPos0[0] = 300.0f * cos(-lightRotation * 3.14159265f / 180.0f);
+  lightPos0[0] = 300.0f * cos(-lightRotation * PI / 180.0f);
   lightPos0[1] = 0.0f;
-  lightPos0[2] = 300.0f * sin(-lightRotation * 3.14159265f / 180.0f);
+  lightPos0[2] = 300.0f * sin(-lightRotation * PI / 180.0f);
 
   // Load and compile shaders
   for (GLint i = 0; i < TOTAL_SHADER_SETS; i++) {
@@ -514,31 +518,31 @@ void SetupRC() {
 
 void ProcessMenu(int value) {
   if (value >= (TOTAL_SHAPES + TOTAL_SHADER_SETS + 1)) {
-    char menuEntry[128];
     whichBumpmap = value - TOTAL_SHAPES - TOTAL_SHADER_SETS - 1;
-    sprintf(menuEntry,
-            "Choose bumpmap (currently \"%s\")",
-            bumpmapNames[whichBumpmap]);
     glutSetMenu(mainMenu);
-    glutChangeToSubMenu(3, menuEntry, bumpmapMenu);
+    glutChangeToSubMenu(3,
+                        std::format("Choose bumpmap (currently \"{}\")",
+                                    bumpmapNames[whichBumpmap])
+                            .c_str(),
+                        bumpmapMenu);
     glBindTexture(GL_TEXTURE_2D, whichBumpmap);
   } else if (value >= (TOTAL_SHAPES + 1)) {
-    char menuEntry[128];
     whichShader = value - TOTAL_SHAPES - 1;
-    sprintf(menuEntry,
-            "Choose shader (currently \"%s\")",
-            shaderNames[whichShader]);
     glutSetMenu(mainMenu);
-    glutChangeToSubMenu(2, menuEntry, shaderMenu);
+    glutChangeToSubMenu(2,
+                        std::format("Choose shader (currently \"{}\")",
+                                    shaderNames[whichShader])
+                            .c_str(),
+                        shaderMenu);
     glUseProgram(progObj[whichShader]);
   } else {
-    char menuEntry[128];
     whichShape = value - 1;
-    sprintf(menuEntry,
-            "Choose shape (currently \"%s\")",
-            shapeNames[whichShape]);
     glutSetMenu(mainMenu);
-    glutChangeToSubMenu(1, menuEntry, shapeMenu);
+    glutChangeToSubMenu(
+        1,
+        std::format("Choose shape (currently \"{}\")", shapeNames[whichShape])
+            .c_str(),
+        shapeMenu);
   }
 
   // Refresh the Window
@@ -595,9 +599,9 @@ void SpecialKeys(int key, int x, int y) {
       break;
   }
 
-  lightPos0[0] = 300.0f * cos(-lightRotation * 3.14159265f / 180.0f);
+  lightPos0[0] = 300.0f * cos(-lightRotation * PI / 180.0f);
   lightPos0[1] = 0.0f;
-  lightPos0[2] = 300.0f * sin(-lightRotation * 3.14159265f / 180.0f);
+  lightPos0[2] = 300.0f * sin(-lightRotation * PI / 180.0f);
 
   // Refresh the Window
   glutPostRedisplay();
@@ -624,35 +628,31 @@ int main(int argc, char* argv[]) {
   // Create the menus
   shapeMenu = glutCreateMenu(ProcessMenu);
   for (GLint i = 0; i < TOTAL_SHAPES; i++) {
-    char menuEntry[128];
-    sprintf(menuEntry, "\"%s\"", shapeNames[i]);
-    glutAddMenuEntry(menuEntry, 1 + i);
+    glutAddMenuEntry(std::format("\"{}\"", shapeNames[i]).c_str(), 1 + i);
   }
 
   shaderMenu = glutCreateMenu(ProcessMenu);
   for (GLint i = 0; i < TOTAL_SHADER_SETS; i++) {
-    char menuEntry[128];
-    sprintf(menuEntry, "\"%s\"", shaderNames[i]);
-    glutAddMenuEntry(menuEntry, 1 + TOTAL_SHAPES + i);
+    glutAddMenuEntry(std::format("\"{}\"", shaderNames[i]).c_str(),
+                     1 + TOTAL_SHAPES + i);
   }
 
   bumpmapMenu = glutCreateMenu(ProcessMenu);
   for (GLint i = 0; i < TOTAL_BUMPMAPS; i++) {
-    char menuEntry[128];
-    sprintf(menuEntry, "\"%s\"", bumpmapNames[i]);
-    glutAddMenuEntry(menuEntry, 1 + TOTAL_SHAPES + TOTAL_SHADER_SETS + i);
+    glutAddMenuEntry(std::format("\"{}\"", bumpmapNames[i]).c_str(),
+                     1 + TOTAL_SHAPES + TOTAL_SHADER_SETS + i);
   }
 
   mainMenu = glutCreateMenu(ProcessMenu);
-  {
-    char menuEntry[128];
-    sprintf(menuEntry, "Choose shape (currently \"%s\")", shapeNames[0]);
-    glutAddSubMenu(menuEntry, shapeMenu);
-    sprintf(menuEntry, "Choose shader (currently \"%s\")", shaderNames[0]);
-    glutAddSubMenu(menuEntry, shaderMenu);
-    sprintf(menuEntry, "Choose bumpmap (currently \"%s\")", bumpmapNames[0]);
-    glutAddSubMenu(menuEntry, bumpmapMenu);
-  }
+  glutAddSubMenu(
+      std::format("Choose shape (currently \"{}\")", shapeNames[0]).c_str(),
+      shapeMenu);
+  glutAddSubMenu(
+      std::format("Choose shader (currently \"{}\")", shaderNames[0]).c_str(),
+      shaderMenu);
+  glutAddSubMenu(
+      std::format("Choose bumpmap (currently \"{}\")", bumpmapNames[0]).c_str(),
+      bumpmapMenu);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   glutMainLoop();

@@ -1,5 +1,8 @@
 # Windows build history: what was tried, and the state of the 94 Visual Studio projects
 
+> The files under `examples/projects/` that this document studies were deleted on
+> 2026-12-31; git has them at `d6a9e96`.
+
 **Reference doc**, 2026-11-23 (audit, stage 1 of
 `tasks/archive/2026/11/23/cmake-crossplatform-build.md`). From the git history of
 `examples/projects/microsoft/` and the project files at HEAD

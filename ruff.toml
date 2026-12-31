@@ -1,8 +1,8 @@
 # Formatter and linter settings for the Python port (python/) and the Python tools (tools/). The C and C++ are
 # formatted by clang-format (.clang-format). entrypoint/format.sh and the `make` targets read this one file.
 line-length = 80
-# The CMake generator predates this configuration and is not part of the Python port.
-extend-exclude = ["tools/gen_chapter_cmake.py"]
+# Vendored: kept byte-identical to github.com/billsix/runClaudeInContainer tasks/reference/ci_local.py.
+extend-exclude = ["tools/ci_local.py"]
 
 [lint]
 select = [

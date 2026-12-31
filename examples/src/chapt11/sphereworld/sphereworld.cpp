@@ -18,6 +18,8 @@
 
 #include <math.h>
 
+#include <format>
+
 constexpr int NUM_SPHERES = 30;
 GLFrame spheres[NUM_SPHERES];
 GLFrame frameCamera;
@@ -302,17 +304,12 @@ void RenderScene(void) {
 
   // Do periodic frame rate calculation
   if (iFrames == 100) {
-    char cBuffer[64];
-
     float fps = 100.0f / frameTimer.GetElapsedSeconds();
-    if (iMethod == MENU_WITHOUT_LISTS)
-      sprintf(cBuffer,
-              "OpenGL SphereWorld without Display Lists %.1f fps",
-              fps);
-    else
-      sprintf(cBuffer, "OpenGL SphereWorld with Display Lists %.1f fps", fps);
-
-    glutSetWindowTitle(cBuffer);
+    glutSetWindowTitle(
+        std::format("OpenGL SphereWorld {} Display Lists {:.1f} fps",
+                    iMethod == MENU_WITHOUT_LISTS ? "without" : "with",
+                    fps)
+            .c_str());
 
     frameTimer.Reset();
     iFrames = 0;

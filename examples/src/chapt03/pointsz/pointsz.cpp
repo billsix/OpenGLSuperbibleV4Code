@@ -8,6 +8,8 @@
 
 #include <math.h>
 
+#include <numbers>
+
 // Rotation amounts
 static GLfloat xRot = 0.0f;
 static GLfloat yRot = 0.0f;
@@ -39,7 +41,8 @@ void RenderScene(void) {
     z = -50.0f;
 
     // Loop around in a circle three times
-    for (angle = 0.0f; angle <= (2.0f * 3.1415f) * 3.0f; angle += 0.1f) {
+    for (angle = 0.0f; angle <= (2.0f * std::numbers::pi_v<float>)*3.0f;
+         angle += 0.1f) {
       // Calculate x and y values on the circle
       x = 50.0f * sin(angle);
       y = 50.0f * cos(angle);

@@ -12,6 +12,8 @@
 #define gltPrintf(a, b, c, d)
 #include <stdio.h>
 
+#include <format>
+
 GLint windowWidth = 1024;  // window size
 GLint windowHeight = 768;
 
@@ -276,15 +278,12 @@ void RenderScene(void) {
 
   // Do periodic frame rate calculation
   if (iFrames == 101) {
-    char cBuffer[64];
-
     float fps = 100.0f / frameTimer.GetElapsedSeconds();
-    if (occlusionDetection)
-      sprintf(cBuffer, "Draw scene with occlusion detection %.1f fps", fps);
-    else
-      sprintf(cBuffer, "Draw scene without occlusion detection %.1f fps", fps);
-
-    glutSetWindowTitle(cBuffer);
+    glutSetWindowTitle(
+        std::format("Draw scene {} occlusion detection {:.1f} fps",
+                    occlusionDetection ? "with" : "without",
+                    fps)
+            .c_str());
     frameTimer.Reset();
     iFrames = 1;
   }
@@ -377,13 +376,12 @@ constexpr int MENU_FIRST_SHAPE = 3;
 
 // Name the current shape in the main menu
 void ShowBoundingVolumeInMenu(void) {
-  char menuEntry[128];
-  snprintf(menuEntry,
-           sizeof(menuEntry),
-           "Choose bounding volume (currently %s)",
-           shapeNames[boundingVolume]);
   glutSetMenu(mainMenu);
-  glutChangeToSubMenu(3, menuEntry, bboxMenu);
+  glutChangeToSubMenu(3,
+                      std::format("Choose bounding volume (currently {})",
+                                  shapeNames[boundingVolume])
+                          .c_str(),
+                      bboxMenu);
 }
 
 void ProcessMenu(int value) {

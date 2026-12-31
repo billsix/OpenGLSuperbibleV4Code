@@ -9,6 +9,8 @@
 
 #include <string.h>
 
+#include <format>
+
 // NURBS object pointer
 GLUnurbsObj* pNurb = NULL;
 
@@ -65,16 +67,12 @@ void DrawPoints(void) {
 
 // NURBS callback error handler
 void NurbsErrorHandler(GLenum nErrorCode) {
-  char cMessage[64];
-
   // Extract a text message of the error
-  snprintf(cMessage,
-           sizeof(cMessage),
-           "NURBS error occured: %s",
-           (const char*)gluErrorString(nErrorCode));
 
   // Display the message to the user
-  glutSetWindowTitle(cMessage);
+  glutSetWindowTitle(std::format("NURBS error occured: {}",
+                                 (const char*)gluErrorString(nErrorCode))
+                         .c_str());
 }
 
 // Called to draw scene

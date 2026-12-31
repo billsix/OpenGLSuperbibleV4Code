@@ -8,8 +8,10 @@
 
 #include <math.h>
 
+#include <numbers>
+
 // Define a constant for the value of PI
-constexpr float GL_PI = 3.1415f;
+constexpr float GL_PI = std::numbers::pi_v<float>;
 
 // Rotation amounts
 static GLfloat xRot = 0.0f;

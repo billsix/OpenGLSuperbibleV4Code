@@ -10,6 +10,8 @@
 
 #include <stdlib.h>
 
+#include <numbers>
+
 // Array of small stars
 constexpr int SMALL_STARS = 100;
 M3DVector2f vSmallStars[SMALL_STARS];
@@ -95,7 +97,7 @@ void RenderScene(void) {
   // Draw the "moon"
   glBegin(GL_TRIANGLE_FAN);
   glVertex2f(x, y);
-  for (angle = 0; angle < 2.0f * 3.141592f; angle += 0.1f)
+  for (angle = 0; angle < 2.0f * std::numbers::pi_v<float>; angle += 0.1f)
     glVertex2f(x + (float)cos(angle) * r, y + (float)sin(angle) * r);
   glVertex2f(x + r, y);
   glEnd();

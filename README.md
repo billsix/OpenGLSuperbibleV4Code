@@ -42,15 +42,16 @@ make run DEMO=chapt01/block                  # the Python port of a demo, on you
 make run-c DEMO=chapt01/block                # the C++ original of the same demo, on X11 (freeglut)
 make run-c DEMO=chapt01/block GLUT=glfw      # the same through the GLUT shim, native Wayland
 make check                                   # import every Python module, no display
+make lint                                    # Clang's warnings and clang-tidy on the C++
+make sanitize                                # run the C++ demos under the sanitizers
+make ci-local                                # everything CI runs on Linux
 ```
 
 ## Which demos build
 
 Every chapter 1 to 18 and chapter 21 demo that had a Linux Makefile. `chapt18/texfloat`
 is built only when OpenEXR is installed. Chapters 19 and 20 (Win32 and Cocoa programs),
-chapter 22 and `chapt10/bezier` (no Makefile) are not in the CMake build. The older
-per-platform trees under `examples/projects/` no longer build and are to be deleted
-(`tasks/cmake-verify-macos-windows.md`).
+chapter 22 and `chapt10/bezier` are not in the CMake build.
 
 Where things stand and why: `tasks/archive/2026/11/23/cmake-crossplatform-build.md`,
 `tasks/reference/audit-summary.md`.

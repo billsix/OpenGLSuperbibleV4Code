@@ -11,6 +11,8 @@
 
 #include <stdio.h>
 
+#include <numbers>
+
 GLboolean useBlending = GL_TRUE;
 GLboolean showBones = GL_FALSE;
 
@@ -96,7 +98,7 @@ void DrawCylinder(GLfloat length,
                   GLfloat endWeight) {
   int numFacets = 50;
   int numSections = 50;
-  GLfloat angleIncr = (2.0f * 3.14159f) / (float)numFacets;
+  GLfloat angleIncr = (2.0f * std::numbers::pi_v<float>) / (float)numFacets;
   GLfloat wEnd, influenceStart;
 
   // Determine where our influence starts for this limb

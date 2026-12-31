@@ -100,6 +100,11 @@ format: image ## Format the first-party C/C++ (clang-format) and the Python port
 		/usr/local/bin/format.sh
 	$(MAKE) format-markdown
 
+# For CI: format, then fail if that changed a tracked file. It compares with the index, so stage your edits first.
+.PHONY: check-format
+check-format: format ## Fail if `make format` would change a file (stage your edits first)
+	git diff --exit-code
+
 # The Python port (python/) and the C++ demos run from one image. The Python demos use PyOpenGL and GLFW and run on
 # Wayland or X11. run-c starts a C++ demo on X11 (or XWayland) through the system freeglut, an X11 build; GLUT=glfw
 # builds it with the GLUT shim on GLFW instead, which opens a native Wayland window on a Wayland session.
@@ -126,9 +131,19 @@ list: ## List the demos that have a Python port
 .PHONY: check
 check: image ## Import every module of the Python port (no display)
 	$(CONTAINER_CMD) run --rm $(PODMAN_RUN_FLAGS) \
-		$(SHELL_RUN_FLAGS) \
+		--entrypoint /bin/bash \
+		$(FILES_TO_MOUNT) \
 		$(CONTAINER_NAME) \
 		/usr/local/bin/shell.sh -c 'cd $(REPO_MOUNT) && exec python tools/check_python_imports.py'
+
+# In build/ci-<glut>, apart from the other targets' build directories.
+.PHONY: build-c
+build-c: image ## Compile every C++ demo, with freeglut and then with the GLUT shim on GLFW
+	$(CONTAINER_CMD) run --rm $(PODMAN_RUN_FLAGS) \
+		--entrypoint /bin/bash \
+		$(FILES_TO_MOUNT) \
+		$(CONTAINER_NAME) \
+		$(REPO_MOUNT)/tools/build_c_demos.sh
 
 # The two gates of the C++ demos. The build directories are under build/ (gitignored); an image without clang's
 # sanitizer runtime (compiler-rt) cannot link the second.
@@ -153,9 +168,16 @@ sanitize: image ## Run the C++ demos under AddressSanitizer and UndefinedBehavio
 .PHONY: type-check
 type-check: image ## Check that every binding in the Python port is annotated
 	$(CONTAINER_CMD) run --rm $(PODMAN_RUN_FLAGS) \
-		$(SHELL_RUN_FLAGS) \
+		--entrypoint /bin/bash \
+		$(FILES_TO_MOUNT) \
 		$(CONTAINER_NAME) \
 		/usr/local/bin/shell.sh -c 'cd $(REPO_MOUNT) && exec python tools/check_local_annotations.py --include-module python'
+
+# Local only: tools/ci_local.py reads .github/workflows each run, so a new CI job needs no change here. The macOS and
+# Windows job cannot run here and is reported as NOT RUN. CACHED=1 reuses the layer cache.
+.PHONY: ci-local
+ci-local: ## (local only) Run the CI jobs' make commands, the image built fresh (CACHED=1 reuses the cache)
+	python3 tools/ci_local.py $(if $(filter 1,$(CACHED)),--cached)
 
 .PHONY: update-pins
 update-pins: ## Re-resolve python/constraints.txt from python/requirements.txt

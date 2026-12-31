@@ -24,7 +24,7 @@ wedge. The picture comparison found it; a comment in each says why the value sta
 `chapt18/texfloat`, whose iris choice was repaired in the same branch. The menu entries
 and titles of the 11 demos that build them were recorded before and after: the same
 text. The builds on macOS and Windows are checked by the first CI run
-(`tasks/ci-on-three-systems.md`).
+(`tasks/archive/2026/12/31/ci-on-three-systems.md`).
 
 ## Milestones
 

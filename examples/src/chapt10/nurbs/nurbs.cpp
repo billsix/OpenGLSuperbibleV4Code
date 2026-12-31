@@ -15,7 +15,7 @@
 GLUnurbsObj* pNurb = NULL;
 
 // The number of control points for this curve
-GLint nNumPoints = 4;  // 4 X 4
+constexpr GLint nNumPoints = 4;  // 4 X 4
 
 // Mesh extends four units -6 to +6 along x and y axis
 // Lies in Z plane

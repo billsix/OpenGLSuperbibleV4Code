@@ -47,7 +47,7 @@ bool gltGetOpenGLVersion(int& nMajor, int& nMinor) {
 // This function determines if the named OpenGL Extension is supported
 // Returns 1 or 0
 int gltIsExtSupported(const char* extension) {
-  GLubyte* extensions = NULL;
+  const GLubyte* extensions = NULL;
   const GLubyte* start;
   GLubyte *where, *terminator;
 
@@ -118,10 +118,10 @@ int gltIsWGLExtSupported(HDC hDC, const char* szExtension) {
 // results, put this in a display list.
 void gltDrawUnitAxes(void) {
   // Measurements
-  float fAxisRadius = 0.025f;
-  float fAxisHeight = 1.0f;
-  float fArrowRadius = 0.06f;
-  float fArrowHeight = 0.1f;
+  constexpr float fAxisRadius = 0.025f;
+  constexpr float fAxisHeight = 1.0f;
+  constexpr float fArrowRadius = 0.06f;
+  constexpr float fArrowHeight = 0.1f;
 
   // Setup the quadric object
   GLUquadricObj* pObj = gluNewQuadric();
@@ -185,23 +185,23 @@ void gltDrawTorus(GLfloat majorRadius,
                   GLint numMajor,
                   GLint numMinor) {
   M3DVector3f vNormal;
-  double majorStep = 2.0f * M3D_PI / numMajor;
-  double minorStep = 2.0f * M3D_PI / numMinor;
+  const double majorStep = 2.0f * M3D_PI / numMajor;
+  const double minorStep = 2.0f * M3D_PI / numMinor;
 
   for (int i = 0; i < numMajor; ++i) {
-    double a0 = i * majorStep;
-    double a1 = a0 + majorStep;
-    GLfloat x0 = (GLfloat)cos(a0);
-    GLfloat y0 = (GLfloat)sin(a0);
-    GLfloat x1 = (GLfloat)cos(a1);
-    GLfloat y1 = (GLfloat)sin(a1);
+    const double a0 = i * majorStep;
+    const double a1 = a0 + majorStep;
+    const GLfloat x0 = (GLfloat)cos(a0);
+    const GLfloat y0 = (GLfloat)sin(a0);
+    const GLfloat x1 = (GLfloat)cos(a1);
+    const GLfloat y1 = (GLfloat)sin(a1);
 
     glBegin(GL_TRIANGLE_STRIP);
     for (int j = 0; j <= numMinor; ++j) {
-      double b = j * minorStep;
-      GLfloat c = (GLfloat)cos(b);
-      GLfloat r = minorRadius * c + majorRadius;
-      GLfloat z = minorRadius * (GLfloat)sin(b);
+      const double b = j * minorStep;
+      const GLfloat c = (GLfloat)cos(b);
+      const GLfloat r = minorRadius * c + majorRadius;
+      const GLfloat z = minorRadius * (GLfloat)sin(b);
 
       // First point
       glTexCoord2f((float)(i) / (float)(numMajor),
@@ -229,19 +229,19 @@ void gltDrawTorus(GLfloat majorRadius,
 // For best results, put this in a display list
 // Draw a sphere at the origin
 void gltDrawSphere(GLfloat fRadius, GLint iSlices, GLint iStacks) {
-  GLfloat drho = std::numbers::pi_v<GLfloat> / (GLfloat)iStacks;
-  GLfloat dtheta = 2.0f * std::numbers::pi_v<GLfloat> / (GLfloat)iSlices;
-  GLfloat ds = 1.0f / (GLfloat)iSlices;
-  GLfloat dt = 1.0f / (GLfloat)iStacks;
+  const GLfloat drho = std::numbers::pi_v<GLfloat> / (GLfloat)iStacks;
+  const GLfloat dtheta = 2.0f * std::numbers::pi_v<GLfloat> / (GLfloat)iSlices;
+  const GLfloat ds = 1.0f / (GLfloat)iSlices;
+  const GLfloat dt = 1.0f / (GLfloat)iStacks;
   GLfloat t = 1.0f;
   GLfloat s = 0.0f;
 
   for (GLint i = 0; i < iStacks; i++) {
-    GLfloat rho = (GLfloat)i * drho;
-    GLfloat srho = (GLfloat)(sin(rho));
-    GLfloat crho = (GLfloat)(cos(rho));
-    GLfloat srhodrho = (GLfloat)(sin(rho + drho));
-    GLfloat crhodrho = (GLfloat)(cos(rho + drho));
+    const GLfloat rho = (GLfloat)i * drho;
+    const GLfloat srho = (GLfloat)(sin(rho));
+    const GLfloat crho = (GLfloat)(cos(rho));
+    const GLfloat srhodrho = (GLfloat)(sin(rho + drho));
+    const GLfloat crhodrho = (GLfloat)(cos(rho + drho));
 
     // Many sources of OpenGL sphere drawing code uses a triangle fan
     // for the caps of the sphere. This however introduces texturing
@@ -249,9 +249,9 @@ void gltDrawSphere(GLfloat fRadius, GLint iSlices, GLint iStacks) {
     glBegin(GL_TRIANGLE_STRIP);
     s = 0.0f;
     for (GLint j = 0; j <= iSlices; j++) {
-      GLfloat theta = (j == iSlices) ? 0.0f : j * dtheta;
-      GLfloat stheta = (GLfloat)(-sin(theta));
-      GLfloat ctheta = (GLfloat)(cos(theta));
+      const GLfloat theta = (j == iSlices) ? 0.0f : j * dtheta;
+      const GLfloat stheta = (GLfloat)(-sin(theta));
+      const GLfloat ctheta = (GLfloat)(cos(theta));
 
       GLfloat x = stheta * srho;
       GLfloat y = ctheta * srho;

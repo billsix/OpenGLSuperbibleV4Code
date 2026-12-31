@@ -25,14 +25,14 @@ constexpr int TOTAL_SHADERS = 8;
 
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-const char* shaderNames[TOTAL_SHADERS] = {"passthrough",
-                                          "blur",
-                                          "sharpen",
-                                          "dilation",
-                                          "erosion",
-                                          "laplacian",
-                                          "sobel",
-                                          "prewitt"};
+constexpr const char* shaderNames[TOTAL_SHADERS] = {"passthrough",
+                                                    "blur",
+                                                    "sharpen",
+                                                    "dilation",
+                                                    "erosion",
+                                                    "laplacian",
+                                                    "sobel",
+                                                    "prewitt"};
 
 GLint whichShader = PASS_THROUGH;  // current shader
 
@@ -48,11 +48,11 @@ GLint mainMenu, shaderMenu, passMenu;  // menu handles
 GLint maxTexSize;  // maximum allowed size for 1D/2D texture
 
 GLfloat cameraPos[] = {100.0f, 75.0f, 150.0f, 1.0f};
-GLdouble cameraZoom = 0.3;
+constexpr GLdouble cameraZoom = 0.3;
 
-GLfloat lightPos[] = {140.0f, 250.0f, 140.0f, 1.0f};
-GLfloat ambientLight[] = {0.2f, 0.2f, 0.2f, 1.0f};
-GLfloat diffuseLight[] = {0.7f, 0.7f, 0.7f, 1.0f};
+constexpr GLfloat lightPos[] = {140.0f, 250.0f, 140.0f, 1.0f};
+constexpr GLfloat ambientLight[] = {0.2f, 0.2f, 0.2f, 1.0f};
+constexpr GLfloat diffuseLight[] = {0.7f, 0.7f, 0.7f, 1.0f};
 
 GLfloat lightRotation = 0.0f;
 GLfloat texCoordOffsets[18];
@@ -135,7 +135,7 @@ void RenderScene(void) {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   if (windowWidth > windowHeight) {
-    GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
+    const GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
     glFrustum(-ar * cameraZoom,
               ar * cameraZoom,
               -cameraZoom,
@@ -143,7 +143,7 @@ void RenderScene(void) {
               1.0,
               1000.0);
   } else {
-    GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
+    const GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
     glFrustum(-cameraZoom,
               cameraZoom,
               -ar * cameraZoom,

@@ -6,9 +6,9 @@
 #include "../../shared/gl_state.h"  // Scope guards
 
 // The number of control points for this curve
-GLint nNumPoints = 3;
+constexpr GLint nNumPoints = 3;
 
-GLfloat ctrlPoints[3][3][3] = {
+constexpr GLfloat ctrlPoints[3][3][3] = {
     {{-4.0f, 0.0f, 4.0f}, {-2.0f, 4.0f, 4.0f}, {4.0f, 0.0f, 4.0f}},
 
     {{-4.0f, 0.0f, 0.0f}, {-2.0f, 4.0f, 0.0f}, {4.0f, 0.0f, 0.0f}},

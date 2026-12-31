@@ -173,6 +173,10 @@ Work lives in `tasks/` (the study that produced the reference set:
 - The C++ is C++23. Text for a menu or a window title comes from `std::format`, and pi
   from `std::numbers`, except in `chapt03/lines` and `chapt03/triangle`, whose loops
   need a value a little below it (the comment there says why).
+- **A variable that never changes says so:** `constexpr` when its value is known at
+  compile time, `const` when it is not. `make lint` fails on a local that could be
+  `const`; nothing reports a global, or a `const` that could be `constexpr`, so those
+  are written by hand (William Emerison Six <billsix@gmail.com>, 2026-12-31).
 - A menu's values are `constexpr int MENU_…` constants declared above their first use.
 - Keep source edits minimal so the code stays like the book, but fixing a program that
   does not work is a valid reason to edit it (maintainer's rule, William Emerison Six

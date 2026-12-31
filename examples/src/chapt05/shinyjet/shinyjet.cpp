@@ -306,7 +306,7 @@ void ChangeSize(int w, int h) {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
   gluPerspective(45.0f, fAspect, 1.0f, 225.0f);
 
   glMatrixMode(GL_MODELVIEW);

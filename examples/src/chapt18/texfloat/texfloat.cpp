@@ -39,10 +39,10 @@ constexpr int TOTAL_SHADERS = 4;
 
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-const char* shaderNames[TOTAL_SHADERS] = {"clamped",
-                                          "trivial",
-                                          "iris",
-                                          "whitebalance"};
+constexpr const char* shaderNames[TOTAL_SHADERS] = {"clamped",
+                                                    "trivial",
+                                                    "iris",
+                                                    "whitebalance"};
 int currentShader = TRIVIAL;
 
 GLint npotTextureWidth, npotTextureHeight;  // texture size
@@ -86,10 +86,10 @@ void RenderScene(void) {
       GLfloat* ptr;
 
       // map cursor location [-1,1] to texel address [0,u/v]
-      GLint centerU = (GLint)((((fCursorX / xAspect) + 1.0f) * 0.5f) *
-                              (GLfloat)npotTextureWidth);
-      GLint centerV = (GLint)((((fCursorY / yAspect) + 1.0f) * 0.5f) *
-                              (GLfloat)npotTextureHeight);
+      const GLint centerU = (GLint)((((fCursorX / xAspect) + 1.0f) * 0.5f) *
+                                    (GLfloat)npotTextureWidth);
+      const GLint centerV = (GLint)((((fCursorY / yAspect) + 1.0f) * 0.5f) *
+                                    (GLfloat)npotTextureHeight);
 
       for (int v = centerV - 25; v <= centerV + 25; v++) {
         for (int u = centerU - 25; u <= centerU + 25; u++) {
@@ -112,7 +112,8 @@ void RenderScene(void) {
       maxG += (newMaxG - maxG) * 0.01f;
       maxB += (newMaxB - maxB) * 0.01f;
 
-      GLint uniformLoc = glGetUniformLocation(progObj[currentShader], "max");
+      const GLint uniformLoc =
+          glGetUniformLocation(progObj[currentShader], "max");
       if (uniformLoc != -1) {
         glUniform3f(uniformLoc, maxR, maxG, maxB);
       }
@@ -133,8 +134,8 @@ void RenderScene(void) {
   }
 
   if ((currentShader == IRIS) || (currentShader == WHITEBALANCE)) {
-    GLfloat halfWidth = 51.0f * xAspect / npotTextureWidth;
-    GLfloat halfHeight = 51.0f * yAspect / npotTextureHeight;
+    const GLfloat halfWidth = 51.0f * xAspect / npotTextureWidth;
+    const GLfloat halfHeight = 51.0f * yAspect / npotTextureHeight;
 
     // Show cursor
     glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
@@ -159,9 +160,9 @@ void AlterAspect() {
     return;
   }
 
-  GLfloat textureAspect =
+  const GLfloat textureAspect =
       (GLfloat)npotTextureWidth / (GLfloat)npotTextureHeight;
-  GLfloat windowAspect = (GLfloat)windowWidth / (GLfloat)windowHeight;
+  const GLfloat windowAspect = (GLfloat)windowWidth / (GLfloat)windowHeight;
 
   if (textureAspect > windowAspect) {
     xAspect = 1.0f;
@@ -199,7 +200,7 @@ void SetupTextures(int whichEXR) {
   assert(whichEXR >= 0 && whichEXR < NUM_EXRS);
   const std::string name = std::string{"openexr-images/"} + exrNames[whichEXR];
   RgbaInputFile file(name.c_str());
-  Box2i dw = file.dataWindow();
+  const Box2i dw = file.dataWindow();
 
   npotTextureWidth = dw.max.x - dw.min.x + 1;
   npotTextureHeight = dw.max.y - dw.min.y + 1;
@@ -234,7 +235,7 @@ void SetupTextures(int whichEXR) {
         ptr[1] = 0.0f;
         ptr[2] = 0.0f;
       } else {
-        Rgba texel =
+        const Rgba texel =
             pixels[npotTextureHeight - v - 1][u];  // inverted vertically
         ptr[0] = texel.r;
         ptr[1] = texel.g;
@@ -275,7 +276,7 @@ void SetupShaders(void) {
     glUseProgram(progObj[i]);
 
     // set sampler
-    GLint uniformLoc = glGetUniformLocation(progObj[i], "sampler0");
+    const GLint uniformLoc = glGetUniformLocation(progObj[i], "sampler0");
     if (uniformLoc != -1) {
       glUniform1i(uniformLoc, 0);
     }
@@ -425,8 +426,8 @@ void ChangeSize(int w, int h) {
 
   // where is the cursor in aspect-space (-xAspect,-yAspect) -
   // (+xAspect,+yAspect)?
-  GLfloat x = fCursorX / xAspect;
-  GLfloat y = fCursorY / yAspect;
+  const GLfloat x = fCursorX / xAspect;
+  const GLfloat y = fCursorY / yAspect;
 
   AlterAspect();
 

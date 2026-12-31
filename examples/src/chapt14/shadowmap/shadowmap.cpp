@@ -27,13 +27,13 @@ GLuint shadowTextureID;
 
 GLint maxTexSize;  // maximum allowed size for 1D/2D texture
 
-GLfloat ambientLight[] = {0.2f, 0.2f, 0.2f, 1.0f};
-GLfloat diffuseLight[] = {0.7f, 0.7f, 0.7f, 1.0f};
-GLfloat noLight[] = {0.0f, 0.0f, 0.0f, 1.0f};
+constexpr GLfloat ambientLight[] = {0.2f, 0.2f, 0.2f, 1.0f};
+constexpr GLfloat diffuseLight[] = {0.7f, 0.7f, 0.7f, 1.0f};
+constexpr GLfloat noLight[] = {0.0f, 0.0f, 0.0f, 1.0f};
 GLfloat lightPos[] = {100.0f, 300.0f, 100.0f, 1.0f};
 
 GLfloat cameraPos[] = {100.0f, 150.0f, 200.0f, 1.0f};
-GLdouble cameraZoom = 0.3;
+constexpr GLdouble cameraZoom = 0.3;
 
 M3DMatrix44f textureMatrix;
 
@@ -92,7 +92,7 @@ void DrawModels(GLboolean drawBasePlane) {
 void RegenerateShadowMap(void) {
   GLfloat lightToSceneDistance, nearPlane, fieldOfView;
   GLfloat lightModelview[16], lightProjection[16];
-  GLfloat sceneBoundingRadius = 95.0f;  // based on objects in scene
+  constexpr GLfloat sceneBoundingRadius = 95.0f;  // based on objects in scene
 
   // Save the depth precision for where it's useful
   lightToSceneDistance =
@@ -177,7 +177,7 @@ void RenderScene(void) {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   if (windowWidth > windowHeight) {
-    GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
+    const GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
     glFrustum(-ar * cameraZoom,
               ar * cameraZoom,
               -cameraZoom,
@@ -185,7 +185,7 @@ void RenderScene(void) {
               1.0,
               1000.0);
   } else {
-    GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
+    const GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
     glFrustum(-cameraZoom,
               cameraZoom,
               -ar * cameraZoom,

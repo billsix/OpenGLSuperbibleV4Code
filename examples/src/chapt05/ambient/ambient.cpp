@@ -138,7 +138,7 @@ void RenderScene(void) {
 
   // Rendering
   ImGui::Render();
-  ImGuiIO& io = ImGui::GetIO();
+  const ImGuiIO& io = ImGui::GetIO();
   glViewport(0, 0, (GLsizei)io.DisplaySize.x, (GLsizei)io.DisplaySize.y);
   ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
 
@@ -196,7 +196,7 @@ void TimerFunction(int value) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat nRange = 80.0f;
+  constexpr GLfloat nRange = 80.0f;
   // Prevent a divide by zero
   if (h == 0) h = 1;
 
@@ -234,7 +234,7 @@ int main(int argc, char* argv[]) {
   // Setup Dear ImGui context
   IMGUI_CHECKVERSION();
   ImGui::CreateContext();
-  ImGuiIO& io = ImGui::GetIO();
+  const ImGuiIO& io = ImGui::GetIO();
   (void)io;
   // io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable
   // Keyboard Controls

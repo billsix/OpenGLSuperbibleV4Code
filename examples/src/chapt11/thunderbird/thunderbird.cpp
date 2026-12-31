@@ -215,7 +215,7 @@ void ChangeSize(int w, int h) {
 
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

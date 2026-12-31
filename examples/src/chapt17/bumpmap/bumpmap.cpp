@@ -32,9 +32,9 @@ GLuint fShader[TOTAL_SHADER_SETS];  // shader object names
 GLuint vShader[TOTAL_SHADER_SETS];
 GLuint progObj[TOTAL_SHADER_SETS];
 GLboolean needsValidation[TOTAL_SHADER_SETS];
-const char* shaderNames[TOTAL_SHADER_SETS] = {"bumpmap", "showbump"};
-const char* shapeNames[TOTAL_SHAPES] = {"box", "cylinder", "torus"};
-const char* bumpmapNames[TOTAL_BUMPMAPS] = {"rivets", "pyramids"};
+constexpr const char* shaderNames[TOTAL_SHADER_SETS] = {"bumpmap", "showbump"};
+constexpr const char* shapeNames[TOTAL_SHAPES] = {"box", "cylinder", "torus"};
+constexpr const char* bumpmapNames[TOTAL_BUMPMAPS] = {"rivets", "pyramids"};
 
 GLint whichShader = BUMPMAP;  // current shader
 GLint whichShape = BOX;       // current shape
@@ -55,7 +55,7 @@ GLfloat lightRotation = 90.0f;
 // 2D raised rivets and divets
 GLvoid CreateRivetMap() {
   GLfloat texels[128 * 128 * 4];
-  GLint texSize = (maxTexSize > 128) ? 128 : maxTexSize;
+  const GLint texSize = (maxTexSize > 128) ? 128 : maxTexSize;
   GLfloat x, y, radius, nx, ny, nz, scale;
 
   for (GLint v = 0; v < texSize; v++) {
@@ -100,7 +100,7 @@ GLvoid CreateRivetMap() {
 // 2D raised pyramids
 GLvoid CreatePyramidMap() {
   GLfloat texels[128 * 128 * 4];
-  GLint texSize = (maxTexSize > 128) ? 128 : maxTexSize;
+  const GLint texSize = (maxTexSize > 128) ? 128 : maxTexSize;
   GLfloat x, y, nx, ny, nz, scale;
 
   for (GLint v = 0; v < texSize; v++) {
@@ -170,7 +170,7 @@ void DrawCylinder(GLfloat radius,
                   GLint slices,
                   GLfloat xTexScale,
                   GLfloat yTexScale) {
-  GLfloat angleInc = (2.0f * PI) / (GLfloat)slices;
+  const GLfloat angleInc = (2.0f * PI) / (GLfloat)slices;
 
   glBegin(GL_QUAD_STRIP);
 
@@ -241,8 +241,8 @@ void DrawTorus(GLfloat innerRadius,
                GLint slices,
                GLfloat xTexScale,
                GLfloat yTexScale) {
-  GLfloat sliceAngleInc = (2.0f * PI) / (GLfloat)slices;
-  GLfloat ringAngleInc = (2.0f * PI) / (GLfloat)rings;
+  const GLfloat sliceAngleInc = (2.0f * PI) / (GLfloat)slices;
+  const GLfloat ringAngleInc = (2.0f * PI) / (GLfloat)rings;
 
   for (GLint i = 0; i <= rings; i++) {
     glBegin(GL_QUAD_STRIP);

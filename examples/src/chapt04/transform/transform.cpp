@@ -11,29 +11,29 @@
 
 // Draw a torus (doughnut), using the current 1D texture for light shading
 void DrawTorus(M3DMatrix44f mTransform) {
-  GLfloat majorRadius = 0.35f;
-  GLfloat minorRadius = 0.15f;
-  GLint numMajor = 40;
-  GLint numMinor = 20;
+  constexpr GLfloat majorRadius = 0.35f;
+  constexpr GLfloat minorRadius = 0.15f;
+  constexpr GLint numMajor = 40;
+  constexpr GLint numMinor = 20;
   M3DVector3f objectVertex;       // Vertex in object/eye space
   M3DVector3f transformedVertex;  // New Transformed vertex
-  double majorStep = 2.0f * M3D_PI / numMajor;
-  double minorStep = 2.0f * M3D_PI / numMinor;
+  constexpr double majorStep = 2.0f * M3D_PI / numMajor;
+  constexpr double minorStep = 2.0f * M3D_PI / numMinor;
 
   for (int i = 0; i < numMajor; ++i) {
-    double a0 = i * majorStep;
-    double a1 = a0 + majorStep;
-    GLfloat x0 = (GLfloat)cos(a0);
-    GLfloat y0 = (GLfloat)sin(a0);
-    GLfloat x1 = (GLfloat)cos(a1);
-    GLfloat y1 = (GLfloat)sin(a1);
+    const double a0 = i * majorStep;
+    const double a1 = a0 + majorStep;
+    const GLfloat x0 = (GLfloat)cos(a0);
+    const GLfloat y0 = (GLfloat)sin(a0);
+    const GLfloat x1 = (GLfloat)cos(a1);
+    const GLfloat y1 = (GLfloat)sin(a1);
 
     glBegin(GL_TRIANGLE_STRIP);
     for (int j = 0; j <= numMinor; ++j) {
-      double b = j * minorStep;
-      GLfloat c = (GLfloat)cos(b);
-      GLfloat r = minorRadius * c + majorRadius;
-      GLfloat z = minorRadius * (GLfloat)sin(b);
+      const double b = j * minorStep;
+      const GLfloat c = (GLfloat)cos(b);
+      const GLfloat r = minorRadius * c + majorRadius;
+      const GLfloat z = minorRadius * (GLfloat)sin(b);
 
       // First point
       objectVertex[0] = x0 * r;
@@ -104,7 +104,7 @@ void ChangeSize(int w, int h) {
 
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

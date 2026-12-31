@@ -14,9 +14,9 @@ constexpr int TEXTURE_FLOOR = 1;
 constexpr int TEXTURE_CEILING = 2;
 constexpr int TEXTURE_COUNT = 3;
 GLuint textures[TEXTURE_COUNT];
-const char* szTextureFiles[TEXTURE_COUNT] = {"brick.tga",
-                                             "floor.tga",
-                                             "ceiling.tga"};
+constexpr const char* szTextureFiles[TEXTURE_COUNT] = {"brick.tga",
+                                                       "floor.tga",
+                                                       "ceiling.tga"};
 
 // What each menu entry passes to ProcessMenu
 constexpr int MENU_NEAREST = 0;
@@ -137,7 +137,7 @@ void ChangeSize(int w, int h) {
   // Set Viewport to window dimensions
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset coordinate system
   glMatrixMode(GL_PROJECTION);

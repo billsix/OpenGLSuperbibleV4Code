@@ -21,7 +21,7 @@
 // Initial square position and size
 GLfloat x = 0.0f;
 GLfloat y = 0.0f;
-GLfloat rsize = 25;
+constexpr GLfloat rsize = 25;
 
 // Step size in x and y directions
 // (number of pixels to move each time)
@@ -35,7 +35,7 @@ GLfloat windowHeight;
 // Our state
 static bool show_demo_window = true;
 static bool show_another_window = false;
-static ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
+static const ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
 
 void my_display_code() {
   // 1. Show the big demo window (Most of the sample code is in
@@ -113,7 +113,7 @@ void RenderScene(void) {
 
   // Rendering
   ImGui::Render();
-  ImGuiIO& io = ImGui::GetIO();
+  const ImGuiIO& io = ImGui::GetIO();
   glViewport(0, 0, (GLsizei)io.DisplaySize.x, (GLsizei)io.DisplaySize.y);
   ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
 
@@ -175,7 +175,7 @@ void ChangeSize(int w, int h) {
   glLoadIdentity();
 
   // Establish clipping volume (left, right, bottom, top, near, far)
-  GLfloat aspectRatio = (GLfloat)w / (GLfloat)h;
+  const GLfloat aspectRatio = (GLfloat)w / (GLfloat)h;
   if (w <= h) {
     windowWidth = 100;
     windowHeight = windowWidth / aspectRatio;
@@ -209,7 +209,7 @@ int main(int argc, char* argv[]) {
   // Setup Dear ImGui context
   IMGUI_CHECKVERSION();
   ImGui::CreateContext();
-  ImGuiIO& io = ImGui::GetIO();
+  const ImGuiIO& io = ImGui::GetIO();
   (void)io;
   // io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable
   // Keyboard Controls

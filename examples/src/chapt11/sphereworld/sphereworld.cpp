@@ -25,10 +25,13 @@ GLFrame spheres[NUM_SPHERES];
 GLFrame frameCamera;
 
 // Light and material Data
-GLfloat fLightPos[4] = {-100.0f, 100.0f, 50.0f, 1.0f};  // Point source
-GLfloat fNoLight[] = {0.0f, 0.0f, 0.0f, 0.0f};
-GLfloat fLowLight[] = {0.25f, 0.25f, 0.25f, 1.0f};
-GLfloat fBrightLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr GLfloat fLightPos[4] = {-100.0f,
+                                  100.0f,
+                                  50.0f,
+                                  1.0f};  // Point source
+constexpr GLfloat fNoLight[] = {0.0f, 0.0f, 0.0f, 0.0f};
+constexpr GLfloat fLowLight[] = {0.25f, 0.25f, 0.25f, 1.0f};
+constexpr GLfloat fBrightLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
 
 M3DMatrix44f mShadowMatrix;
 
@@ -38,7 +41,7 @@ constexpr int SPHERE_TEXTURE = 2;
 constexpr int NUM_TEXTURES = 3;
 GLuint textureObjects[NUM_TEXTURES];
 
-const char* szTextureFiles[] = {"grass.tga", "wood.tga", "orb.tga"};
+constexpr const char* szTextureFiles[] = {"grass.tga", "wood.tga", "orb.tga"};
 
 // Display list identifiers
 GLuint sphereList, groundList, torusList;
@@ -177,13 +180,13 @@ void ShutdownRC(void) {
 ///////////////////////////////////////////////////////////
 // Draw the ground as a series of triangle strips
 void DrawGround(void) {
-  GLfloat fExtent = 20.0f;
-  GLfloat fStep = 1.0f;
-  GLfloat y = -0.4f;
+  constexpr GLfloat fExtent = 20.0f;
+  constexpr GLfloat fStep = 1.0f;
+  constexpr GLfloat y = -0.4f;
   GLfloat iStrip, iRun;
   GLfloat s = 0.0f;
   GLfloat t = 0.0f;
-  GLfloat texStep = 1.0f / (fExtent * .075f);
+  constexpr GLfloat texStep = 1.0f / (fExtent * .075f);
 
   glBindTexture(GL_TEXTURE_2D, textureObjects[GROUND_TEXTURE]);
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -346,7 +349,7 @@ void ChangeSize(int w, int h) {
 
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

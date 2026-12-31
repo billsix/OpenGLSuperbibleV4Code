@@ -65,9 +65,9 @@ void ProcessMenu(int value) {
 ///////////////////////////////////////////////////
 // Called to draw scene
 void RenderScene(void) {
-  GLfloat x = 700.0f;  // Location and radius of moon
-  GLfloat y = 500.0f;
-  GLfloat r = 50.0f;
+  constexpr GLfloat x = 700.0f;  // Location and radius of moon
+  constexpr GLfloat y = 500.0f;
+  constexpr GLfloat r = 50.0f;
   GLfloat angle = 0.0f;  // Another looping variable
 
   // Clear the window

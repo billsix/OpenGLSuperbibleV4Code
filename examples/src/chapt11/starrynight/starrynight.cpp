@@ -78,8 +78,8 @@ void ProcessMenu(int value) {
 ///////////////////////////////////////////////////
 // Called to draw scene
 void RenderScene(void) {
-  GLfloat x = 700.0f;  // Location of moon
-  GLfloat y = 500.0f;
+  constexpr GLfloat x = 700.0f;  // Location of moon
+  constexpr GLfloat y = 500.0f;
 
   // Clear the window
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

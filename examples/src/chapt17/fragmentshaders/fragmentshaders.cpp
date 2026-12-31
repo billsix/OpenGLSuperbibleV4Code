@@ -24,13 +24,13 @@ constexpr int TOTAL_SHADERS = 7;
 
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-const char* shaderNames[TOTAL_SHADERS] = {"simple",
-                                          "grayscale",
-                                          "sepia",
-                                          "heatsig",
-                                          "fog",
-                                          "grayinvert",
-                                          "colorinvert"};
+constexpr const char* shaderNames[TOTAL_SHADERS] = {"simple",
+                                                    "grayscale",
+                                                    "sepia",
+                                                    "heatsig",
+                                                    "fog",
+                                                    "grayinvert",
+                                                    "colorinvert"};
 
 GLint whichShader = SIMPLE;  // current shader
 
@@ -42,21 +42,21 @@ GLint mainMenu, shaderMenu;  // menu handles
 GLint maxTexSize;  // maximum allowed size for 1D/2D texture
 
 GLfloat cameraPos[] = {100.0f, 75.0f, 150.0f, 1.0f};
-GLdouble cameraZoom = 0.4;
+constexpr GLdouble cameraZoom = 0.4;
 
-GLfloat lightPos[] = {140.0f, 250.0f, 140.0f, 1.0f};
-GLfloat ambientLight[] = {0.2f, 0.2f, 0.2f, 1.0f};
-GLfloat diffuseLight[] = {0.7f, 0.7f, 0.7f, 1.0f};
-GLfloat specularMaterial[] = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr GLfloat lightPos[] = {140.0f, 250.0f, 140.0f, 1.0f};
+constexpr GLfloat ambientLight[] = {0.2f, 0.2f, 0.2f, 1.0f};
+constexpr GLfloat diffuseLight[] = {0.7f, 0.7f, 0.7f, 1.0f};
+constexpr GLfloat specularMaterial[] = {1.0f, 1.0f, 1.0f, 1.0f};
 
-GLfloat fogColor[] = {0.5f, 0.8f, 0.5f, 1.0f};
+constexpr GLfloat fogColor[] = {0.5f, 0.8f, 0.5f, 1.0f};
 GLfloat lightRotation = 0.0f;
 GLfloat density = 1.0f;
 
 // Create 1D texture to map luminance to heat signature
 GLvoid CreateHeatSigMap(GLfloat r, GLfloat g, GLfloat b) {
   GLfloat texels[512 * 4];
-  GLint texSize = (maxTexSize > 512) ? 512 : maxTexSize;
+  const GLint texSize = (maxTexSize > 512) ? 512 : maxTexSize;
   GLfloat p;
 
   for (GLint x = 0; x < texSize; x++) {
@@ -194,7 +194,7 @@ void RenderScene(void) {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   if (windowWidth > windowHeight) {
-    GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
+    const GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
     glFrustum(-ar * cameraZoom,
               ar * cameraZoom,
               -cameraZoom,
@@ -202,7 +202,7 @@ void RenderScene(void) {
               1.0,
               1000.0);
   } else {
-    GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
+    const GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
     glFrustum(-cameraZoom,
               cameraZoom,
               -ar * cameraZoom,

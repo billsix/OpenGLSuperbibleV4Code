@@ -15,14 +15,14 @@
 int nStep = 0;
 
 // Lighting data
-GLfloat lightAmbient[] = {0.2f, 0.2f, 0.2f, 1.0f};
-GLfloat lightDiffuse[] = {0.7f, 0.7f, 0.7f, 1.0f};
-GLfloat lightSpecular[] = {0.9f, 0.9f, 0.9f};
-GLfloat materialColor[] = {0.8f, 0.0f, 0.0f};
-GLfloat vLightPos[] = {-80.0f, 120.0f, 100.0f, 0.0f};
-GLfloat ground[3][3] = {{0.0f, -25.0f, 0.0f},
-                        {10.0f, -25.0f, 0.0f},
-                        {10.0f, -25.0f, -10.0f}};
+constexpr GLfloat lightAmbient[] = {0.2f, 0.2f, 0.2f, 1.0f};
+constexpr GLfloat lightDiffuse[] = {0.7f, 0.7f, 0.7f, 1.0f};
+constexpr GLfloat lightSpecular[] = {0.9f, 0.9f, 0.9f};
+constexpr GLfloat materialColor[] = {0.8f, 0.0f, 0.0f};
+constexpr GLfloat vLightPos[] = {-80.0f, 120.0f, 100.0f, 0.0f};
+constexpr GLfloat ground[3][3] = {{0.0f, -25.0f, 0.0f},
+                                  {10.0f, -25.0f, 0.0f},
+                                  {10.0f, -25.0f, -10.0f}};
 
 GLuint textures[4];
 

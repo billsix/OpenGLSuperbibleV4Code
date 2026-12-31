@@ -8,7 +8,7 @@
 // Initial square position and size
 GLfloat x = 0.0f;
 GLfloat y = 0.0f;
-GLfloat rsize = 25;
+constexpr GLfloat rsize = 25;
 
 // Step size in x and y directions
 // (number of pixels to move each time)
@@ -107,7 +107,7 @@ void ChangeSize(int w, int h) {
   glLoadIdentity();
 
   // Establish clipping volume (left, right, bottom, top, near, far)
-  GLfloat aspectRatio = (GLfloat)w / (GLfloat)h;
+  const GLfloat aspectRatio = (GLfloat)w / (GLfloat)h;
   if (w <= h) {
     windowWidth = 100;
     windowHeight = 100 / aspectRatio;

@@ -20,19 +20,19 @@ constexpr int CUBE_MAP = 0;
 constexpr int COLOR_MAP = 1;
 
 // Six sides of a cube map
-const char* szCubeFaces[6] = {"pos_x.tga",
-                              "neg_x.tga",
-                              "pos_y.tga",
-                              "neg_y.tga",
-                              "pos_z.tga",
-                              "neg_z.tga"};
+constexpr const char* szCubeFaces[6] = {"pos_x.tga",
+                                        "neg_x.tga",
+                                        "pos_y.tga",
+                                        "neg_y.tga",
+                                        "pos_z.tga",
+                                        "neg_z.tga"};
 
-GLenum cube[6] = {GL_TEXTURE_CUBE_MAP_POSITIVE_X,
-                  GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
-                  GL_TEXTURE_CUBE_MAP_POSITIVE_Y,
-                  GL_TEXTURE_CUBE_MAP_NEGATIVE_Y,
-                  GL_TEXTURE_CUBE_MAP_POSITIVE_Z,
-                  GL_TEXTURE_CUBE_MAP_NEGATIVE_Z};
+constexpr GLenum cube[6] = {GL_TEXTURE_CUBE_MAP_POSITIVE_X,
+                            GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
+                            GL_TEXTURE_CUBE_MAP_POSITIVE_Y,
+                            GL_TEXTURE_CUBE_MAP_NEGATIVE_Y,
+                            GL_TEXTURE_CUBE_MAP_POSITIVE_Z,
+                            GL_TEXTURE_CUBE_MAP_NEGATIVE_Z};
 
 //////////////////////////////////////////////////////////////////
 // This function does any needed initialization on the rendering
@@ -124,7 +124,7 @@ void ShutdownRC(void) { glDeleteTextures(2, textureObjects); }
 // Draw the skybox. This is just six quads, with texture
 // coordinates set to the corners of the cube map
 void DrawSkyBox(void) {
-  GLfloat fExtent = 15.0f;
+  constexpr GLfloat fExtent = 15.0f;
 
   glBegin(GL_QUADS);
   //////////////////////////////////////////////
@@ -301,7 +301,7 @@ void ChangeSize(int w, int h) {
 
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

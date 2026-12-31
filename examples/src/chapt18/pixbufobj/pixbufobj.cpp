@@ -52,8 +52,8 @@ void RenderScene(void) {
 
   // Advance old frame
   currentFrame = (currentFrame + 1) % 3;
-  int lastFrame = (currentFrame + 2) % 3;
-  int frameBeforeThat = (currentFrame + 1) % 3;
+  const int lastFrame = (currentFrame + 2) % 3;
+  const int frameBeforeThat = (currentFrame + 1) % 3;
 
   // Rotate the texture matrix for unit 0 (current frame)
   glActiveTexture(GL_TEXTURE0);

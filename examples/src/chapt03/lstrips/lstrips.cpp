@@ -83,7 +83,7 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat nRange = 100.0f;
+  constexpr GLfloat nRange = 100.0f;
 
   // Prevent a divide by zero
   if (h == 0) h = 1;

@@ -31,13 +31,13 @@ GLuint framebufferID;       // FBO name
 GLuint renderbufferID;      // renderbuffer object name
 GLint maxRenderbufferSize;  // maximum allowed size for FBO renderbuffer
 
-GLfloat ambientLight[] = {0.4f, 0.4f, 0.4f, 1.0f};
-GLfloat diffuseLight[] = {0.6f, 0.6f, 0.6f, 1.0f};
-GLfloat specularLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
-GLfloat lightPos[] = {0.0f, 125.0f, 0.0f, 1.0f};
+constexpr GLfloat ambientLight[] = {0.4f, 0.4f, 0.4f, 1.0f};
+constexpr GLfloat diffuseLight[] = {0.6f, 0.6f, 0.6f, 1.0f};
+constexpr GLfloat specularLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr GLfloat lightPos[] = {0.0f, 125.0f, 0.0f, 1.0f};
 
 GLfloat cameraPos[] = {50.0f, 50.0f, 100.0f, 1.0f};
-GLdouble cameraZoom = 1.5;
+constexpr GLdouble cameraZoom = 1.5;
 
 GLfloat animationAngle = 0.0f;  // used to spin objects
 
@@ -272,7 +272,7 @@ void RegenerateEnvMap(void) {
 
   if (useFBO) {
     glGenerateMipmapEXT(GL_TEXTURE_CUBE_MAP);
-    GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
+    const GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
     if (fboStatus != GL_FRAMEBUFFER_COMPLETE_EXT) {
       fprintf(stderr, "FBO Error!\n");
     }
@@ -303,7 +303,7 @@ void RenderScene(void) {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   if (windowWidth > windowHeight) {
-    GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
+    const GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
     glFrustum(-ar * cameraZoom,
               ar * cameraZoom,
               -cameraZoom,
@@ -311,7 +311,7 @@ void RenderScene(void) {
               2.0,
               1000.0);
   } else {
-    GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
+    const GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
     glFrustum(-cameraZoom,
               cameraZoom,
               -ar * cameraZoom,
@@ -608,7 +608,7 @@ void SetupRC() {
 }
 
 void ChangeSize(int w, int h) {
-  GLint origEnvMapSize = envMapSize;
+  const GLint origEnvMapSize = envMapSize;
   GLint i;
   windowWidth = w;
   windowHeight = h;

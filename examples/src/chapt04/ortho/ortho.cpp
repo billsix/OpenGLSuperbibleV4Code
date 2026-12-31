@@ -12,7 +12,7 @@ static GLfloat yRot = 0.0f;
 
 // Change viewing volume and viewport.  Called when window is resized
 void ChangeSize(int w, int h) {
-  GLfloat nRange = 120.0f;
+  constexpr GLfloat nRange = 120.0f;
   // Prevent a divide by zero
   if (h == 0) h = 1;
 

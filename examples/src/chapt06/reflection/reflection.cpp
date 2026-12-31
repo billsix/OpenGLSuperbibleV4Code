@@ -9,11 +9,14 @@
 #include <math.h>
 
 // Light and material Data
-GLfloat fLightPos[4] = {-100.0f, 100.0f, 50.0f, 1.0f};  // Point source
-GLfloat fLightPosMirror[4] = {-100.0f, -100.0f, 50.0f, 1.0f};
-GLfloat fNoLight[] = {0.0f, 0.0f, 0.0f, 0.0f};
-GLfloat fLowLight[] = {0.25f, 0.25f, 0.25f, 1.0f};
-GLfloat fBrightLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr GLfloat fLightPos[4] = {-100.0f,
+                                  100.0f,
+                                  50.0f,
+                                  1.0f};  // Point source
+constexpr GLfloat fLightPosMirror[4] = {-100.0f, -100.0f, 50.0f, 1.0f};
+constexpr GLfloat fNoLight[] = {0.0f, 0.0f, 0.0f, 0.0f};
+constexpr GLfloat fLowLight[] = {0.25f, 0.25f, 0.25f, 1.0f};
+constexpr GLfloat fBrightLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
 
 static GLfloat yRot = 0.0f;  // Rotation angle for animation
 
@@ -49,9 +52,9 @@ void SetupRC() {
 // shading model and colors are set such that we end up
 // with a black and white checkerboard pattern.
 void DrawGround(void) {
-  GLfloat fExtent = 20.0f;
-  GLfloat fStep = 0.5f;
-  GLfloat y = 0.0f;
+  constexpr GLfloat fExtent = 20.0f;
+  constexpr GLfloat fStep = 0.5f;
+  constexpr GLfloat y = 0.0f;
   GLfloat fColor;
   GLfloat iStrip, iRun;
   GLint iBounce = 0;
@@ -149,7 +152,7 @@ void ChangeSize(int w, int h) {
 
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

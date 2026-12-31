@@ -30,8 +30,8 @@ void SetupRC() {
   // Randomly place the sphere inhabitants
   for (int iSphere = 0; iSphere < NUM_SPHERES; iSphere++) {
     // Pick a random location between -20 and 20 at .1 increments
-    float x = ((float)((rand() % 400) - 200) * 0.1f);
-    float z = (float)((rand() % 400) - 200) * 0.1f;
+    const float x = ((float)((rand() % 400) - 200) * 0.1f);
+    const float z = (float)((rand() % 400) - 200) * 0.1f;
     spheres[iSphere].SetOrigin(x, 0.0f, z);
   }
 }
@@ -39,9 +39,9 @@ void SetupRC() {
 ///////////////////////////////////////////////////////////
 // Draw a gridded ground
 void DrawGround(void) {
-  GLfloat fExtent = 20.0f;
-  GLfloat fStep = 1.0f;
-  GLfloat y = -0.4f;
+  constexpr GLfloat fExtent = 20.0f;
+  constexpr GLfloat fStep = 1.0f;
+  constexpr GLfloat y = -0.4f;
   GLfloat iLine;
 
   glBegin(GL_LINES);
@@ -128,7 +128,7 @@ void ChangeSize(int w, int h) {
 
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

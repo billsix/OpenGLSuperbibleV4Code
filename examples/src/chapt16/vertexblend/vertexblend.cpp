@@ -19,7 +19,7 @@ GLboolean showBones = GL_FALSE;
 constexpr int TOTAL_SHADERS = 1;
 GLuint vShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-const char* shaderNames[TOTAL_SHADERS] = {"skinning"};
+constexpr const char* shaderNames[TOTAL_SHADERS] = {"skinning"};
 
 GLint lightPosLoc, mv2Loc, mv2ITLoc;  // locations for uniforms
 GLint weightLoc;                      // locations for attribs
@@ -32,9 +32,9 @@ GLint mainMenu;  // menu handles
 GLint maxTexSize;  // maximum allowed size for 1D/2D texture
 
 GLfloat cameraPos[] = {50.0f, 75.0f, 50.0f, 1.0f};
-GLdouble cameraZoom = 0.4;
+constexpr GLdouble cameraZoom = 0.4;
 
-GLfloat lightPos[] = {-50.0f, 100.0f, 50.0f, 1.0f};
+constexpr GLfloat lightPos[] = {-50.0f, 100.0f, 50.0f, 1.0f};
 
 GLfloat elbowBend = 45.0f;
 GLfloat sphereOfInfluence = 1.0f;  // how much of each limb gets blended
@@ -42,7 +42,7 @@ GLfloat sphereOfInfluence = 1.0f;  // how much of each limb gets blended
 // Create 1D texture to map NdotH to NdotH^128
 GLvoid CreatePowMap(GLfloat r, GLfloat g, GLfloat b) {
   GLfloat texels[512 * 4];
-  GLint texSize = (maxTexSize > 512) ? 512 : maxTexSize;
+  const GLint texSize = (maxTexSize > 512) ? 512 : maxTexSize;
 
   for (GLint x = 0; x < texSize; x++) {
     // Incoming N.H has been scaled by 8 and biased by -7 to take better
@@ -96,9 +96,10 @@ void DrawCylinder(GLfloat length,
                   GLfloat diameter2,
                   GLfloat startWeight,
                   GLfloat endWeight) {
-  int numFacets = 50;
-  int numSections = 50;
-  GLfloat angleIncr = (2.0f * std::numbers::pi_v<float>) / (float)numFacets;
+  constexpr int numFacets = 50;
+  constexpr int numSections = 50;
+  constexpr GLfloat angleIncr =
+      (2.0f * std::numbers::pi_v<float>) / (float)numFacets;
   GLfloat wEnd, influenceStart;
 
   // Determine where our influence starts for this limb
@@ -111,20 +112,20 @@ void DrawCylinder(GLfloat length,
   // Skin
   for (int i = 0; i < numFacets; i++) {
     // Calculate geometry for this facet
-    GLfloat angle1 = i * angleIncr;
-    GLfloat angle2 = ((i + 1) % numFacets) * angleIncr;
-    GLfloat y1AtFirstEnd = sin(angle1) * diameter1;
-    GLfloat y1AtOtherEnd = sin(angle1) * diameter2;
-    GLfloat z1AtFirstEnd = cos(angle1) * diameter1;
-    GLfloat z1AtOtherEnd = cos(angle1) * diameter2;
-    GLfloat y2AtFirstEnd = sin(angle2) * diameter1;
-    GLfloat y2AtOtherEnd = sin(angle2) * diameter2;
-    GLfloat z2AtFirstEnd = cos(angle2) * diameter1;
-    GLfloat z2AtOtherEnd = cos(angle2) * diameter2;
-    GLfloat n1y = y1AtFirstEnd;
-    GLfloat n1z = z1AtFirstEnd;
-    GLfloat n2y = y2AtFirstEnd;
-    GLfloat n2z = z2AtFirstEnd;
+    const GLfloat angle1 = i * angleIncr;
+    const GLfloat angle2 = ((i + 1) % numFacets) * angleIncr;
+    const GLfloat y1AtFirstEnd = sin(angle1) * diameter1;
+    const GLfloat y1AtOtherEnd = sin(angle1) * diameter2;
+    const GLfloat z1AtFirstEnd = cos(angle1) * diameter1;
+    const GLfloat z1AtOtherEnd = cos(angle1) * diameter2;
+    const GLfloat y2AtFirstEnd = sin(angle2) * diameter1;
+    const GLfloat y2AtOtherEnd = sin(angle2) * diameter2;
+    const GLfloat z2AtFirstEnd = cos(angle2) * diameter1;
+    const GLfloat z2AtOtherEnd = cos(angle2) * diameter2;
+    const GLfloat n1y = y1AtFirstEnd;
+    const GLfloat n1z = z1AtFirstEnd;
+    const GLfloat n2y = y2AtFirstEnd;
+    const GLfloat n2z = z2AtFirstEnd;
 
     // One strip per facet
     glBegin(GL_QUAD_STRIP);
@@ -137,25 +138,29 @@ void DrawCylinder(GLfloat length,
 
     for (int j = 0; j < numSections; j++) {
       // Calculate geometry for end of this quad
-      GLfloat paramEnd = (float)(j + 1) / (float)numSections;
-      GLfloat lengthEnd = paramEnd * length;
-      GLfloat y1End = y1AtFirstEnd + (paramEnd * (y1AtOtherEnd - y1AtFirstEnd));
-      GLfloat z1End = z1AtFirstEnd + (paramEnd * (z1AtOtherEnd - z1AtFirstEnd));
-      GLfloat y2End = y2AtFirstEnd + (paramEnd * (y2AtOtherEnd - y2AtFirstEnd));
-      GLfloat z2End = z2AtFirstEnd + (paramEnd * (z2AtOtherEnd - z2AtFirstEnd));
+      const GLfloat paramEnd = (float)(j + 1) / (float)numSections;
+      const GLfloat lengthEnd = paramEnd * length;
+      const GLfloat y1End =
+          y1AtFirstEnd + (paramEnd * (y1AtOtherEnd - y1AtFirstEnd));
+      const GLfloat z1End =
+          z1AtFirstEnd + (paramEnd * (z1AtOtherEnd - z1AtFirstEnd));
+      const GLfloat y2End =
+          y2AtFirstEnd + (paramEnd * (y2AtOtherEnd - y2AtFirstEnd));
+      const GLfloat z2End =
+          z2AtFirstEnd + (paramEnd * (z2AtOtherEnd - z2AtFirstEnd));
 
       // Calculate vertex weights
       if (!useBlending) {
         wEnd = 1.0f;
       } else if (paramEnd <= influenceStart) {
         // Map params [0,influenceStart] to weights [0,1]
-        GLfloat p = (paramEnd * (1.0f / influenceStart));
+        const GLfloat p = (paramEnd * (1.0f / influenceStart));
 
         // We're in the first half of the cylinder: startWeight -> 1
         wEnd = startWeight + p * (1.0f - startWeight);
       } else {
         // Map params [influenceStart,1] to weights [0,1]
-        GLfloat p =
+        const GLfloat p =
             (paramEnd - influenceStart) * (1.0f / (1.0f - influenceStart));
 
         // We're in the second half of the cylinder: 1 -> endWeight
@@ -261,7 +266,7 @@ void RenderScene(void) {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   if (windowWidth > windowHeight) {
-    GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
+    const GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
     glFrustum(-ar * cameraZoom,
               ar * cameraZoom,
               -cameraZoom,
@@ -269,7 +274,7 @@ void RenderScene(void) {
               1.0,
               1000.0);
   } else {
-    GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
+    const GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
     glFrustum(-cameraZoom,
               cameraZoom,
               -ar * cameraZoom,

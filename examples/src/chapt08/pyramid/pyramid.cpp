@@ -28,7 +28,7 @@ void ChangeSize(int w, int h) {
   // Set Viewport to window dimensions
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset coordinate system
   glMatrixMode(GL_PROJECTION);
@@ -138,7 +138,7 @@ void RenderScene(void) {
                                // before opening the combo.
     {
       for (int n = 0; n < IM_ARRAYSIZE(items); n++) {
-        bool is_selected = (item_current == items[n]);
+        const bool is_selected = (item_current == items[n]);
         if (ImGui::Selectable(items[n], is_selected)) item_current = items[n];
         if (is_selected)
           ImGui::SetItemDefaultFocus();  // Set the initial focus when opening
@@ -167,7 +167,7 @@ void RenderScene(void) {
                                  // before opening the combo.
       {
         for (int n = 0; n < IM_ARRAYSIZE(minFilterItems); n++) {
-          bool is_selected = (minFilterCurrent == minFilterItems[n]);
+          const bool is_selected = (minFilterCurrent == minFilterItems[n]);
           if (ImGui::Selectable(minFilterItems[n], is_selected))
             minFilterCurrent = minFilterItems[n];
           if (is_selected)
@@ -198,7 +198,7 @@ void RenderScene(void) {
                                  // before opening the combo.
       {
         for (int n = 0; n < IM_ARRAYSIZE(magFilterItems); n++) {
-          bool is_selected = (magFilterCurrent == magFilterItems[n]);
+          const bool is_selected = (magFilterCurrent == magFilterItems[n]);
           if (ImGui::Selectable(magFilterItems[n], is_selected))
             magFilterCurrent = magFilterItems[n];
           if (is_selected)
@@ -318,7 +318,7 @@ void RenderScene(void) {
 
   // Rendering
   ImGui::Render();
-  ImGuiIO& io = ImGui::GetIO();
+  const ImGuiIO& io = ImGui::GetIO();
   glViewport(0, 0, (GLsizei)io.DisplaySize.x, (GLsizei)io.DisplaySize.y);
   ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
 
@@ -340,7 +340,7 @@ int main(int argc, char* argv[]) {
   // Setup Dear ImGui context
   IMGUI_CHECKVERSION();
   ImGui::CreateContext();
-  ImGuiIO& io = ImGui::GetIO();
+  const ImGuiIO& io = ImGui::GetIO();
   (void)io;
   // io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable
   // Keyboard Controls

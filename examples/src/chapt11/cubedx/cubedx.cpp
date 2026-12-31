@@ -10,7 +10,7 @@
 /* A numeric table reads better packed in rows than one element per line
    (.clang-format sets BinPackArguments: false), so it is left as is. */
 /* clang-format off */
-static GLfloat corners[] = {-25.0f, 25.0f,  25.0f,    // 0 // Front of cube
+static constexpr GLfloat corners[] = {-25.0f, 25.0f,  25.0f,    // 0 // Front of cube
                             25.0f,  25.0f,  25.0f,    // 1
                             25.0f,  -25.0f, 25.0f,    // 2
                             -25.0f, -25.0f, 25.0f,    // 3
@@ -24,7 +24,7 @@ static GLfloat corners[] = {-25.0f, 25.0f,  25.0f,    // 0 // Front of cube
 /* A numeric table reads better packed in rows than one element per line
    (.clang-format sets BinPackArguments: false), so it is left as is. */
 /* clang-format off */
-static GLubyte indexes[] = {0, 1, 2, 3,   // Front Face
+static constexpr GLubyte indexes[] = {0, 1, 2, 3,   // Front Face
                             4, 5, 1, 0,   // Top Face
                             3, 2, 6, 7,   // Bottom Face
                             5, 4, 7, 6,   // Back Face

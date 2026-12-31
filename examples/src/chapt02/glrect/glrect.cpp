@@ -44,7 +44,7 @@ void ChangeSize(int w, int h) {
   glLoadIdentity();
 
   // Establish clipping volume (left, right, bottom, top, near, far)
-  GLfloat aspectRatio = (GLfloat)w / (GLfloat)h;
+  const GLfloat aspectRatio = (GLfloat)w / (GLfloat)h;
   if (w <= h)
     glOrtho(-100.0, 100.0, -100 / aspectRatio, 100.0 / aspectRatio, 1.0, -1.0);
   else

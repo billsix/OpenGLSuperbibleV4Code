@@ -14,9 +14,9 @@ static GLfloat yRot = 0.0f;
 
 // Called to draw scene
 void RenderScene(void) {
-  GLfloat y;                  // Storeage for varying Y coordinate
-  GLint factor = 3;           // Stippling factor
-  GLushort pattern = 0x5555;  // Stipple pattern
+  GLfloat y;                            // Storeage for varying Y coordinate
+  GLint factor = 3;                     // Stippling factor
+  constexpr GLushort pattern = 0x5555;  // Stipple pattern
 
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT);
@@ -83,7 +83,7 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat nRange = 100.0f;
+  constexpr GLfloat nRange = 100.0f;
 
   // Prevent a divide by zero
   if (h == 0) h = 1;

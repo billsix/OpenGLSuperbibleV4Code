@@ -97,7 +97,7 @@ void m3dMatrixMultiply44(M3DMatrix44f product,
                          const M3DMatrix44f a,
                          const M3DMatrix44f b) {
   for (int i = 0; i < 4; i++) {
-    float ai0 = A(i, 0), ai1 = A(i, 1), ai2 = A(i, 2), ai3 = A(i, 3);
+    const float ai0 = A(i, 0), ai1 = A(i, 1), ai2 = A(i, 2), ai3 = A(i, 3);
     P(i, 0) = ai0 * B(0, 0) + ai1 * B(1, 0) + ai2 * B(2, 0) + ai3 * B(3, 0);
     P(i, 1) = ai0 * B(0, 1) + ai1 * B(1, 1) + ai2 * B(2, 1) + ai3 * B(3, 1);
     P(i, 2) = ai0 * B(0, 2) + ai1 * B(1, 2) + ai2 * B(2, 2) + ai3 * B(3, 2);
@@ -110,7 +110,7 @@ void m3dMatrixMultiply44(M3DMatrix44d product,
                          const M3DMatrix44d a,
                          const M3DMatrix44d b) {
   for (int i = 0; i < 4; i++) {
-    double ai0 = A(i, 0), ai1 = A(i, 1), ai2 = A(i, 2), ai3 = A(i, 3);
+    const double ai0 = A(i, 0), ai1 = A(i, 1), ai2 = A(i, 2), ai3 = A(i, 3);
     P(i, 0) = ai0 * B(0, 0) + ai1 * B(1, 0) + ai2 * B(2, 0) + ai3 * B(3, 0);
     P(i, 1) = ai0 * B(0, 1) + ai1 * B(1, 1) + ai2 * B(2, 1) + ai3 * B(3, 1);
     P(i, 2) = ai0 * B(0, 2) + ai1 * B(1, 2) + ai2 * B(2, 2) + ai3 * B(3, 2);
@@ -131,7 +131,7 @@ void m3dMatrixMultiply33(M3DMatrix33f product,
                          const M3DMatrix33f a,
                          const M3DMatrix33f b) {
   for (int i = 0; i < 3; i++) {
-    float ai0 = A33(i, 0), ai1 = A33(i, 1), ai2 = A33(i, 2);
+    const float ai0 = A33(i, 0), ai1 = A33(i, 1), ai2 = A33(i, 2);
     P33(i, 0) = ai0 * B33(0, 0) + ai1 * B33(1, 0) + ai2 * B33(2, 0);
     P33(i, 1) = ai0 * B33(0, 1) + ai1 * B33(1, 1) + ai2 * B33(2, 1);
     P33(i, 2) = ai0 * B33(0, 2) + ai1 * B33(1, 2) + ai2 * B33(2, 2);
@@ -143,7 +143,7 @@ void m3dMatrixMultiply33(M3DMatrix33d product,
                          const M3DMatrix33d a,
                          const M3DMatrix33d b) {
   for (int i = 0; i < 3; i++) {
-    double ai0 = A33(i, 0), ai1 = A33(i, 1), ai2 = A33(i, 2);
+    const double ai0 = A33(i, 0), ai1 = A33(i, 1), ai2 = A33(i, 2);
     P33(i, 0) = ai0 * B33(0, 0) + ai1 * B33(1, 0) + ai2 * B33(2, 0);
     P33(i, 1) = ai0 * B33(0, 1) + ai1 * B33(1, 1) + ai2 * B33(2, 1);
     P33(i, 2) = ai0 * B33(0, 2) + ai1 * B33(1, 2) + ai2 * B33(2, 2);
@@ -741,7 +741,7 @@ void m3dProjectXY(const M3DMatrix44f mModelView,
   m3dTransformVector4(vBack, vForth, mProjection);
 
   if (!m3dCloseEnough(vBack[3], 0.0f, 0.000001f)) {
-    float div = 1.0f / vBack[3];
+    const float div = 1.0f / vBack[3];
     vBack[0] *= div;
     vBack[1] *= div;
   }
@@ -770,7 +770,7 @@ void m3dProjectXYZ(const M3DMatrix44f mModelView,
   m3dTransformVector4(vBack, vForth, mProjection);
 
   if (!m3dCloseEnough(vBack[3], 0.0f, 0.000001f)) {
-    float div = 1.0f / vBack[3];
+    const float div = 1.0f / vBack[3];
     vBack[0] *= div;
     vBack[1] *= div;
     vBack[2] *= div;
@@ -901,8 +901,8 @@ void m3dCatmullRom3(M3DVector3f vOut,
                     M3DVector3f vP3,
                     float t) {
   // Unrolled loop to speed things up a little bit...
-  float t2 = t * t;
-  float t3 = t2 * t;
+  const float t2 = t * t;
+  const float t3 = t2 * t;
 
   // X
   vOut[0] =
@@ -934,8 +934,8 @@ void m3dCatmullRom3(M3DVector3d vOut,
                     M3DVector3d vP3,
                     double t) {
   // Unrolled loop to speed things up a little bit...
-  double t2 = t * t;
-  double t3 = t2 * t;
+  const double t2 = t * t;
+  const double t3 = t2 * t;
 
   // X
   vOut[0] = 0.5 * ((2.0 * vP1[0]) + (-vP0[0] + vP2[0]) * t +
@@ -971,10 +971,11 @@ double m3dRaySphereTest(const M3DVector3d point,
   rayToCenter[2] = sphereCenter[2] - point[2];
 
   // Project rayToCenter on ray to test
-  double a = m3dDotProduct(rayToCenter, ray);
+  const double a = m3dDotProduct(rayToCenter, ray);
 
   // Distance to center of sphere
-  double distance2 = m3dDotProduct(rayToCenter, rayToCenter);  // Or length
+  const double distance2 =
+      m3dDotProduct(rayToCenter, rayToCenter);  // Or length
 
   double dRet = (sphereRadius * sphereRadius) - distance2 + (a * a);
 
@@ -999,10 +1000,10 @@ float m3dRaySphereTest(const M3DVector3f point,
   rayToCenter[2] = sphereCenter[2] - point[2];
 
   // Project rayToCenter on ray to test
-  float a = m3dDotProduct(rayToCenter, ray);
+  const float a = m3dDotProduct(rayToCenter, ray);
 
   // Distance to center of sphere
-  float distance2 = m3dDotProduct(rayToCenter, rayToCenter);  // Or length
+  const float distance2 = m3dDotProduct(rayToCenter, rayToCenter);  // Or length
 
   float dRet = (sphereRadius * sphereRadius) - distance2 + (a * a);
 
@@ -1078,14 +1079,14 @@ void m3dMakePlanarShadowMatrix(M3DMatrix44f proj,
                                const M3DVector3f vLightPos) {
   // These just make the code below easier to read. They will be
   // removed by the optimizer.
-  float a = planeEq[0];
-  float b = planeEq[1];
-  float c = planeEq[2];
-  float d = planeEq[3];
+  const float a = planeEq[0];
+  const float b = planeEq[1];
+  const float c = planeEq[2];
+  const float d = planeEq[3];
 
-  float dx = -vLightPos[0];
-  float dy = -vLightPos[1];
-  float dz = -vLightPos[2];
+  const float dx = -vLightPos[0];
+  const float dy = -vLightPos[1];
+  const float dz = -vLightPos[2];
 
   // Now build the projection matrix
   proj[0] = b * dy + c * dz;
@@ -1119,14 +1120,14 @@ void m3dMakePlanarShadowMatrix(M3DMatrix44d proj,
                                const M3DVector3f vLightPos) {
   // These just make the code below easier to read. They will be
   // removed by the optimizer.
-  double a = planeEq[0];
-  double b = planeEq[1];
-  double c = planeEq[2];
-  double d = planeEq[3];
+  const double a = planeEq[0];
+  const double b = planeEq[1];
+  const double c = planeEq[2];
+  const double d = planeEq[3];
 
-  double dx = -vLightPos[0];
-  double dy = -vLightPos[1];
-  double dz = -vLightPos[2];
+  const double dx = -vLightPos[0];
+  const double dy = -vLightPos[1];
+  const double dz = -vLightPos[2];
 
   // Now build the projection matrix
   proj[0] = b * dy + c * dz;
@@ -1166,7 +1167,7 @@ double m3dClosestPointOnRay(M3DVector3d vPointOnRay,
   M3DVector3d v;
   m3dSubtractVectors3(v, vPointInSpace, vRayOrigin);
 
-  double t = m3dDotProduct(vUnitRayDir, v);
+  const double t = m3dDotProduct(vUnitRayDir, v);
 
   // This is the point on the ray
   vPointOnRay[0] = vRayOrigin[0] + (t * vUnitRayDir[0]);
@@ -1184,7 +1185,7 @@ float m3dClosestPointOnRay(M3DVector3f vPointOnRay,
   M3DVector3f v;
   m3dSubtractVectors3(v, vPointInSpace, vRayOrigin);
 
-  float t = m3dDotProduct(vUnitRayDir, v);
+  const float t = m3dDotProduct(vUnitRayDir, v);
 
   // This is the point on the ray
   vPointOnRay[0] = vRayOrigin[0] + (t * vUnitRayDir[0]);

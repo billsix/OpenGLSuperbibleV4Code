@@ -154,7 +154,7 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat nRange = 100.0f;
+  constexpr GLfloat nRange = 100.0f;
 
   // Prevent a divide by zero
   if (h == 0) h = 1;
@@ -183,12 +183,12 @@ int main(int argc, char* argv[]) {
   glutCreateWindow("Solid and Outlined Star");
 
   // Create the Menu
-  int nModeMenu = glutCreateMenu(ProcessMenu);
+  const int nModeMenu = glutCreateMenu(ProcessMenu);
   glutAddMenuEntry("Solid", MENU_SOLID);
   glutAddMenuEntry("Outline", MENU_OUTLINE);
   glutAddMenuEntry("Points", MENU_POINTS);
 
-  int nEdgeMenu = glutCreateMenu(ProcessMenu);
+  const int nEdgeMenu = glutCreateMenu(ProcessMenu);
   glutAddMenuEntry("On", MENU_EDGES_ON);
   glutAddMenuEntry("Off", MENU_EDGES_OFF);
 

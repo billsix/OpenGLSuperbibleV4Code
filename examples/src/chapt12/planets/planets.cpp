@@ -225,7 +225,7 @@ void ChangeSize(int w, int h) {
   glViewport(0, 0, w, h);
 
   // Calculate aspect ratio of the window
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Set the perspective coordinate system
   glMatrixMode(GL_PROJECTION);

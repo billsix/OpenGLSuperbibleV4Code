@@ -89,7 +89,7 @@ void RenderScene(void) {
 ///////////////////////////////////////////////////////////
 // Parse the selection buffer to see which
 // planet/moon was selected
-void ProcessPlanet(GLuint* pSelectBuff) {
+void ProcessPlanet(const GLuint* pSelectBuff) {
   int id, count;
   const char* cMessage = "Error, no selection detected";
 
@@ -241,7 +241,7 @@ void ChangeSize(int w, int h) {
   glViewport(0, 0, w, h);
 
   // Calculate aspect ratio of the window
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Set the perspective coordinate system
   glMatrixMode(GL_PROJECTION);

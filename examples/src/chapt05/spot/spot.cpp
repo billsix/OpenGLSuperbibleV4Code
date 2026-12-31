@@ -11,11 +11,11 @@ static GLfloat xRot = 0.0f;
 static GLfloat yRot = 0.0f;
 
 // Light values and coordinates
-GLfloat lightPos[] = {0.0f, 0.0f, 75.0f, 1.0f};
-GLfloat specular[] = {1.0f, 1.0f, 1.0f, 1.0f};
-GLfloat specref[] = {1.0f, 1.0f, 1.0f, 1.0f};
-GLfloat ambientLight[] = {0.5f, 0.5f, 0.5f, 1.0f};
-GLfloat spotDir[] = {0.0f, 0.0f, -1.0f};
+constexpr GLfloat lightPos[] = {0.0f, 0.0f, 75.0f, 1.0f};
+constexpr GLfloat specular[] = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr GLfloat specref[] = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr GLfloat ambientLight[] = {0.5f, 0.5f, 0.5f, 1.0f};
+constexpr GLfloat spotDir[] = {0.0f, 0.0f, -1.0f};
 
 // Flags for effects
 constexpr int MODE_FLAT = 1;
@@ -197,7 +197,7 @@ void ChangeSize(int w, int h) {
   glLoadIdentity();
 
   // Establish viewing volume
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
   gluPerspective(35.0f, fAspect, 1.0f, 500.0f);
 
   glMatrixMode(GL_MODELVIEW);

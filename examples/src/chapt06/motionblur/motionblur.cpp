@@ -10,11 +10,14 @@
 #include <stdio.h>
 
 // Light and material Data
-GLfloat fLightPos[4] = {-100.0f, 100.0f, 50.0f, 1.0f};  // Point source
-GLfloat fLightPosMirror[4] = {-100.0f, -100.0f, 50.0f, 1.0f};
-GLfloat fNoLight[] = {0.0f, 0.0f, 0.0f, 0.0f};
-GLfloat fLowLight[] = {0.25f, 0.25f, 0.25f, 1.0f};
-GLfloat fBrightLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr GLfloat fLightPos[4] = {-100.0f,
+                                  100.0f,
+                                  50.0f,
+                                  1.0f};  // Point source
+constexpr GLfloat fLightPosMirror[4] = {-100.0f, -100.0f, 50.0f, 1.0f};
+constexpr GLfloat fNoLight[] = {0.0f, 0.0f, 0.0f, 0.0f};
+constexpr GLfloat fLowLight[] = {0.25f, 0.25f, 0.25f, 1.0f};
+constexpr GLfloat fBrightLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
 
 GLfloat yRot = 45.0f;
 
@@ -62,9 +65,9 @@ void SetupRC() {
 // shading model and colors are set such that we end up
 // with a black and white checkerboard pattern.
 void DrawGround(void) {
-  GLfloat fExtent = 20.0f;
-  GLfloat fStep = 0.5f;
-  GLfloat y = 0.0f;
+  constexpr GLfloat fExtent = 20.0f;
+  constexpr GLfloat fStep = 0.5f;
+  constexpr GLfloat y = 0.0f;
   GLfloat fColor;
   GLfloat iStrip, iRun;
   GLint iBounce = 0;
@@ -168,7 +171,7 @@ void AddTexture(GLuint texture, GLfloat weight) {
 // time to create the illusion of motion blur.
 void RenderScene(void) {
   GLfloat fPass;
-  GLfloat fPasses = 10.0f;
+  constexpr GLfloat fPasses = 10.0f;
 
   // Set the current rotation back a few degrees
   yRot = 35.0f;
@@ -180,7 +183,7 @@ void RenderScene(void) {
     DrawGeometry();
 
     // Accumulate to back buffer
-    GLfloat fWeight = (fPass == 0.0f) ? 0.5f : 0.5f * (1.0f / fPasses);
+    const GLfloat fWeight = (fPass == 0.0f) ? 0.5f : 0.5f * (1.0f / fPasses);
     if (bHasAccum) {
       if (fPass == 0.0f)
         glAccum(GL_LOAD, fWeight);
@@ -215,7 +218,7 @@ void ChangeSize(int w, int h) {
   nWidth = w;
   nHeight = h;
   if (!bHasAccum) {
-    GLuint textures[2] = {texPass, texSum};
+    const GLuint textures[2] = {texPass, texSum};
     for (int i = 0; i < 2; i++) {
       glBindTexture(GL_TEXTURE_2D, textures[i]);
       glTexImage2D(GL_TEXTURE_2D,
@@ -230,7 +233,7 @@ void ChangeSize(int w, int h) {
     }
   }
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);
@@ -265,7 +268,7 @@ int main(int argc, char* argv[]) {
   if (!bHasAccum) {
     glGenTextures(1, &texPass);
     glGenTextures(1, &texSum);
-    GLuint textures[2] = {texPass, texSum};
+    const GLuint textures[2] = {texPass, texSum};
     for (int i = 0; i < 2; i++) {
       glBindTexture(GL_TEXTURE_2D, textures[i]);
       // one level, no mipmaps, so the default filter must change

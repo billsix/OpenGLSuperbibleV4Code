@@ -22,9 +22,9 @@ GLuint fShader[TOTAL_SHADER_SETS];  // shader object names
 GLuint vShader[TOTAL_SHADER_SETS];
 GLuint progObj[TOTAL_SHADER_SETS];
 GLboolean needsValidation[TOTAL_SHADER_SETS];
-const char* shaderNames[TOTAL_SHADER_SETS] = {"checkerboard",
-                                              "beachball",
-                                              "toyball"};
+constexpr const char* shaderNames[TOTAL_SHADER_SETS] = {"checkerboard",
+                                                        "beachball",
+                                                        "toyball"};
 
 GLint whichShader = CHECKERBOARD;  // current shader
 
@@ -34,9 +34,9 @@ GLint windowHeight = 768;
 GLint mainMenu, shaderMenu;  // menu handles
 
 GLfloat cameraPos[] = {50.0f, 50.0f, 150.0f, 1.0f};
-GLdouble cameraZoom = 0.4;
+constexpr GLdouble cameraZoom = 0.4;
 
-GLfloat lightPos[] = {140.0f, 250.0f, 140.0f, 1.0f};
+constexpr GLfloat lightPos[] = {140.0f, 250.0f, 140.0f, 1.0f};
 
 GLfloat lightRotation = 0.0f;
 GLint tess = 75;
@@ -67,7 +67,8 @@ void DrawModels(void) {
     m3dTransformVector3(lightPosEye, lightPos, mv);
   }
 
-  GLint uniformLoc = glGetUniformLocation(progObj[whichShader], "lightPos");
+  const GLint uniformLoc =
+      glGetUniformLocation(progObj[whichShader], "lightPos");
   if (uniformLoc != -1) {
     glUniform3fv(uniformLoc, 1, lightPosEye);
   }
@@ -82,7 +83,7 @@ void RenderScene(void) {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   if (windowWidth > windowHeight) {
-    GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
+    const GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
     glFrustum(-ar * cameraZoom,
               ar * cameraZoom,
               -cameraZoom,
@@ -90,7 +91,7 @@ void RenderScene(void) {
               1.0,
               1000.0);
   } else {
-    GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
+    const GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
     glFrustum(-cameraZoom,
               cameraZoom,
               -ar * cameraZoom,

@@ -21,10 +21,13 @@ GLFrame spheres[NUM_SPHERES];
 GLFrame frameCamera;
 
 // Light and material Data
-GLfloat fLightPos[4] = {-100.0f, 100.0f, 50.0f, 1.0f};  // Point source
-GLfloat fNoLight[] = {0.0f, 0.0f, 0.0f, 0.0f};
-GLfloat fLowLight[] = {0.25f, 0.25f, 0.25f, 1.0f};
-GLfloat fBrightLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr GLfloat fLightPos[4] = {-100.0f,
+                                  100.0f,
+                                  50.0f,
+                                  1.0f};  // Point source
+constexpr GLfloat fNoLight[] = {0.0f, 0.0f, 0.0f, 0.0f};
+constexpr GLfloat fLowLight[] = {0.25f, 0.25f, 0.25f, 1.0f};
+constexpr GLfloat fBrightLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
 
 M3DMatrix44f mShadowMatrix;
 
@@ -79,9 +82,9 @@ void SetupRC() {
 ///////////////////////////////////////////////////////////
 // Draw the ground as a series of triangle strips
 void DrawGround(void) {
-  GLfloat fExtent = 20.0f;
-  GLfloat fStep = 1.0f;
-  GLfloat y = -0.4f;
+  constexpr GLfloat fExtent = 20.0f;
+  constexpr GLfloat fStep = 1.0f;
+  constexpr GLfloat y = -0.4f;
   GLfloat iStrip, iRun;
 
   for (iStrip = -fExtent; iStrip <= fExtent; iStrip += fStep) {
@@ -201,7 +204,7 @@ void ChangeSize(int w, int h) {
 
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

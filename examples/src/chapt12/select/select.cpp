@@ -30,24 +30,24 @@ float fAspect;                  // Display aspect ratio
 // Draw a torus (doughnut)
 // at z = 0... torus aligns with xy plane
 void DrawTorus(int numMajor, int numMinor) {
-  float majorRadius = 0.35F;
-  float minorRadius = 0.15F;
-  double majorStep = 2.0F * std::numbers::pi / numMajor;
-  double minorStep = 2.0F * std::numbers::pi / numMinor;
+  constexpr float majorRadius = 0.35F;
+  constexpr float minorRadius = 0.15F;
+  const double majorStep = 2.0F * std::numbers::pi / numMajor;
+  const double minorStep = 2.0F * std::numbers::pi / numMinor;
   float c, r, z;
 
   const gl_state::Enabled enabled{GL_NORMALIZE};
   for (int i = 0; i < numMajor; ++i) {
-    double a0 = i * majorStep;
-    double a1 = a0 + majorStep;
-    GLfloat x0 = (GLfloat)cos(a0);
-    GLfloat y0 = (GLfloat)sin(a0);
-    GLfloat x1 = (GLfloat)cos(a1);
-    GLfloat y1 = (GLfloat)sin(a1);
+    const double a0 = i * majorStep;
+    const double a1 = a0 + majorStep;
+    const GLfloat x0 = (GLfloat)cos(a0);
+    const GLfloat y0 = (GLfloat)sin(a0);
+    const GLfloat x1 = (GLfloat)cos(a1);
+    const GLfloat y1 = (GLfloat)sin(a1);
 
     glBegin(GL_TRIANGLE_STRIP);
     for (int j = 0; j <= numMinor; ++j) {
-      double b = j * minorStep;
+      const double b = j * minorStep;
       c = (float)cos(b);
       r = minorRadius * c + majorRadius;
       z = minorRadius * (GLfloat)sin(b);

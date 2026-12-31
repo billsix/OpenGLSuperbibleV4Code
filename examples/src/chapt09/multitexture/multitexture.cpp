@@ -5,7 +5,8 @@
 // manually.
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/glframe.h"  // Camera class
 
@@ -226,52 +227,53 @@ void RenderScene(void) {
   // Clear the window
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  glPushMatrix();
-  frameCamera.ApplyCameraTransform();  // Move the camera about
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    frameCamera.ApplyCameraTransform();  // Move the camera about
 
-  // Sky Box is manually textured
-  glActiveTexture(GL_TEXTURE0);
-  glDisable(GL_TEXTURE_2D);
-  glActiveTexture(GL_TEXTURE1);
+    // Sky Box is manually textured
+    glActiveTexture(GL_TEXTURE0);
+    glDisable(GL_TEXTURE_2D);
+    glActiveTexture(GL_TEXTURE1);
 
-  glEnable(GL_TEXTURE_CUBE_MAP);
-  glDisable(GL_TEXTURE_GEN_S);
-  glDisable(GL_TEXTURE_GEN_T);
-  glDisable(GL_TEXTURE_GEN_R);
-  glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_DECAL);
-  DrawSkyBox();
+    glEnable(GL_TEXTURE_CUBE_MAP);
+    glDisable(GL_TEXTURE_GEN_S);
+    glDisable(GL_TEXTURE_GEN_T);
+    glDisable(GL_TEXTURE_GEN_R);
+    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_DECAL);
+    DrawSkyBox();
 
-  // Use texgen to apply cube map
-  glEnable(GL_TEXTURE_GEN_S);
-  glEnable(GL_TEXTURE_GEN_T);
-  glEnable(GL_TEXTURE_GEN_R);
-  glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+    // Use texgen to apply cube map
+    glEnable(GL_TEXTURE_GEN_S);
+    glEnable(GL_TEXTURE_GEN_T);
+    glEnable(GL_TEXTURE_GEN_R);
+    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
 
-  glActiveTexture(GL_TEXTURE0);
-  glEnable(GL_TEXTURE_2D);
+    glActiveTexture(GL_TEXTURE0);
+    glEnable(GL_TEXTURE_2D);
 
-  glPushMatrix();
-  glTranslatef(0.0f, 0.0f, -3.0f);
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glTranslatef(0.0f, 0.0f, -3.0f);
 
-  glActiveTexture(GL_TEXTURE1);
-  glMatrixMode(GL_TEXTURE);
-  glPushMatrix();
+      glActiveTexture(GL_TEXTURE1);
+      glMatrixMode(GL_TEXTURE);
+      {
+        const gl_state::PushedMatrix pushed_matrix;
 
-  // Invert camera matrix (rotation only) and apply to
-  // texture coordinates
-  M3DMatrix44f m, invert;
-  frameCamera.GetCameraOrientation(m);
-  m3dInvertMatrix44(invert, m);
-  glMultMatrixf(invert);
+        // Invert camera matrix (rotation only) and apply to
+        // texture coordinates
+        M3DMatrix44f m, invert;
+        frameCamera.GetCameraOrientation(m);
+        m3dInvertMatrix44(invert, m);
+        glMultMatrixf(invert);
 
-  glColor3f(1.0f, 1.0f, 1.0f);
-  gltDrawSphere(0.75f, 41, 41);
-
-  glPopMatrix();
-  glMatrixMode(GL_MODELVIEW);
-  glPopMatrix();
-
-  glPopMatrix();
+        glColor3f(1.0f, 1.0f, 1.0f);
+        gltDrawSphere(0.75f, 41, 41);
+      }
+      glMatrixMode(GL_MODELVIEW);
+    }
+  }
 
   // Do the buffer Swap
   glutSwapBuffers();

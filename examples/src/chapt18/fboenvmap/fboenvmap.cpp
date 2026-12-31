@@ -3,7 +3,8 @@
 // Demonstrates environment mapping with FBOs
 // Program by Benjamin Lipchak
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/stopwatch.h"  // General purpose stop watch class
 
@@ -51,57 +52,58 @@ void DrawModels(GLboolean drawTeapot) {
   glEnd();
 
   // Draw walls
-  glEnable(GL_TEXTURE_2D);
-  glBindTexture(GL_TEXTURE_2D, wallTextureID[0]);
-  glColor3f(1.0f, 1.0f, 1.0f);
-  glNormal3f(1.0f, 0.0f, 0.0f);
-  glBegin(GL_QUADS);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3f(-100.0f, -25.0f, 100.0f);
-  glTexCoord2f(0.0f, 1.0f);
-  glVertex3f(-100.0f, 125.0f, 100.0f);
-  glTexCoord2f(1.0f, 1.0f);
-  glVertex3f(-100.0f, 125.0f, -100.0f);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3f(-100.0f, -25.0f, -100.0f);
-  glEnd();
-  glBindTexture(GL_TEXTURE_2D, wallTextureID[2]);
-  glNormal3f(-1.0f, 0.0f, 0.0f);
-  glBegin(GL_QUADS);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3f(100.0f, -25.0f, -100.0f);
-  glTexCoord2f(0.0f, 1.0f);
-  glVertex3f(100.0f, 125.0f, -100.0f);
-  glTexCoord2f(1.0f, 1.0f);
-  glVertex3f(100.0f, 125.0f, 100.0f);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3f(100.0f, -25.0f, 100.0f);
-  glEnd();
-  glBindTexture(GL_TEXTURE_2D, wallTextureID[1]);
-  glNormal3f(0.0f, 0.0f, 1.0f);
-  glBegin(GL_QUADS);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3f(-100.0f, -25.0f, -100.0f);
-  glTexCoord2f(0.0f, 1.0f);
-  glVertex3f(-100.0f, 125.0f, -100.0f);
-  glTexCoord2f(1.0f, 1.0f);
-  glVertex3f(100.0f, 125.0f, -100.0f);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3f(100.0f, -25.0f, -100.0f);
-  glEnd();
-  glBindTexture(GL_TEXTURE_2D, wallTextureID[3]);
-  glNormal3f(0.0f, 0.0f, -1.0f);
-  glBegin(GL_QUADS);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3f(100.0f, -25.0f, 100.0f);
-  glTexCoord2f(0.0f, 1.0f);
-  glVertex3f(100.0f, 125.0f, 100.0f);
-  glTexCoord2f(1.0f, 1.0f);
-  glVertex3f(-100.0f, 125.0f, 100.0f);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3f(-100.0f, -25.0f, 100.0f);
-  glEnd();
-  glDisable(GL_TEXTURE_2D);
+  {
+    const gl_state::Enabled enabled{GL_TEXTURE_2D};
+    glBindTexture(GL_TEXTURE_2D, wallTextureID[0]);
+    glColor3f(1.0f, 1.0f, 1.0f);
+    glNormal3f(1.0f, 0.0f, 0.0f);
+    glBegin(GL_QUADS);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3f(-100.0f, -25.0f, 100.0f);
+    glTexCoord2f(0.0f, 1.0f);
+    glVertex3f(-100.0f, 125.0f, 100.0f);
+    glTexCoord2f(1.0f, 1.0f);
+    glVertex3f(-100.0f, 125.0f, -100.0f);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3f(-100.0f, -25.0f, -100.0f);
+    glEnd();
+    glBindTexture(GL_TEXTURE_2D, wallTextureID[2]);
+    glNormal3f(-1.0f, 0.0f, 0.0f);
+    glBegin(GL_QUADS);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3f(100.0f, -25.0f, -100.0f);
+    glTexCoord2f(0.0f, 1.0f);
+    glVertex3f(100.0f, 125.0f, -100.0f);
+    glTexCoord2f(1.0f, 1.0f);
+    glVertex3f(100.0f, 125.0f, 100.0f);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3f(100.0f, -25.0f, 100.0f);
+    glEnd();
+    glBindTexture(GL_TEXTURE_2D, wallTextureID[1]);
+    glNormal3f(0.0f, 0.0f, 1.0f);
+    glBegin(GL_QUADS);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3f(-100.0f, -25.0f, -100.0f);
+    glTexCoord2f(0.0f, 1.0f);
+    glVertex3f(-100.0f, 125.0f, -100.0f);
+    glTexCoord2f(1.0f, 1.0f);
+    glVertex3f(100.0f, 125.0f, -100.0f);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3f(100.0f, -25.0f, -100.0f);
+    glEnd();
+    glBindTexture(GL_TEXTURE_2D, wallTextureID[3]);
+    glNormal3f(0.0f, 0.0f, -1.0f);
+    glBegin(GL_QUADS);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3f(100.0f, -25.0f, 100.0f);
+    glTexCoord2f(0.0f, 1.0f);
+    glVertex3f(100.0f, 125.0f, 100.0f);
+    glTexCoord2f(1.0f, 1.0f);
+    glVertex3f(-100.0f, 125.0f, 100.0f);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3f(-100.0f, -25.0f, 100.0f);
+    glEnd();
+  }
 
   // Draw ceiling
   glColor3f(1.0f, 0.6f, 0.6f);  // pale red
@@ -167,37 +169,39 @@ void DrawModels(GLboolean drawTeapot) {
 
   // Draw green sphere
   glColor3f(0.0f, 1.0f, 0.0f);
-  glPushMatrix();
-  glRotatef(animationAngle, 0.0f, 1.0f, 0.0f);
-  glTranslatef(-60.0f, 0.0f, 0.0f);
-  glutSolidSphere(25.0f, 50, 50);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(animationAngle, 0.0f, 1.0f, 0.0f);
+    glTranslatef(-60.0f, 0.0f, 0.0f);
+    glutSolidSphere(25.0f, 50, 50);
+  }
 
   // Draw yellow cone
   glColor3f(1.0f, 1.0f, 0.0f);
-  glPushMatrix();
-  glRotatef(animationAngle, 0.0f, 1.0f, 0.0f);
-  glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
-  glTranslatef(60.0f, 0.0f, -24.0f);
-  glutSolidCone(25.0f, 50.0f, 50, 50);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(animationAngle, 0.0f, 1.0f, 0.0f);
+    glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+    glTranslatef(60.0f, 0.0f, -24.0f);
+    glutSolidCone(25.0f, 50.0f, 50, 50);
+  }
 
   // Draw magenta torus
   glColor3f(1.0f, 0.0f, 1.0f);
-  glPushMatrix();
-  glRotatef(animationAngle, 0.0f, 1.0f, 0.0f);
-  glTranslatef(0.0f, 0.0f, 60.0f);
-  glutSolidTorus(8.0f, 16.0f, 50, 50);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(animationAngle, 0.0f, 1.0f, 0.0f);
+    glTranslatef(0.0f, 0.0f, 60.0f);
+    glutSolidTorus(8.0f, 16.0f, 50, 50);
+  }
 
   // Draw cyan octahedron
   glColor3f(0.0f, 1.0f, 1.0f);
-  glPushMatrix();
+  const gl_state::PushedMatrix pushed_matrix;
   glRotatef(animationAngle, 0.0f, 1.0f, 0.0f);
   glTranslatef(0.0f, 0.0f, -60.0f);
   glScalef(25.0f, 25.0f, 25.0f);
   glutSolidOctahedron();
-  glPopMatrix();
 }
 
 // Called to regenerate the envmap
@@ -342,87 +346,83 @@ void RenderScene(void) {
   if (showEnvMap) {
     // Display envmap for educational purposes
     glMatrixMode(GL_PROJECTION);
-    glPushMatrix();
-    glLoadIdentity();
-    glMatrixMode(GL_MODELVIEW);
-    glPushMatrix();
-    glLoadIdentity();
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glLoadIdentity();
+      glMatrixMode(GL_MODELVIEW);
+      {
+        const gl_state::PushedMatrix pushed_matrix;
+        glLoadIdentity();
 
-    glEnable(GL_TEXTURE_2D);
-    glBindTexture(GL_TEXTURE_2D, wallTextureID[4]);
-    glDisable(GL_LIGHTING);
+        const gl_state::Enabled enabled{GL_TEXTURE_2D};
+        const gl_state::Disabled disabled{GL_LIGHTING};
+        glBindTexture(GL_TEXTURE_2D, wallTextureID[4]);
 
-    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+        glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 
-    GLubyte* texels = (GLubyte*)malloc(envMapSize * envMapSize * 4);
-    assert(texels);
+        GLubyte* texels = (GLubyte*)malloc(envMapSize * envMapSize * 4);
+        assert(texels);
 
-    for (GLenum i = GL_TEXTURE_CUBE_MAP_POSITIVE_X;
-         i < GL_TEXTURE_CUBE_MAP_POSITIVE_X + 6;
-         i++) {
-      // Grab the cubemap face
-      glGetTexImage(i, 0, GL_RGBA, GL_UNSIGNED_BYTE, texels);
-      glTexImage2D(GL_TEXTURE_2D,
-                   0,
-                   GL_RGBA8,
-                   envMapSize,
-                   envMapSize,
-                   0,
-                   GL_RGBA,
-                   GL_UNSIGNED_BYTE,
-                   texels);
+        for (GLenum i = GL_TEXTURE_CUBE_MAP_POSITIVE_X;
+             i < GL_TEXTURE_CUBE_MAP_POSITIVE_X + 6;
+             i++) {
+          // Grab the cubemap face
+          glGetTexImage(i, 0, GL_RGBA, GL_UNSIGNED_BYTE, texels);
+          glTexImage2D(GL_TEXTURE_2D,
+                       0,
+                       GL_RGBA8,
+                       envMapSize,
+                       envMapSize,
+                       0,
+                       GL_RGBA,
+                       GL_UNSIGNED_BYTE,
+                       texels);
 
-      glPushMatrix();
+          const gl_state::PushedMatrix pushed_matrix;
 
-      // position the cube face for display
-      switch (i) {
-        case GL_TEXTURE_CUBE_MAP_POSITIVE_X:
-          glTranslatef(0.25f, 0.0f, 0.0f);
-          break;
-        case GL_TEXTURE_CUBE_MAP_NEGATIVE_X:
-          glTranslatef(-0.75f, 0.0f, 0.0f);
-          break;
-        case GL_TEXTURE_CUBE_MAP_POSITIVE_Y:
-          glTranslatef(-0.25f, -0.5f, 0.0f);
-          break;
-        case GL_TEXTURE_CUBE_MAP_NEGATIVE_Y:
-          glTranslatef(-0.25f, 0.5f, 0.0f);
-          break;
-        case GL_TEXTURE_CUBE_MAP_POSITIVE_Z:
-          glTranslatef(-0.25f, 0.0f, 0.0f);
-          break;
-        case GL_TEXTURE_CUBE_MAP_NEGATIVE_Z:
-          glTranslatef(+0.75f, 0.0f, 0.0f);
-          break;
-        default:
-          assert(0);
-          break;
+          // position the cube face for display
+          switch (i) {
+            case GL_TEXTURE_CUBE_MAP_POSITIVE_X:
+              glTranslatef(0.25f, 0.0f, 0.0f);
+              break;
+            case GL_TEXTURE_CUBE_MAP_NEGATIVE_X:
+              glTranslatef(-0.75f, 0.0f, 0.0f);
+              break;
+            case GL_TEXTURE_CUBE_MAP_POSITIVE_Y:
+              glTranslatef(-0.25f, -0.5f, 0.0f);
+              break;
+            case GL_TEXTURE_CUBE_MAP_NEGATIVE_Y:
+              glTranslatef(-0.25f, 0.5f, 0.0f);
+              break;
+            case GL_TEXTURE_CUBE_MAP_POSITIVE_Z:
+              glTranslatef(-0.25f, 0.0f, 0.0f);
+              break;
+            case GL_TEXTURE_CUBE_MAP_NEGATIVE_Z:
+              glTranslatef(+0.75f, 0.0f, 0.0f);
+              break;
+            default:
+              assert(0);
+              break;
+          }
+
+          glScalef(0.25f, 0.25f, 0.25f);
+
+          glBegin(GL_QUADS);
+          glTexCoord2f(0.0f, 0.0f);
+          glVertex2f(-1.0f, -1.0f);
+          glTexCoord2f(1.0f, 0.0f);
+          glVertex2f(1.0f, -1.0f);
+          glTexCoord2f(1.0f, 1.0f);
+          glVertex2f(1.0f, 1.0f);
+          glTexCoord2f(0.0f, 1.0f);
+          glVertex2f(-1.0f, 1.0f);
+          glEnd();
+        }
+
+        free(texels);
       }
-
-      glScalef(0.25f, 0.25f, 0.25f);
-
-      glBegin(GL_QUADS);
-      glTexCoord2f(0.0f, 0.0f);
-      glVertex2f(-1.0f, -1.0f);
-      glTexCoord2f(1.0f, 0.0f);
-      glVertex2f(1.0f, -1.0f);
-      glTexCoord2f(1.0f, 1.0f);
-      glVertex2f(1.0f, 1.0f);
-      glTexCoord2f(0.0f, 1.0f);
-      glVertex2f(-1.0f, 1.0f);
-      glEnd();
-
-      glPopMatrix();
+      glMatrixMode(GL_PROJECTION);
     }
-
-    free(texels);
-
-    glDisable(GL_TEXTURE_2D);
-    glEnable(GL_LIGHTING);
-
-    glPopMatrix();
-    glMatrixMode(GL_PROJECTION);
-    glPopMatrix();
     glMatrixMode(GL_MODELVIEW);
   } else {
     // Draw objects in the scene, including teapot
@@ -612,7 +612,7 @@ void SetupRC() {
 
   // Set up some renderbuffer state
   glGenFramebuffersEXT(1, &framebufferID);
-  glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, framebufferID);
+  const gl_state::BoundFramebuffer bound_framebuffer{framebufferID};
   glGenRenderbuffersEXT(1, &renderbufferID);
   glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, renderbufferID);
   glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT,
@@ -627,7 +627,6 @@ void SetupRC() {
                                GL_STENCIL_ATTACHMENT_EXT,
                                GL_RENDERBUFFER_EXT,
                                renderbufferID);
-  glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 }
 
 void ChangeSize(int w, int h) {

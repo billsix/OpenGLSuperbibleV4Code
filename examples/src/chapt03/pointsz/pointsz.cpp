@@ -3,7 +3,8 @@
 // Demonstrates OpenGL Primative GL_POINTS with point size
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include <math.h>
 
@@ -25,41 +26,42 @@ void RenderScene(void) {
   glClear(GL_COLOR_BUFFER_BIT);
 
   // Save matrix state and do the rotation
-  glPushMatrix();
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  // Get supported point size range and step size
-  glGetFloatv(GL_POINT_SIZE_RANGE, sizes);
-  glGetFloatv(GL_POINT_SIZE_GRANULARITY, &step);
+    // Get supported point size range and step size
+    glGetFloatv(GL_POINT_SIZE_RANGE, sizes);
+    glGetFloatv(GL_POINT_SIZE_GRANULARITY, &step);
 
-  // Set the initial point size
-  curSize = sizes[0];
+    // Set the initial point size
+    curSize = sizes[0];
 
-  // Set beginning z coordinate
-  z = -50.0f;
+    // Set beginning z coordinate
+    z = -50.0f;
 
-  // Loop around in a circle three times
-  for (angle = 0.0f; angle <= (2.0f * 3.1415f) * 3.0f; angle += 0.1f) {
-    // Calculate x and y values on the circle
-    x = 50.0f * sin(angle);
-    y = 50.0f * cos(angle);
+    // Loop around in a circle three times
+    for (angle = 0.0f; angle <= (2.0f * 3.1415f) * 3.0f; angle += 0.1f) {
+      // Calculate x and y values on the circle
+      x = 50.0f * sin(angle);
+      y = 50.0f * cos(angle);
 
-    // Specify the point size before the primative is specified
-    glPointSize(curSize);
+      // Specify the point size before the primative is specified
+      glPointSize(curSize);
 
-    // Draw the point
-    glBegin(GL_POINTS);
-    glVertex3f(x, y, z);
-    glEnd();
+      // Draw the point
+      glBegin(GL_POINTS);
+      glVertex3f(x, y, z);
+      glEnd();
 
-    // Bump up the z value and the point size
-    z += 0.5f;
-    curSize += step;
+      // Bump up the z value and the point size
+      z += 0.5f;
+      curSize += step;
+    }
+
+    // Restore matrix state
   }
-
-  // Restore matrix state
-  glPopMatrix();
 
   // Flush drawing commands
   glutSwapBuffers();

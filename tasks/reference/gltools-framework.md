@@ -19,6 +19,7 @@ anything.
 | `glframe.h` | **LIVE** | 28 includes; `GLFrame` used in 17 demos |
 | `glfrustum.h` | **DEAD** | 0 includes (verified); calls a `m3d*f` API that **does not exist** here (only in a comment at `math3d.cpp:1024`) + case-wrong includes — a 5th-ed header orphaned in-tree; would not compile |
 | `gltools.h`/`.cpp` | **LIVE (umbrella)** | 106 includes; `gltLoadTGA` in 27, `gltDrawTorus` in 12, `gltDrawSphere` in 6 |
+| `gl_state.h` | **LIVE** | 68 demos; not part of the book's GLTools (added 2026-12-31) |
 | `sb4_gl_loader.h`/`.c`, `glad/` | **LIVE (universal)** | the extension loader in the CMake build (glad 2; replaced the book's GLee on 2026-12-22) |
 | `TriangleMesh` | LIVE, marginal | 1 demo (`chapt11/thundergl`) |
 | `VBOMesh` | **LIVE** | 5 demos |
@@ -114,6 +115,43 @@ The book's loader, GLee 5.21 (© 2006 Ben Woodhouse, ~30k lines resolving entry 
 through `glXGetProcAddress`/`wglGetProcAddress`), was deleted when glad replaced it; it
 could not load in a native Wayland (EGL) process. The old per-platform Makefiles and
 project files under `examples/projects/` still name `GLee.c` and no longer build.
+
+## `gl_state.h` — scope guards for OpenGL state
+
+This project's own header, not the book's. Each class sets a piece of OpenGL state in
+its constructor and puts it back in its destructor, so a pair of braces shows how long
+the change lasts:
+
+```cpp
+{
+  const gl_state::Disabled disabled{GL_DEPTH_TEST, GL_LIGHTING};
+  const gl_state::PushedMatrix pushed_matrix;
+  glMultMatrixf(mShadowMatrix);
+  DrawInhabitants(1);
+}
+```
+
+| Guard | At the closing brace |
+| -- | -- |
+| `PushedMatrix`, `PushedAttributes` | pops the matrix or the attribute groups |
+| `Enabled`, `Disabled` | puts each capability back as it was |
+| `UsedProgram`, `BoundBuffer`, `BoundFramebuffer` | binds 0 |
+
+- **Every guard has a name.** An unnamed one is undone at the semicolon; the
+  constructors are `[[nodiscard]]`, so g++ and clang++ warn.
+- **What is current at the brace is what gets restored.** The matrix mode has to be the
+  one the push was made in, and for a texture capability the active texture unit has to
+  be the one that was active at the guard.
+- **An `int` buffer name needs a `static_cast<GLuint>`.** Braces do not allow the
+  narrowing: g++ only warns, clang++ (macOS) stops.
+- **A guard restores; it does not replace a call that sets.** The sky-box demos
+  (`chapt09/cubemap`, `chapt09/multitexture`, `chapt11/thundergl`, `chapt11/vbo`) turn
+  texture generation off for the sky box and on for the model, and nothing enables it
+  beforehand, so a `Disabled` around the sky box loses the reflection. Those calls stay
+  bare.
+- Also bare: `glBegin` / `glEnd`, client arrays, state set once in `SetupRC`, menu
+  switches, and four demos with matrix pairs whose halves are in different blocks
+  (`chapt01/block`, `chapt06/motionblur`, `chapt12/select`, `chapt18/fboenvmap`).
 
 ## Mesh classes & timing
 

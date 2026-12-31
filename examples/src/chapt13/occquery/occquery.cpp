@@ -4,6 +4,7 @@
 // Program by Benjamin Lipchak
 
 #include "../../shared/gltools.h"
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/stopwatch.h"  // General purpose stop watch class
 
@@ -33,29 +34,30 @@ GLdouble cameraZoom = 0.6;
 void DrawOccluder(void) {
   glColor3f(0.5f, 0.25f, 0.0f);
 
-  glPushMatrix();
-  glScalef(30.0f, 30.0f, 1.0f);
-  glTranslatef(0.0f, 0.0f, 50.0f);
-  glutSolidCube(10.0f);
-  glTranslatef(0.0f, 0.0f, -100.0f);
-  glutSolidCube(10.0f);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glScalef(30.0f, 30.0f, 1.0f);
+    glTranslatef(0.0f, 0.0f, 50.0f);
+    glutSolidCube(10.0f);
+    glTranslatef(0.0f, 0.0f, -100.0f);
+    glutSolidCube(10.0f);
+  }
 
-  glPushMatrix();
-  glScalef(1.0f, 30.0f, 30.0f);
-  glTranslatef(50.0f, 0.0f, 0.0f);
-  glutSolidCube(10.0f);
-  glTranslatef(-100.0f, 0.0f, 0.0f);
-  glutSolidCube(10.0f);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glScalef(1.0f, 30.0f, 30.0f);
+    glTranslatef(50.0f, 0.0f, 0.0f);
+    glutSolidCube(10.0f);
+    glTranslatef(-100.0f, 0.0f, 0.0f);
+    glutSolidCube(10.0f);
+  }
 
-  glPushMatrix();
+  const gl_state::PushedMatrix pushed_matrix;
   glScalef(30.0f, 1.0f, 30.0f);
   glTranslatef(0.0f, 50.0f, 0.0f);
   glutSolidCube(10.0f);
   glTranslatef(0.0f, -100.0f, 0.0f);
   glutSolidCube(10.0f);
-  glPopMatrix();
 }
 
 // Called to draw sphere
@@ -102,7 +104,7 @@ void DrawModels(void) {
         for (b = 0; b < 3; b++) {
           if (showBoundingVolume) glColor3f(r * 0.5f, g * 0.5f, b * 0.5f);
 
-          glPushMatrix();
+          const gl_state::PushedMatrix pushed_matrix;
           glTranslatef(100.0f * r - 100.0f,
                        100.0f * g - 100.0f,
                        100.0f * b - 100.0f);
@@ -129,7 +131,6 @@ void DrawModels(void) {
               break;
           }
           glEndQuery(GL_SAMPLES_PASSED);
-          glPopMatrix();
         }
       }
     }
@@ -145,9 +146,9 @@ void DrawModels(void) {
   }
 
   // Turn on texturing just for spheres
-  glEnable(GL_TEXTURE_2D);
-  glEnable(GL_TEXTURE_GEN_S);
-  glEnable(GL_TEXTURE_GEN_T);
+  const gl_state::Enabled enabled{GL_TEXTURE_2D,
+                                  GL_TEXTURE_GEN_S,
+                                  GL_TEXTURE_GEN_T};
 
   // Draw 27 spheres in a color cube
   for (r = 0; r < 3; r++) {
@@ -155,19 +156,14 @@ void DrawModels(void) {
       for (b = 0; b < 3; b++) {
         glColor3f(r * 0.5f, g * 0.5f, b * 0.5f);
 
-        glPushMatrix();
+        const gl_state::PushedMatrix pushed_matrix;
         glTranslatef(100.0f * r - 100.0f,
                      100.0f * g - 100.0f,
                      100.0f * b - 100.0f);
         DrawSphere((r * 9) + (g * 3) + b);
-        glPopMatrix();
       }
     }
   }
-
-  glDisable(GL_TEXTURE_2D);
-  glDisable(GL_TEXTURE_GEN_S);
-  glDisable(GL_TEXTURE_GEN_T);
 }
 
 // Called to draw scene
@@ -224,8 +220,7 @@ void RenderScene(void) {
 
   if (showMenu) {
     glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-    glDisable(GL_LIGHTING);
-    glDisable(GL_DEPTH_TEST);
+    const gl_state::Disabled disabled{GL_LIGHTING, GL_DEPTH_TEST};
     gltPrintf(GLUT_BITMAP_9_BY_15, 0, 3, "Controls:");
     gltPrintf(GLUT_BITMAP_9_BY_15, 2, 3, "    Right-click for menu");
     gltPrintf(GLUT_BITMAP_9_BY_15,
@@ -251,17 +246,12 @@ void RenderScene(void) {
               "    o        Toggle occlusion culling");
     gltPrintf(GLUT_BITMAP_9_BY_15, 12, 3, "    m        Show menu");
     gltPrintf(GLUT_BITMAP_9_BY_15, 13, 3, "    q        Exit demo");
-    glEnable(GL_LIGHTING);
-    glEnable(GL_DEPTH_TEST);
   }
 
   if (glGetError() != GL_NO_ERROR) {
     glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
-    glDisable(GL_LIGHTING);
-    glDisable(GL_DEPTH_TEST);
+    const gl_state::Disabled disabled{GL_LIGHTING, GL_DEPTH_TEST};
     gltPrintf(GLUT_BITMAP_9_BY_15, 15, 0, "GL Error!");
-    glEnable(GL_LIGHTING);
-    glEnable(GL_DEPTH_TEST);
   }
 
   // Flush drawing commands

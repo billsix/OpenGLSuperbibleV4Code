@@ -3,7 +3,8 @@
 // Demonstrates OpenGL Primative GL_POINTS with point size
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include <math.h>
 
@@ -64,53 +65,54 @@ void RenderScene(void) {
   if (iMode == MODE_SOLID) glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
   // Save matrix state and do the rotation
-  glPushMatrix();
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  // Begin the triangles
-  glBegin(GL_TRIANGLES);
+    // Begin the triangles
+    glBegin(GL_TRIANGLES);
 
-  glEdgeFlag(bEdgeFlag);
-  glVertex2f(-20.0f, 0.0f);
-  glEdgeFlag(GL_TRUE);
-  glVertex2f(20.0f, 0.0f);
-  glVertex2f(0.0f, 40.0f);
+    glEdgeFlag(bEdgeFlag);
+    glVertex2f(-20.0f, 0.0f);
+    glEdgeFlag(GL_TRUE);
+    glVertex2f(20.0f, 0.0f);
+    glVertex2f(0.0f, 40.0f);
 
-  glVertex2f(-20.0f, 0.0f);
-  glVertex2f(-60.0f, -20.0f);
-  glEdgeFlag(bEdgeFlag);
-  glVertex2f(-20.0f, -40.0f);
-  glEdgeFlag(GL_TRUE);
+    glVertex2f(-20.0f, 0.0f);
+    glVertex2f(-60.0f, -20.0f);
+    glEdgeFlag(bEdgeFlag);
+    glVertex2f(-20.0f, -40.0f);
+    glEdgeFlag(GL_TRUE);
 
-  glVertex2f(-20.0f, -40.0f);
-  glVertex2f(0.0f, -80.0f);
-  glEdgeFlag(bEdgeFlag);
-  glVertex2f(20.0f, -40.0f);
-  glEdgeFlag(GL_TRUE);
+    glVertex2f(-20.0f, -40.0f);
+    glVertex2f(0.0f, -80.0f);
+    glEdgeFlag(bEdgeFlag);
+    glVertex2f(20.0f, -40.0f);
+    glEdgeFlag(GL_TRUE);
 
-  glVertex2f(20.0f, -40.0f);
-  glVertex2f(60.0f, -20.0f);
-  glEdgeFlag(bEdgeFlag);
-  glVertex2f(20.0f, 0.0f);
-  glEdgeFlag(GL_TRUE);
+    glVertex2f(20.0f, -40.0f);
+    glVertex2f(60.0f, -20.0f);
+    glEdgeFlag(bEdgeFlag);
+    glVertex2f(20.0f, 0.0f);
+    glEdgeFlag(GL_TRUE);
 
-  // Center square as two triangles
-  glEdgeFlag(bEdgeFlag);
-  glVertex2f(-20.0f, 0.0f);
-  glVertex2f(-20.0f, -40.0f);
-  glVertex2f(20.0f, 0.0f);
+    // Center square as two triangles
+    glEdgeFlag(bEdgeFlag);
+    glVertex2f(-20.0f, 0.0f);
+    glVertex2f(-20.0f, -40.0f);
+    glVertex2f(20.0f, 0.0f);
 
-  glVertex2f(-20.0f, -40.0f);
-  glVertex2f(20.0f, -40.0f);
-  glVertex2f(20.0f, 0.0f);
-  glEdgeFlag(GL_TRUE);
+    glVertex2f(-20.0f, -40.0f);
+    glVertex2f(20.0f, -40.0f);
+    glVertex2f(20.0f, 0.0f);
+    glEdgeFlag(GL_TRUE);
 
-  // Done drawing Triangles
-  glEnd();
+    // Done drawing Triangles
+    glEnd();
 
-  // Restore transformations
-  glPopMatrix();
+    // Restore transformations
+  }
 
   // Flush drawing commands
   glutSwapBuffers();

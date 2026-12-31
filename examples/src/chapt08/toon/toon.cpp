@@ -3,7 +3,8 @@
 // Demonstrates Cell/Toon shading with a 1D texture
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/math3d.h"  // 3D Math Library
 
@@ -86,11 +87,12 @@ void RenderScene(void) {
 
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  glPushMatrix();
-  glTranslatef(0.0f, 0.0f, -2.5f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
-  toonDrawTorus(0.35f, 0.15f, 50, 25, vLightDir);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glTranslatef(0.0f, 0.0f, -2.5f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+    toonDrawTorus(0.35f, 0.15f, 50, 25, vLightDir);
+  }
 
   // Do the buffer Swap
   glutSwapBuffers();

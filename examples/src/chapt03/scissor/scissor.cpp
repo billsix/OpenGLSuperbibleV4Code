@@ -3,7 +3,8 @@
 // Richard S. Wright Jr.
 // rwright@starstonesoftware.com
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 ///////////////////////////////////////////////////////////
 // Called to draw scene
@@ -15,16 +16,17 @@ void RenderScene(void) {
   // Now set scissor to smaller red sub region
   glClearColor(1.0f, 0.0f, 0.0f, 0.0f);
   glScissor(100, 100, 600, 400);
-  glEnable(GL_SCISSOR_TEST);
-  glClear(GL_COLOR_BUFFER_BIT);
+  {
+    const gl_state::Enabled enabled{GL_SCISSOR_TEST};
+    glClear(GL_COLOR_BUFFER_BIT);
 
-  // Finally, an even smaller green rectangle
-  glClearColor(0.0f, 1.0f, 0.0f, 0.0f);
-  glScissor(200, 200, 400, 200);
-  glClear(GL_COLOR_BUFFER_BIT);
+    // Finally, an even smaller green rectangle
+    glClearColor(0.0f, 1.0f, 0.0f, 0.0f);
+    glScissor(200, 200, 400, 200);
+    glClear(GL_COLOR_BUFFER_BIT);
 
-  // Turn scissor back off for next render
-  glDisable(GL_SCISSOR_TEST);
+    // Turn scissor back off for next render
+  }
 
   glutSwapBuffers();
 }

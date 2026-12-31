@@ -3,7 +3,8 @@
 // Demonstrates OpenGL Texture Coordinate Generation
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // gltools library
+#include "../../shared/gltools.h"   // gltools library
+#include "../../shared/gl_state.h"  // Scope guards
 
 // Rotation amounts
 static GLfloat xRot = 0.0f;
@@ -58,59 +59,58 @@ void RenderScene(void) {
 
   // Switch to orthographic view for background drawing
   glMatrixMode(GL_PROJECTION);
-  glPushMatrix();
-  glLoadIdentity();
-  gluOrtho2D(0.0f, 1.0f, 0.0f, 1.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glLoadIdentity();
+    gluOrtho2D(0.0f, 1.0f, 0.0f, 1.0f);
 
+    glMatrixMode(GL_MODELVIEW);
+    glBindTexture(GL_TEXTURE_2D, toTextures[1]);  // Background texture
+
+    // We will specify texture coordinates
+    const gl_state::Disabled disabled{GL_TEXTURE_GEN_S, GL_TEXTURE_GEN_T};
+
+    // No depth buffer writes for background
+    glDepthMask(GL_FALSE);
+
+    // Background image
+    glBegin(GL_QUADS);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex2f(0.0f, 0.0f);
+
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex2f(1.0f, 0.0f);
+
+    glTexCoord2f(1.0f, 1.0f);
+    glVertex2f(1.0f, 1.0f);
+
+    glTexCoord2f(0.0f, 1.0f);
+    glVertex2f(0.0f, 1.0f);
+    glEnd();
+
+    // Back to 3D land
+    glMatrixMode(GL_PROJECTION);
+  }
   glMatrixMode(GL_MODELVIEW);
-  glBindTexture(GL_TEXTURE_2D, toTextures[1]);  // Background texture
 
-  // We will specify texture coordinates
-  glDisable(GL_TEXTURE_GEN_S);
-  glDisable(GL_TEXTURE_GEN_T);
-
-  // No depth buffer writes for background
-  glDepthMask(GL_FALSE);
-
-  // Background image
-  glBegin(GL_QUADS);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex2f(0.0f, 0.0f);
-
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex2f(1.0f, 0.0f);
-
-  glTexCoord2f(1.0f, 1.0f);
-  glVertex2f(1.0f, 1.0f);
-
-  glTexCoord2f(0.0f, 1.0f);
-  glVertex2f(0.0f, 1.0f);
-  glEnd();
-
-  // Back to 3D land
-  glMatrixMode(GL_PROJECTION);
-  glPopMatrix();
-  glMatrixMode(GL_MODELVIEW);
-
-  // Turn texgen and depth writing back on
-  glEnable(GL_TEXTURE_GEN_S);
-  glEnable(GL_TEXTURE_GEN_T);
+  // Turn depth writing back on (texgen came back at the brace)
   glDepthMask(GL_TRUE);
 
   // May need to swtich to stripe texture
   if (iRenderMode != 3) glBindTexture(GL_TEXTURE_2D, toTextures[0]);
 
   // Save the matrix state and do the rotations
-  glPushMatrix();
-  glTranslatef(0.0f, 0.0f, -2.0f);
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glTranslatef(0.0f, 0.0f, -2.0f);
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  // Draw the tours
-  gltDrawTorus(0.35, 0.15, 61, 37);
+    // Draw the tours
+    gltDrawTorus(0.35, 0.15, 61, 37);
 
-  // Restore the matrix state
-  glPopMatrix();
+    // Restore the matrix state
+  }
 
   // Display the results
   glutSwapBuffers();

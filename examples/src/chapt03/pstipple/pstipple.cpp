@@ -2,7 +2,8 @@
 // OpenGL SuperBible
 // Demonstrates OpenGL Polygon Stippling
 // Program by Richard S. Wright Jr.
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include <math.h>
 
@@ -37,25 +38,26 @@ void RenderScene(void) {
   glClear(GL_COLOR_BUFFER_BIT);
 
   // Save matrix state and do the rotation
-  glPushMatrix();
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  // Begin the stop sign shape,
-  // use a standard polygon for simplicity
-  glBegin(GL_POLYGON);
-  glVertex2f(-20.0f, 50.0f);
-  glVertex2f(20.0f, 50.0f);
-  glVertex2f(50.0f, 20.0f);
-  glVertex2f(50.0f, -20.0f);
-  glVertex2f(20.0f, -50.0f);
-  glVertex2f(-20.0f, -50.0f);
-  glVertex2f(-50.0f, -20.0f);
-  glVertex2f(-50.0f, 20.0f);
-  glEnd();
+    // Begin the stop sign shape,
+    // use a standard polygon for simplicity
+    glBegin(GL_POLYGON);
+    glVertex2f(-20.0f, 50.0f);
+    glVertex2f(20.0f, 50.0f);
+    glVertex2f(50.0f, 20.0f);
+    glVertex2f(50.0f, -20.0f);
+    glVertex2f(20.0f, -50.0f);
+    glVertex2f(-20.0f, -50.0f);
+    glVertex2f(-50.0f, -20.0f);
+    glVertex2f(-50.0f, 20.0f);
+    glEnd();
 
-  // Restore transformations
-  glPopMatrix();
+    // Restore transformations
+  }
 
   // Flush drawing commands
   glutSwapBuffers();

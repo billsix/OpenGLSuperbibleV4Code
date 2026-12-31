@@ -2,7 +2,8 @@
 // Demonstrates Simple Texture Mapping
 // OpenGL SuperBible
 // Richard S. Wright Jr.
-#include "../../shared/gltools.h"  // GLTools
+#include "../../shared/gltools.h"   // GLTools
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/math3d.h"  // 3D Math Library
 
@@ -245,80 +246,81 @@ void RenderScene(void) {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
   // Save the matrix state and do the rotations
-  glPushMatrix();
-  // Move object back and do in place rotation
-  glTranslatef(0.0f, -0.25f, -4.0f - extraradius);
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    // Move object back and do in place rotation
+    glTranslatef(0.0f, -0.25f, -4.0f - extraradius);
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  // Draw the Pyramid
-  glColor3f(1.0f, 1.0f, 1.0f);
-  glBegin(GL_TRIANGLES);
-  // Bottom section - two triangles
-  glNormal3f(0.0f, -1.0f, 0.0f);
-  glTexCoord2f(1.0f, 1.0f);
-  glVertex3fv(vCorners[2]);
+    // Draw the Pyramid
+    glColor3f(1.0f, 1.0f, 1.0f);
+    glBegin(GL_TRIANGLES);
+    // Bottom section - two triangles
+    glNormal3f(0.0f, -1.0f, 0.0f);
+    glTexCoord2f(1.0f, 1.0f);
+    glVertex3fv(vCorners[2]);
 
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3fv(vCorners[4]);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3fv(vCorners[4]);
 
-  glTexCoord2f(0.0f, 1.0f);
-  glVertex3fv(vCorners[1]);
+    glTexCoord2f(0.0f, 1.0f);
+    glVertex3fv(vCorners[1]);
 
-  glTexCoord2f(1.0f, 1.0f);
-  glVertex3fv(vCorners[2]);
+    glTexCoord2f(1.0f, 1.0f);
+    glVertex3fv(vCorners[2]);
 
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3fv(vCorners[3]);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3fv(vCorners[3]);
 
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3fv(vCorners[4]);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3fv(vCorners[4]);
 
-  // Front Face
-  m3dFindNormal(vNormal, vCorners[0], vCorners[4], vCorners[3]);
-  glNormal3fv(vNormal);
-  glTexCoord2f(0.5f, 1.0f);
-  glVertex3fv(vCorners[0]);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3fv(vCorners[4]);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3fv(vCorners[3]);
+    // Front Face
+    m3dFindNormal(vNormal, vCorners[0], vCorners[4], vCorners[3]);
+    glNormal3fv(vNormal);
+    glTexCoord2f(0.5f, 1.0f);
+    glVertex3fv(vCorners[0]);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3fv(vCorners[4]);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3fv(vCorners[3]);
 
-  // Left Face
-  m3dFindNormal(vNormal, vCorners[0], vCorners[1], vCorners[4]);
-  glNormal3fv(vNormal);
-  glTexCoord2f(0.5f, 1.0f);
-  glVertex3fv(vCorners[0]);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3fv(vCorners[1]);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3fv(vCorners[4]);
+    // Left Face
+    m3dFindNormal(vNormal, vCorners[0], vCorners[1], vCorners[4]);
+    glNormal3fv(vNormal);
+    glTexCoord2f(0.5f, 1.0f);
+    glVertex3fv(vCorners[0]);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3fv(vCorners[1]);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3fv(vCorners[4]);
 
-  // Back Face
-  m3dFindNormal(vNormal, vCorners[0], vCorners[2], vCorners[1]);
-  glNormal3fv(vNormal);
-  glTexCoord2f(0.5f, 1.0f);
-  glVertex3fv(vCorners[0]);
+    // Back Face
+    m3dFindNormal(vNormal, vCorners[0], vCorners[2], vCorners[1]);
+    glNormal3fv(vNormal);
+    glTexCoord2f(0.5f, 1.0f);
+    glVertex3fv(vCorners[0]);
 
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3fv(vCorners[2]);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3fv(vCorners[2]);
 
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3fv(vCorners[1]);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3fv(vCorners[1]);
 
-  // Right Face
-  m3dFindNormal(vNormal, vCorners[0], vCorners[3], vCorners[2]);
-  glNormal3fv(vNormal);
-  glTexCoord2f(0.5f, 1.0f);
-  glVertex3fv(vCorners[0]);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3fv(vCorners[3]);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3fv(vCorners[2]);
-  glEnd();
+    // Right Face
+    m3dFindNormal(vNormal, vCorners[0], vCorners[3], vCorners[2]);
+    glNormal3fv(vNormal);
+    glTexCoord2f(0.5f, 1.0f);
+    glVertex3fv(vCorners[0]);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3fv(vCorners[3]);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3fv(vCorners[2]);
+    glEnd();
 
-  // Restore the matrix state
-  glPopMatrix();
+    // Restore the matrix state
+  }
 
   // Rendering
   ImGui::Render();

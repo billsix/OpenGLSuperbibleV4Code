@@ -3,7 +3,8 @@
 // Richard S. Wright Jr.
 // rwright@starstonesoftware.com
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 ///////////////////////////////
 // Define object names
@@ -31,54 +32,59 @@ void RenderScene(void) {
 
   // Save the matrix state and do the rotations
   glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
 
-  // Translate the whole scene out and into view
-  glTranslatef(0.0f, 0.0f, -300.0f);
+    // Translate the whole scene out and into view
+    glTranslatef(0.0f, 0.0f, -300.0f);
 
-  // Initialize the names stack
-  glInitNames();
-  glPushName(0);
+    // Initialize the names stack
+    glInitNames();
+    glPushName(0);
 
-  // Name and draw the Sun
-  glColor3f(1.0f, 1.0f, 0.0f);
-  glLoadName(SUN);
-  DrawSphere(15.0f);
+    // Name and draw the Sun
+    glColor3f(1.0f, 1.0f, 0.0f);
+    glLoadName(SUN);
+    DrawSphere(15.0f);
 
-  // Draw Mercury
-  glColor3f(0.5f, 0.0f, 0.0f);
-  glPushMatrix();
-  glTranslatef(24.0f, 0.0f, 0.0f);
-  glLoadName(MERCURY);
-  DrawSphere(2.0f);
-  glPopMatrix();
+    // Draw Mercury
+    glColor3f(0.5f, 0.0f, 0.0f);
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glTranslatef(24.0f, 0.0f, 0.0f);
+      glLoadName(MERCURY);
+      DrawSphere(2.0f);
+    }
 
-  // Draw Venus
-  glColor3f(0.5f, 0.5f, 1.0f);
-  glPushMatrix();
-  glTranslatef(60.0f, 0.0f, 0.0f);
-  glLoadName(VENUS);
-  DrawSphere(4.0f);
-  glPopMatrix();
+    // Draw Venus
+    glColor3f(0.5f, 0.5f, 1.0f);
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glTranslatef(60.0f, 0.0f, 0.0f);
+      glLoadName(VENUS);
+      DrawSphere(4.0f);
+    }
 
-  // Draw the Earth
-  glColor3f(0.0f, 0.0f, 1.0f);
-  glPushMatrix();
-  glTranslatef(100.0f, 0.0f, 0.0f);
-  glLoadName(EARTH);
-  DrawSphere(8.0f);
-  glPopMatrix();
+    // Draw the Earth
+    glColor3f(0.0f, 0.0f, 1.0f);
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glTranslatef(100.0f, 0.0f, 0.0f);
+      glLoadName(EARTH);
+      DrawSphere(8.0f);
+    }
 
-  // Draw Mars
-  glColor3f(1.0f, 0.0f, 0.0f);
-  glPushMatrix();
-  glTranslatef(150.0f, 0.0f, 0.0f);
-  glLoadName(MARS);
-  DrawSphere(4.0f);
-  glPopMatrix();
+    // Draw Mars
+    glColor3f(1.0f, 0.0f, 0.0f);
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glTranslatef(150.0f, 0.0f, 0.0f);
+      glLoadName(MARS);
+      DrawSphere(4.0f);
+    }
 
-  // Restore the matrix state
-  glPopMatrix();  // Modelview matrix
+    // Restore the matrix state
+  }  // Modelview matrix
 
   glutSwapBuffers();
 }
@@ -135,37 +141,38 @@ void ProcessSelection(int xPos, int yPos) {
 
   // Switch to projection and save the matrix
   glMatrixMode(GL_PROJECTION);
-  glPushMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
 
-  // Change render mode
-  glRenderMode(GL_SELECT);
+    // Change render mode
+    glRenderMode(GL_SELECT);
 
-  // Establish new clipping volume to be unit cube around
-  // mouse cursor point (xPos, yPos) and extending two pixels
-  // in the vertical and horizontal direction
-  glLoadIdentity();
-  gluPickMatrix(xPos, viewport[3] - yPos + viewport[1], 2, 2, viewport);
+    // Establish new clipping volume to be unit cube around
+    // mouse cursor point (xPos, yPos) and extending two pixels
+    // in the vertical and horizontal direction
+    glLoadIdentity();
+    gluPickMatrix(xPos, viewport[3] - yPos + viewport[1], 2, 2, viewport);
 
-  // Apply perspective matrix
-  fAspect = (float)viewport[2] / (float)viewport[3];
-  gluPerspective(45.0f, fAspect, 1.0, 425.0);
+    // Apply perspective matrix
+    fAspect = (float)viewport[2] / (float)viewport[3];
+    gluPerspective(45.0f, fAspect, 1.0, 425.0);
 
-  // Draw the scene
-  RenderScene();
+    // Draw the scene
+    RenderScene();
 
-  // Collect the hits
-  hits = glRenderMode(GL_RENDER);
+    // Collect the hits
+    hits = glRenderMode(GL_RENDER);
 
-  GLuint nErr = glGetError();
-  // If a single hit occurred, display the info.
-  if (hits == 1)
-    ProcessPlanet(selectBuff[3]);
-  else
-    glutSetWindowTitle("Nothing was clicked on!");
+    GLuint nErr = glGetError();
+    // If a single hit occurred, display the info.
+    if (hits == 1)
+      ProcessPlanet(selectBuff[3]);
+    else
+      glutSetWindowTitle("Nothing was clicked on!");
 
-  // Restore the projection matrix
-  glMatrixMode(GL_PROJECTION);
-  glPopMatrix();
+    // Restore the projection matrix
+    glMatrixMode(GL_PROJECTION);
+  }
 
   // Go back to modelview for normal rendering
   glMatrixMode(GL_MODELVIEW);

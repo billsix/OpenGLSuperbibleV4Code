@@ -3,7 +3,8 @@
 // Demonstrates primative RGB Color Cube
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // System and OpenGL Stuff
+#include "../../shared/gltools.h"   // System and OpenGL Stuff
+#include "../../shared/gl_state.h"  // Scope guards
 
 // Rotation amounts
 static GLfloat xRot = 0.0f;
@@ -14,117 +15,117 @@ void RenderScene(void) {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  glPushMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
 
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  // Draw six quads
-  glBegin(GL_QUADS);
-  // Front Face
-  // White
-  glColor3ub((GLubyte)255, (GLubyte)255, (GLubyte)255);
-  glVertex3f(50.0f, 50.0f, 50.0f);
+    // Draw six quads
+    glBegin(GL_QUADS);
+    // Front Face
+    // White
+    glColor3ub((GLubyte)255, (GLubyte)255, (GLubyte)255);
+    glVertex3f(50.0f, 50.0f, 50.0f);
 
-  // Yellow
-  glColor3ub((GLubyte)255, (GLubyte)255, (GLubyte)0);
-  glVertex3f(50.0f, -50.0f, 50.0f);
+    // Yellow
+    glColor3ub((GLubyte)255, (GLubyte)255, (GLubyte)0);
+    glVertex3f(50.0f, -50.0f, 50.0f);
 
-  // Red
-  glColor3ub((GLubyte)255, (GLubyte)0, (GLubyte)0);
-  glVertex3f(-50.0f, -50.0f, 50.0f);
+    // Red
+    glColor3ub((GLubyte)255, (GLubyte)0, (GLubyte)0);
+    glVertex3f(-50.0f, -50.0f, 50.0f);
 
-  // Magenta
-  glColor3ub((GLubyte)255, (GLubyte)0, (GLubyte)255);
-  glVertex3f(-50.0f, 50.0f, 50.0f);
+    // Magenta
+    glColor3ub((GLubyte)255, (GLubyte)0, (GLubyte)255);
+    glVertex3f(-50.0f, 50.0f, 50.0f);
 
-  // Back Face
-  // Cyan
-  glColor3f(0.0f, 1.0f, 1.0f);
-  glVertex3f(50.0f, 50.0f, -50.0f);
+    // Back Face
+    // Cyan
+    glColor3f(0.0f, 1.0f, 1.0f);
+    glVertex3f(50.0f, 50.0f, -50.0f);
 
-  // Green
-  glColor3f(0.0f, 1.0f, 0.0f);
-  glVertex3f(50.0f, -50.0f, -50.0f);
+    // Green
+    glColor3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(50.0f, -50.0f, -50.0f);
 
-  // Black
-  glColor3f(0.0f, 0.0f, 0.0f);
-  glVertex3f(-50.0f, -50.0f, -50.0f);
+    // Black
+    glColor3f(0.0f, 0.0f, 0.0f);
+    glVertex3f(-50.0f, -50.0f, -50.0f);
 
-  // Blue
-  glColor3f(0.0f, 0.0f, 1.0f);
-  glVertex3f(-50.0f, 50.0f, -50.0f);
+    // Blue
+    glColor3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(-50.0f, 50.0f, -50.0f);
 
-  // Top Face
-  // Cyan
-  glColor3f(0.0f, 1.0f, 1.0f);
-  glVertex3f(50.0f, 50.0f, -50.0f);
+    // Top Face
+    // Cyan
+    glColor3f(0.0f, 1.0f, 1.0f);
+    glVertex3f(50.0f, 50.0f, -50.0f);
 
-  // White
-  glColor3f(1.0f, 1.0f, 1.0f);
-  glVertex3f(50.0f, 50.0f, 50.0f);
+    // White
+    glColor3f(1.0f, 1.0f, 1.0f);
+    glVertex3f(50.0f, 50.0f, 50.0f);
 
-  // Magenta
-  glColor3f(1.0f, 0.0f, 1.0f);
-  glVertex3f(-50.0f, 50.0f, 50.0f);
+    // Magenta
+    glColor3f(1.0f, 0.0f, 1.0f);
+    glVertex3f(-50.0f, 50.0f, 50.0f);
 
-  // Blue
-  glColor3f(0.0f, 0.0f, 1.0f);
-  glVertex3f(-50.0f, 50.0f, -50.0f);
+    // Blue
+    glColor3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(-50.0f, 50.0f, -50.0f);
 
-  // Bottom Face
-  // Green
-  glColor3f(0.0f, 1.0f, 0.0f);
-  glVertex3f(50.0f, -50.0f, -50.0f);
+    // Bottom Face
+    // Green
+    glColor3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(50.0f, -50.0f, -50.0f);
 
-  // Yellow
-  glColor3f(1.0f, 1.0f, 0.0f);
-  glVertex3f(50.0f, -50.0f, 50.0f);
+    // Yellow
+    glColor3f(1.0f, 1.0f, 0.0f);
+    glVertex3f(50.0f, -50.0f, 50.0f);
 
-  // Red
-  glColor3f(1.0f, 0.0f, 0.0f);
-  glVertex3f(-50.0f, -50.0f, 50.0f);
+    // Red
+    glColor3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(-50.0f, -50.0f, 50.0f);
 
-  // Black
-  glColor3f(0.0f, 0.0f, 0.0f);
-  glVertex3f(-50.0f, -50.0f, -50.0f);
+    // Black
+    glColor3f(0.0f, 0.0f, 0.0f);
+    glVertex3f(-50.0f, -50.0f, -50.0f);
 
-  // Left face
-  // White
-  glColor3f(1.0f, 1.0f, 1.0f);
-  glVertex3f(50.0f, 50.0f, 50.0f);
+    // Left face
+    // White
+    glColor3f(1.0f, 1.0f, 1.0f);
+    glVertex3f(50.0f, 50.0f, 50.0f);
 
-  // Cyan
-  glColor3f(0.0f, 1.0f, 1.0f);
-  glVertex3f(50.0f, 50.0f, -50.0f);
+    // Cyan
+    glColor3f(0.0f, 1.0f, 1.0f);
+    glVertex3f(50.0f, 50.0f, -50.0f);
 
-  // Green
-  glColor3f(0.0f, 1.0f, 0.0f);
-  glVertex3f(50.0f, -50.0f, -50.0f);
+    // Green
+    glColor3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(50.0f, -50.0f, -50.0f);
 
-  // Yellow
-  glColor3f(1.0f, 1.0f, 0.0f);
-  glVertex3f(50.0f, -50.0f, 50.0f);
+    // Yellow
+    glColor3f(1.0f, 1.0f, 0.0f);
+    glVertex3f(50.0f, -50.0f, 50.0f);
 
-  // Right face
-  // Magenta
-  glColor3f(1.0f, 0.0f, 1.0f);
-  glVertex3f(-50.0f, 50.0f, 50.0f);
+    // Right face
+    // Magenta
+    glColor3f(1.0f, 0.0f, 1.0f);
+    glVertex3f(-50.0f, 50.0f, 50.0f);
 
-  // Blue
-  glColor3f(0.0f, 0.0f, 1.0f);
-  glVertex3f(-50.0f, 50.0f, -50.0f);
+    // Blue
+    glColor3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(-50.0f, 50.0f, -50.0f);
 
-  // Black
-  glColor3f(0.0f, 0.0f, 0.0f);
-  glVertex3f(-50.0f, -50.0f, -50.0f);
+    // Black
+    glColor3f(0.0f, 0.0f, 0.0f);
+    glVertex3f(-50.0f, -50.0f, -50.0f);
 
-  // Red
-  glColor3f(1.0f, 0.0f, 0.0f);
-  glVertex3f(-50.0f, -50.0f, 50.0f);
-  glEnd();
-
-  glPopMatrix();
+    // Red
+    glColor3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(-50.0f, -50.0f, 50.0f);
+    glEnd();
+  }
 
   // Show the graphics
   glutSwapBuffers();

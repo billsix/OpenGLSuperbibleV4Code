@@ -3,7 +3,8 @@
 // Demonstrates primative GL_LINE_STRIP
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include <math.h>
 
@@ -22,28 +23,29 @@ void RenderScene(void) {
   glClear(GL_COLOR_BUFFER_BIT);
 
   // Save matrix state and do the rotation
-  glPushMatrix();
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  // Call only once for all remaining points
-  glBegin(GL_LINE_STRIP);
+    // Call only once for all remaining points
+    glBegin(GL_LINE_STRIP);
 
-  z = -50.0f;
-  for (angle = 0.0f; angle <= (2.0f * 3.1415f) * 3.0f; angle += 0.1f) {
-    x = 50.0f * sin(angle);
-    y = 50.0f * cos(angle);
+    z = -50.0f;
+    for (angle = 0.0f; angle <= (2.0f * 3.1415f) * 3.0f; angle += 0.1f) {
+      x = 50.0f * sin(angle);
+      y = 50.0f * cos(angle);
 
-    // Specify the point and move the Z value up a little
-    glVertex3f(x, y, z);
-    z += 0.5f;
+      // Specify the point and move the Z value up a little
+      glVertex3f(x, y, z);
+      z += 0.5f;
+    }
+
+    // Done drawing points
+    glEnd();
+
+    // Restore transformations
   }
-
-  // Done drawing points
-  glEnd();
-
-  // Restore transformations
-  glPopMatrix();
 
   // Flush drawing commands
   glutSwapBuffers();

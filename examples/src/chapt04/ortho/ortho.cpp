@@ -3,7 +3,8 @@
 // Richard S. Wright Jr.
 // Demonstrates Orthographic Projection
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 // Rotation amounts
 static GLfloat xRot = 0.0f;
@@ -103,139 +104,140 @@ void RenderScene(void) {
   bZ = -100.0f;
 
   // Save the matrix state and do the rotations
-  glPushMatrix();
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  // Set material color, Red
-  glColor3f(1.0f, 0.0f, 0.0f);
+    // Set material color, Red
+    glColor3f(1.0f, 0.0f, 0.0f);
 
-  // Front Face ///////////////////////////////////
-  glBegin(GL_QUADS);
-  // Pointing straight out Z
-  glNormal3f(0.0f, 0.0f, 1.0f);
+    // Front Face ///////////////////////////////////
+    glBegin(GL_QUADS);
+    // Pointing straight out Z
+    glNormal3f(0.0f, 0.0f, 1.0f);
 
-  // Left Panel
-  glVertex3f(-50.0f, 50.0f, fZ);
-  glVertex3f(-50.0f, -50.0f, fZ);
-  glVertex3f(-35.0f, -50.0f, fZ);
-  glVertex3f(-35.0f, 50.0f, fZ);
+    // Left Panel
+    glVertex3f(-50.0f, 50.0f, fZ);
+    glVertex3f(-50.0f, -50.0f, fZ);
+    glVertex3f(-35.0f, -50.0f, fZ);
+    glVertex3f(-35.0f, 50.0f, fZ);
 
-  // Right Panel
-  glVertex3f(50.0f, 50.0f, fZ);
-  glVertex3f(35.0f, 50.0f, fZ);
-  glVertex3f(35.0f, -50.0f, fZ);
-  glVertex3f(50.0f, -50.0f, fZ);
+    // Right Panel
+    glVertex3f(50.0f, 50.0f, fZ);
+    glVertex3f(35.0f, 50.0f, fZ);
+    glVertex3f(35.0f, -50.0f, fZ);
+    glVertex3f(50.0f, -50.0f, fZ);
 
-  // Top Panel
-  glVertex3f(-35.0f, 50.0f, fZ);
-  glVertex3f(-35.0f, 35.0f, fZ);
-  glVertex3f(35.0f, 35.0f, fZ);
-  glVertex3f(35.0f, 50.0f, fZ);
+    // Top Panel
+    glVertex3f(-35.0f, 50.0f, fZ);
+    glVertex3f(-35.0f, 35.0f, fZ);
+    glVertex3f(35.0f, 35.0f, fZ);
+    glVertex3f(35.0f, 50.0f, fZ);
 
-  // Bottom Panel
-  glVertex3f(-35.0f, -35.0f, fZ);
-  glVertex3f(-35.0f, -50.0f, fZ);
-  glVertex3f(35.0f, -50.0f, fZ);
-  glVertex3f(35.0f, -35.0f, fZ);
+    // Bottom Panel
+    glVertex3f(-35.0f, -35.0f, fZ);
+    glVertex3f(-35.0f, -50.0f, fZ);
+    glVertex3f(35.0f, -50.0f, fZ);
+    glVertex3f(35.0f, -35.0f, fZ);
 
-  // Top length section ////////////////////////////
-  // Normal points up Y axis
-  glNormal3f(0.0f, 1.0f, 0.0f);
-  glVertex3f(-50.0f, 50.0f, fZ);
-  glVertex3f(50.0f, 50.0f, fZ);
-  glVertex3f(50.0f, 50.0f, bZ);
-  glVertex3f(-50.0f, 50.0f, bZ);
+    // Top length section ////////////////////////////
+    // Normal points up Y axis
+    glNormal3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(-50.0f, 50.0f, fZ);
+    glVertex3f(50.0f, 50.0f, fZ);
+    glVertex3f(50.0f, 50.0f, bZ);
+    glVertex3f(-50.0f, 50.0f, bZ);
 
-  // Bottom section
-  glNormal3f(0.0f, -1.0f, 0.0f);
-  glVertex3f(-50.0f, -50.0f, fZ);
-  glVertex3f(-50.0f, -50.0f, bZ);
-  glVertex3f(50.0f, -50.0f, bZ);
-  glVertex3f(50.0f, -50.0f, fZ);
+    // Bottom section
+    glNormal3f(0.0f, -1.0f, 0.0f);
+    glVertex3f(-50.0f, -50.0f, fZ);
+    glVertex3f(-50.0f, -50.0f, bZ);
+    glVertex3f(50.0f, -50.0f, bZ);
+    glVertex3f(50.0f, -50.0f, fZ);
 
-  // Left section
-  glNormal3f(1.0f, 0.0f, 0.0f);
-  glVertex3f(50.0f, 50.0f, fZ);
-  glVertex3f(50.0f, -50.0f, fZ);
-  glVertex3f(50.0f, -50.0f, bZ);
-  glVertex3f(50.0f, 50.0f, bZ);
+    // Left section
+    glNormal3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(50.0f, 50.0f, fZ);
+    glVertex3f(50.0f, -50.0f, fZ);
+    glVertex3f(50.0f, -50.0f, bZ);
+    glVertex3f(50.0f, 50.0f, bZ);
 
-  // Right Section
-  glNormal3f(-1.0f, 0.0f, 0.0f);
-  glVertex3f(-50.0f, 50.0f, fZ);
-  glVertex3f(-50.0f, 50.0f, bZ);
-  glVertex3f(-50.0f, -50.0f, bZ);
-  glVertex3f(-50.0f, -50.0f, fZ);
-  glEnd();
+    // Right Section
+    glNormal3f(-1.0f, 0.0f, 0.0f);
+    glVertex3f(-50.0f, 50.0f, fZ);
+    glVertex3f(-50.0f, 50.0f, bZ);
+    glVertex3f(-50.0f, -50.0f, bZ);
+    glVertex3f(-50.0f, -50.0f, fZ);
+    glEnd();
 
-  glFrontFace(GL_CW);  // clock-wise polygons face out
+    glFrontFace(GL_CW);  // clock-wise polygons face out
 
-  glBegin(GL_QUADS);
-  // Back section
-  // Pointing straight out Z
-  glNormal3f(0.0f, 0.0f, -1.0f);
+    glBegin(GL_QUADS);
+    // Back section
+    // Pointing straight out Z
+    glNormal3f(0.0f, 0.0f, -1.0f);
 
-  // Left Panel
-  glVertex3f(-50.0f, 50.0f, bZ);
-  glVertex3f(-50.0f, -50.0f, bZ);
-  glVertex3f(-35.0f, -50.0f, bZ);
-  glVertex3f(-35.0f, 50.0f, bZ);
+    // Left Panel
+    glVertex3f(-50.0f, 50.0f, bZ);
+    glVertex3f(-50.0f, -50.0f, bZ);
+    glVertex3f(-35.0f, -50.0f, bZ);
+    glVertex3f(-35.0f, 50.0f, bZ);
 
-  // Right Panel
-  glVertex3f(50.0f, 50.0f, bZ);
-  glVertex3f(35.0f, 50.0f, bZ);
-  glVertex3f(35.0f, -50.0f, bZ);
-  glVertex3f(50.0f, -50.0f, bZ);
+    // Right Panel
+    glVertex3f(50.0f, 50.0f, bZ);
+    glVertex3f(35.0f, 50.0f, bZ);
+    glVertex3f(35.0f, -50.0f, bZ);
+    glVertex3f(50.0f, -50.0f, bZ);
 
-  // Top Panel
-  glVertex3f(-35.0f, 50.0f, bZ);
-  glVertex3f(-35.0f, 35.0f, bZ);
-  glVertex3f(35.0f, 35.0f, bZ);
-  glVertex3f(35.0f, 50.0f, bZ);
+    // Top Panel
+    glVertex3f(-35.0f, 50.0f, bZ);
+    glVertex3f(-35.0f, 35.0f, bZ);
+    glVertex3f(35.0f, 35.0f, bZ);
+    glVertex3f(35.0f, 50.0f, bZ);
 
-  // Bottom Panel
-  glVertex3f(-35.0f, -35.0f, bZ);
-  glVertex3f(-35.0f, -50.0f, bZ);
-  glVertex3f(35.0f, -50.0f, bZ);
-  glVertex3f(35.0f, -35.0f, bZ);
+    // Bottom Panel
+    glVertex3f(-35.0f, -35.0f, bZ);
+    glVertex3f(-35.0f, -50.0f, bZ);
+    glVertex3f(35.0f, -50.0f, bZ);
+    glVertex3f(35.0f, -35.0f, bZ);
 
-  // Insides /////////////////////////////
-  glColor3f(0.75f, 0.75f, 0.75f);
+    // Insides /////////////////////////////
+    glColor3f(0.75f, 0.75f, 0.75f);
 
-  // Normal points up Y axis
-  glNormal3f(0.0f, 1.0f, 0.0f);
-  glVertex3f(-35.0f, 35.0f, fZ);
-  glVertex3f(35.0f, 35.0f, fZ);
-  glVertex3f(35.0f, 35.0f, bZ);
-  glVertex3f(-35.0f, 35.0f, bZ);
+    // Normal points up Y axis
+    glNormal3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(-35.0f, 35.0f, fZ);
+    glVertex3f(35.0f, 35.0f, fZ);
+    glVertex3f(35.0f, 35.0f, bZ);
+    glVertex3f(-35.0f, 35.0f, bZ);
 
-  // Bottom section
-  glNormal3f(0.0f, 1.0f, 0.0f);
-  glVertex3f(-35.0f, -35.0f, fZ);
-  glVertex3f(-35.0f, -35.0f, bZ);
-  glVertex3f(35.0f, -35.0f, bZ);
-  glVertex3f(35.0f, -35.0f, fZ);
+    // Bottom section
+    glNormal3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(-35.0f, -35.0f, fZ);
+    glVertex3f(-35.0f, -35.0f, bZ);
+    glVertex3f(35.0f, -35.0f, bZ);
+    glVertex3f(35.0f, -35.0f, fZ);
 
-  // Left section
-  glNormal3f(1.0f, 0.0f, 0.0f);
-  glVertex3f(-35.0f, 35.0f, fZ);
-  glVertex3f(-35.0f, 35.0f, bZ);
-  glVertex3f(-35.0f, -35.0f, bZ);
-  glVertex3f(-35.0f, -35.0f, fZ);
+    // Left section
+    glNormal3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(-35.0f, 35.0f, fZ);
+    glVertex3f(-35.0f, 35.0f, bZ);
+    glVertex3f(-35.0f, -35.0f, bZ);
+    glVertex3f(-35.0f, -35.0f, fZ);
 
-  // Right Section
-  glNormal3f(-1.0f, 0.0f, 0.0f);
-  glVertex3f(35.0f, 35.0f, fZ);
-  glVertex3f(35.0f, -35.0f, fZ);
-  glVertex3f(35.0f, -35.0f, bZ);
-  glVertex3f(35.0f, 35.0f, bZ);
-  glEnd();
+    // Right Section
+    glNormal3f(-1.0f, 0.0f, 0.0f);
+    glVertex3f(35.0f, 35.0f, fZ);
+    glVertex3f(35.0f, -35.0f, fZ);
+    glVertex3f(35.0f, -35.0f, bZ);
+    glVertex3f(35.0f, 35.0f, bZ);
+    glEnd();
 
-  glFrontFace(GL_CCW);  // Counter clock-wise polygons face out
+    glFrontFace(GL_CCW);  // Counter clock-wise polygons face out
 
-  // Restore the matrix state
-  glPopMatrix();
+    // Restore the matrix state
+  }
 
   // Buffer swap
   glutSwapBuffers();

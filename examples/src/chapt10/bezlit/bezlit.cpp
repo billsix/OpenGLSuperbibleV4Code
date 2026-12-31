@@ -2,7 +2,8 @@
 // OpenGL SuperBible
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 // The number of control points for this curve
 GLint nNumPoints = 3;
@@ -35,40 +36,41 @@ void RenderScene(void) {
 
   // Save the modelview matrix stack
   glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
 
-  // Rotate the mesh around to make it easier to see
-  glRotatef(45.0f, 0.0f, 1.0f, 0.0f);
-  glRotatef(60.0f, 1.0f, 0.0f, 0.0f);
+    // Rotate the mesh around to make it easier to see
+    glRotatef(45.0f, 0.0f, 1.0f, 0.0f);
+    glRotatef(60.0f, 1.0f, 0.0f, 0.0f);
 
-  // Sets up the bezier
-  // This actually only needs to be called once and could go in
-  // the setup function
-  glMap2f(GL_MAP2_VERTEX_3,       // Type of data generated
-          0.0f,                   // Lower u range
-          10.0f,                  // Upper u range
-          3,                      // Distance between points in the data
-          3,                      // Dimension in u direction (order)
-          0.0f,                   // Lover v range
-          10.0f,                  // Upper v range
-          9,                      // Distance between points in the data
-          3,                      // Dimension in v direction (order)
-          &ctrlPoints[0][0][0]);  // array of control points
+    // Sets up the bezier
+    // This actually only needs to be called once and could go in
+    // the setup function
+    glMap2f(GL_MAP2_VERTEX_3,       // Type of data generated
+            0.0f,                   // Lower u range
+            10.0f,                  // Upper u range
+            3,                      // Distance between points in the data
+            3,                      // Dimension in u direction (order)
+            0.0f,                   // Lover v range
+            10.0f,                  // Upper v range
+            9,                      // Distance between points in the data
+            3,                      // Dimension in v direction (order)
+            &ctrlPoints[0][0][0]);  // array of control points
 
-  // Enable the evaluator
-  glEnable(GL_MAP2_VERTEX_3);
+    // Enable the evaluator
+    glEnable(GL_MAP2_VERTEX_3);
 
-  // Use higher level functions to map to a grid, then evaluate the
-  // entire thing.
+    // Use higher level functions to map to a grid, then evaluate the
+    // entire thing.
 
-  // Map a grid of 10 points from 0 to 10
-  glMapGrid2f(10, 0.0f, 10.0f, 10, 0.0f, 10.0f);
+    // Map a grid of 10 points from 0 to 10
+    glMapGrid2f(10, 0.0f, 10.0f, 10, 0.0f, 10.0f);
 
-  // Evaluate the grid, using lines
-  glEvalMesh2(GL_FILL, 0, 10, 0, 10);
+    // Evaluate the grid, using lines
+    glEvalMesh2(GL_FILL, 0, 10, 0, 10);
 
-  // Restore the modelview matrix
-  glPopMatrix();
+    // Restore the modelview matrix
+  }
 
   // Dispalay the image
   glutSwapBuffers();

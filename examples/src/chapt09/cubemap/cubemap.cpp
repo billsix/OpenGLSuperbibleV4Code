@@ -5,7 +5,8 @@
 // manually.
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/glframe.h"  // Camera class
 
@@ -177,40 +178,41 @@ void RenderScene(void) {
   // Clear the window
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  glPushMatrix();
-  frameCamera.ApplyCameraTransform();  // Move the camera about
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    frameCamera.ApplyCameraTransform();  // Move the camera about
 
-  // Sky Box is manually textured
-  glDisable(GL_TEXTURE_GEN_S);
-  glDisable(GL_TEXTURE_GEN_T);
-  glDisable(GL_TEXTURE_GEN_R);
-  DrawSkyBox();
+    // Sky Box is manually textured
+    glDisable(GL_TEXTURE_GEN_S);
+    glDisable(GL_TEXTURE_GEN_T);
+    glDisable(GL_TEXTURE_GEN_R);
+    DrawSkyBox();
 
-  // Use texgen to apply cube map
-  glEnable(GL_TEXTURE_GEN_S);
-  glEnable(GL_TEXTURE_GEN_T);
-  glEnable(GL_TEXTURE_GEN_R);
+    // Use texgen to apply cube map
+    glEnable(GL_TEXTURE_GEN_S);
+    glEnable(GL_TEXTURE_GEN_T);
+    glEnable(GL_TEXTURE_GEN_R);
 
-  glPushMatrix();
-  glTranslatef(0.0f, 0.0f, -3.0f);
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glTranslatef(0.0f, 0.0f, -3.0f);
 
-  glMatrixMode(GL_TEXTURE);
-  glPushMatrix();
+      glMatrixMode(GL_TEXTURE);
+      {
+        const gl_state::PushedMatrix pushed_matrix;
 
-  // Invert camera matrix (rotation only) and apply to
-  // texture coordinates
-  M3DMatrix44f m, invert;
-  frameCamera.GetCameraOrientation(m);
-  m3dInvertMatrix44(invert, m);
-  glMultMatrixf(invert);
+        // Invert camera matrix (rotation only) and apply to
+        // texture coordinates
+        M3DMatrix44f m, invert;
+        frameCamera.GetCameraOrientation(m);
+        m3dInvertMatrix44(invert, m);
+        glMultMatrixf(invert);
 
-  gltDrawSphere(0.75f, 41, 41);
-
-  glPopMatrix();
-  glMatrixMode(GL_MODELVIEW);
-  glPopMatrix();
-
-  glPopMatrix();
+        gltDrawSphere(0.75f, 41, 41);
+      }
+      glMatrixMode(GL_MODELVIEW);
+    }
+  }
 
   // Do the buffer Swap
   glutSwapBuffers();

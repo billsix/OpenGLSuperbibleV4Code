@@ -3,7 +3,8 @@
 // Demonstrates HDR rendering with bloom
 // Program by Benjamin Lipchak
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/glframe.h"  // OpenGL toolkit
 
@@ -190,20 +191,20 @@ void DrawModels(void) {
   M3DMatrix44f mv;
 
   // Transform light position to eye space
-  glPushMatrix();
-  glRotatef(lightRotation, 0.0, 1.0, 0.0);
-  glGetFloatv(GL_MODELVIEW_MATRIX, mv);
-  m3dTransformVector3(lightPosEye, lightPos, mv);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(lightRotation, 0.0, 1.0, 0.0);
+    glGetFloatv(GL_MODELVIEW_MATRIX, mv);
+    m3dTransformVector3(lightPosEye, lightPos, mv);
+  }
 
   glUniform3fv(lightPosLoc, 1, lightPosEye);
 
   // Draw sphere
-  glPushMatrix();
+  const gl_state::PushedMatrix pushed_matrix;
   // spin the ball, but 5x slower because it looks better
   glRotatef(animationAngle / 5.0f, 0.0f, 1.0f, 0.0f);
   glutSolidSphere(50.0f, tess, tess);
-  glPopMatrix();
 }
 
 // 1st pass:
@@ -240,14 +241,12 @@ void FirstPass(void) {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  glEnable(GL_DEPTH_TEST);
+  const gl_state::Enabled enabled{GL_DEPTH_TEST};
 
   glUniform1f(starIntensityLoc, fabs(angleIncrement));
 
   // Draw objects in the scene
   DrawModels();
-
-  glDisable(GL_DEPTH_TEST);
 }
 
 // 2nd pass:
@@ -313,17 +312,18 @@ void FinalPass(void) {
 
   // set up afterglow texture
   glActiveTexture(GL_TEXTURE5);
-  glBindBuffer(GL_PIXEL_UNPACK_BUFFER, pboID);
-  glTexImage2D(GL_TEXTURE_2D,
-               0,
-               GL_RGB8,
-               fboWidth,
-               fboHeight,
-               0,
-               GL_RGB,
-               GL_UNSIGNED_BYTE,
-               0);
-  glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+  {
+    const gl_state::BoundBuffer bound_buffer{GL_PIXEL_UNPACK_BUFFER, pboID};
+    glTexImage2D(GL_TEXTURE_2D,
+                 0,
+                 GL_RGB8,
+                 fboWidth,
+                 fboHeight,
+                 0,
+                 GL_RGB,
+                 GL_UNSIGNED_BYTE,
+                 0);
+  }
   glActiveTexture(GL_TEXTURE0);
 
   // Validate our shader before first use
@@ -517,9 +517,10 @@ void RenderScene(void) {
   FinalPass();
 
   // Read back frame for afterglow effect
-  glBindBuffer(GL_PIXEL_PACK_BUFFER, pboID);
-  glReadPixels(0, 0, fboWidth, fboHeight, GL_RGB, GL_UNSIGNED_BYTE, 0);
-  glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+  {
+    const gl_state::BoundBuffer bound_buffer{GL_PIXEL_PACK_BUFFER, pboID};
+    glReadPixels(0, 0, fboWidth, fboHeight, GL_RGB, GL_UNSIGNED_BYTE, 0);
+  }
   afterGlowValid = GL_TRUE;
 
   // Reset state
@@ -715,9 +716,10 @@ void SetupRC() {
 
   // Set up a PBO for afterglow
   glGenBuffers(1, &pboID);
-  glBindBuffer(GL_PIXEL_PACK_BUFFER, pboID);
-  glBufferData(GL_PIXEL_PACK_BUFFER, 1, NULL, GL_STREAM_COPY);
-  glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+  {
+    const gl_state::BoundBuffer bound_buffer{GL_PIXEL_PACK_BUFFER, pboID};
+    glBufferData(GL_PIXEL_PACK_BUFFER, 1, NULL, GL_STREAM_COPY);
+  }
 
   // Set up some renderbuffer state
   glGenRenderbuffersEXT(1, &renderbufferID);
@@ -811,15 +813,17 @@ void KeyPressFunc(unsigned char key, int x, int y) {
       break;
     case 'l':
       bloomLimit -= 0.05f;
-      glUseProgram(progObj[HDRBALL]);
-      glUniform1f(bloomLimitLoc, bloomLimit);
-      glUseProgram(0);
+      {
+        const gl_state::UsedProgram used_program{progObj[HDRBALL]};
+        glUniform1f(bloomLimitLoc, bloomLimit);
+      }
       break;
     case 'L':
       bloomLimit += 0.05f;
-      glUseProgram(progObj[HDRBALL]);
-      glUniform1f(bloomLimitLoc, bloomLimit);
-      glUseProgram(0);
+      {
+        const gl_state::UsedProgram used_program{progObj[HDRBALL]};
+        glUniform1f(bloomLimitLoc, bloomLimit);
+      }
       break;
     case 'p':
     case 'P':
@@ -899,12 +903,13 @@ void ChangeSize(int w, int h) {
   }
 
   if ((origWidth != fboWidth) || (origHeight != fboHeight)) {
-    glBindBuffer(GL_PIXEL_PACK_BUFFER, pboID);
-    glBufferData(GL_PIXEL_PACK_BUFFER,
-                 fboHeight * (((fboWidth * 3) + 3) & ~0x3),
-                 NULL,
-                 GL_STREAM_COPY);
-    glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+    {
+      const gl_state::BoundBuffer bound_buffer{GL_PIXEL_PACK_BUFFER, pboID};
+      glBufferData(GL_PIXEL_PACK_BUFFER,
+                   fboHeight * (((fboWidth * 3) + 3) & ~0x3),
+                   NULL,
+                   GL_STREAM_COPY);
+    }
     afterGlowValid = GL_FALSE;
 
     glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT,

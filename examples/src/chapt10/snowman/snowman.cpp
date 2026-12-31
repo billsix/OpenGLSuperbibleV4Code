@@ -3,7 +3,8 @@
 // OpenGL SuperBible
 // Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 // Rotation amounts
 static GLfloat xRot = 0.0f;
@@ -91,59 +92,63 @@ void RenderScene(void) {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
   // Save the matrix state and do the rotations
-  glPushMatrix();
-  // Move object back and do in place rotation
-  glTranslatef(0.0f, -1.0f, -5.0f);
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    // Move object back and do in place rotation
+    glTranslatef(0.0f, -1.0f, -5.0f);
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  // Draw something
-  pObj = gluNewQuadric();
-  gluQuadricNormals(pObj, GLU_SMOOTH);
+    // Draw something
+    pObj = gluNewQuadric();
+    gluQuadricNormals(pObj, GLU_SMOOTH);
 
-  // Main Body
-  glPushMatrix();
-  glColor3f(1.0f, 1.0f, 1.0f);
-  gluSphere(pObj, .40f, 26, 13);  // Bottom
+    // Main Body
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glColor3f(1.0f, 1.0f, 1.0f);
+      gluSphere(pObj, .40f, 26, 13);  // Bottom
 
-  glTranslatef(0.0f, .550f, 0.0f);  // Mid section
-  gluSphere(pObj, .3f, 26, 13);
+      glTranslatef(0.0f, .550f, 0.0f);  // Mid section
+      gluSphere(pObj, .3f, 26, 13);
 
-  glTranslatef(0.0f, 0.45f, 0.0f);  // Head
-  gluSphere(pObj, 0.24f, 26, 13);
+      glTranslatef(0.0f, 0.45f, 0.0f);  // Head
+      gluSphere(pObj, 0.24f, 26, 13);
 
-  // Eyes
-  glColor3f(0.0f, 0.0f, 0.0f);
-  glTranslatef(0.1f, 0.1f, 0.21f);
-  gluSphere(pObj, 0.02f, 26, 13);
+      // Eyes
+      glColor3f(0.0f, 0.0f, 0.0f);
+      glTranslatef(0.1f, 0.1f, 0.21f);
+      gluSphere(pObj, 0.02f, 26, 13);
 
-  glTranslatef(-0.2f, 0.0f, 0.0f);
-  gluSphere(pObj, 0.02f, 26, 13);
+      glTranslatef(-0.2f, 0.0f, 0.0f);
+      gluSphere(pObj, 0.02f, 26, 13);
 
-  // Nose
-  glColor3f(1.0f, 0.3f, 0.3f);
-  glTranslatef(0.1f, -0.12f, 0.0f);
-  gluCylinder(pObj, 0.04f, 0.0f, 0.3f, 26, 13);
-  glPopMatrix();
+      // Nose
+      glColor3f(1.0f, 0.3f, 0.3f);
+      glTranslatef(0.1f, -0.12f, 0.0f);
+      gluCylinder(pObj, 0.04f, 0.0f, 0.3f, 26, 13);
+    }
 
-  // Hat
-  glPushMatrix();
-  glColor3f(0.0f, 0.0f, 0.0f);
-  glTranslatef(0.0f, 1.17f, 0.0f);
-  glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
-  gluCylinder(pObj, 0.17f, 0.17f, 0.4f, 26, 13);
+    // Hat
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glColor3f(0.0f, 0.0f, 0.0f);
+      glTranslatef(0.0f, 1.17f, 0.0f);
+      glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+      gluCylinder(pObj, 0.17f, 0.17f, 0.4f, 26, 13);
 
-  // Hat brim
-  glDisable(GL_CULL_FACE);
-  gluDisk(pObj, 0.17f, 0.28f, 26, 13);
-  glEnable(GL_CULL_FACE);
+      // Hat brim
+      {
+        const gl_state::Disabled disabled{GL_CULL_FACE};
+        gluDisk(pObj, 0.17f, 0.28f, 26, 13);
+      }
 
-  glTranslatef(0.0f, 0.0f, 0.40f);
-  gluDisk(pObj, 0.0f, 0.17f, 26, 13);
-  glPopMatrix();
+      glTranslatef(0.0f, 0.0f, 0.40f);
+      gluDisk(pObj, 0.0f, 0.17f, 26, 13);
+    }
 
-  // Restore the matrix state
-  glPopMatrix();
+    // Restore the matrix state
+  }
 
   // Buffer swap
   glutSwapBuffers();

@@ -4,7 +4,8 @@
 // and perspective
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include <math.h>
 
@@ -29,35 +30,38 @@ void RenderScene(void) {
 
   // First Electron Orbit
   // Save viewing transformation
-  glPushMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
 
-  // Rotate by angle of revolution
-  glRotatef(fElect1, 0.0f, 1.0f, 0.0f);
+    // Rotate by angle of revolution
+    glRotatef(fElect1, 0.0f, 1.0f, 0.0f);
 
-  // Translate out from origin to orbit distance
-  glTranslatef(90.0f, 0.0f, 0.0f);
+    // Translate out from origin to orbit distance
+    glTranslatef(90.0f, 0.0f, 0.0f);
 
-  // Draw the electron
-  glutSolidSphere(6.0f, 15, 15);
+    // Draw the electron
+    glutSolidSphere(6.0f, 15, 15);
 
-  // Restore the viewing transformation
-  glPopMatrix();
+    // Restore the viewing transformation
+  }
 
   // Second Electron Orbit
-  glPushMatrix();
-  glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
-  glRotatef(fElect1, 0.0f, 1.0f, 0.0f);
-  glTranslatef(-70.0f, 0.0f, 0.0f);
-  glutSolidSphere(6.0f, 15, 15);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
+    glRotatef(fElect1, 0.0f, 1.0f, 0.0f);
+    glTranslatef(-70.0f, 0.0f, 0.0f);
+    glutSolidSphere(6.0f, 15, 15);
+  }
 
   // Third Electron Orbit
-  glPushMatrix();
-  glRotatef(360.0f - 45.0f, 0.0f, 0.0f, 1.0f);
-  glRotatef(fElect1, 0.0f, 1.0f, 0.0f);
-  glTranslatef(0.0f, 0.0f, 60.0f);
-  glutSolidSphere(6.0f, 15, 15);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(360.0f - 45.0f, 0.0f, 0.0f, 1.0f);
+    glRotatef(fElect1, 0.0f, 1.0f, 0.0f);
+    glTranslatef(0.0f, 0.0f, 60.0f);
+    glutSolidSphere(6.0f, 15, 15);
+  }
 
   // Increment the angle of revolution
   fElect1 += 10.0f;

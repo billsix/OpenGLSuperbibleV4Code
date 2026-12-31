@@ -2,7 +2,8 @@
 // OpenGL SuperBible
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include <string.h>
 
@@ -81,36 +82,37 @@ void RenderScene(void) {
 
   // Save the modelview matrix stack
   glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
 
-  // Rotate the mesh around to make it easier to see
-  glRotatef(330.0f, 1.0f, 0.0f, 0.0f);
+    // Rotate the mesh around to make it easier to see
+    glRotatef(330.0f, 1.0f, 0.0f, 0.0f);
 
-  // Render the NURB
-  // Begin the NURB definition
-  gluBeginSurface(pNurb);
+    // Render the NURB
+    // Begin the NURB definition
+    gluBeginSurface(pNurb);
 
-  // Evaluate the surface
-  gluNurbsSurface(pNurb,  // pointer to NURBS renderer
-                  8,
-                  Knots,  // No. of knots and knot array u direction
-                  8,
-                  Knots,  // No. of knots and knot array v direction
-                  4 * 3,  // Distance between control points in u dir.
-                  3,      // Distance between control points in v dir.
-                  &ctrlPoints[0][0][0],  // Control points
-                  4,
-                  4,                  // u and v order of surface
-                  GL_MAP2_VERTEX_3);  // Type of surface
+    // Evaluate the surface
+    gluNurbsSurface(pNurb,  // pointer to NURBS renderer
+                    8,
+                    Knots,  // No. of knots and knot array u direction
+                    8,
+                    Knots,  // No. of knots and knot array v direction
+                    4 * 3,  // Distance between control points in u dir.
+                    3,      // Distance between control points in v dir.
+                    &ctrlPoints[0][0][0],  // Control points
+                    4,
+                    4,                  // u and v order of surface
+                    GL_MAP2_VERTEX_3);  // Type of surface
 
-  // Done with surface
-  gluEndSurface(pNurb);
+    // Done with surface
+    gluEndSurface(pNurb);
 
-  // Show the control points
-  DrawPoints();
+    // Show the control points
+    DrawPoints();
 
-  // Restore the modelview matrix
-  glPopMatrix();
+    // Restore the modelview matrix
+  }
 
   // Dispalay the image
   glutSwapBuffers();

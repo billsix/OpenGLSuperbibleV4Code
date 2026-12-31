@@ -5,7 +5,8 @@
 // and shadows.
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/glframe.h"  // OpenGL Frame class
 
@@ -124,22 +125,22 @@ void DrawInhabitants(GLint nShadow) {
   if (nShadow == 0) glColor3f(0.0f, 1.0f, 0.0f);
 
   for (i = 0; i < NUM_SPHERES; i++) {
-    glPushMatrix();
+    const gl_state::PushedMatrix pushed_matrix;
     spheres[i].ApplyActorTransform();
     glutSolidSphere(0.3f, 21, 11);
-    glPopMatrix();
   }
 
-  glPushMatrix();
+  const gl_state::PushedMatrix pushed_matrix;
   glTranslatef(0.0f, 0.1f, -2.5f);
 
   if (nShadow == 0) glColor3f(0.0f, 0.0f, 1.0f);
 
-  glPushMatrix();
-  glRotatef(-yRot * 2.0f, 0.0f, 1.0f, 0.0f);
-  glTranslatef(1.0f, 0.0f, 0.0f);
-  glutSolidSphere(0.1f, 21, 11);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(-yRot * 2.0f, 0.0f, 1.0f, 0.0f);
+    glTranslatef(1.0f, 0.0f, 0.0f);
+    glutSolidSphere(0.1f, 21, 11);
+  }
 
   if (nShadow == 0) {
     // Torus alone will be specular
@@ -150,7 +151,6 @@ void DrawInhabitants(GLint nShadow) {
   glRotatef(yRot, 0.0f, 1.0f, 0.0f);
   gltDrawTorus(0.35f, 0.15f, 61, 37);
   glMaterialfv(GL_FRONT, GL_SPECULAR, fNoLight);
-  glPopMatrix();
 }
 
 // Called to draw scene
@@ -158,35 +158,30 @@ void RenderScene(void) {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
-  glPushMatrix();
-  frameCamera.ApplyCameraTransform();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    frameCamera.ApplyCameraTransform();
 
-  // Position light before any other transformations
-  glLightfv(GL_LIGHT0, GL_POSITION, fLightPos);
+    // Position light before any other transformations
+    glLightfv(GL_LIGHT0, GL_POSITION, fLightPos);
 
-  // Draw the ground
-  glColor3f(0.60f, .40f, .10f);
-  DrawGround();
+    // Draw the ground
+    glColor3f(0.60f, .40f, .10f);
+    DrawGround();
 
-  // Draw shadows first
-  glDisable(GL_DEPTH_TEST);
-  glDisable(GL_LIGHTING);
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  glEnable(GL_STENCIL_TEST);
-  glPushMatrix();
-  glMultMatrixf(mShadowMatrix);
-  DrawInhabitants(1);
-  glPopMatrix();
-  glDisable(GL_STENCIL_TEST);
-  glDisable(GL_BLEND);
-  glEnable(GL_LIGHTING);
-  glEnable(GL_DEPTH_TEST);
+    // Draw shadows first
+    {
+      const gl_state::Disabled disabled{GL_DEPTH_TEST, GL_LIGHTING};
+      const gl_state::Enabled enabled{GL_BLEND, GL_STENCIL_TEST};
+      glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+      const gl_state::PushedMatrix pushed_matrix;
+      glMultMatrixf(mShadowMatrix);
+      DrawInhabitants(1);
+    }
 
-  // Draw inhabitants normally
-  DrawInhabitants(0);
-
-  glPopMatrix();
+    // Draw inhabitants normally
+    DrawInhabitants(0);
+  }
 
   // Do the buffer Swap
   glutSwapBuffers();

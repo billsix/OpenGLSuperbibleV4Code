@@ -3,7 +3,8 @@
 // Demonstrates fragment shaders
 // Program by Benjamin Lipchak
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/glframe.h"  // OpenGL toolkit
 
@@ -187,12 +188,13 @@ void DrawModels(void) {
   M3DMatrix44f mv;
 
   // Transform light position to eye space
-  glPushMatrix();
-  glRotatef(lightRotation, 0.0, 1.0, 0.0);
-  glGetFloatv(GL_MODELVIEW_MATRIX, mv);
-  m3dTransformVector3(lightPosEye, lightPos, mv);
-  glLightfv(GL_LIGHT0, GL_POSITION, lightPos);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(lightRotation, 0.0, 1.0, 0.0);
+    glGetFloatv(GL_MODELVIEW_MATRIX, mv);
+    m3dTransformVector3(lightPosEye, lightPos, mv);
+    glLightfv(GL_LIGHT0, GL_POSITION, lightPos);
+  }
 
   GLint uniformLoc = glGetUniformLocation(progObj[whichShader], "sampler0");
   if (uniformLoc != -1) {
@@ -219,32 +221,34 @@ void DrawModels(void) {
 
   // Draw green sphere
   glColor3f(0.0f, 1.0f, 0.0f);
-  glPushMatrix();
-  glTranslatef(-60.0f, 0.0f, 0.0f);
-  glutSolidSphere(25.0f, 50, 50);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glTranslatef(-60.0f, 0.0f, 0.0f);
+    glutSolidSphere(25.0f, 50, 50);
+  }
 
   // Draw magenta torus
   glColor3f(1.0f, 0.0f, 1.0f);
-  glPushMatrix();
-  glTranslatef(0.0f, 0.0f, 60.0f);
-  glutSolidTorus(8.0f, 16.0f, 50, 50);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glTranslatef(0.0f, 0.0f, 60.0f);
+    glutSolidTorus(8.0f, 16.0f, 50, 50);
+  }
 
   // Draw yellow cone
   glColor3f(1.0f, 1.0f, 0.0f);
-  glPushMatrix();
-  glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
-  glTranslatef(60.0f, 0.0f, -24.0f);
-  glutSolidCone(25.0f, 50.0f, 50, 50);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+    glTranslatef(60.0f, 0.0f, -24.0f);
+    glutSolidCone(25.0f, 50.0f, 50, 50);
+  }
 
   // Draw cyan teapot
   glColor3f(0.0f, 1.0f, 1.0f);
-  glPushMatrix();
+  const gl_state::PushedMatrix pushed_matrix;
   glTranslatef(0.0f, 0.0f, -60.0f);
   glutSolidTeapot(25.0f);
-  glPopMatrix();
 }
 
 // Called to draw scene

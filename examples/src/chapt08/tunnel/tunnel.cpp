@@ -2,7 +2,8 @@
 // Demonstrates mipmapping and using texture objects
 // OpenGL SuperBible
 // Richard S. Wright Jr.
-#include "../../shared/gltools.h"  // GLTools
+#include "../../shared/gltools.h"   // GLTools
+#include "../../shared/gl_state.h"  // Scope guards
 
 // Rotation amounts
 static GLfloat zPos = -60.0f;
@@ -164,77 +165,78 @@ void RenderScene(void) {
   glClear(GL_COLOR_BUFFER_BIT);
 
   // Save the matrix state and do the rotations
-  glPushMatrix();
-  // Move object back and do in place rotation
-  glTranslatef(0.0f, 0.0f, zPos);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    // Move object back and do in place rotation
+    glTranslatef(0.0f, 0.0f, zPos);
 
-  // Floor
-  for (z = 60.0f; z >= 0.0f; z -= 10) {
-    glBindTexture(GL_TEXTURE_2D, textures[TEXTURE_FLOOR]);
-    glBegin(GL_QUADS);
-    glTexCoord2f(0.0f, 0.0f);
-    glVertex3f(-10.0f, -10.0f, z);
+    // Floor
+    for (z = 60.0f; z >= 0.0f; z -= 10) {
+      glBindTexture(GL_TEXTURE_2D, textures[TEXTURE_FLOOR]);
+      glBegin(GL_QUADS);
+      glTexCoord2f(0.0f, 0.0f);
+      glVertex3f(-10.0f, -10.0f, z);
 
-    glTexCoord2f(1.0f, 0.0f);
-    glVertex3f(10.0f, -10.0f, z);
+      glTexCoord2f(1.0f, 0.0f);
+      glVertex3f(10.0f, -10.0f, z);
 
-    glTexCoord2f(1.0f, 1.0f);
-    glVertex3f(10.0f, -10.0f, z - 10.0f);
+      glTexCoord2f(1.0f, 1.0f);
+      glVertex3f(10.0f, -10.0f, z - 10.0f);
 
-    glTexCoord2f(0.0f, 1.0f);
-    glVertex3f(-10.0f, -10.0f, z - 10.0f);
-    glEnd();
+      glTexCoord2f(0.0f, 1.0f);
+      glVertex3f(-10.0f, -10.0f, z - 10.0f);
+      glEnd();
 
-    // Ceiling
-    glBindTexture(GL_TEXTURE_2D, textures[TEXTURE_CEILING]);
-    glBegin(GL_QUADS);
-    glTexCoord2f(0.0f, 1.0f);
-    glVertex3f(-10.0f, 10.0f, z - 10.0f);
+      // Ceiling
+      glBindTexture(GL_TEXTURE_2D, textures[TEXTURE_CEILING]);
+      glBegin(GL_QUADS);
+      glTexCoord2f(0.0f, 1.0f);
+      glVertex3f(-10.0f, 10.0f, z - 10.0f);
 
-    glTexCoord2f(1.0f, 1.0f);
-    glVertex3f(10.0f, 10.0f, z - 10.0f);
+      glTexCoord2f(1.0f, 1.0f);
+      glVertex3f(10.0f, 10.0f, z - 10.0f);
 
-    glTexCoord2f(1.0f, 0.0f);
-    glVertex3f(10.0f, 10.0f, z);
+      glTexCoord2f(1.0f, 0.0f);
+      glVertex3f(10.0f, 10.0f, z);
 
-    glTexCoord2f(0.0f, 0.0f);
-    glVertex3f(-10.0f, 10.0f, z);
-    glEnd();
+      glTexCoord2f(0.0f, 0.0f);
+      glVertex3f(-10.0f, 10.0f, z);
+      glEnd();
 
-    // Left Wall
-    glBindTexture(GL_TEXTURE_2D, textures[TEXTURE_BRICK]);
-    glBegin(GL_QUADS);
-    glTexCoord2f(0.0f, 0.0f);
-    glVertex3f(-10.0f, -10.0f, z);
+      // Left Wall
+      glBindTexture(GL_TEXTURE_2D, textures[TEXTURE_BRICK]);
+      glBegin(GL_QUADS);
+      glTexCoord2f(0.0f, 0.0f);
+      glVertex3f(-10.0f, -10.0f, z);
 
-    glTexCoord2f(1.0f, 0.0f);
-    glVertex3f(-10.0f, -10.0f, z - 10.0f);
+      glTexCoord2f(1.0f, 0.0f);
+      glVertex3f(-10.0f, -10.0f, z - 10.0f);
 
-    glTexCoord2f(1.0f, 1.0f);
-    glVertex3f(-10.0f, 10.0f, z - 10.0f);
+      glTexCoord2f(1.0f, 1.0f);
+      glVertex3f(-10.0f, 10.0f, z - 10.0f);
 
-    glTexCoord2f(0.0f, 1.0f);
-    glVertex3f(-10.0f, 10.0f, z);
-    glEnd();
+      glTexCoord2f(0.0f, 1.0f);
+      glVertex3f(-10.0f, 10.0f, z);
+      glEnd();
 
-    // Right Wall
-    glBegin(GL_QUADS);
-    glTexCoord2f(0.0f, 1.0f);
-    glVertex3f(10.0f, 10.0f, z);
+      // Right Wall
+      glBegin(GL_QUADS);
+      glTexCoord2f(0.0f, 1.0f);
+      glVertex3f(10.0f, 10.0f, z);
 
-    glTexCoord2f(1.0f, 1.0f);
-    glVertex3f(10.0f, 10.0f, z - 10.0f);
+      glTexCoord2f(1.0f, 1.0f);
+      glVertex3f(10.0f, 10.0f, z - 10.0f);
 
-    glTexCoord2f(1.0f, 0.0f);
-    glVertex3f(10.0f, -10.0f, z - 10.0f);
+      glTexCoord2f(1.0f, 0.0f);
+      glVertex3f(10.0f, -10.0f, z - 10.0f);
 
-    glTexCoord2f(0.0f, 0.0f);
-    glVertex3f(10.0f, -10.0f, z);
-    glEnd();
+      glTexCoord2f(0.0f, 0.0f);
+      glVertex3f(10.0f, -10.0f, z);
+      glEnd();
+    }
+
+    // Restore the matrix state
   }
-
-  // Restore the matrix state
-  glPopMatrix();
 
   // Buffer swap
   glutSwapBuffers();

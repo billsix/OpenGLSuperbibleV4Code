@@ -3,7 +3,8 @@
 // Demonstrates shadow mapping with FBOs
 // Program by Benjamin Lipchak
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/math3d.h"
 
@@ -60,33 +61,35 @@ void DrawModels(GLboolean drawBasePlane) {
 
   // Draw green sphere
   glColor3f(0.0f, 1.0f, 0.0f);
-  glPushMatrix();
-  glTranslatef(-60.0f, 0.0f, 0.0f);
-  glutSolidSphere(25.0f, 50, 50);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glTranslatef(-60.0f, 0.0f, 0.0f);
+    glutSolidSphere(25.0f, 50, 50);
+  }
 
   // Draw yellow cone
   glColor3f(1.0f, 1.0f, 0.0f);
-  glPushMatrix();
-  glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
-  glTranslatef(60.0f, 0.0f, -24.0f);
-  glutSolidCone(25.0f, 50.0f, 50, 50);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+    glTranslatef(60.0f, 0.0f, -24.0f);
+    glutSolidCone(25.0f, 50.0f, 50, 50);
+  }
 
   // Draw magenta torus
   glColor3f(1.0f, 0.0f, 1.0f);
-  glPushMatrix();
-  glTranslatef(0.0f, 0.0f, 60.0f);
-  glutSolidTorus(8.0f, 16.0f, 50, 50);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glTranslatef(0.0f, 0.0f, 60.0f);
+    glutSolidTorus(8.0f, 16.0f, 50, 50);
+  }
 
   // Draw cyan octahedron
   glColor3f(0.0f, 1.0f, 1.0f);
-  glPushMatrix();
+  const gl_state::PushedMatrix pushed_matrix;
   glTranslatef(0.0f, 0.0f, -60.0f);
   glScalef(25.0f, 25.0f, 25.0f);
   glutSolidOctahedron();
-  glPopMatrix();
 }
 
 // Called to regenerate the shadow map
@@ -133,37 +136,35 @@ void RegenerateShadowMap(void) {
   glClear(GL_DEPTH_BUFFER_BIT);
 
   // All we care about here is resulting depth values
-  glShadeModel(GL_FLAT);
-  glDisable(GL_LIGHTING);
-  glDisable(GL_COLOR_MATERIAL);
-  glDisable(GL_NORMALIZE);
-  glColorMask(0, 0, 0, 0);
+  {
+    glShadeModel(GL_FLAT);
+    const gl_state::Disabled disabled{GL_LIGHTING,
+                                      GL_COLOR_MATERIAL,
+                                      GL_NORMALIZE};
+    glColorMask(0, 0, 0, 0);
 
-  // Overcome imprecision
-  glEnable(GL_POLYGON_OFFSET_FILL);
+    // Overcome imprecision
+    const gl_state::Enabled enabled{GL_POLYGON_OFFSET_FILL};
 
-  // Draw objects in the scene except base plane
-  // which never shadows anything
-  DrawModels(GL_FALSE);
+    // Draw objects in the scene except base plane
+    // which never shadows anything
+    DrawModels(GL_FALSE);
 
-  // Copy depth values into depth texture
-  glCopyTexImage2D(GL_TEXTURE_2D,
-                   0,
-                   GL_DEPTH_COMPONENT,
-                   0,
-                   0,
-                   shadowWidth,
-                   shadowHeight,
-                   0);
+    // Copy depth values into depth texture
+    glCopyTexImage2D(GL_TEXTURE_2D,
+                     0,
+                     GL_DEPTH_COMPONENT,
+                     0,
+                     0,
+                     shadowWidth,
+                     shadowHeight,
+                     0);
+  }
 
   // Restore normal drawing state
   if (useFBO) glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
   glShadeModel(GL_SMOOTH);
-  glEnable(GL_LIGHTING);
-  glEnable(GL_COLOR_MATERIAL);
-  glEnable(GL_NORMALIZE);
   glColorMask(1, 1, 1, 1);
-  glDisable(GL_POLYGON_OFFSET_FILL);
 
   // Set up texture matrix for shadow map projection,
   // which will be rolled into the eye linear
@@ -228,35 +229,35 @@ void RenderScene(void) {
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
     glMatrixMode(GL_TEXTURE);
-    glPushMatrix();
-    glLoadIdentity();
-    glEnable(GL_TEXTURE_2D);
-    glDisable(GL_LIGHTING);
-    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_NONE);
-    // Show the shadowMap at its actual size relative to window
-    GLint showShadowWidth =
-        (shadowWidth > windowWidth) ? windowWidth : shadowWidth;
-    GLint showShadowHeight =
-        (shadowHeight > windowHeight) ? windowHeight : shadowHeight;
-    glBegin(GL_QUADS);
-    glTexCoord2f(0.0f, 0.0f);
-    glVertex2f(-1.0f, -1.0f);
-    glTexCoord2f(1.0f, 0.0f);
-    glVertex2f(((GLfloat)showShadowWidth / (GLfloat)windowWidth) * 2.0f - 1.0f,
-               -1.0f);
-    glTexCoord2f(1.0f, 1.0f);
-    glVertex2f(
-        ((GLfloat)showShadowWidth / (GLfloat)windowWidth) * 2.0f - 1.0f,
-        ((GLfloat)showShadowHeight / (GLfloat)windowHeight) * 2.0f - 1.0f);
-    glTexCoord2f(0.0f, 1.0f);
-    glVertex2f(
-        -1.0f,
-        ((GLfloat)showShadowHeight / (GLfloat)windowHeight) * 2.0f - 1.0f);
-    glEnd();
-    glDisable(GL_TEXTURE_2D);
-    glEnable(GL_LIGHTING);
-    glPopMatrix();
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glLoadIdentity();
+      const gl_state::Enabled enabled{GL_TEXTURE_2D};
+      const gl_state::Disabled disabled{GL_LIGHTING};
+      glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_NONE);
+      // Show the shadowMap at its actual size relative to window
+      GLint showShadowWidth =
+          (shadowWidth > windowWidth) ? windowWidth : shadowWidth;
+      GLint showShadowHeight =
+          (shadowHeight > windowHeight) ? windowHeight : shadowHeight;
+      glBegin(GL_QUADS);
+      glTexCoord2f(0.0f, 0.0f);
+      glVertex2f(-1.0f, -1.0f);
+      glTexCoord2f(1.0f, 0.0f);
+      glVertex2f(
+          ((GLfloat)showShadowWidth / (GLfloat)windowWidth) * 2.0f - 1.0f,
+          -1.0f);
+      glTexCoord2f(1.0f, 1.0f);
+      glVertex2f(
+          ((GLfloat)showShadowWidth / (GLfloat)windowWidth) * 2.0f - 1.0f,
+          ((GLfloat)showShadowHeight / (GLfloat)windowHeight) * 2.0f - 1.0f);
+      glTexCoord2f(0.0f, 1.0f);
+      glVertex2f(
+          -1.0f,
+          ((GLfloat)showShadowHeight / (GLfloat)windowHeight) * 2.0f - 1.0f);
+      glEnd();
+    }
     glMatrixMode(GL_PROJECTION);
     gluPerspective(45.0f, 1.0f, 1.0f, 1000.0f);
     glMatrixMode(GL_MODELVIEW);
@@ -290,17 +291,17 @@ void RenderScene(void) {
     glLightfv(GL_LIGHT0, GL_DIFFUSE, diffuseLight);
 
     // Set up shadow comparison
-    glEnable(GL_TEXTURE_2D);
+    const gl_state::Enabled enabled{GL_TEXTURE_2D,
+                                    GL_TEXTURE_GEN_S,
+                                    GL_TEXTURE_GEN_T,
+                                    GL_TEXTURE_GEN_R,
+                                    GL_TEXTURE_GEN_Q};
     glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
     glTexParameteri(GL_TEXTURE_2D,
                     GL_TEXTURE_COMPARE_MODE,
                     GL_COMPARE_R_TO_TEXTURE);
 
     // Set up the eye plane for projecting the shadow map on the scene
-    glEnable(GL_TEXTURE_GEN_S);
-    glEnable(GL_TEXTURE_GEN_T);
-    glEnable(GL_TEXTURE_GEN_R);
-    glEnable(GL_TEXTURE_GEN_Q);
     glTexGenfv(GL_S, GL_EYE_PLANE, &textureMatrix[0]);
     glTexGenfv(GL_T, GL_EYE_PLANE, &textureMatrix[4]);
     glTexGenfv(GL_R, GL_EYE_PLANE, &textureMatrix[8]);
@@ -310,11 +311,6 @@ void RenderScene(void) {
     DrawModels(GL_TRUE);
 
     glDisable(GL_ALPHA_TEST);
-    glDisable(GL_TEXTURE_2D);
-    glDisable(GL_TEXTURE_GEN_S);
-    glDisable(GL_TEXTURE_GEN_T);
-    glDisable(GL_TEXTURE_GEN_R);
-    glDisable(GL_TEXTURE_GEN_Q);
   }
 
   if (glGetError() != GL_NO_ERROR) fprintf(stderr, "GL Error!\n");
@@ -406,24 +402,25 @@ void SetupRC() {
 
   // Set up some renderbuffer state
   glGenFramebuffersEXT(1, &framebufferID);
-  glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, framebufferID);
-  glGenRenderbuffersEXT(1, &renderbufferID);
-  glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, renderbufferID);
-  glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT,
-                           GL_DEPTH_COMPONENT32,
-                           maxTexSize,
-                           maxTexSize);
-  glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT,
-                               GL_DEPTH_ATTACHMENT_EXT,
-                               GL_RENDERBUFFER_EXT,
-                               renderbufferID);
-  glDrawBuffer(GL_NONE);
-  glReadBuffer(GL_NONE);
-  GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
-  if (fboStatus != GL_FRAMEBUFFER_COMPLETE_EXT) {
-    fprintf(stderr, "FBO Error!\n");
+  {
+    const gl_state::BoundFramebuffer bound_framebuffer{framebufferID};
+    glGenRenderbuffersEXT(1, &renderbufferID);
+    glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, renderbufferID);
+    glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT,
+                             GL_DEPTH_COMPONENT32,
+                             maxTexSize,
+                             maxTexSize);
+    glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT,
+                                 GL_DEPTH_ATTACHMENT_EXT,
+                                 GL_RENDERBUFFER_EXT,
+                                 renderbufferID);
+    glDrawBuffer(GL_NONE);
+    glReadBuffer(GL_NONE);
+    GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
+    if (fboStatus != GL_FRAMEBUFFER_COMPLETE_EXT) {
+      fprintf(stderr, "FBO Error!\n");
+    }
   }
-  glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 
   RegenerateShadowMap();
 }

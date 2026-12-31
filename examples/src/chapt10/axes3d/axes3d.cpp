@@ -3,7 +3,8 @@
 // OpenGL SuperBible
 // Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 // Rotation amounts
 static GLfloat xRot = 0.0f;
@@ -89,17 +90,18 @@ void RenderScene(void) {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
   // Save the matrix state and do the rotations
-  glPushMatrix();
-  // Move object back and do in place rotation
-  glTranslatef(0.0f, 0.0f, -5.0f);
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    // Move object back and do in place rotation
+    glTranslatef(0.0f, 0.0f, -5.0f);
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  // Draw something
-  gltDrawUnitAxes();
+    // Draw something
+    gltDrawUnitAxes();
 
-  // Restore the matrix state
-  glPopMatrix();
+    // Restore the matrix state
+  }
 
   // Buffer swap
   glutSwapBuffers();

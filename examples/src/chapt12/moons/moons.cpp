@@ -3,7 +3,8 @@
 // Richard S. Wright Jr.
 // rwright@starstonesoftware.com
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include <string.h>
 
@@ -32,53 +33,56 @@ void RenderScene(void) {
 
   // Save the matrix state and do the rotations
   glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
 
-  // Translate the whole scene out and into view
-  glTranslatef(0.0f, 0.0f, -300.0f);
+    // Translate the whole scene out and into view
+    glTranslatef(0.0f, 0.0f, -300.0f);
 
-  // Initialize the names stack
-  glInitNames();
-  glPushName(0);
+    // Initialize the names stack
+    glInitNames();
+    glPushName(0);
 
-  // Draw the Earth
-  glPushMatrix();
-  glColor3f(0.0f, 0.0f, 1.0f);
-  glTranslatef(-100.0f, 0.0f, 0.0f);
-  glLoadName(EARTH);
-  DrawSphere(30.0f);
+    // Draw the Earth
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glColor3f(0.0f, 0.0f, 1.0f);
+      glTranslatef(-100.0f, 0.0f, 0.0f);
+      glLoadName(EARTH);
+      DrawSphere(30.0f);
 
-  // Draw the Moon
-  glTranslatef(45.0f, 0.0f, 0.0f);
-  glColor3f(0.85f, 0.85f, 0.85f);
-  glPushName(MOON1);
-  DrawSphere(5.0f);
-  glPopName();
-  glPopMatrix();
+      // Draw the Moon
+      glTranslatef(45.0f, 0.0f, 0.0f);
+      glColor3f(0.85f, 0.85f, 0.85f);
+      glPushName(MOON1);
+      DrawSphere(5.0f);
+      glPopName();
+    }
 
-  // Draw Mars
-  glColor3f(1.0f, 0.0f, 0.0f);
-  glPushMatrix();
-  glTranslatef(100.0f, 0.0f, 0.0f);
-  glLoadName(MARS);
-  DrawSphere(20.0f);
+    // Draw Mars
+    glColor3f(1.0f, 0.0f, 0.0f);
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glTranslatef(100.0f, 0.0f, 0.0f);
+      glLoadName(MARS);
+      DrawSphere(20.0f);
 
-  // Draw Moon1
-  glTranslatef(-40.0f, 40.0f, 0.0f);
-  glColor3f(0.85f, 0.85f, 0.85f);
-  glPushName(MOON1);
-  DrawSphere(5.0f);
-  glPopName();
+      // Draw Moon1
+      glTranslatef(-40.0f, 40.0f, 0.0f);
+      glColor3f(0.85f, 0.85f, 0.85f);
+      glPushName(MOON1);
+      DrawSphere(5.0f);
+      glPopName();
 
-  // Draw Moon2
-  glTranslatef(0.0f, -80.0f, 0.0f);
-  glPushName(MOON2);
-  DrawSphere(5.0f);
-  glPopName();
-  glPopMatrix();
+      // Draw Moon2
+      glTranslatef(0.0f, -80.0f, 0.0f);
+      glPushName(MOON2);
+      DrawSphere(5.0f);
+      glPopName();
+    }
 
-  // Restore the matrix state
-  glPopMatrix();  // Modelview matrix
+    // Restore the matrix state
+  }  // Modelview matrix
 
   glutSwapBuffers();
 }
@@ -148,39 +152,40 @@ void ProcessSelection(int xPos, int yPos) {
 
   // Switch to projection and save the matrix
   glMatrixMode(GL_PROJECTION);
-  glPushMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
 
-  // Change render mode
-  glRenderMode(GL_SELECT);
+    // Change render mode
+    glRenderMode(GL_SELECT);
 
-  // Establish new clipping volume to be unit cube around
-  // mouse cursor point (xPos, yPos) and extending two pixels
-  // in the vertical and horzontal direction. Remember OpenGL specifies the
-  // y coordinate from the bottom, Windows from the top. So windows position
-  // (as measured from the top) subtract the height and you get it in terms
-  // OpenGL Likes.
-  glLoadIdentity();
-  gluPickMatrix(xPos, viewport[3] - yPos + viewport[1], 2, 2, viewport);
+    // Establish new clipping volume to be unit cube around
+    // mouse cursor point (xPos, yPos) and extending two pixels
+    // in the vertical and horzontal direction. Remember OpenGL specifies the
+    // y coordinate from the bottom, Windows from the top. So windows position
+    // (as measured from the top) subtract the height and you get it in terms
+    // OpenGL Likes.
+    glLoadIdentity();
+    gluPickMatrix(xPos, viewport[3] - yPos + viewport[1], 2, 2, viewport);
 
-  // Apply perspective matrix
-  fAspect = (float)viewport[2] / (float)viewport[3];
-  gluPerspective(45.0f, fAspect, 1.0, 425.0);
+    // Apply perspective matrix
+    fAspect = (float)viewport[2] / (float)viewport[3];
+    gluPerspective(45.0f, fAspect, 1.0, 425.0);
 
-  // Draw the scene
-  RenderScene();
+    // Draw the scene
+    RenderScene();
 
-  // Collect the hits
-  hits = glRenderMode(GL_RENDER);
+    // Collect the hits
+    hits = glRenderMode(GL_RENDER);
 
-  // If a single hit occured, display the info.
-  if (hits == 1)
-    ProcessPlanet(selectBuff);
-  else
-    glutSetWindowTitle("You clicked empty space!");
+    // If a single hit occured, display the info.
+    if (hits == 1)
+      ProcessPlanet(selectBuff);
+    else
+      glutSetWindowTitle("You clicked empty space!");
 
-  // Restore the projection matrix
-  glMatrixMode(GL_PROJECTION);
-  glPopMatrix();
+    // Restore the projection matrix
+    glMatrixMode(GL_PROJECTION);
+  }
 
   // Go back to modelview for normal rendering
   glMatrixMode(GL_MODELVIEW);

@@ -77,8 +77,10 @@ under `examples/projects/` remain until the CMake build is verified on macOS and
 Fedora 45 image with gcc, freeglut, Mesa, Xvfb and clang-format; the source is
 bind-mounted, builds go to the ignored `build/`. `tools/run_cmake_demos_xvfb.sh` runs
 every built demo headless (`BUILD_DIR=cmake-ctr` for a container-only build tree: a host
-build in `build/cmake` and a container build cannot share one CMake cache). The audit's
-one-shot scripts and snapshot data are in git history under
+build in `build/cmake` and a container build cannot share one CMake cache).
+`tools/probe_demo_frames.sh` compares two builds frame by frame (picture and OpenGL
+state): run it before and after a change to the C++ that should not change what a demo
+draws. The audit's one-shot scripts and snapshot data are in git history under
 `tasks/adhoc/cmake-crossplatform-build/` (removed when the task archived).
 
 ## Python port (`python/`, added 2026-11-24)
@@ -137,6 +139,13 @@ port's own: `tasks/verify-motionblur-imaging-on-desktop.md`, `tasks/ports-ux-pas
   with `DisableFormat: true`, and `examples/src/shared/.clang-format-ignore` lists the
   SGI header `wglext.h`. Numeric tables whose packing carries meaning are fenced with
   `clang-format off` and a reason.
+- **One exception to that rule: scope guards for OpenGL state** (William Emerison Six
+  <billsix@gmail.com>, 2026-12-31). Where a C++ demo sets state and puts it back, it
+  uses the guards of `examples/src/shared/gl_state.h` (`PushedMatrix`, `Enabled`,
+  `Disabled`, …), whose closing brace is the undo; a new pair is written the same way.
+  Every guard has a name (an unnamed one is undone at the semicolon). `glBegin` /
+  `glEnd`, state set once in `SetupRC`, and a pair whose two halves are in different
+  blocks stay bare calls.
 - Keep source edits minimal so the code stays like the book, but fixing a program that
   does not work is a valid reason to edit it (maintainer's rule, William Emerison Six
   <billsix@gmail.com>, 2026-11-23). Edits so far: `windows.h` guard in

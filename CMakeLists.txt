@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.20)
 project(OpenGLSuperBible4 LANGUAGES C CXX)
 
+# examples/src/shared/gl_state.h needs C++17 (structured bindings, [[nodiscard]]).
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
 # GLUT. SB4_GLUT=freeglut uses the system library on Linux and macOS (freeglut / the GLUT framework); Windows has

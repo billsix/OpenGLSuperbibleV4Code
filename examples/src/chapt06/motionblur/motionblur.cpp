@@ -3,7 +3,8 @@
 // Demonstrates Motion Blur with the Accumulation buffer
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include <math.h>
 #include <stdio.h>
@@ -94,7 +95,7 @@ void DrawGeometry(void) {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  glPushMatrix();
+  const gl_state::PushedMatrix pushed_matrix;
   DrawGround();
 
   // Place the moving sphere
@@ -103,7 +104,6 @@ void DrawGeometry(void) {
   glRotatef(-(yRot * 2.0f), 0.0f, 1.0f, 0.0f);
   glTranslatef(1.0f, 0.0f, 0.0f);
   glutSolidSphere(0.1f, 17, 9);
-  glPopMatrix();
 }
 
 ///////////////////////////////////////////////////////////////////////

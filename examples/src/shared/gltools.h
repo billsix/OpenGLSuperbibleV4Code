@@ -52,16 +52,11 @@
 #undef glutCreateWindow
 #define glutCreateWindow sb4CreateWindowAndLoadGL
 
-#ifdef linux
-typedef GLvoid (*CallBack)();
-#else
-
-#ifndef WIN32
-typedef GLvoid (*CallBack)(...);  //  XCode (GNU) style
-#else
+// The type of a GLU callback, for the casts in the calls that set one
+#ifdef WIN32
 typedef GLvoid(_stdcall* CallBack)();  // Visual C++ style
-#endif
-
+#else
+typedef GLvoid (*CallBack)();  // Linux and macOS
 #endif
 
 // Needed for NURBS callbacks... VC++ vs. GNU

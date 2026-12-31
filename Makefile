@@ -130,6 +130,14 @@ check: image ## Import every module of the Python port (no display)
 		$(CONTAINER_NAME) \
 		/usr/local/bin/shell.sh -c 'cd $(REPO_MOUNT) && exec python tools/check_python_imports.py'
 
+.PHONY: lint
+lint: image ## Check the C++ demos: Clang's warnings as errors, then clang-tidy (.clang-tidy)
+	$(CONTAINER_CMD) run --rm $(PODMAN_RUN_FLAGS) \
+		--entrypoint /bin/bash \
+		$(FILES_TO_MOUNT) \
+		$(CONTAINER_NAME) \
+		$(REPO_MOUNT)/tools/lint_cpp.sh
+
 # The annotate-every-binding checker (the rule ty cannot enforce). ty itself is not a gate for this port: its
 # diagnostics are glfw and imgui stub friction (python/README.md, "Gates").
 .PHONY: type-check

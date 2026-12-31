@@ -1,10 +1,6 @@
 # Bring the Python port up to the modernized C++
 
-**Status:** approved, not started (go-ahead: William Emerison Six <billsix@gmail.com>,
-2026-12-31)
-
-**Depends on:** `tasks/upgrade-gacalc-0.4.0.md`, which edits the same files and goes
-first
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-31)
 
 **Priority:** 5
 
@@ -32,9 +28,8 @@ program, and no demo has the power-of-two search that shifted by -1.
 - What changed in the C++, and why: `tasks/archive/2026/12/31/cpp-one-shader-loader.md`,
   `cpp-image-type-for-targa-files.md` and `cpp-names-and-constants.md` in the same
   directory. The result is described in `tasks/reference/gltools-framework.md`.
-- `tasks/upgrade-gacalc-0.4.0.md`, part B, turns OpenGL set-and-restore pairs into
-  `with` blocks in the same files. **Do that one first**: it is approved, it touches
-  more lines, and the two would otherwise conflict.
+- `tasks/archive/2026/12/31/upgrade-gacalc-0.4.0.md` came first: it turned the port's
+  set-and-restore pairs into `with` blocks, in the same files.
 - The Python standard: python-coding-standard.md in
   github.com/billsix/runClaudeInContainer (every binding annotated). `make type-check`,
   `make check` and `make format` are the gates.

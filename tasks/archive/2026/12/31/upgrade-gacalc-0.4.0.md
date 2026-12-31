@@ -49,6 +49,6 @@ can make the code cleaner. He asked for the C++ to get the equivalent.
   clock and scripted keys. The files are identical between two runs of the same code,
   between the old and new packages, and before and after the blocks. Eight programs end
   before frame 45, in every version alike: `chapt03/single` draws one frame, and seven
-  of chapters 19, 20 and 22 stop at a scripted key.
+  in chapters 19, 20 and 22 only print why there is no Python version.
 - All 106 modules import, every binding is annotated, ruff is clean.
 - Not checked: picking with the mouse, a real display, macOS, Windows.

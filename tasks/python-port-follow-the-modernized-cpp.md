@@ -1,6 +1,10 @@
 # Bring the Python port up to the modernized C++
 
-**Status:** proposed — needs go-ahead
+**Status:** approved, not started (go-ahead: William Emerison Six <billsix@gmail.com>,
+2026-12-31)
+
+**Depends on:** `tasks/upgrade-gacalc-0.4.0.md`, which edits the same files and goes
+first
 
 **Priority:** 5
 
@@ -45,8 +49,8 @@ program, and no demo has the power-of-two search that shifted by -1.
    `chapt18/{fbodrawbuffers,hdrbloom,texfloat}`. Put `load_shader(kind, path)` and
    `link_program(*shaders)` in a new `python/_shader_loader.py`, the names of the C++
    without the `glt`. `chapt15/shaders/shaders.py` keeps the sequence written out, as
-   its C++ does. The port calls `glValidateProgram` nowhere; the C++ does, before the
-   first use. Leave it out, or see question 1.
+   its C++ does. The port calls `glValidateProgram` nowhere, and stays that way
+   (decision 2).
 2. **One picture loader.** 23 demos call `imageio.v3.imread` and then flip the rows and
    choose the format by themselves; only `chapt01/block/Block.py` has it as a function,
    `load_tga_texture`. Read each before replacing it: some flip with `np.flipud` in the
@@ -69,7 +73,8 @@ program, and no demo has the power-of-two search that shifted by -1.
 `tools/run_python_demos_xvfb.sh` runs the demos without a display. Compare against
 pictures taken before the first change, with the same image.
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-31)
 
-1. Should the port validate its programs, as the C++ does? I recommend no: on a desktop
-   driver it finds nothing that linking did not, and it is one more thing on the page.
+1. This starts once the gacalc upgrade in this repository is done.
+2. The port does not validate its programs, though the C++ does: on a desktop driver
+   validation finds nothing that linking did not, and it is one more thing on the page.

@@ -177,6 +177,10 @@ Work lives in `tasks/` (the study that produced the reference set:
   compile time, `const` when it is not. `make lint` fails on a local that could be
   `const`; nothing reports a global, or a `const` that could be `constexpr`, so those
   are written by hand (William Emerison Six <billsix@gmail.com>, 2026-12-31).
+- **The C headers stay `<math.h>`, `<stdio.h>`, …**, because the demos use the bare
+  names: with `<cmath>` alone, `sin(float)` is the `double` version and `abs(float)`
+  rounds. A `0` that is an offset into a bound buffer is not `nullptr`; it carries a
+  `NOLINT`.
 - A menu's values are `constexpr int MENU_…` constants declared above their first use.
 - Keep source edits minimal so the code stays like the book, but fixing a program that
   does not work is a valid reason to edit it (maintainer's rule, William Emerison Six

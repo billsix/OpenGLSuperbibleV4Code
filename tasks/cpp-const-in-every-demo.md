@@ -1,46 +1,31 @@
 # Write const and constexpr in every C++ demo
 
-**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>,
-2026-12-31), on the branch `cpp-const-and-small-spellings`
+**Completed:** 2026-12-31, on branch `cpp-const-and-small-spellings`
 
-**Priority:** 3
+**Go-ahead:** William Emerison Six <billsix@gmail.com>, 2026-12-31
 
-**Difficulty:** 2
+Every variable that never changes says so, in the 94 first-party files that the Linux
+build compiles. A script put the keyword on one declaration at a time and kept it when
+the file compiled: 144 globals and 414 locals, the two samples (`e566b52`) included. The
+shared headers and four locals in `math3d.cpp` were done by hand. The investigation that
+led here is `tasks/archive/2026/12/31/cpp-const-and-constexpr-sweep.md`.
 
-**Created:** 2026-12-31
-
-## BLUF
-
-A script writes `const` or `constexpr` on every variable that never changes, wherever
-the compiler accepts it. Done means the 94 first-party files that Linux builds have it,
-every demo draws what it drew, and `make lint` fails on a new local that could be
-`const`.
-
-**The whole sweep was tried on a copy on 2026-12-31 and it holds:** 142 globals became
-`constexpr` and 2 `const`; 412 locals are `const`, 80 of them `constexpr`. It builds
-with g++ and Clang, `make lint` is clean, and all 88 demos give the same frames.
-
-## Context (read first)
-
-- The samples: `git show e566b52` (`chapt05/shadow`, `chapt18/hdrbloom`).
-- The investigation, with what was turned down:
-  `tasks/archive/2026/12/31/cpp-const-and-constexpr-sweep.md`.
-- The script: `tasks/adhoc/cpp-const-in-every-demo/measure_const.py`. Its docstring says
-  how to run it; it takes about 70 seconds, in this project's container.
+The rule is in `CLAUDE.md`, "Conventions". `make lint` enforces it for locals
+(`misc-const-correctness`); no tool reports a global, or a `const` that could be
+`constexpr`.
 
 ## Milestones
 
-1. The script's output, for every file, then `make format`. Check: `make build-c` and
-   `make lint` exit 0, and `tools/probe_demo_frames.sh` gives the same log for the 88
-   demos as a build of the commit before.
-2. `misc-const-correctness` is on in `.clang-tidy`. Check: `make lint` is clean, and it
-   fails when one `const` is taken out of a demo.
-3. The record. After the maintainer pushes, GitHub's macOS and Windows builds: a header
-   there may declare a parameter without `const`, as `gluTessCallback` differed.
+1. The keywords are in every file. Commit: `871b858`.
+2. `make lint` fails on a local that could be `const`; shown by taking one out of
+   `chapt05/shadow`. Commit: `871b858`.
 
-## Notes for the work
+## Checks
 
-- Read the changed pointers by hand: `constexpr const char* names[]` has both words
-  because the letters and the pointers are each constant.
-- No tool reports a new global that could be `constexpr`; the rule goes in `CLAUDE.md`,
-  "Conventions".
+All 88 demos gave the same frames and OpenGL state as before
+(`tools/probe_demo_frames.sh`), and `make lint` was clean. macOS and Windows were not
+checked: GitHub builds them after a push, and a header there may declare a parameter
+without `const`.
+
+The script, `measure_const.py`, is in that commit under
+`tasks/adhoc/cpp-const-in-every-demo/`.

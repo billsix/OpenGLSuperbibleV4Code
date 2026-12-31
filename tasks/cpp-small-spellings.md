@@ -1,51 +1,36 @@
-# f(), <cmath>, nullptr, and variables declared where they are used
+# f(), nullptr, range for, and variables declared where they are used
 
-**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>,
-2026-12-31), on the branch `cpp-const-and-small-spellings`
+**Completed:** 2026-12-31, on branch `cpp-const-and-small-spellings`
 
-**Priority:** 4
+**Go-ahead:** William Emerison Six <billsix@gmail.com>, 2026-12-31
 
-**Difficulty:** 3 (the first milestone is 1; the second is done by reading)
+Four spellings changed in the first-party C++, and one planned change was dropped.
 
-**Created:** 2026-12-31
-
-**Depends on:** `tasks/cpp-const-in-every-demo.md`, which edits the same lines and is
-easier to review first
-
-## BLUF
-
-Three spellings that clang-tidy changes by itself, and two that need a reader. Done
-means the first-party C++ has them, every demo draws what it drew, and `make lint` fails
-on an old spelling.
-
-| Change | clang-tidy check | Count |
+| Change | How | In `make lint` |
 | -- | -- | -- |
-| `f(void)` becomes `f()` | `modernize-redundant-void-arg` | 164 lines in 89 files |
-| `<math.h>` becomes `<cmath>` | `modernize-deprecated-headers` | 86 in 62 files |
-| `0` or `NULL` for a pointer becomes `nullptr` | `modernize-use-nullptr` | 42 in 14 files |
-| A loop that only reads its elements becomes a range `for` | `modernize-loop-convert` | 53 loops in 23 files |
-| A local without a value is declared where it gets one | `cppcoreguidelines-init-variables` | 198 in 46 files |
+| `f(void)` became `f()` | clang-tidy, the headers by hand | `modernize-redundant-void-arg` |
+| `0` or `NULL` for a pointer became `nullptr` | clang-tidy | `modernize-use-nullptr` |
+| A loop that visits elements became a range `for` | by hand, with named elements | `modernize-loop-convert` |
+| A local is declared where it gets its value | a script and by hand | no |
 
-Clang-tidy's fixes for the first four were applied together on a copy and it builds.
+## What stayed, and why
 
-## Context (read first)
-
-- The samples: `git show e566b52`; `ChangeSize` in `chapt18/hdrbloom` shows the last
-  row.
-- The investigation: `tasks/archive/2026/12/31/cpp-const-and-constexpr-sweep.md`.
-- **`0` is right where it is an offset.** With a pixel buffer bound, the last argument
-  of `glReadPixels` and `glTexImage2D` counts bytes into the buffer. clang-tidy rewrites
-  those too; put `0` back in `chapt18/hdrbloom` (two calls, done in the sample) and
-  `chapt18/pixbufobj` (two, spelled `(GLvoid*)0`).
-- Read what `modernize-loop-convert` proposes and rename its variables (it makes
-  `face_indicie`). Keep an index that the body uses for something else, and a loop whose
-  counting is the point of the demo.
+- **`<math.h>` and the other C headers.** The plan was `<cmath>`. The demos call `sin`
+  and `fabs` by their bare names, and with `<cmath>` alone libstdc++ has only the
+  `double` versions under those names: `sin(1.0f)` changed type and `abs(1.5f)` was the
+  integer one. The `.h` headers are the ones that supply bare names.
+- **`0` for an offset into a bound buffer:** two calls in `chapt18/pixbufobj`, two in
+  `chapt18/hdrbloom`, four in `shared/VBOMesh.cpp`, each marked for clang-tidy.
+- **A variable that a call fills in, or that both arms of an `if` set,** is still
+  declared without a value.
 
 ## Milestones
 
-1. The first three rows, by clang-tidy, then `make format`; the checks are on in
-   `.clang-tidy`, with a `NOLINT` and the reason at the four offsets. Check:
-   `make build-c` and `make lint` exit 0; `tools/probe_demo_frames.sh` gives the same 88
-   logs as before.
-2. The last two rows, by hand. Check: the same.
-3. The record.
+1. The first two rows. Commit: `71ab15e`.
+2. The last two rows; most of the moved declarations are `const`. Commit: `0c3ebec`.
+
+## Checks
+
+After each milestone all 88 demos gave the same frames and OpenGL state as before
+(`tools/probe_demo_frames.sh`) and `make lint` was clean. After the second,
+`make sanitize` reported nothing in 88 demos. macOS and Windows were not checked.

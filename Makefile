@@ -130,6 +130,8 @@ check: image ## Import every module of the Python port (no display)
 		$(CONTAINER_NAME) \
 		/usr/local/bin/shell.sh -c 'cd $(REPO_MOUNT) && exec python tools/check_python_imports.py'
 
+# The two gates of the C++ demos. The build directories are under build/ (gitignored); an image without clang's
+# sanitizer runtime (compiler-rt) cannot link the second.
 .PHONY: lint
 lint: image ## Check the C++ demos: Clang's warnings as errors, then clang-tidy (.clang-tidy)
 	$(CONTAINER_CMD) run --rm $(PODMAN_RUN_FLAGS) \
@@ -137,6 +139,14 @@ lint: image ## Check the C++ demos: Clang's warnings as errors, then clang-tidy 
 		$(FILES_TO_MOUNT) \
 		$(CONTAINER_NAME) \
 		$(REPO_MOUNT)/tools/lint_cpp.sh
+
+.PHONY: sanitize
+sanitize: image ## Run the C++ demos under AddressSanitizer and UndefinedBehaviorSanitizer: [DEMO=chapt01/block]
+	$(CONTAINER_CMD) run --rm $(PODMAN_RUN_FLAGS) \
+		--entrypoint /bin/bash \
+		$(FILES_TO_MOUNT) \
+		$(CONTAINER_NAME) \
+		$(REPO_MOUNT)/tools/sanitize_demos.sh $(DEMO)
 
 # The annotate-every-binding checker (the rule ty cannot enforce). ty itself is not a gate for this port: its
 # diagnostics are glfw and imgui stub friction (python/README.md, "Gates").

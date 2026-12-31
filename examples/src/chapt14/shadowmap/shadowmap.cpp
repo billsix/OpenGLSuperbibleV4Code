@@ -129,36 +129,34 @@ void RegenerateShadowMap(void) {
   glClear(GL_DEPTH_BUFFER_BIT);
 
   // All we care about here is resulting depth values
-  glShadeModel(GL_FLAT);
-  glDisable(GL_LIGHTING);
-  glDisable(GL_COLOR_MATERIAL);
-  glDisable(GL_NORMALIZE);
-  glColorMask(0, 0, 0, 0);
+  {
+    glShadeModel(GL_FLAT);
+    const gl_state::Disabled disabled{GL_LIGHTING,
+                                      GL_COLOR_MATERIAL,
+                                      GL_NORMALIZE};
+    glColorMask(0, 0, 0, 0);
 
-  // Overcome imprecision
-  glEnable(GL_POLYGON_OFFSET_FILL);
+    // Overcome imprecision
+    const gl_state::Enabled enabled{GL_POLYGON_OFFSET_FILL};
 
-  // Draw objects in the scene except base plane
-  // which never shadows anything
-  DrawModels(GL_FALSE);
+    // Draw objects in the scene except base plane
+    // which never shadows anything
+    DrawModels(GL_FALSE);
 
-  // Copy depth values into depth texture
-  glCopyTexImage2D(GL_TEXTURE_2D,
-                   0,
-                   GL_DEPTH_COMPONENT,
-                   0,
-                   0,
-                   shadowWidth,
-                   shadowHeight,
-                   0);
+    // Copy depth values into depth texture
+    glCopyTexImage2D(GL_TEXTURE_2D,
+                     0,
+                     GL_DEPTH_COMPONENT,
+                     0,
+                     0,
+                     shadowWidth,
+                     shadowHeight,
+                     0);
+  }
 
   // Restore normal drawing state
   glShadeModel(GL_SMOOTH);
-  glEnable(GL_LIGHTING);
-  glEnable(GL_COLOR_MATERIAL);
-  glEnable(GL_NORMALIZE);
   glColorMask(1, 1, 1, 1);
-  glDisable(GL_POLYGON_OFFSET_FILL);
 
   // Set up texture matrix for shadow map projection,
   // which will be rolled into the eye linear
@@ -226,8 +224,8 @@ void RenderScene(void) {
     {
       const gl_state::PushedMatrix pushed_matrix;
       glLoadIdentity();
-      glEnable(GL_TEXTURE_2D);
-      glDisable(GL_LIGHTING);
+      const gl_state::Enabled enabled{GL_TEXTURE_2D};
+      const gl_state::Disabled disabled{GL_LIGHTING};
       glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_NONE);
       // Show the shadowMap at its actual size relative to window
@@ -244,8 +242,6 @@ void RenderScene(void) {
       glVertex2f(-1.0f,
                  ((GLfloat)shadowHeight / (GLfloat)windowHeight) * 2.0f - 1.0f);
       glEnd();
-      glDisable(GL_TEXTURE_2D);
-      glEnable(GL_LIGHTING);
     }
     glMatrixMode(GL_PROJECTION);
     gluPerspective(45.0f, 1.0f, 1.0f, 1000.0f);
@@ -280,17 +276,17 @@ void RenderScene(void) {
     glLightfv(GL_LIGHT0, GL_DIFFUSE, diffuseLight);
 
     // Set up shadow comparison
-    glEnable(GL_TEXTURE_2D);
+    const gl_state::Enabled enabled{GL_TEXTURE_2D,
+                                    GL_TEXTURE_GEN_S,
+                                    GL_TEXTURE_GEN_T,
+                                    GL_TEXTURE_GEN_R,
+                                    GL_TEXTURE_GEN_Q};
     glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
     glTexParameteri(GL_TEXTURE_2D,
                     GL_TEXTURE_COMPARE_MODE,
                     GL_COMPARE_R_TO_TEXTURE);
 
     // Set up the eye plane for projecting the shadow map on the scene
-    glEnable(GL_TEXTURE_GEN_S);
-    glEnable(GL_TEXTURE_GEN_T);
-    glEnable(GL_TEXTURE_GEN_R);
-    glEnable(GL_TEXTURE_GEN_Q);
     glTexGenfv(GL_S, GL_EYE_PLANE, &textureMatrix[0]);
     glTexGenfv(GL_T, GL_EYE_PLANE, &textureMatrix[4]);
     glTexGenfv(GL_R, GL_EYE_PLANE, &textureMatrix[8]);
@@ -300,11 +296,6 @@ void RenderScene(void) {
     DrawModels(GL_TRUE);
 
     glDisable(GL_ALPHA_TEST);
-    glDisable(GL_TEXTURE_2D);
-    glDisable(GL_TEXTURE_GEN_S);
-    glDisable(GL_TEXTURE_GEN_T);
-    glDisable(GL_TEXTURE_GEN_R);
-    glDisable(GL_TEXTURE_GEN_Q);
   }
 
   if (glGetError() != GL_NO_ERROR) fprintf(stderr, "GL Error!\n");

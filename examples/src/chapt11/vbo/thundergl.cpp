@@ -364,18 +364,19 @@ void DrawThunderBird(void) {
   glEnable(GL_TEXTURE_CUBE_MAP);
   glActiveTexture(GL_TEXTURE0);
 
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  glColor4f(1.0f, 1.0f, 1.0f, 0.25f);
-  glBindTexture(GL_TEXTURE_2D, textureObjects[GLASS_TEXTURE]);
+  {
+    const gl_state::Enabled enabled{GL_BLEND};
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glColor4f(1.0f, 1.0f, 1.0f, 0.25f);
+    glBindTexture(GL_TEXTURE_2D, textureObjects[GLASS_TEXTURE]);
 
-  glTranslatef(0.0f, 0.132f, 0.555f);
+    glTranslatef(0.0f, 0.132f, 0.555f);
 
-  glFrontFace(GL_CW);
-  thunderBirdGlass.Draw();
-  glFrontFace(GL_CCW);
-  thunderBirdGlass.Draw();
-  glDisable(GL_BLEND);
+    glFrontFace(GL_CW);
+    thunderBirdGlass.Draw();
+    glFrontFace(GL_CCW);
+    thunderBirdGlass.Draw();
+  }
 
   glDisableClientState(GL_VERTEX_ARRAY);
   glDisableClientState(GL_NORMAL_ARRAY);
@@ -439,41 +440,41 @@ void RenderScene(void) {
       // the following section to see the four ThunderBirds
       // in formation.
       /*
-    {
-    const gl_state::PushedMatrix pushed_matrix;
-                  glTranslatef(0.0f, 21.5f, -7.0f);
-                  glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
-                  glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
-                  glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
-                  DrawThunderBird();
-    }
+      {
+        const gl_state::PushedMatrix pushed_matrix;
+        glTranslatef(0.0f, 21.5f, -7.0f);
+        glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+        glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
+        glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
+        DrawThunderBird();
+      }
 
-    {
-    const gl_state::PushedMatrix pushed_matrix;
-                  glTranslatef(0.85f, 20.75f, -6.5f);
-                  glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
-                  glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
-                  glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
-                  DrawThunderBird();
-    }
+      {
+        const gl_state::PushedMatrix pushed_matrix;
+        glTranslatef(0.85f, 20.75f, -6.5f);
+        glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+        glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
+        glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
+        DrawThunderBird();
+      }
 
-    {
-    const gl_state::PushedMatrix pushed_matrix;
-                  glTranslatef(-1.0f, 19.75f, -7.0f);
-                  glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
-                  glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
-                  glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
-                  DrawThunderBird();
-    }
+      {
+        const gl_state::PushedMatrix pushed_matrix;
+        glTranslatef(-1.0f, 19.75f, -7.0f);
+        glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+        glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
+        glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
+        DrawThunderBird();
+      }
 
-    {
-    const gl_state::PushedMatrix pushed_matrix;
-                  glTranslatef(-0.15f, 19.0f, -6.5f);
-                  glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
-                  glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
-                  glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
-                  DrawThunderBird();
-    }
+      {
+        const gl_state::PushedMatrix pushed_matrix;
+        glTranslatef(-0.15f, 19.0f, -6.5f);
+        glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+        glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
+        glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
+        DrawThunderBird();
+      }
       */
 
       glMatrixMode(GL_TEXTURE);

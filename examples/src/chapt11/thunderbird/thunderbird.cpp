@@ -190,7 +190,7 @@ void RenderScene(void) {
       glCallList(bodyList);  // DrawBody();
     }
 
-    glEnable(GL_BLEND);
+    const gl_state::Enabled enabled{GL_BLEND};
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glTranslatef(0.0f, 0.132f, 0.555f);
     glBindTexture(GL_TEXTURE_2D, textureObjects[GLASS_TEXTURE]);
@@ -200,7 +200,6 @@ void RenderScene(void) {
     glCallList(glassList);  // DrawGlass();
     glFrontFace(GL_CCW);
     glCallList(glassList);  // DrawGlass();
-    glDisable(GL_BLEND);
   }
 
   // Do the buffer Swap

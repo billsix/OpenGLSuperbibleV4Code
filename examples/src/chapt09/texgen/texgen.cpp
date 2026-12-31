@@ -68,8 +68,7 @@ void RenderScene(void) {
     glBindTexture(GL_TEXTURE_2D, toTextures[1]);  // Background texture
 
     // We will specify texture coordinates
-    glDisable(GL_TEXTURE_GEN_S);
-    glDisable(GL_TEXTURE_GEN_T);
+    const gl_state::Disabled disabled{GL_TEXTURE_GEN_S, GL_TEXTURE_GEN_T};
 
     // No depth buffer writes for background
     glDepthMask(GL_FALSE);
@@ -94,9 +93,7 @@ void RenderScene(void) {
   }
   glMatrixMode(GL_MODELVIEW);
 
-  // Turn texgen and depth writing back on
-  glEnable(GL_TEXTURE_GEN_S);
-  glEnable(GL_TEXTURE_GEN_T);
+  // Turn depth writing back on (texgen came back at the brace)
   glDepthMask(GL_TRUE);
 
   // May need to swtich to stripe texture

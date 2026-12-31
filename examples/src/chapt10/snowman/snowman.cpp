@@ -138,9 +138,10 @@ void RenderScene(void) {
       gluCylinder(pObj, 0.17f, 0.17f, 0.4f, 26, 13);
 
       // Hat brim
-      glDisable(GL_CULL_FACE);
-      gluDisk(pObj, 0.17f, 0.28f, 26, 13);
-      glEnable(GL_CULL_FACE);
+      {
+        const gl_state::Disabled disabled{GL_CULL_FACE};
+        gluDisk(pObj, 0.17f, 0.28f, 26, 13);
+      }
 
       glTranslatef(0.0f, 0.0f, 0.40f);
       gluDisk(pObj, 0.0f, 0.17f, 26, 13);

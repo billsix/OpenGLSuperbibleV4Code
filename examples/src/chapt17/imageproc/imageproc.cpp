@@ -279,41 +279,41 @@ void RenderScene(void) {
     glUniform2fv(uniformLoc, 9, texCoordOffsets);
   }
 
-  glDisable(GL_DEPTH_TEST);
-  glMatrixMode(GL_PROJECTION);
-  glLoadIdentity();
-  glMatrixMode(GL_MODELVIEW);
-  glLoadIdentity();
+  {
+    const gl_state::Disabled disabled{GL_DEPTH_TEST};
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
 
-  for (pass = 0; pass < numPasses; pass++) {
-    // Copy original scene to texture
-    glCopyTexImage2D(GL_TEXTURE_2D,
-                     0,
-                     GL_RGBA8,
-                     (windowWidth - textureWidth) / 2,
-                     (windowHeight - textureHeight) / 2,
-                     textureWidth,
-                     textureHeight,
-                     0);
+    for (pass = 0; pass < numPasses; pass++) {
+      // Copy original scene to texture
+      glCopyTexImage2D(GL_TEXTURE_2D,
+                       0,
+                       GL_RGBA8,
+                       (windowWidth - textureWidth) / 2,
+                       (windowHeight - textureHeight) / 2,
+                       textureWidth,
+                       textureHeight,
+                       0);
 
-    glClear(GL_COLOR_BUFFER_BIT);
-    glBegin(GL_QUADS);
-    glMultiTexCoord2f(GL_TEXTURE0, 0.0f, 0.0f);
-    glVertex2f(-((GLfloat)textureWidth / (GLfloat)windowWidth),
-               -((GLfloat)textureHeight / (GLfloat)windowHeight));
-    glMultiTexCoord2f(GL_TEXTURE0, 0.0f, 1.0f);
-    glVertex2f(-((GLfloat)textureWidth / (GLfloat)windowWidth),
-               ((GLfloat)textureHeight / (GLfloat)windowHeight));
-    glMultiTexCoord2f(GL_TEXTURE0, 1.0f, 1.0f);
-    glVertex2f(((GLfloat)textureWidth / (GLfloat)windowWidth),
-               ((GLfloat)textureHeight / (GLfloat)windowHeight));
-    glMultiTexCoord2f(GL_TEXTURE0, 1.0f, 0.0f);
-    glVertex2f(((GLfloat)textureWidth / (GLfloat)windowWidth),
-               -((GLfloat)textureHeight / (GLfloat)windowHeight));
-    glEnd();
+      glClear(GL_COLOR_BUFFER_BIT);
+      glBegin(GL_QUADS);
+      glMultiTexCoord2f(GL_TEXTURE0, 0.0f, 0.0f);
+      glVertex2f(-((GLfloat)textureWidth / (GLfloat)windowWidth),
+                 -((GLfloat)textureHeight / (GLfloat)windowHeight));
+      glMultiTexCoord2f(GL_TEXTURE0, 0.0f, 1.0f);
+      glVertex2f(-((GLfloat)textureWidth / (GLfloat)windowWidth),
+                 ((GLfloat)textureHeight / (GLfloat)windowHeight));
+      glMultiTexCoord2f(GL_TEXTURE0, 1.0f, 1.0f);
+      glVertex2f(((GLfloat)textureWidth / (GLfloat)windowWidth),
+                 ((GLfloat)textureHeight / (GLfloat)windowHeight));
+      glMultiTexCoord2f(GL_TEXTURE0, 1.0f, 0.0f);
+      glVertex2f(((GLfloat)textureWidth / (GLfloat)windowWidth),
+                 -((GLfloat)textureHeight / (GLfloat)windowHeight));
+      glEnd();
+    }
   }
-
-  glEnable(GL_DEPTH_TEST);
 
   glUseProgram(0);
 

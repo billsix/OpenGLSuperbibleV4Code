@@ -268,34 +268,35 @@ void RenderScene(void) {
 
   // Get ready to draw the shadow and the ground
   // First disable lighting and save the projection state
-  glDisable(GL_DEPTH_TEST);
   glDisable(GL_LIGHTING);
   {
-    const gl_state::PushedMatrix pushed_matrix;
+    const gl_state::Disabled disabled{GL_DEPTH_TEST};
+    {
+      const gl_state::PushedMatrix pushed_matrix;
 
-    // Multiply by shadow projection matrix
-    glMultMatrixf((GLfloat*)shadowMat);
+      // Multiply by shadow projection matrix
+      glMultMatrixf((GLfloat*)shadowMat);
 
-    // Now rotate the jet around in the new flattend space
-    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+      // Now rotate the jet around in the new flattend space
+      glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+      glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-    // Pass true to indicate drawing shadow
-    DrawJet(1);
+      // Pass true to indicate drawing shadow
+      DrawJet(1);
 
-    // Restore the projection to normal
+      // Restore the projection to normal
+    }
+
+    // Draw the light source
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glTranslatef(lightPos[0], lightPos[1], lightPos[2]);
+      glColor3ub(255, 255, 0);
+      glutSolidSphere(5.0f, 10, 10);
+    }
+
+    // Restore depth testing
   }
-
-  // Draw the light source
-  {
-    const gl_state::PushedMatrix pushed_matrix;
-    glTranslatef(lightPos[0], lightPos[1], lightPos[2]);
-    glColor3ub(255, 255, 0);
-    glutSolidSphere(5.0f, 10, 10);
-  }
-
-  // Restore lighting state variables
-  glEnable(GL_DEPTH_TEST);
 
   // Display the results
   glutSwapBuffers();

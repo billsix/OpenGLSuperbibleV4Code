@@ -33,10 +33,11 @@ void RenderScene(void) {
 
     // Set material color, Red
     // Sun
-    glDisable(GL_LIGHTING);
-    glColor3ub(255, 255, 0);
-    glutSolidSphere(15.0f, 30, 17);
-    glEnable(GL_LIGHTING);
+    {
+      const gl_state::Disabled disabled{GL_LIGHTING};
+      glColor3ub(255, 255, 0);
+      glutSolidSphere(15.0f, 30, 17);
+    }
 
     // Move the light after we draw the sun!
     glLightfv(GL_LIGHT0, GL_POSITION, lightPos);

@@ -52,57 +52,58 @@ void DrawModels(GLboolean drawTeapot) {
   glEnd();
 
   // Draw walls
-  glEnable(GL_TEXTURE_2D);
-  glBindTexture(GL_TEXTURE_2D, wallTextureID[0]);
-  glColor3f(1.0f, 1.0f, 1.0f);
-  glNormal3f(1.0f, 0.0f, 0.0f);
-  glBegin(GL_QUADS);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3f(-100.0f, -25.0f, 100.0f);
-  glTexCoord2f(0.0f, 1.0f);
-  glVertex3f(-100.0f, 125.0f, 100.0f);
-  glTexCoord2f(1.0f, 1.0f);
-  glVertex3f(-100.0f, 125.0f, -100.0f);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3f(-100.0f, -25.0f, -100.0f);
-  glEnd();
-  glBindTexture(GL_TEXTURE_2D, wallTextureID[2]);
-  glNormal3f(-1.0f, 0.0f, 0.0f);
-  glBegin(GL_QUADS);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3f(100.0f, -25.0f, -100.0f);
-  glTexCoord2f(0.0f, 1.0f);
-  glVertex3f(100.0f, 125.0f, -100.0f);
-  glTexCoord2f(1.0f, 1.0f);
-  glVertex3f(100.0f, 125.0f, 100.0f);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3f(100.0f, -25.0f, 100.0f);
-  glEnd();
-  glBindTexture(GL_TEXTURE_2D, wallTextureID[1]);
-  glNormal3f(0.0f, 0.0f, 1.0f);
-  glBegin(GL_QUADS);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3f(-100.0f, -25.0f, -100.0f);
-  glTexCoord2f(0.0f, 1.0f);
-  glVertex3f(-100.0f, 125.0f, -100.0f);
-  glTexCoord2f(1.0f, 1.0f);
-  glVertex3f(100.0f, 125.0f, -100.0f);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3f(100.0f, -25.0f, -100.0f);
-  glEnd();
-  glBindTexture(GL_TEXTURE_2D, wallTextureID[3]);
-  glNormal3f(0.0f, 0.0f, -1.0f);
-  glBegin(GL_QUADS);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3f(100.0f, -25.0f, 100.0f);
-  glTexCoord2f(0.0f, 1.0f);
-  glVertex3f(100.0f, 125.0f, 100.0f);
-  glTexCoord2f(1.0f, 1.0f);
-  glVertex3f(-100.0f, 125.0f, 100.0f);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3f(-100.0f, -25.0f, 100.0f);
-  glEnd();
-  glDisable(GL_TEXTURE_2D);
+  {
+    const gl_state::Enabled enabled{GL_TEXTURE_2D};
+    glBindTexture(GL_TEXTURE_2D, wallTextureID[0]);
+    glColor3f(1.0f, 1.0f, 1.0f);
+    glNormal3f(1.0f, 0.0f, 0.0f);
+    glBegin(GL_QUADS);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3f(-100.0f, -25.0f, 100.0f);
+    glTexCoord2f(0.0f, 1.0f);
+    glVertex3f(-100.0f, 125.0f, 100.0f);
+    glTexCoord2f(1.0f, 1.0f);
+    glVertex3f(-100.0f, 125.0f, -100.0f);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3f(-100.0f, -25.0f, -100.0f);
+    glEnd();
+    glBindTexture(GL_TEXTURE_2D, wallTextureID[2]);
+    glNormal3f(-1.0f, 0.0f, 0.0f);
+    glBegin(GL_QUADS);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3f(100.0f, -25.0f, -100.0f);
+    glTexCoord2f(0.0f, 1.0f);
+    glVertex3f(100.0f, 125.0f, -100.0f);
+    glTexCoord2f(1.0f, 1.0f);
+    glVertex3f(100.0f, 125.0f, 100.0f);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3f(100.0f, -25.0f, 100.0f);
+    glEnd();
+    glBindTexture(GL_TEXTURE_2D, wallTextureID[1]);
+    glNormal3f(0.0f, 0.0f, 1.0f);
+    glBegin(GL_QUADS);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3f(-100.0f, -25.0f, -100.0f);
+    glTexCoord2f(0.0f, 1.0f);
+    glVertex3f(-100.0f, 125.0f, -100.0f);
+    glTexCoord2f(1.0f, 1.0f);
+    glVertex3f(100.0f, 125.0f, -100.0f);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3f(100.0f, -25.0f, -100.0f);
+    glEnd();
+    glBindTexture(GL_TEXTURE_2D, wallTextureID[3]);
+    glNormal3f(0.0f, 0.0f, -1.0f);
+    glBegin(GL_QUADS);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3f(100.0f, -25.0f, 100.0f);
+    glTexCoord2f(0.0f, 1.0f);
+    glVertex3f(100.0f, 125.0f, 100.0f);
+    glTexCoord2f(1.0f, 1.0f);
+    glVertex3f(-100.0f, 125.0f, 100.0f);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3f(-100.0f, -25.0f, 100.0f);
+    glEnd();
+  }
 
   // Draw ceiling
   glColor3f(1.0f, 0.6f, 0.6f);  // pale red
@@ -353,9 +354,9 @@ void RenderScene(void) {
         const gl_state::PushedMatrix pushed_matrix;
         glLoadIdentity();
 
-        glEnable(GL_TEXTURE_2D);
+        const gl_state::Enabled enabled{GL_TEXTURE_2D};
+        const gl_state::Disabled disabled{GL_LIGHTING};
         glBindTexture(GL_TEXTURE_2D, wallTextureID[4]);
-        glDisable(GL_LIGHTING);
 
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 
@@ -419,9 +420,6 @@ void RenderScene(void) {
         }
 
         free(texels);
-
-        glDisable(GL_TEXTURE_2D);
-        glEnable(GL_LIGHTING);
       }
       glMatrixMode(GL_PROJECTION);
     }

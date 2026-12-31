@@ -39,7 +39,7 @@ void DrawTorus(int numMajor, int numMinor) {
   int i, j;
   float c, r, z;
 
-  glEnable(GL_NORMALIZE);
+  const gl_state::Enabled enabled{GL_NORMALIZE};
   for (i = 0; i < numMajor; ++i) {
     double a0 = i * majorStep;
     double a1 = a0 + majorStep;
@@ -66,7 +66,6 @@ void DrawTorus(int numMajor, int numMinor) {
     }
     glEnd();
   }
-  glDisable(GL_NORMALIZE);
 }
 
 ///////////////////////////////////////////////////////////
@@ -135,7 +134,7 @@ void RenderScene(void) {
     glOrtho(viewport[0], viewport[2], viewport[3], viewport[1], -1, 1);
     glMatrixMode(GL_MODELVIEW);
 
-    glDisable(GL_LIGHTING);
+    const gl_state::Disabled disabled{GL_LIGHTING};
     glColor3f(1.0f, 0.0f, 0.0f);
     glBegin(GL_LINE_LOOP);
     glVertex2i(boundingRect.left, boundingRect.top);
@@ -143,7 +142,6 @@ void RenderScene(void) {
     glVertex2i(boundingRect.right, boundingRect.bottom);
     glVertex2i(boundingRect.right, boundingRect.top);
     glEnd();
-    glEnable(GL_LIGHTING);
   }
 
   glMatrixMode(GL_PROJECTION);

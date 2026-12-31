@@ -146,9 +146,9 @@ void DrawModels(void) {
   }
 
   // Turn on texturing just for spheres
-  glEnable(GL_TEXTURE_2D);
-  glEnable(GL_TEXTURE_GEN_S);
-  glEnable(GL_TEXTURE_GEN_T);
+  const gl_state::Enabled enabled{GL_TEXTURE_2D,
+                                  GL_TEXTURE_GEN_S,
+                                  GL_TEXTURE_GEN_T};
 
   // Draw 27 spheres in a color cube
   for (r = 0; r < 3; r++) {
@@ -164,10 +164,6 @@ void DrawModels(void) {
       }
     }
   }
-
-  glDisable(GL_TEXTURE_2D);
-  glDisable(GL_TEXTURE_GEN_S);
-  glDisable(GL_TEXTURE_GEN_T);
 }
 
 // Called to draw scene
@@ -224,8 +220,7 @@ void RenderScene(void) {
 
   if (showMenu) {
     glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-    glDisable(GL_LIGHTING);
-    glDisable(GL_DEPTH_TEST);
+    const gl_state::Disabled disabled{GL_LIGHTING, GL_DEPTH_TEST};
     gltPrintf(GLUT_BITMAP_9_BY_15, 0, 3, "Controls:");
     gltPrintf(GLUT_BITMAP_9_BY_15, 2, 3, "    Right-click for menu");
     gltPrintf(GLUT_BITMAP_9_BY_15,
@@ -251,17 +246,12 @@ void RenderScene(void) {
               "    o        Toggle occlusion culling");
     gltPrintf(GLUT_BITMAP_9_BY_15, 12, 3, "    m        Show menu");
     gltPrintf(GLUT_BITMAP_9_BY_15, 13, 3, "    q        Exit demo");
-    glEnable(GL_LIGHTING);
-    glEnable(GL_DEPTH_TEST);
   }
 
   if (glGetError() != GL_NO_ERROR) {
     glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
-    glDisable(GL_LIGHTING);
-    glDisable(GL_DEPTH_TEST);
+    const gl_state::Disabled disabled{GL_LIGHTING, GL_DEPTH_TEST};
     gltPrintf(GLUT_BITMAP_9_BY_15, 15, 0, "GL Error!");
-    glEnable(GL_LIGHTING);
-    glEnable(GL_DEPTH_TEST);
   }
 
   // Flush drawing commands

@@ -170,20 +170,14 @@ void RenderScene(void) {
     DrawGround();
 
     // Draw shadows first
-    glDisable(GL_DEPTH_TEST);
-    glDisable(GL_LIGHTING);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glEnable(GL_STENCIL_TEST);
     {
+      const gl_state::Disabled disabled{GL_DEPTH_TEST, GL_LIGHTING};
+      const gl_state::Enabled enabled{GL_BLEND, GL_STENCIL_TEST};
+      glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
       const gl_state::PushedMatrix pushed_matrix;
       glMultMatrixf(mShadowMatrix);
       DrawInhabitants(1);
     }
-    glDisable(GL_STENCIL_TEST);
-    glDisable(GL_BLEND);
-    glEnable(GL_LIGHTING);
-    glEnable(GL_DEPTH_TEST);
 
     // Draw inhabitants normally
     DrawInhabitants(0);

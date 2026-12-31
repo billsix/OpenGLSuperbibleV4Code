@@ -146,57 +146,58 @@ void DrawModels(GLboolean drawTeapot) {
   glEnd();
 
   // Draw walls
-  glEnable(GL_TEXTURE_2D);
-  glBindTexture(GL_TEXTURE_2D, wallTextureID[0]);
-  glColor3f(1.0f, 1.0f, 1.0f);
-  glNormal3f(1.0f, 0.0f, 0.0f);
-  glBegin(GL_QUADS);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3f(-100.0f, -25.0f, 100.0f);
-  glTexCoord2f(0.0f, 1.0f);
-  glVertex3f(-100.0f, 125.0f, 100.0f);
-  glTexCoord2f(1.0f, 1.0f);
-  glVertex3f(-100.0f, 125.0f, -100.0f);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3f(-100.0f, -25.0f, -100.0f);
-  glEnd();
-  glBindTexture(GL_TEXTURE_2D, wallTextureID[2]);
-  glNormal3f(-1.0f, 0.0f, 0.0f);
-  glBegin(GL_QUADS);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3f(100.0f, -25.0f, -100.0f);
-  glTexCoord2f(0.0f, 1.0f);
-  glVertex3f(100.0f, 125.0f, -100.0f);
-  glTexCoord2f(1.0f, 1.0f);
-  glVertex3f(100.0f, 125.0f, 100.0f);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3f(100.0f, -25.0f, 100.0f);
-  glEnd();
-  glBindTexture(GL_TEXTURE_2D, wallTextureID[1]);
-  glNormal3f(0.0f, 0.0f, 1.0f);
-  glBegin(GL_QUADS);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3f(-100.0f, -25.0f, -100.0f);
-  glTexCoord2f(0.0f, 1.0f);
-  glVertex3f(-100.0f, 125.0f, -100.0f);
-  glTexCoord2f(1.0f, 1.0f);
-  glVertex3f(100.0f, 125.0f, -100.0f);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3f(100.0f, -25.0f, -100.0f);
-  glEnd();
-  glBindTexture(GL_TEXTURE_2D, wallTextureID[3]);
-  glNormal3f(0.0f, 0.0f, -1.0f);
-  glBegin(GL_QUADS);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex3f(100.0f, -25.0f, 100.0f);
-  glTexCoord2f(0.0f, 1.0f);
-  glVertex3f(100.0f, 125.0f, 100.0f);
-  glTexCoord2f(1.0f, 1.0f);
-  glVertex3f(-100.0f, 125.0f, 100.0f);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex3f(-100.0f, -25.0f, 100.0f);
-  glEnd();
-  glDisable(GL_TEXTURE_2D);
+  {
+    const gl_state::Enabled enabled{GL_TEXTURE_2D};
+    glBindTexture(GL_TEXTURE_2D, wallTextureID[0]);
+    glColor3f(1.0f, 1.0f, 1.0f);
+    glNormal3f(1.0f, 0.0f, 0.0f);
+    glBegin(GL_QUADS);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3f(-100.0f, -25.0f, 100.0f);
+    glTexCoord2f(0.0f, 1.0f);
+    glVertex3f(-100.0f, 125.0f, 100.0f);
+    glTexCoord2f(1.0f, 1.0f);
+    glVertex3f(-100.0f, 125.0f, -100.0f);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3f(-100.0f, -25.0f, -100.0f);
+    glEnd();
+    glBindTexture(GL_TEXTURE_2D, wallTextureID[2]);
+    glNormal3f(-1.0f, 0.0f, 0.0f);
+    glBegin(GL_QUADS);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3f(100.0f, -25.0f, -100.0f);
+    glTexCoord2f(0.0f, 1.0f);
+    glVertex3f(100.0f, 125.0f, -100.0f);
+    glTexCoord2f(1.0f, 1.0f);
+    glVertex3f(100.0f, 125.0f, 100.0f);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3f(100.0f, -25.0f, 100.0f);
+    glEnd();
+    glBindTexture(GL_TEXTURE_2D, wallTextureID[1]);
+    glNormal3f(0.0f, 0.0f, 1.0f);
+    glBegin(GL_QUADS);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3f(-100.0f, -25.0f, -100.0f);
+    glTexCoord2f(0.0f, 1.0f);
+    glVertex3f(-100.0f, 125.0f, -100.0f);
+    glTexCoord2f(1.0f, 1.0f);
+    glVertex3f(100.0f, 125.0f, -100.0f);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3f(100.0f, -25.0f, -100.0f);
+    glEnd();
+    glBindTexture(GL_TEXTURE_2D, wallTextureID[3]);
+    glNormal3f(0.0f, 0.0f, -1.0f);
+    glBegin(GL_QUADS);
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3f(100.0f, -25.0f, 100.0f);
+    glTexCoord2f(0.0f, 1.0f);
+    glVertex3f(100.0f, 125.0f, 100.0f);
+    glTexCoord2f(1.0f, 1.0f);
+    glVertex3f(-100.0f, 125.0f, 100.0f);
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3f(-100.0f, -25.0f, 100.0f);
+    glEnd();
+  }
 
   // Draw ceiling
   glColor3f(1.0f, 0.6f, 0.6f);  // pale red
@@ -345,6 +346,8 @@ void RenderScene(void) {
   if (doProcessing) {
     GLint uniformLoc;
     int loopCount;
+    // The passes below draw one full-screen quad each
+    const gl_state::Disabled disabled{GL_DEPTH_TEST};
 
     // 2nd pass: Redraw from texture w/ fragment shader outputting to multiple
     // targets
@@ -383,7 +386,6 @@ void RenderScene(void) {
         glUniform2fv(uniformLoc, 9, texCoordOffsets);
       }
 
-      glDisable(GL_DEPTH_TEST);
       glMatrixMode(GL_PROJECTION);
       glLoadIdentity();
       glMatrixMode(GL_MODELVIEW);
@@ -440,8 +442,6 @@ void RenderScene(void) {
     glMultiTexCoord2f(GL_TEXTURE0, 1.0f, 0.0f);
     glVertex2f(1.0f, -1.0f);
     glEnd();
-
-    glEnable(GL_DEPTH_TEST);
 
     glUseProgram(0);
   }

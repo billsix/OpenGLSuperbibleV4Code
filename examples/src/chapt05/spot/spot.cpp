@@ -88,15 +88,16 @@ void RenderScene(void) {
 
     // Draw a smaller displaced sphere to denote the light bulb
     // Save the lighting state variables
-    glPushAttrib(GL_LIGHTING_BIT);
+    {
+      const gl_state::PushedAttributes lighting_state{GL_LIGHTING_BIT};
 
-    // Turn off lighting and specify a bright yellow sphere
-    glDisable(GL_LIGHTING);
-    glColor3ub(255, 255, 0);
-    glutSolidSphere(3.0f, 15, 15);
+      // Turn off lighting and specify a bright yellow sphere
+      glDisable(GL_LIGHTING);
+      glColor3ub(255, 255, 0);
+      glutSolidSphere(3.0f, 15, 15);
 
-    // Restore lighting state variables
-    glPopAttrib();
+      // Restore lighting state variables
+    }
 
     // Restore coordinate transformations
   }

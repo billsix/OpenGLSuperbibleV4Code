@@ -113,12 +113,12 @@ void RenderScene(void) {
     }
 
     // Draw the ground transparently over the reflection
-    glDisable(GL_LIGHTING);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    DrawGround();
-    glDisable(GL_BLEND);
-    glEnable(GL_LIGHTING);
+    {
+      const gl_state::Disabled disabled{GL_LIGHTING};
+      const gl_state::Enabled enabled{GL_BLEND};
+      glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+      DrawGround();
+    }
 
     // Restore correct lighting and draw the world correctly
     glLightfv(GL_LIGHT0, GL_POSITION, fLightPos);

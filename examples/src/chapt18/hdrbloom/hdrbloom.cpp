@@ -241,14 +241,12 @@ void FirstPass(void) {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  glEnable(GL_DEPTH_TEST);
+  const gl_state::Enabled enabled{GL_DEPTH_TEST};
 
   glUniform1f(starIntensityLoc, fabs(angleIncrement));
 
   // Draw objects in the scene
   DrawModels();
-
-  glDisable(GL_DEPTH_TEST);
 }
 
 // 2nd pass:

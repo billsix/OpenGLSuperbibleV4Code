@@ -77,8 +77,10 @@ under `examples/projects/` remain until the CMake build is verified on macOS and
 Fedora 45 image with gcc, freeglut, Mesa, Xvfb and clang-format; the source is
 bind-mounted, builds go to the ignored `build/`. `tools/run_cmake_demos_xvfb.sh` runs
 every built demo headless (`BUILD_DIR=cmake-ctr` for a container-only build tree: a host
-build in `build/cmake` and a container build cannot share one CMake cache). The audit's
-one-shot scripts and snapshot data are in git history under
+build in `build/cmake` and a container build cannot share one CMake cache).
+`tools/probe_demo_frames.sh` compares two builds frame by frame (picture and OpenGL
+state): run it before and after a change to the C++ that should not change what a demo
+draws. The audit's one-shot scripts and snapshot data are in git history under
 `tasks/adhoc/cmake-crossplatform-build/` (removed when the task archived).
 
 ## Python port (`python/`, added 2026-11-24)

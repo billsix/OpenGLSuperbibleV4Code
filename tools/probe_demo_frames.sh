@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 #
-# Run every demo of a CMake build under frame_probe, one log a demo: probe_all.sh <build directory> <log directory>
-# [chapter/demo ...]. Compare two builds with `diff -rq <logs of one> <logs of the other>`.
+# Run every demo of a CMake build under frame_probe.cpp and write one log a demo, a line for each frame with a hash of
+# the picture and the OpenGL state left behind. Two builds that draw the same thing give the same logs:
+#   bash tools/probe_demo_frames.sh <build directory> <log directory> [chapter/demo ...]
+#   diff -rq --exclude=frame_probe.so <logs of one build> <logs of the other>
+# Compare builds made by the same compiler: the sphereworld demos place their spheres with rand() in the arguments of
+# one call, and g++ and clang++ evaluate those in different orders. PROBE_SECONDS (default 45) is the limit for each
+# demo; chapt18/fboenvmap is slow in software and reaches it. The two chapt21 programs use no GLUT and are not probed.
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 build="$(realpath "$1")"

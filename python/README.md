@@ -60,7 +60,9 @@ E402 is ignored for `python/` in `ruff.toml`); each opens its window only under
 | `python/_common.py` | window and fullscreen state, the Dear ImGui menubar, the walk-around `Camera`, `asset_dir()` |
 | `python/_primitives.py` | precomputed tessellation replacing `glutSolid*` |
 | `python/_gl_blocks.py` | `pushed_matrix()`, the `with` block for `glPushMatrix` / `glPopMatrix` |
-| `python/_geometry.py` | `find_normal` and `plane_equation` (frozen copy from the course repository) |
+| `python/_geometry.py` | `find_normal` and `plane_equation` (frozen copy from the course repository), `make_planar_shadow_matrix` |
+| `python/_picture.py` | `load_picture`: a picture's size, format and pixels, the bottom row first |
+| `python/_shader_loader.py` | `load_shader` and `link_program`; `chapt15/shaders` writes the sequence out instead |
 | `python/chapt11/_thunderbird_data.py` | the Thunderbird mesh shared by three chapter 11 demos |
 | `python/chapt15/shaders/shaders.{vs,fs}` | the only asset files kept beside the Python: the C++ embeds this GLSL |
 
@@ -80,8 +82,10 @@ the GL, imgui and GLFW traps are in
 | `glutSolidCube` / `glutWireCube` / `glutSolidSphere` / etc. | inline draw calls (`glBegin`/`glEnd`), no GLUT dependency |
 | `M3DVector3f` / `M3DMatrix44f` | `numpy.ndarray`, or gacalc's `Vector` where vector algebra is used |
 | `m3dFindNormal`, `m3dGetPlaneEquation` | `find_normal`, `plane_equation` from `_geometry` |
-| `m3dMakePlanarShadowMatrix`, `m3dRotationMatrix44`, etc. | inline helper functions in the demo file |
-| `gltLoadTGA` | `imageio.v3.imread` |
+| `m3dMakePlanarShadowMatrix` | `make_planar_shadow_matrix` from `_geometry` |
+| `m3dRotationMatrix44`, `m3dTransformVector3`, etc. | inline helper functions in the demo file |
+| `gltLoadTGA` | `load_picture` from `_picture` |
+| `gltLoadShader`, `gltLinkProgram` | `load_shader`, `link_program` from `_shader_loader` |
 | `GLFrame` (camera or actor frame) | unfolded inline as `glRotatef` + `glTranslate`, no Python `GLFrame` class |
 
 Fixed-function stays fixed-function. Shader-era chapters keep SuperBible's `.vs`/`.fs`

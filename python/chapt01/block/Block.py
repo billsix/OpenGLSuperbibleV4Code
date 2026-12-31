@@ -52,7 +52,10 @@ PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
 import _gl_blocks  # noqa: E402
-from _geometry import plane_equation  # noqa: E402
+from _geometry import (  # noqa: E402
+    make_planar_shadow_matrix,
+    plane_equation,
+)
 from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
@@ -86,60 +89,6 @@ state: AppState = AppState()
 # plane-equation helper, however, now lives in mathutils.py (Tier-1
 # task #5) and is imported above.
 # ---------------------------------------------------------------------------
-
-
-def make_planar_shadow_matrix(
-    plane_normal: Vector,
-    plane_d: float,
-    light_pos: "tuple[float, float, float, float]",
-) -> "np.ndarray":
-    """4x4 column-major shadow projection matrix that "squishes"
-    geometry onto the plane along rays from light_pos. Mirrors
-    m3dMakePlanarShadowMatrix in math3d.cpp. Note that this matrix
-    is rank 3 (not invertible) -- it is the pedagogical example of a
-    transform that is NOT a Cayley graph edge.
-
-    Negation note: the bottom-right entry below is the w of every
-    transformed vertex (rows 0-2 of column 3 are 0). Two homogeneous
-    points (p, w) and (-p, -w) represent the same 3D point after
-    perspective divide -- but OpenGL clips on w *before* the divide,
-    discarding everything with w<0. SuperBible's plane equation uses
-    CW winding so w lands positive; mvp's plane_equation uses CCW so
-    w lands negative and the shadow gets clipped away. We negate the
-    whole matrix when needed to keep w positive."""
-    a: float = plane_normal.coeff_e_1
-    b: float = plane_normal.coeff_e_2
-    c: float = plane_normal.coeff_e_3
-    d: float = plane_d
-    dx: float = -light_pos[0]
-    dy: float = -light_pos[1]
-    dz: float = -light_pos[2]
-    sign: float = 1.0 if (a * dx + b * dy + c * dz) > 0.0 else -1.0
-    return np.array(
-        [
-            # column 0
-            sign * (b * dy + c * dz),
-            sign * -a * dy,
-            sign * -a * dz,
-            0.0,
-            # column 1
-            sign * -b * dx,
-            sign * (a * dx + c * dz),
-            sign * -b * dz,
-            0.0,
-            # column 2
-            sign * -c * dx,
-            sign * -c * dy,
-            sign * (a * dx + b * dy),
-            0.0,
-            # column 3
-            sign * -d * dx,
-            sign * -d * dy,
-            sign * -d * dz,
-            sign * (a * dx + b * dy + c * dz),
-        ],
-        dtype=np.float32,
-    )
 
 
 # ---------------------------------------------------------------------------

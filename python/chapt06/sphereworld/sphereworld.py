@@ -26,7 +26,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
 import _gl_blocks  # noqa: E402
 import _primitives  # noqa: E402
-from _geometry import plane_equation  # noqa: E402
+from _geometry import (  # noqa: E402
+    make_planar_shadow_matrix,
+    plane_equation,
+)
 
 
 @dataclasses.dataclass
@@ -57,45 +60,6 @@ f_light_pos: tuple[float, float, float, float] = (-100.0, 100.0, 50.0, 1.0)
 f_no_light: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
 f_low_light: tuple[float, float, float, float] = (0.25, 0.25, 0.25, 1.0)
 f_bright_light: tuple[float, float, float, float] = (1.0, 1.0, 1.0, 1.0)
-
-
-def make_planar_shadow_matrix(
-    plane_normal: Vector,
-    plane_d: float,
-    light_pos_4: "tuple[float, float, float, float]",
-) -> "np.ndarray":
-    a: float = plane_normal.coeff_e_1
-    b: float = plane_normal.coeff_e_2
-    c: float = plane_normal.coeff_e_3
-    d: float = plane_d
-    dx: float = -light_pos_4[0]
-    dy: float = -light_pos_4[1]
-    dz: float = -light_pos_4[2]
-    # CCW plane_equation can land w<0; OpenGL clips before perspective
-    # divide and the shadow disappears. Negate to keep w positive.
-    # See tasks/archive/2026/05/26/notes-planar-shadow-w-clipping.md.
-    sign: float = 1.0 if (a * dx + b * dy + c * dz) > 0.0 else -1.0
-    return np.array(
-        [
-            sign * (b * dy + c * dz),
-            sign * -a * dy,
-            sign * -a * dz,
-            0.0,
-            sign * -b * dx,
-            sign * (a * dx + c * dz),
-            sign * -b * dz,
-            0.0,
-            sign * -c * dx,
-            sign * -c * dy,
-            sign * (a * dx + b * dy),
-            0.0,
-            sign * -d * dx,
-            sign * -d * dy,
-            sign * -d * dz,
-            sign * (a * dx + b * dy + c * dz),
-        ],
-        dtype=np.float32,
-    )
 
 
 # Geometry is identical every frame, so build the vertex bands once at import

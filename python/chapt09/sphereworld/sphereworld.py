@@ -27,7 +27,10 @@ PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
 import _gl_blocks  # noqa: E402
-from _geometry import plane_equation  # noqa: E402
+from _geometry import (  # noqa: E402
+    make_planar_shadow_matrix,
+    plane_equation,
+)
 from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
@@ -68,45 +71,6 @@ GROUND_TEXTURE: int = 0
 TORUS_TEXTURE: int = 1
 SPHERE_TEXTURE: int = 2
 texture_files: list[str] = ["grass.tga", "wood.tga", "orb.tga"]
-
-
-def make_planar_shadow_matrix(
-    pn: Vector,
-    pd: float,
-    lp: "tuple[float, float, float, float]",
-) -> "np.ndarray":
-    a: float = pn.coeff_e_1
-    b: float = pn.coeff_e_2
-    c: float = pn.coeff_e_3
-    d: float = pd
-    dx: float = -lp[0]
-    dy: float = -lp[1]
-    dz: float = -lp[2]
-    # CCW plane_equation can land w<0; OpenGL clips before perspective
-    # divide and the shadow disappears. Negate to keep w positive.
-    # See tasks/archive/2026/05/26/notes-planar-shadow-w-clipping.md.
-    s: float = 1.0 if (a * dx + b * dy + c * dz) > 0.0 else -1.0
-    return np.array(
-        [
-            s * (b * dy + c * dz),
-            s * -a * dy,
-            s * -a * dz,
-            0.0,
-            s * -b * dx,
-            s * (a * dx + c * dz),
-            s * -b * dz,
-            0.0,
-            s * -c * dx,
-            s * -c * dy,
-            s * (a * dx + b * dy),
-            0.0,
-            s * -d * dx,
-            s * -d * dy,
-            s * -d * dz,
-            s * (a * dx + b * dy + c * dz),
-        ],
-        dtype=np.float32,
-    )
 
 
 # Geometry is identical every frame, so build the vertex bands once at import

@@ -27,7 +27,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
 import _gl_blocks  # noqa: E402
 import _primitives  # noqa: E402
-from _geometry import find_normal, plane_equation  # noqa: E402
+from _geometry import (  # noqa: E402
+    find_normal,
+    make_planar_shadow_matrix,
+    plane_equation,
+)
 
 ambient_light: tuple[float, float, float, float] = (0.3, 0.3, 0.3, 1.0)
 diffuse_light: tuple[float, float, float, float] = (0.7, 0.7, 0.7, 1.0)
@@ -55,51 +59,6 @@ class AppState:
 
 
 state: AppState = AppState()
-
-
-def make_planar_shadow_matrix(
-    plane_normal: Vector,
-    plane_d: float,
-    light_pos_4: "tuple[float, float, float, float]",
-) -> "np.ndarray":
-    """4x4 column-major shadow projection matrix. Same formula as
-    chapt01/block; will move to matrix_stack with Tier-1 task #3.
-
-    The bottom-right entry below is the w of every transformed vertex
-    (rows 0-2 of column 3 are 0). With mvp's CCW plane_equation that w
-    can land negative, and OpenGL clips negative-w vertices *before*
-    perspective divide -- the shadow silently disappears. Negate the
-    whole matrix when needed to keep w positive. See
-    tasks/archive/2026/05/26/notes-planar-shadow-w-clipping.md."""
-    a: float = plane_normal.coeff_e_1
-    b: float = plane_normal.coeff_e_2
-    c: float = plane_normal.coeff_e_3
-    d: float = plane_d
-    dx: float = -light_pos_4[0]
-    dy: float = -light_pos_4[1]
-    dz: float = -light_pos_4[2]
-    sign: float = 1.0 if (a * dx + b * dy + c * dz) > 0.0 else -1.0
-    return np.array(
-        [
-            sign * (b * dy + c * dz),
-            sign * -a * dy,
-            sign * -a * dz,
-            0.0,
-            sign * -b * dx,
-            sign * (a * dx + c * dz),
-            sign * -b * dz,
-            0.0,
-            sign * -c * dx,
-            sign * -c * dy,
-            sign * (a * dx + b * dy),
-            0.0,
-            sign * -d * dx,
-            sign * -d * dy,
-            sign * -d * dz,
-            sign * (a * dx + b * dy + c * dz),
-        ],
-        dtype=np.float32,
-    )
 
 
 def _emit_face(p1: Vector, p2: Vector, p3: Vector) -> None:

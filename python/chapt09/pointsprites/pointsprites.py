@@ -24,6 +24,11 @@ from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 
+# The menu's entries, by the names the C++ gives them
+MENU_NORMAL_POINTS: int = 1
+MENU_ANTIALIASED_POINTS: int = 2
+MENU_POINT_SPRITES: int = 3
+
 
 @dataclasses.dataclass
 class AppState:
@@ -40,7 +45,7 @@ class AppState:
     large_stars: list[tuple[float, float]] = dataclasses.field(
         default_factory=list
     )
-    draw_mode: int = 1
+    draw_mode: int = MENU_NORMAL_POINTS
     textures: list[int] = dataclasses.field(default_factory=lambda: [0, 0])
 
 
@@ -84,7 +89,7 @@ def load_textures() -> None:
 
 
 def apply_mode(mode: int) -> None:
-    if mode == 1:
+    if mode == MENU_NORMAL_POINTS:
         GL.glDisable(GL.GL_BLEND)
         GL.glDisable(GL.GL_LINE_SMOOTH)
         GL.glDisable(GL.GL_POINT_SMOOTH)
@@ -93,7 +98,7 @@ def apply_mode(mode: int) -> None:
             GL.glDisable(GL.GL_POINT_SPRITE)
         except Exception:
             pass
-    elif mode == 2:
+    elif mode == MENU_ANTIALIASED_POINTS:
         GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
         GL.glEnable(GL.GL_BLEND)
         GL.glEnable(GL.GL_POINT_SMOOTH)
@@ -103,7 +108,7 @@ def apply_mode(mode: int) -> None:
             GL.glDisable(GL.GL_POINT_SPRITE)
         except Exception:
             pass
-    elif mode == 3:
+    elif mode == MENU_POINT_SPRITES:
         GL.glEnable(GL.GL_BLEND)
         GL.glBlendFunc(GL.GL_SRC_COLOR, GL.GL_ONE_MINUS_SRC_COLOR)
         GL.glDisable(GL.GL_LINE_SMOOTH)
@@ -115,7 +120,7 @@ def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
     GL.glColor3f(1.0, 1.0, 1.0)
 
-    if state.draw_mode == 3:
+    if state.draw_mode == MENU_POINT_SPRITES:
         GL.glEnable(GL.GL_POINT_SPRITE)
         GL.glEnable(GL.GL_TEXTURE_2D)
         GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[0])
@@ -146,7 +151,7 @@ def render_scene() -> None:
     GL.glEnd()
 
     GL.glPointSize(120.0)
-    if state.draw_mode == 3:
+    if state.draw_mode == MENU_POINT_SPRITES:
         GL.glDisable(GL.GL_BLEND)
         GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[1])
 
@@ -258,9 +263,9 @@ def imgui_menubar() -> None:
         label: str
         value: int
         for label, value in [
-            ("Normal Points", 1),
-            ("Antialiased Points", 2),
-            ("Point Sprites", 3),
+            ("Normal Points", MENU_NORMAL_POINTS),
+            ("Antialiased Points", MENU_ANTIALIASED_POINTS),
+            ("Point Sprites", MENU_POINT_SPRITES),
         ]:
             _common.menu_action(
                 label,

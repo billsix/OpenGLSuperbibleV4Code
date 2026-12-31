@@ -25,6 +25,11 @@ from _picture import Picture, load_picture  # noqa: E402
 ASSET_DIR: str = _common.asset_dir(PWD)
 import _primitives  # noqa: E402
 
+# The menu's entries, by the names the C++ gives them
+MENU_OBJECT_LINEAR: int = 1
+MENU_EYE_LINEAR: int = 2
+MENU_SPHERE_MAP: int = 3
+
 
 @dataclasses.dataclass
 class AppState:
@@ -35,7 +40,7 @@ class AppState:
     x_rot: float = 0.0
     y_rot: float = 0.0
     to_textures: list[int] = dataclasses.field(default_factory=lambda: [0, 0])
-    i_render_mode: int = 3
+    i_render_mode: int = MENU_SPHERE_MAP
 
 
 state: AppState = AppState()
@@ -48,12 +53,12 @@ TORUS: _primitives.Mesh = _primitives.build_torus(0.35, 0.15, 61, 37)
 
 def apply_mode(mode: int) -> None:
     z_plane: list[float] = [0.0, 0.0, 1.0, 0.0]
-    if mode == 1:
+    if mode == MENU_OBJECT_LINEAR:
         GL.glTexGeni(GL.GL_S, GL.GL_TEXTURE_GEN_MODE, GL.GL_OBJECT_LINEAR)
         GL.glTexGeni(GL.GL_T, GL.GL_TEXTURE_GEN_MODE, GL.GL_OBJECT_LINEAR)
         GL.glTexGenfv(GL.GL_S, GL.GL_OBJECT_PLANE, z_plane)
         GL.glTexGenfv(GL.GL_T, GL.GL_OBJECT_PLANE, z_plane)
-    elif mode == 2:
+    elif mode == MENU_EYE_LINEAR:
         GL.glTexGeni(GL.GL_S, GL.GL_TEXTURE_GEN_MODE, GL.GL_EYE_LINEAR)
         GL.glTexGeni(GL.GL_T, GL.GL_TEXTURE_GEN_MODE, GL.GL_EYE_LINEAR)
         GL.glTexGenfv(GL.GL_S, GL.GL_EYE_PLANE, z_plane)
@@ -96,7 +101,7 @@ def render_scene() -> None:
     GL.glEnable(GL.GL_TEXTURE_GEN_T)
     GL.glDepthMask(GL.GL_TRUE)
 
-    if state.i_render_mode != 3:
+    if state.i_render_mode != MENU_SPHERE_MAP:
         GL.glBindTexture(GL.GL_TEXTURE_2D, state.to_textures[0])
 
     with _gl_blocks.pushed_matrix():
@@ -226,9 +231,9 @@ def imgui_menubar() -> None:
         label: str
         value: int
         for label, value in [
-            ("Object Linear", 1),
-            ("Eye Linear", 2),
-            ("Sphere Map", 3),
+            ("Object Linear", MENU_OBJECT_LINEAR),
+            ("Eye Linear", MENU_EYE_LINEAR),
+            ("Sphere Map", MENU_SPHERE_MAP),
         ]:
             _common.menu_action(
                 label,

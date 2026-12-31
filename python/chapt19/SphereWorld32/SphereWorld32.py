@@ -30,7 +30,10 @@ PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
 import _gl_blocks  # noqa: E402
-from _geometry import plane_equation  # noqa: E402
+from _geometry import (  # noqa: E402
+    make_planar_shadow_matrix,
+    plane_equation,
+)
 from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
@@ -85,53 +88,6 @@ state: AppState = AppState()
 # book PDF needs.
 type Point3 = tuple[float, float, float]
 type PlanePoints = tuple[Point3, Point3, Point3]
-
-
-def make_planar_shadow_matrix(plane_pts: PlanePoints) -> np.ndarray:
-    """Cast light at light_pos onto the plane through plane_pts. Same
-    column-major form as math3d.cpp's m3dMakePlanarShadowMatrix and
-    chapt05/sphereworld -- the C++ original. The CCW plane_equation
-    can flip w<0 on the transformed vertices, which OpenGL clips
-    before perspective divide and the shadow disappears; negate the
-    matrix when needed. See
-    tasks/archive/2026/05/26/notes-planar-shadow-w-clipping.md."""
-    p1: Point3 = plane_pts[0]
-    p2: Point3 = plane_pts[1]
-    p3: Point3 = plane_pts[2]
-    plane: tuple[Vector, float] = plane_equation(
-        Vector(*p1),
-        Vector(*p2),
-        Vector(*p3),
-    )
-    a: float = plane[0].coeff_e_1
-    b: float = plane[0].coeff_e_2
-    c: float = plane[0].coeff_e_3
-    d: float = plane[1]
-    dx: float = -light_pos[0]
-    dy: float = -light_pos[1]
-    dz: float = -light_pos[2]
-    s: float = 1.0 if (a * dx + b * dy + c * dz) > 0.0 else -1.0
-    return np.array(
-        [
-            s * (b * dy + c * dz),
-            s * -a * dy,
-            s * -a * dz,
-            0.0,
-            s * -b * dx,
-            s * (a * dx + c * dz),
-            s * -b * dz,
-            0.0,
-            s * -c * dx,
-            s * -c * dy,
-            s * (a * dx + b * dy),
-            0.0,
-            s * -d * dx,
-            s * -d * dy,
-            s * -d * dz,
-            s * (a * dx + b * dy + c * dz),
-        ],
-        dtype=np.float32,
-    )
 
 
 def gl_draw_torus(
@@ -286,7 +242,16 @@ def setup_rc() -> None:
         (10.0, -0.4, 0.0),
         (5.0, -0.4, -5.0),
     ]
-    state.shadow_matrix = make_planar_shadow_matrix(plane_pts)
+    plane: tuple[Vector, float] = plane_equation(
+        Vector(*plane_pts[0]),
+        Vector(*plane_pts[1]),
+        Vector(*plane_pts[2]),
+    )
+    state.shadow_matrix = make_planar_shadow_matrix(
+        plane[0],
+        plane[1],
+        light_pos,
+    )
 
     GL.glEnable(GL.GL_COLOR_MATERIAL)
     GL.glColorMaterial(GL.GL_FRONT, GL.GL_AMBIENT_AND_DIFFUSE)

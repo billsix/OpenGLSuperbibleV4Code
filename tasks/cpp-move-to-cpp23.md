@@ -2,8 +2,7 @@
 
 **Status:** blocked
 
-**Blocked on:** the Windows build being confirmed at C++17; macOS is
-
+**Blocked on:** the Windows build being confirmed at C++17, as macOS was on 2026-12-31
 (`tasks/cmake-verify-macos-windows.md`)
 
 **Recheck:** `test ! -e tasks/cmake-verify-macos-windows.md` succeeds once that task is

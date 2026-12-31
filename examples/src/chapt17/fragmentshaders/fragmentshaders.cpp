@@ -3,7 +3,8 @@
 // Demonstrates fragment shaders
 // Program by Benjamin Lipchak
 
-#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/shader_loader.h"
 #include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/glframe.h"  // OpenGL toolkit
@@ -49,8 +50,6 @@ GLfloat specularMaterial[] = {1.0f, 1.0f, 1.0f, 1.0f};
 GLfloat fogColor[] = {0.5f, 0.8f, 0.5f, 1.0f};
 GLfloat lightRotation = 0.0f;
 GLfloat density = 1.0f;
-
-#define MAX_INFO_LOG_SIZE 2048
 
 // Create 1D texture to map luminance to heat signature
 GLvoid CreateHeatSigMap(GLfloat r, GLfloat g, GLfloat b) {
@@ -108,75 +107,12 @@ GLvoid CreateHeatSigMap(GLfloat r, GLfloat g, GLfloat b) {
                texels);
 }
 
-// Load shader from disk into a null-terminated string
-GLchar* LoadShaderText(const char* fileName) {
-  GLchar* shaderText = NULL;
-  GLint shaderLength = 0;
-  FILE* fp;
-
-  fp = fopen(fileName, "r");
-  if (fp != NULL) {
-    while (fgetc(fp) != EOF) {
-      shaderLength++;
-    }
-    rewind(fp);
-    shaderText = (GLchar*)malloc(shaderLength + 1);
-    if (shaderText != NULL) {
-      fread(shaderText, 1, shaderLength, fp);
-    }
-    shaderText[shaderLength] = '\0';
-    fclose(fp);
-  }
-
-  return shaderText;
-}
-
 // Compile shaders
 void PrepareShader(GLint shaderNum) {
-  char fullFileName[255];
-  GLchar* fsString;
-  const GLchar* fsStringPtr[1];
-  GLint success;
-
-  // Create shader objects and specify shader text
-  sprintf(fullFileName, "./shaders/%s.fs", shaderNames[shaderNum]);
-  fsString = LoadShaderText(fullFileName);
-  if (!fsString) {
-    fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
-    Sleep(5000);
-    exit(1);
-  }
-  fShader[shaderNum] = glCreateShader(GL_FRAGMENT_SHADER);
-  fsStringPtr[0] = fsString;
-  glShaderSource(fShader[shaderNum], 1, fsStringPtr, NULL);
-  free(fsString);
-
-  // Compile shaders and check for any errors
-  glCompileShader(fShader[shaderNum]);
-  glGetShaderiv(fShader[shaderNum], GL_COMPILE_STATUS, &success);
-  if (!success) {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetShaderInfoLog(fShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    fprintf(stderr, "Error in fragment shader #%d compilation!\n", shaderNum);
-    fprintf(stderr, "Info log: %s\n", infoLog);
-    Sleep(10000);
-    exit(1);
-  }
-
-  // Create program object, attach shader, then link
-  progObj[shaderNum] = glCreateProgram();
-  glAttachShader(progObj[shaderNum], fShader[shaderNum]);
-
-  glLinkProgram(progObj[shaderNum]);
-  glGetProgramiv(progObj[shaderNum], GL_LINK_STATUS, &success);
-  if (!success) {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetProgramInfoLog(progObj[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    fprintf(stderr, "Error in program #%d linkage!\n", shaderNum);
-    fprintf(stderr, "Info log: %s\n", infoLog);
-    Sleep(10000);
-    exit(1);
-  }
+  const std::string name = shaderNames[shaderNum];
+  fShader[shaderNum] =
+      gltLoadShader(GL_FRAGMENT_SHADER, "./shaders/" + name + ".fs");
+  progObj[shaderNum] = gltLinkProgram({fShader[shaderNum]});
 
   // Program object has changed, so we should revalidate
   needsValidation[shaderNum] = GL_TRUE;
@@ -302,22 +238,7 @@ void RenderScene(void) {
 
   // Validate our shader before first use
   if (needsValidation[whichShader]) {
-    GLint success;
-
-    glValidateProgram(progObj[whichShader]);
-    glGetProgramiv(progObj[whichShader], GL_VALIDATE_STATUS, &success);
-    if (!success) {
-      GLchar infoLog[MAX_INFO_LOG_SIZE];
-      glGetProgramInfoLog(progObj[whichShader],
-                          MAX_INFO_LOG_SIZE,
-                          NULL,
-                          infoLog);
-      fprintf(stderr, "Error in program #%d validation!\n", whichShader);
-      fprintf(stderr, "Info log: %s\n", infoLog);
-      Sleep(10000);
-      exit(1);
-    }
-
+    gltValidateProgram(progObj[whichShader]);
     needsValidation[whichShader] = GL_FALSE;
   }
 

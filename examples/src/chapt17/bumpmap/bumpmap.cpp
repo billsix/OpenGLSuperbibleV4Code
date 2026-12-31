@@ -4,6 +4,7 @@
 // Program by Benjamin Lipchak
 
 #include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/shader_loader.h"
 
 #include "../../shared/glframe.h"  // OpenGL toolkit
 
@@ -45,8 +46,6 @@ GLfloat cameraPos[] = {0.0f, 125.0f, -200.0f, 1.0f};
 GLfloat lightPos0[3];
 
 GLfloat lightRotation = 90.0f;
-
-#define MAX_INFO_LOG_SIZE 2048
 
 // 2D raised rivets and divets
 GLvoid CreateRivetMap() {
@@ -150,100 +149,14 @@ GLvoid CreatePyramidMap() {
                texels);
 }
 
-// Load shader from disk into a null-terminated string
-GLchar* LoadShaderText(const char* fileName) {
-  GLchar* shaderText = NULL;
-  GLint shaderLength = 0;
-  FILE* fp;
-
-  fp = fopen(fileName, "r");
-  if (fp != NULL) {
-    while (fgetc(fp) != EOF) {
-      shaderLength++;
-    }
-    rewind(fp);
-    shaderText = (GLchar*)malloc(shaderLength + 1);
-    if (shaderText != NULL) {
-      fread(shaderText, 1, shaderLength, fp);
-    }
-    shaderText[shaderLength] = '\0';
-    fclose(fp);
-  }
-
-  return shaderText;
-}
-
 // Compile shaders
 void PrepareShader(GLint shaderNum) {
-  char fullFileName[255];
-  GLchar* shString;
-  const GLchar* shStringPtr[1];
-  GLint success;
-
-  // Create shader objects and specify shader text
-  sprintf(fullFileName, "./shaders/%s.vs", shaderNames[shaderNum]);
-  shString = LoadShaderText(fullFileName);
-  if (!shString) {
-    fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
-    Sleep(5000);
-    exit(1);
-  }
-  vShader[shaderNum] = glCreateShader(GL_VERTEX_SHADER);
-  shStringPtr[0] = shString;
-  glShaderSource(vShader[shaderNum], 1, shStringPtr, NULL);
-  free(shString);
-
-  // Compile shaders and check for any errors
-  glCompileShader(vShader[shaderNum]);
-  glGetShaderiv(vShader[shaderNum], GL_COMPILE_STATUS, &success);
-  if (!success) {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetShaderInfoLog(vShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    fprintf(stderr, "Error in vertex shader #%d compilation!\n", shaderNum);
-    fprintf(stderr, "Info log: %s\n", infoLog);
-    Sleep(10000);
-    exit(1);
-  }
-
-  sprintf(fullFileName, "./shaders/%s.fs", shaderNames[shaderNum]);
-  shString = LoadShaderText(fullFileName);
-  if (!shString) {
-    fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
-    Sleep(5000);
-    exit(1);
-  }
-  fShader[shaderNum] = glCreateShader(GL_FRAGMENT_SHADER);
-  shStringPtr[0] = shString;
-  glShaderSource(fShader[shaderNum], 1, shStringPtr, NULL);
-  free(shString);
-
-  // Compile shaders and check for any errors
-  glCompileShader(fShader[shaderNum]);
-  glGetShaderiv(fShader[shaderNum], GL_COMPILE_STATUS, &success);
-  if (!success) {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetShaderInfoLog(fShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    fprintf(stderr, "Error in fragment shader #%d compilation!\n", shaderNum);
-    fprintf(stderr, "Info log: %s\n", infoLog);
-    Sleep(10000);
-    exit(1);
-  }
-
-  // Create program object, attach shader, then link
-  progObj[shaderNum] = glCreateProgram();
-  glAttachShader(progObj[shaderNum], vShader[shaderNum]);
-  glAttachShader(progObj[shaderNum], fShader[shaderNum]);
-
-  glLinkProgram(progObj[shaderNum]);
-  glGetProgramiv(progObj[shaderNum], GL_LINK_STATUS, &success);
-  if (!success) {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetProgramInfoLog(progObj[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    fprintf(stderr, "Error in program #%d linkage!\n", shaderNum);
-    fprintf(stderr, "Info log: %s\n", infoLog);
-    Sleep(10000);
-    exit(1);
-  }
+  const std::string name = shaderNames[shaderNum];
+  vShader[shaderNum] =
+      gltLoadShader(GL_VERTEX_SHADER, "./shaders/" + name + ".vs");
+  fShader[shaderNum] =
+      gltLoadShader(GL_FRAGMENT_SHADER, "./shaders/" + name + ".fs");
+  progObj[shaderNum] = gltLinkProgram({vShader[shaderNum], fShader[shaderNum]});
 
   // Program object has changed, so we should revalidate
   needsValidation[shaderNum] = GL_TRUE;
@@ -513,22 +426,7 @@ void RenderScene(void) {
 
   // Validate our shader before first use
   if (needsValidation[whichShader]) {
-    GLint success;
-
-    glValidateProgram(progObj[whichShader]);
-    glGetProgramiv(progObj[whichShader], GL_VALIDATE_STATUS, &success);
-    if (!success) {
-      GLchar infoLog[MAX_INFO_LOG_SIZE];
-      glGetProgramInfoLog(progObj[whichShader],
-                          MAX_INFO_LOG_SIZE,
-                          NULL,
-                          infoLog);
-      fprintf(stderr, "Error in program #%d validation!\n", whichShader);
-      fprintf(stderr, "Info log: %s\n", infoLog);
-      Sleep(10000);
-      exit(1);
-    }
-
+    gltValidateProgram(progObj[whichShader]);
     needsValidation[whichShader] = GL_FALSE;
   }
 

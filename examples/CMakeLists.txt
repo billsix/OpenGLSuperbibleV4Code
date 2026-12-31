@@ -23,6 +23,7 @@ endif()
 add_library(gltools STATIC
   src/shared/math3d.cpp
   src/shared/gltools.cpp
+  src/shared/shader_loader.cpp
   src/shared/sb4_gl_loader.c)
 target_include_directories(gltools PUBLIC src/shared)
 target_compile_definitions(gltools PUBLIC GL_GLEXT_PROTOTYPES)

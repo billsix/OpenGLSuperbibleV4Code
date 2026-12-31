@@ -83,7 +83,7 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   GLUquadricObj* pObj;  // Quadric Object
 
   // Clear the window with current clearing color

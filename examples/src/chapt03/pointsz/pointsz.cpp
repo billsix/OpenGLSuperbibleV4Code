@@ -15,7 +15,7 @@ static GLfloat xRot = 0.0f;
 static GLfloat yRot = 0.0f;
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   GLfloat x, y, z, angle;  // Storeage for coordinates and angles
   GLfloat sizes[2];        // Store supported point size range
   GLfloat step;            // Store supported point size increments

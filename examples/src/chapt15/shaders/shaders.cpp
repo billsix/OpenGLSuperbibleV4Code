@@ -46,7 +46,7 @@ void Link(GLboolean firstTime) {
   glGetProgramiv(progObj, GL_LINK_STATUS, &success);
   if (!success) {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetProgramInfoLog(progObj, MAX_INFO_LOG_SIZE, NULL, infoLog);
+    glGetProgramInfoLog(progObj, MAX_INFO_LOG_SIZE, nullptr, infoLog);
     fprintf(stderr, "Error in program linkage!  Info log:\n%s\n", infoLog);
     Sleep(5000);
     exit(1);
@@ -107,7 +107,7 @@ void my_display_code() {
 }
 
 // Called to draw scene objects
-void DrawModels(void) {
+void DrawModels() {
   // Draw plane that the objects rest on
   glColor3f(0.0f, 0.0f, 0.90f);  // Blue
   glNormal3f(0.0f, 1.0f, 0.0f);
@@ -156,7 +156,7 @@ void DrawModels(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   static GLfloat flickerFactor = 1.0f;
 
   // Track camera angle
@@ -212,7 +212,7 @@ void RenderScene(void) {
     glGetProgramiv(progObj, GL_VALIDATE_STATUS, &success);
     if (!success) {
       GLchar infoLog[MAX_INFO_LOG_SIZE];
-      glGetProgramInfoLog(progObj, MAX_INFO_LOG_SIZE, NULL, infoLog);
+      glGetProgramInfoLog(progObj, MAX_INFO_LOG_SIZE, nullptr, infoLog);
       fprintf(stderr, "Error in program validation!  Info log:\n%s\n", infoLog);
       Sleep(5000);
       exit(1);
@@ -345,16 +345,16 @@ void SetupRC() {
   vShader = glCreateShader(GL_VERTEX_SHADER);
   fShader = glCreateShader(GL_FRAGMENT_SHADER);
   vsStringPtr[0] = vsString;
-  glShaderSource(vShader, 1, vsStringPtr, NULL);
+  glShaderSource(vShader, 1, vsStringPtr, nullptr);
   fsStringPtr[0] = fsString;
-  glShaderSource(fShader, 1, fsStringPtr, NULL);
+  glShaderSource(fShader, 1, fsStringPtr, nullptr);
 
   // Compile shaders and check for any errors
   glCompileShader(vShader);
   glGetShaderiv(vShader, GL_COMPILE_STATUS, &success);
   if (!success) {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetShaderInfoLog(vShader, MAX_INFO_LOG_SIZE, NULL, infoLog);
+    glGetShaderInfoLog(vShader, MAX_INFO_LOG_SIZE, nullptr, infoLog);
     fprintf(stderr,
             "Error in vertex shader compilation!  Info log:\n%s\n",
             infoLog);
@@ -365,7 +365,7 @@ void SetupRC() {
   glGetShaderiv(fShader, GL_COMPILE_STATUS, &success);
   if (!success) {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetShaderInfoLog(fShader, MAX_INFO_LOG_SIZE, NULL, infoLog);
+    glGetShaderInfoLog(fShader, MAX_INFO_LOG_SIZE, nullptr, infoLog);
     fprintf(stderr,
             "Error in fragment shader compilation!  Info log:\n%s\n",
             infoLog);

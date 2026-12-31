@@ -70,7 +70,7 @@ void tessError(GLenum error) {
 
 ///////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -114,7 +114,7 @@ void RenderScene(void) {
       gluTessCallback(pTess, GLU_TESS_ERROR, (CallBack)tessError);
 
       // Begin the polygon
-      gluTessBeginPolygon(pTess, NULL);
+      gluTessBeginPolygon(pTess, nullptr);
 
       // Gegin the one and only contour
       gluTessBeginContour(pTess);
@@ -158,7 +158,7 @@ void RenderScene(void) {
       gluTessProperty(pTess, GLU_TESS_WINDING_RULE, GLU_TESS_WINDING_ODD);
 
       // Begin the polygon
-      gluTessBeginPolygon(pTess, NULL);  // No user data
+      gluTessBeginPolygon(pTess, nullptr);  // No user data
 
       // First contour, outline of state
       gluTessBeginContour(pTess);

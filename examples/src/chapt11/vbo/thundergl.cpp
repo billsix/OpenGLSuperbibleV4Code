@@ -237,12 +237,12 @@ void SetupRC() {
 
 ///////////////////////////////////////////////////////////
 // Cleanup
-void ShutdownRC(void) { glDeleteTextures(2, textureObjects); }
+void ShutdownRC() { glDeleteTextures(2, textureObjects); }
 
 ///////////////////////////////////////////////////////////
 // Draw the skybox. This is just six quads, with texture
 // coordinates set to the corners of the cube map
-void DrawSkyBox(void) {
+void DrawSkyBox() {
   constexpr GLfloat fExtent = 50.0f;
 
   glBegin(GL_QUADS);
@@ -335,7 +335,7 @@ void DrawSkyBox(void) {
 
 /////////////////////////////////////////////////////////////////////////////
 // Draw the thunderBirds
-void DrawThunderBird(void) {
+void DrawThunderBird() {
   glEnableClientState(GL_VERTEX_ARRAY);
   glEnableClientState(GL_NORMAL_ARRAY);
   glEnableClientState(GL_TEXTURE_COORD_ARRAY);
@@ -376,7 +376,7 @@ void DrawThunderBird(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 

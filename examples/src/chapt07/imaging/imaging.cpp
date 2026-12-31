@@ -31,7 +31,7 @@ static GLboolean bHistogram = GL_FALSE;
 //////////////////////////////////////////////////////////////////
 // This function does any needed initialization on the rendering
 // context.
-void SetupRC(void) {
+void SetupRC() {
   // Black background
   glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 
@@ -72,7 +72,7 @@ void ProcessMenu(int value) {
 
 // Bytes per pixel of the loaded image, and the index of its red, green and
 // blue bytes (the TGA loader returns BGR or BGRA on most files).
-static int PixelBytes(void) {
+static int PixelBytes() {
   switch (image.format) {
     case GL_BGRA_EXT:
     case GL_RGBA:
@@ -84,7 +84,7 @@ static int PixelBytes(void) {
   }
 }
 
-static int RedIndex(void) {
+static int RedIndex() {
   return (image.format == GL_BGR_EXT || image.format == GL_BGRA_EXT) ? 2 : 0;
 }
 
@@ -198,7 +198,7 @@ static std::vector<GLubyte> ProcessImage(GLint iMode) {
 
 ///////////////////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   GLint iViewport[4];  // Viewport
   GLint iLargest;      // Largest histogram value
 

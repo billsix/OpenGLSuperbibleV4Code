@@ -207,7 +207,7 @@ void DrawModels(GLboolean drawTeapot) {
 }
 
 // Called to regenerate the envmap
-void RegenerateEnvMap(void) {
+void RegenerateEnvMap() {
   // generate 6 views from origin of teapot (0,0,0)
 
   glMatrixMode(GL_PROJECTION);
@@ -282,7 +282,7 @@ void RegenerateEnvMap(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   static int iFrames = 0;        // Frame count
   static CStopWatch frameTimer;  // Render time
 
@@ -448,7 +448,7 @@ void RenderScene(void) {
   }
 }
 
-void SetupTextures(void) {
+void SetupTextures() {
   // Create 5 texture objects and load up 4 of them
   glGenTextures(5, wallTextureID);
 
@@ -517,7 +517,7 @@ void SetupTextures(void) {
                  0,
                  GL_RGBA,
                  GL_UNSIGNED_BYTE,
-                 0);
+                 nullptr);
   }
 }
 
@@ -651,7 +651,7 @@ void ChangeSize(int w, int h) {
                    0,
                    GL_RGBA,
                    GL_UNSIGNED_BYTE,
-                   0);
+                   nullptr);
     }
   }
 }

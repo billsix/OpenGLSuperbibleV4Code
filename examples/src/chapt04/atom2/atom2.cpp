@@ -10,7 +10,7 @@
 #include <math.h>
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Angle of revolution around the nucleus
   static float fElect1 = 0.0f;
 

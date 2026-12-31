@@ -27,7 +27,7 @@ std::vector<GLchar> ShaderInfoLog(GLuint shader) {
   GLint length = 0;
   glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &length);
   std::vector<GLchar> infoLog(length + 1);
-  glGetShaderInfoLog(shader, length + 1, NULL, infoLog.data());
+  glGetShaderInfoLog(shader, length + 1, nullptr, infoLog.data());
   return infoLog;
 }
 
@@ -35,7 +35,7 @@ std::vector<GLchar> ProgramInfoLog(GLuint program) {
   GLint length = 0;
   glGetProgramiv(program, GL_INFO_LOG_LENGTH, &length);
   std::vector<GLchar> infoLog(length + 1);
-  glGetProgramInfoLog(program, length + 1, NULL, infoLog.data());
+  glGetProgramInfoLog(program, length + 1, nullptr, infoLog.data());
   return infoLog;
 }
 
@@ -53,7 +53,7 @@ GLuint gltLoadShader(GLenum type, const std::string& fileName) {
 
   const GLuint shader = glCreateShader(type);
   const GLchar* const sourceStart = source.c_str();
-  glShaderSource(shader, 1, &sourceStart, NULL);
+  glShaderSource(shader, 1, &sourceStart, nullptr);
   glCompileShader(shader);
 
   GLint success = GL_FALSE;

@@ -51,7 +51,7 @@ void SetupRC() {
 // Draw the ground as a series of triangle strips. The
 // shading model and colors are set such that we end up
 // with a black and white checkerboard pattern.
-void DrawGround(void) {
+void DrawGround() {
   constexpr GLfloat fExtent = 20.0f;
   constexpr GLfloat fStep = 0.5f;
   constexpr GLfloat y = 0.0f;
@@ -81,7 +81,7 @@ void DrawGround(void) {
 
 ///////////////////////////////////////////////////////////////////////
 // Draw random inhabitants and the rotating torus/sphere duo
-void DrawWorld(void) {
+void DrawWorld() {
   glColor3f(1.0f, 0.0f, 0.0f);
   const gl_state::PushedMatrix pushed_matrix;
   glTranslatef(0.0f, 0.5f, -3.5f);
@@ -99,7 +99,7 @@ void DrawWorld(void) {
 
 ///////////////////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 

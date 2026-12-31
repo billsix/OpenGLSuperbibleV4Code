@@ -16,7 +16,7 @@ constexpr GLfloat ctrlPoints[3][3][3] = {
     {{-4.0f, 0.0f, -4.0f}, {-2.0f, 4.0f, -4.0f}, {4.0f, 0.0f, -4.0f}}};
 
 // This function is used to superimpose the control points over the curve
-void DrawPoints(void) {
+void DrawPoints() {
   // Set point size larger to make more visible
   glPointSize(5.0f);
 
@@ -28,7 +28,7 @@ void DrawPoints(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 

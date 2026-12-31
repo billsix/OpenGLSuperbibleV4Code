@@ -21,7 +21,7 @@ GLfloat windowHeight;
 
 ///////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   GLdouble dRadius = 0.1;  // Initial radius of spiral
   GLdouble dAngle;         // Looping variable
 

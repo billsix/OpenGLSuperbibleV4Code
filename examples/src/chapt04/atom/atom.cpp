@@ -6,7 +6,7 @@
 #include "../../shared/gl_state.h"  // Scope guards
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Angle of revolution around the nucleus
   static GLfloat fElect1 = 0.0f;
 

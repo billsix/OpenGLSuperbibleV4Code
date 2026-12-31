@@ -89,7 +89,7 @@ void DrawModels(GLboolean drawBasePlane) {
 }
 
 // Called to regenerate the shadow map
-void RegenerateShadowMap(void) {
+void RegenerateShadowMap() {
   GLfloat lightToSceneDistance, nearPlane, fieldOfView;
   GLfloat lightModelview[16], lightProjection[16];
   constexpr GLfloat sceneBoundingRadius = 95.0f;  // based on objects in scene
@@ -172,7 +172,7 @@ void RegenerateShadowMap(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Track camera angle
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();

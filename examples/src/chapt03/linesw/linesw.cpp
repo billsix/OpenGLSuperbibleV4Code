@@ -13,7 +13,7 @@ static GLfloat xRot = 0.0f;
 static GLfloat yRot = 0.0f;
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   GLfloat y;          // Storeage for varying Y coordinate
   GLfloat fSizes[2];  // Line width range metrics
   GLfloat fCurrSize;  // Save current size

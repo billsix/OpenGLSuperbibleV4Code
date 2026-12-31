@@ -182,7 +182,7 @@ void DrawModels(GLboolean drawTeapot) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // spin objects
   animationAngle += 1.0f;
   if (animationAngle == 360.0f) animationAngle = 0.0f;
@@ -364,7 +364,7 @@ void RenderScene(void) {
   glutSwapBuffers();
 }
 
-void SetupTextures(void) {
+void SetupTextures() {
   // Create 4 texture objects and load them up
   glGenTextures(4, wallTextureID);
 
@@ -423,12 +423,12 @@ void SetupTextures(void) {
                  0,
                  GL_RGBA,
                  GL_UNSIGNED_BYTE,
-                 0);
+                 nullptr);
   }
   glActiveTexture(GL_TEXTURE0);
 }
 
-void SetupShaders(void) {
+void SetupShaders() {
   // we'll leave fixed functionality vertex shading in place,
   // but we'll swap between two fragment shaders
 
@@ -601,7 +601,7 @@ void ChangeSize(int w, int h) {
                    0,
                    GL_RGBA,
                    GL_UNSIGNED_BYTE,
-                   0);
+                   nullptr);
     }
 
     xInc = 1.0f / (GLfloat)fboWidth;

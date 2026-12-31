@@ -27,7 +27,7 @@ constexpr GLfloat ground[3][3] = {{0.0f, -25.0f, 0.0f},
 GLuint textures[4];
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   M3DMatrix44f mCubeTransform;
   M3DVector4f pPlane;
 

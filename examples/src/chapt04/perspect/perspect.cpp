@@ -81,7 +81,7 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   float fZ, bZ;
 
   // Clear the window with current clearing color

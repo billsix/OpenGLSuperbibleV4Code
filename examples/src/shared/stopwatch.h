@@ -19,10 +19,10 @@
 class CStopWatch {
  public:
   // Resets timer (difference) to zero
-  void Reset(void) { m_LastCount = std::chrono::steady_clock::now(); }
+  void Reset() { m_LastCount = std::chrono::steady_clock::now(); }
 
   // Get elapsed time in seconds
-  float GetElapsedSeconds(void) const {
+  float GetElapsedSeconds() const {
     return std::chrono::duration<float>(std::chrono::steady_clock::now() -
                                         m_LastCount)
         .count();

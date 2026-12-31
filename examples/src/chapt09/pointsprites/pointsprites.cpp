@@ -76,7 +76,7 @@ void ProcessMenu(int value) {
 
 ///////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   constexpr GLfloat x = 700.0f;  // Location of moon
   constexpr GLfloat y = 500.0f;
 
@@ -227,7 +227,7 @@ void SetupRC() {
 
 /////////////////////////////////////////////////
 // Clean up texture objects
-void ShutdownRC(void) { glDeleteTextures(2, textureObjects); }
+void ShutdownRC() { glDeleteTextures(2, textureObjects); }
 
 void ChangeSize(int w, int h) {
   // Prevent a divide by zero

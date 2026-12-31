@@ -67,7 +67,7 @@ void PrepareShader(GLint shaderNum) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -266,7 +266,7 @@ void SetupTextures(int whichEXR) {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 }
 
-void SetupShaders(void) {
+void SetupShaders() {
   // we'll leave fixed functionality vertex shading in place,
   // but we'll swap between two fragment shaders
 

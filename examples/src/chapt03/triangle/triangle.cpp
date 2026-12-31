@@ -49,7 +49,7 @@ void ProcessMenu(int value) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   GLfloat x, y, angle;  // Storage for coordinates and angles
   int iPivot = 1;       // Used to flag alternating colors
 

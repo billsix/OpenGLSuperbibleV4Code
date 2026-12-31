@@ -80,7 +80,7 @@ void toonDrawTorus(GLfloat majorRadius,
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Rotation angle
   static GLfloat yRot = 0.0f;
 

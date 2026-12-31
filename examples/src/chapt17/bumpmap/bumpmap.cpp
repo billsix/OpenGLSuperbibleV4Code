@@ -376,7 +376,7 @@ void DrawBox(GLfloat size, GLfloat texScale) {
 }
 
 // Called to draw scene objects
-void DrawModels(void) {
+void DrawModels() {
   GLint uniformLoc = glGetUniformLocation(progObj[whichShader], "sampler0");
   if (uniformLoc != -1) {
     glUniform1i(uniformLoc, 0);
@@ -402,7 +402,7 @@ void DrawModels(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Track camera angle
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();

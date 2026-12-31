@@ -13,7 +13,7 @@ static GLfloat xRot = 0.0f;
 static GLfloat yRot = 0.0f;
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   GLfloat y;                            // Storeage for varying Y coordinate
   GLint factor = 3;                     // Stippling factor
   constexpr GLushort pattern = 0x5555;  // Stipple pattern

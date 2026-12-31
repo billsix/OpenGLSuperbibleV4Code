@@ -15,7 +15,7 @@ constexpr GLfloat sourceLight[] = {0.8f, 0.8f, 0.8f, 1.0f};
 constexpr GLfloat lightPos[] = {0.0f, 0.0f, 0.0f, 1.0f};
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Earth and Moon angle of revolution
   static float fMoonRot = 0.0f;
   static float fEarthRot = 0.0f;

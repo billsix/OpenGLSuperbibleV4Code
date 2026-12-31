@@ -57,7 +57,7 @@ void ProcessMenu(int value) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window
   glClear(GL_COLOR_BUFFER_BIT);
 

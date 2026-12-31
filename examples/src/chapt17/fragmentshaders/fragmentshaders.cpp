@@ -120,7 +120,7 @@ void PrepareShader(GLint shaderNum) {
 }
 
 // Called to draw scene objects
-void DrawModels(void) {
+void DrawModels() {
   M3DVector3f lightPosEye;
   M3DMatrix44f mv;
 
@@ -189,7 +189,7 @@ void DrawModels(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Track camera angle
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();

@@ -115,7 +115,7 @@ void TimerFunction(int value) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Start the Dear ImGui frame
   ImGui_ImplOpenGL2_NewFrame();
   ImGui_ImplGLUT_NewFrame();

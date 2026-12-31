@@ -64,7 +64,7 @@ void ProcessMenu(int value) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   if (iShade == MODE_FLAT)
     glShadeModel(GL_FLAT);
   else  // 	iShade = MODE_SMOOTH;

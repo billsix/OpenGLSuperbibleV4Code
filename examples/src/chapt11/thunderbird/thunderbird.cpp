@@ -28,7 +28,7 @@ GLuint bodyList, glassList;
 
 /////////////////////////////////////////////////////////
 // Draw the Thunderbirds body
-void DrawBody(void) {
+void DrawBody() {
   glBegin(GL_TRIANGLES);
   for (int iFace = 0; iFace < 3704; iFace++)    // Each new triangle starts here
     for (int iPoint = 0; iPoint < 3; iPoint++)  // Each vertex specified here
@@ -47,7 +47,7 @@ void DrawBody(void) {
 
 //////////////////////////////////////////////////////////
 // Draw the Thunderbird's canopy
-void DrawGlass(void) {
+void DrawGlass() {
   glBegin(GL_TRIANGLES);
   for (int iFace = 0; iFace < 352; iFace++)     // Each new triangle starts here
     for (int iPoint = 0; iPoint < 3; iPoint++)  // Each vertex specified here
@@ -154,13 +154,13 @@ void SetupRC() {
 }
 
 /////////////////////////////////////////////////////////
-void ShutdownRC(void) {
+void ShutdownRC() {
   glDeleteLists(bodyList, 2);
   glGenTextures(2, textureObjects);
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   static GLfloat yRot = 0.0f;
   yRot += 0.5f;
 

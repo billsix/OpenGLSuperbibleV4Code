@@ -12,7 +12,7 @@
 #include <format>
 
 // NURBS object pointer
-GLUnurbsObj* pNurb = NULL;
+GLUnurbsObj* pNurb = nullptr;
 
 // The number of control points for this curve
 constexpr GLint nNumPoints = 4;  // 4 X 4
@@ -53,7 +53,7 @@ GLfloat insidePts[4][2] = /* clockwise */
     {{0.25f, 0.25f}, {0.5f, 0.5f}, {0.75f, 0.25f}, {0.25f, 0.25f}};
 
 // Called to draw the control points in Red over the NURB
-void DrawPoints(void) {
+void DrawPoints() {
   // Large Red Points
   glPointSize(5.0f);
   glColor3ub(255, 0, 0);
@@ -76,7 +76,7 @@ void NurbsErrorHandler(GLenum nErrorCode) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Draw in Blue
   glColor3ub(0, 0, 220);
 

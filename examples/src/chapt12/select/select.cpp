@@ -76,7 +76,7 @@ void DrawSphere(float radius) {
 
 ///////////////////////////////////////////////////////////
 // Render the torus and sphere
-void DrawObjects(void) {
+void DrawObjects() {
   // Save the matrix state and do the rotations
   glMatrixMode(GL_MODELVIEW);
   const gl_state::PushedMatrix pushed_matrix;
@@ -107,7 +107,7 @@ void DrawObjects(void) {
 
 ///////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 

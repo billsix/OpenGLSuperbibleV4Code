@@ -23,7 +23,7 @@
 
 ////////////////////////////////////////////////////////////
 // Delete the buffer objects. A name of 0, of a mesh never ended, is ignored.
-CVBOMesh::~CVBOMesh(void) { glDeleteBuffers(4, bufferObjects); }
+CVBOMesh::~CVBOMesh() { glDeleteBuffers(4, bufferObjects); }
 
 ////////////////////////////////////////////////////////////
 // Start assembling a mesh. You need to specify a maximum amount
@@ -98,7 +98,7 @@ void CVBOMesh::AddTriangle(M3DVector3f vVerts[3],
 // Compact the data. This is a nice utility, but you should really
 // save the results of the indexing for future use if the model data
 // is static (doesn't change).
-void CVBOMesh::EndMesh(void) {
+void CVBOMesh::EndMesh() {
   nNumIndexes = static_cast<GLuint>(indexes.size());
   nNumVerts = static_cast<GLuint>(verts.size());
 
@@ -147,7 +147,10 @@ void CVBOMesh::EndMesh(void) {
 
 //////////////////////////////////////////////////////////////////////////
 // Draw - make sure you call glEnableClientState for these arrays
-void CVBOMesh::Draw(void) {
+void CVBOMesh::Draw() {
+  // The last argument of each call is an offset into the bound buffer, not a
+  // pointer. NOLINTBEGIN(modernize-use-nullptr)
+
   // Here's where the data is now
   glBindBuffer(GL_ARRAY_BUFFER, bufferObjects[VERTEX_DATA]);
   glVertexPointer(3, GL_FLOAT, 0, 0);
@@ -163,6 +166,7 @@ void CVBOMesh::Draw(void) {
   // Indexes
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, bufferObjects[INDEX_DATA]);
   glDrawElements(GL_TRIANGLES, nNumIndexes, GL_UNSIGNED_SHORT, 0);
+  // NOLINTEND(modernize-use-nullptr)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -173,7 +177,7 @@ void CVBOMesh::Scale(GLfloat fScaleValue) {
   M3DVector3f* pVertexData =
       (M3DVector3f*)glMapBuffer(GL_ARRAY_BUFFER, GL_READ_WRITE);
 
-  if (pVertexData != NULL) {
+  if (pVertexData != nullptr) {
     for (GLuint i = 0; i < nNumVerts; i++)
       m3dScaleVector3(pVertexData[i], fScaleValue);
 

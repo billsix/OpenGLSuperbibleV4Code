@@ -89,7 +89,7 @@ void CTriangleMesh::AddTriangle(M3DVector3f vVerts[3],
 // Compact the data. This is a nice utility, but you should really
 // save the results of the indexing for future use if the model data
 // is static (doesn't change).
-void CTriangleMesh::EndMesh(void) {
+void CTriangleMesh::EndMesh() {
   indexes.shrink_to_fit();
   verts.shrink_to_fit();
   norms.shrink_to_fit();

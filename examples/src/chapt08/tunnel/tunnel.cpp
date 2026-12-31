@@ -114,7 +114,7 @@ void SetupRC() {
 ///////////////////////////////////////////////////
 // Shutdown the rendering context. Just deletes the
 // texture objects
-void ShutdownRC(void) { glDeleteTextures(TEXTURE_COUNT, textures); }
+void ShutdownRC() { glDeleteTextures(TEXTURE_COUNT, textures); }
 
 ///////////////////////////////////////////////////
 // Respond to arrow keys, move the viewpoint back
@@ -152,7 +152,7 @@ void ChangeSize(int w, int h) {
 
 ///////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   GLfloat z;
 
   // Clear the window with current clearing color

@@ -18,7 +18,7 @@ static GLfloat yRot = 0.0f;
 
 ///////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   GLfloat x, y, z, angle;  // Storeage for coordinates and angles
 
   // Clear the window with current clearing color

@@ -64,7 +64,7 @@ void SetupRC() {
 // Draw the ground as a series of triangle strips. The
 // shading model and colors are set such that we end up
 // with a black and white checkerboard pattern.
-void DrawGround(void) {
+void DrawGround() {
   constexpr GLfloat fExtent = 20.0f;
   constexpr GLfloat fStep = 0.5f;
   constexpr GLfloat y = 0.0f;
@@ -94,7 +94,7 @@ void DrawGround(void) {
 
 /////////////////////////////////////////////////////////////
 // Draw the ground and the revolving sphere
-void DrawGeometry(void) {
+void DrawGeometry() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -120,7 +120,7 @@ void CopyColorBufferTo(GLuint texture) {
 }
 
 // Prepare to add full-window textured quads to a black color buffer.
-void BeginTextureSum(void) {
+void BeginTextureSum() {
   glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_COLOR_BUFFER_BIT |
                GL_TEXTURE_BIT);
   glDisable(GL_LIGHTING);
@@ -140,7 +140,7 @@ void BeginTextureSum(void) {
   glLoadIdentity();
 }
 
-void EndTextureSum(void) {
+void EndTextureSum() {
   glMatrixMode(GL_PROJECTION);
   glPopMatrix();
   glMatrixMode(GL_MODELVIEW);
@@ -169,7 +169,7 @@ void AddTexture(GLuint texture, GLfloat weight) {
 // Called to draw scene. The world is drawn multiple times with each
 // frame blended with the last. The current rotation is advanced each
 // time to create the illusion of motion blur.
-void RenderScene(void) {
+void RenderScene() {
   GLfloat fPass;
   constexpr GLfloat fPasses = 10.0f;
 
@@ -229,7 +229,7 @@ void ChangeSize(int w, int h) {
                    0,
                    GL_RGBA,
                    GL_UNSIGNED_BYTE,
-                   NULL);
+                   nullptr);
     }
   }
 

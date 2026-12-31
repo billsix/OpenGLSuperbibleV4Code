@@ -10,7 +10,7 @@
 #include <math.h>
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   M3DMatrix44f transformationMatrix;
 
   static GLfloat yRot = 0.0f;  // Rotation angle for animation

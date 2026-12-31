@@ -76,7 +76,7 @@ void SetupRC() {
 ///////////////////////////////////////////////////////////
 // Draw the skybox. This is just six quads, with texture
 // coordinates set to the corners of the cube map
-void DrawSkyBox(void) {
+void DrawSkyBox() {
   constexpr GLfloat fExtent = 15.0f;
 
   glBegin(GL_QUADS);
@@ -167,7 +167,7 @@ void DrawSkyBox(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 

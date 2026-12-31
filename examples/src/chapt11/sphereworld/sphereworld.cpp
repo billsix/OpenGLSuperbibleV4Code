@@ -53,7 +53,7 @@ constexpr int MENU_WITH_LISTS = 1;
 int iMethod = MENU_WITHOUT_LISTS;  // Without display lists
 
 // Forward declaration
-void DrawGround(void);
+void DrawGround();
 
 ////////////////////////////////////////////////////////////////////
 // Reset flags as appropriate in response to menu selections
@@ -169,7 +169,7 @@ void SetupRC() {
 
 ////////////////////////////////////////////////////////////////////////
 // Do shutdown for the rendering context
-void ShutdownRC(void) {
+void ShutdownRC() {
   // Delete the display lists
   glDeleteLists(groundList, 3);
 
@@ -179,7 +179,7 @@ void ShutdownRC(void) {
 
 ///////////////////////////////////////////////////////////
 // Draw the ground as a series of triangle strips
-void DrawGround(void) {
+void DrawGround() {
   constexpr GLfloat fExtent = 20.0f;
   constexpr GLfloat fStep = 1.0f;
   constexpr GLfloat y = -0.4f;
@@ -262,7 +262,7 @@ void DrawInhabitants(GLint nShadow) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   static int iFrames = 0;        // Frame count
   static CStopWatch frameTimer;  // Render time
 

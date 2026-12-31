@@ -200,7 +200,7 @@ void DrawCylinder(GLfloat length,
 }
 
 // Called to draw scene objects
-void DrawModels(void) {
+void DrawModels() {
   M3DVector3f lightPosEye;
   M3DMatrix44f mv, mv2;
   M3DMatrix44f mv2IT_4x4;
@@ -261,7 +261,7 @@ void DrawModels(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Track camera angle
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();

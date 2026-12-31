@@ -27,7 +27,7 @@
 // Get the OpenGL version number
 bool gltGetOpenGLVersion(int& nMajor, int& nMinor) {
   const char* szVersionString = (const char*)glGetString(GL_VERSION);
-  if (szVersionString == NULL) {
+  if (szVersionString == nullptr) {
     nMajor = 0;
     nMinor = 0;
     return false;
@@ -47,7 +47,7 @@ bool gltGetOpenGLVersion(int& nMajor, int& nMinor) {
 // This function determines if the named OpenGL Extension is supported
 // Returns 1 or 0
 int gltIsExtSupported(const char* extension) {
-  const GLubyte* extensions = NULL;
+  const GLubyte* extensions = nullptr;
   const GLubyte* start;
   GLubyte *where, *terminator;
 
@@ -116,7 +116,7 @@ int gltIsWGLExtSupported(HDC hDC, const char* szExtension) {
 // an arrow on the end, and normals are provided should the axes
 // be lit. These are all built using the quadric shapes. For best
 // results, put this in a display list.
-void gltDrawUnitAxes(void) {
+void gltDrawUnitAxes() {
   // Measurements
   constexpr float fAxisRadius = 0.025f;
   constexpr float fAxisHeight = 1.0f;
@@ -346,7 +346,7 @@ GLint gltWriteTGA(const char* szFileName) {
 
   // Attempt to open the file
   pFile = fopen(szFileName, "wb");
-  if (pFile == NULL) return 0;
+  if (pFile == nullptr) return 0;
 
   // Write the header
   fwrite(&tgaHeader, sizeof(TGAHEADER), 1, pFile);
@@ -428,10 +428,10 @@ GLbyte* gltLoadTGA(const char* szFileName,
   *iHeight = found.height;
   *iComponents = found.components;
   *eFormat = found.format;
-  if (!image) return NULL;
+  if (!image) return nullptr;
 
   // NOLINTNEXTLINE(cppcoreguidelines-no-malloc): the caller calls free()
   GLbyte* pBits = (GLbyte*)malloc(found.pixels.size());
-  if (pBits != NULL) memcpy(pBits, found.pixels.data(), found.pixels.size());
+  if (pBits != nullptr) memcpy(pBits, found.pixels.data(), found.pixels.size());
   return pBits;
 }

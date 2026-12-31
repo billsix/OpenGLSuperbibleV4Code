@@ -19,7 +19,7 @@ void SetupRC() {
 
 ///////////////////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -33,7 +33,7 @@ void RenderScene(void) {
   glRasterPos2i(0, 0);
 
   // Draw the pixmap
-  if (image.pixels.data() != NULL)
+  if (image.pixels.data() != nullptr)
     glDrawPixels(image.width,
                  image.height,
                  image.format,

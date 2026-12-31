@@ -30,7 +30,7 @@ constexpr GLubyte fire[128] = {
 /* clang-format on */
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window
   glClear(GL_COLOR_BUFFER_BIT);
 

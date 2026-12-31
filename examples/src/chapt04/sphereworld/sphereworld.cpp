@@ -38,7 +38,7 @@ void SetupRC() {
 
 ///////////////////////////////////////////////////////////
 // Draw a gridded ground
-void DrawGround(void) {
+void DrawGround() {
   constexpr GLfloat fExtent = 20.0f;
   constexpr GLfloat fStep = 1.0f;
   constexpr GLfloat y = -0.4f;
@@ -57,7 +57,7 @@ void DrawGround(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   static GLfloat yRot = 0.0f;  // Rotation angle for animation
   yRot += 0.5f;
 

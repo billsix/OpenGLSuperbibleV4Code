@@ -30,7 +30,7 @@ static GLint iRenderMode = MENU_DRAW_PIXELS;
 //////////////////////////////////////////////////////////////////
 // This function does any needed initialization on the rendering
 // context.
-void SetupRC(void) {
+void SetupRC() {
   // Black background
   glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 
@@ -55,7 +55,7 @@ void ProcessMenu(int value) {
 
 ///////////////////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   GLint iViewport[4];
   std::vector<GLubyte> modifiedBytes;  // empty unless black & white
   GLfloat invertMap[256];

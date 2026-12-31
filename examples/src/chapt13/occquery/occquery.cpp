@@ -47,7 +47,7 @@ GLfloat cameraPos[] = {200.0f, 300.0f, 400.0f, 1.0f};
 GLdouble cameraZoom = 0.6;
 
 // Called to draw the occluding grid
-void DrawOccluder(void) {
+void DrawOccluder() {
   glColor3f(0.5f, 0.25f, 0.0f);
 
   {
@@ -94,7 +94,7 @@ void DrawSphere(GLint sphereNum) {
 }
 
 // Called to draw scene objects
-void DrawModels(void) {
+void DrawModels() {
   // Draw main occluder first
   DrawOccluder();
 
@@ -183,7 +183,7 @@ void DrawModels(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   static int iFrames = 0;        // Frame count
   static CStopWatch frameTimer;  // Render time
 
@@ -375,7 +375,7 @@ constexpr int MENU_TOGGLE_BOUNDING_VOLUME = 2;
 constexpr int MENU_FIRST_SHAPE = 3;
 
 // Name the current shape in the main menu
-void ShowBoundingVolumeInMenu(void) {
+void ShowBoundingVolumeInMenu() {
   glutSetMenu(mainMenu);
   glutChangeToSubMenu(3,
                       std::format("Choose bounding volume (currently {})",

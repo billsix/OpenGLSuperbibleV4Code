@@ -9,9 +9,9 @@
 
 #include "../../shared/glframe.h"  // OpenGL toolkit
 
-#include <cstdio>
+#include <stdio.h>
 
-#include <cassert>
+#include <assert.h>
 
 constexpr int HDRBALL = 0;
 constexpr int GAUSSIAN = 1;
@@ -211,7 +211,7 @@ void FinalPass() {
                  0,
                  GL_RGB,
                  GL_UNSIGNED_BYTE,
-                 0);
+                 0);  // an offset; NOLINT(modernize-use-nullptr)
   }
   glActiveTexture(GL_TEXTURE0);
 
@@ -390,6 +390,7 @@ void RenderScene() {
   // Read back frame for afterglow effect
   {
     const gl_state::BoundBuffer bound_buffer{GL_PIXEL_PACK_BUFFER, pboID};
+    // The last argument is an offset. NOLINTNEXTLINE(modernize-use-nullptr)
     glReadPixels(0, 0, fboWidth, fboHeight, GL_RGB, GL_UNSIGNED_BYTE, 0);
   }
   afterGlowValid = GL_TRUE;

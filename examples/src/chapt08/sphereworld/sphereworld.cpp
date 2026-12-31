@@ -119,14 +119,14 @@ void SetupRC() {
 
 ////////////////////////////////////////////////////////////////////////
 // Do shutdown for the rendering context
-void ShutdownRC(void) {
+void ShutdownRC() {
   // Delete the textures
   glDeleteTextures(NUM_TEXTURES, textureObjects);
 }
 
 ///////////////////////////////////////////////////////////
 // Draw the ground as a series of triangle strips
-void DrawGround(void) {
+void DrawGround() {
   constexpr GLfloat fExtent = 20.0f;
   constexpr GLfloat fStep = 1.0f;
   constexpr GLfloat y = -0.4f;
@@ -200,7 +200,7 @@ void DrawInhabitants(GLint nShadow) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 

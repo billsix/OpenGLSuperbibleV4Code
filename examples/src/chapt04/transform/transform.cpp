@@ -54,7 +54,7 @@ void DrawTorus(M3DMatrix44f mTransform) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   M3DMatrix44f transformationMatrix;  // Storeage for rotation matrix
   static GLfloat yRot = 0.0f;         // Rotation angle for animation
   yRot += 0.5f;

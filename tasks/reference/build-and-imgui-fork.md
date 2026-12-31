@@ -5,9 +5,10 @@
 against the source + git history 2026-08-02. Sibling docs: `architecture-overview.md`,
 `gltools-framework.md`, `chapter-demo-inventory.md`, `chapt18-advanced-buffers.md`.
 
-> **CMake (2026-11-23):** the build described below is the old per-platform one, still
-> in `examples/projects/`. The CMake build that replaces it is described in `CLAUDE.md`
-> ("Build") and `README.md`.
+> **CMake (2026-11-23):** the build described below is the old per-platform one. Its
+> files, `examples/projects/`, were deleted on 2026-12-31 and are in git at `d6a9e96`.
+> The CMake build that replaces it is described in `CLAUDE.md` ("Build") and
+> `README.md`.
 >
 > **Loader and GLUT (2026-12-22):** the CMake build loads OpenGL through glad 2
 > (`gltools-framework.md`), and `GLee.c` is gone, so the old Makefiles and project files

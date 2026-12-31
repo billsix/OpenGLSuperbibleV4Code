@@ -24,9 +24,8 @@ the C++ shows one — answered in `chapt18-advanced-buffers.md`).
 
 - **`examples/src/`** — the actual sources: `chapt01`–`chapt22` (one dir per demo) +
   **`shared/`** (the GLTools framework). One platform-agnostic copy.
-- **`examples/projects/{linux,apple,microsoft}/`** — per-platform build wrappers only
-  (Makefiles / Xcode / VS projects), referencing back into `examples/src/`. See
-  `build-and-imgui-fork.md`.
+- **`CMakeLists.txt`, `examples/cmake/`** — the build on all three systems. The book's
+  per-platform project files are in git only (`build-and-imgui-fork.md`).
 - **`contrib/imgui/`** — vendored Dear ImGui (added in `c74bbd6` to make the build
   self-contained).
 - **`readme.txt`** — upstream readme.

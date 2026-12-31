@@ -1,5 +1,8 @@
 # Source audit: every demo, what wraps it, and whether it builds and runs on Linux
 
+> The files under `examples/projects/` that this document studies were deleted on
+> 2026-12-31; git has them at `d6a9e96`.
+
 **Reference doc**, written 2026-11-23 by the audit in
 `tasks/archive/2026/11/23/cmake-crossplatform-build.md` (stage 1). Every number below is
 measured, not read: the tables come from `tasks/adhoc/cmake-crossplatform-build/`

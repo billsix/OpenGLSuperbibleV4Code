@@ -1,9 +1,9 @@
-# Verify the CMake build on macOS and Windows, then delete the old project trees
+# Verify the CMake build on macOS and Windows
 
 **Status:** in progress. The default build (`-DSB4_GLUT=freeglut`) succeeds on macOS and
 on Windows, and many demos were run on Windows (reported by William Emerison Six
 <billsix@gmail.com>, 2026-12-31). Left, all the maintainer's: the check demos below, the
-second build (`-DSB4_GLUT=glfw`) on both, and the decision to delete the old trees.
+second build (`-DSB4_GLUT=glfw`) on both.
 
 **Priority:** 5
 
@@ -19,10 +19,8 @@ second build (`-DSB4_GLUT=glfw`) on both, and the decision to delete the old tre
 The default CMake build succeeds on Linux, macOS and Windows. Done means: on macOS and
 on Windows (Visual Studio 2022) the build succeeds both ways, with the platform GLUT
 (`-DSB4_GLUT=freeglut`, the default) and with the GLUT shim on GLFW (`-DSB4_GLUT=glfw`),
-both loading OpenGL through glad 2; `chapt01/block` and the four check demos below run;
-then the other chapters are widened, and the per-platform trees under
-`examples/projects/` (Makefiles, Xcode, Visual Studio: about 280 files, which no longer
-build since `GLee.c` was deleted) are deleted.
+both loading OpenGL through glad 2, and `chapt01/block` and the four check demos below
+run.
 
 ## Context
 
@@ -74,10 +72,6 @@ build since `GLee.c` was deleted) are deleted.
    printed (a GLFW error line starts with `glut shim: GLFW error`).
 
 4. Fix what fails, one platform at a time, widening after `block` works.
-
-5. When both platforms build, delete `examples/projects/` and the `.gitignore` entries
-   for the per-demo Linux binaries, and update `CLAUDE.md` and
-   `tasks/reference/build-and-imgui-fork.md` (which still describes the old layout).
 
 ## Open questions
 

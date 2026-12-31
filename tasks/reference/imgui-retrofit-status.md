@@ -1,5 +1,8 @@
 # Dear ImGui in four demos: did the retrofit succeed?
 
+> The files under `examples/projects/` that this document studies were deleted on
+> 2026-12-31; git has them at `d6a9e96`.
+
 **Reference doc**, 2026-11-23 (audit, stage 1 of
 `tasks/archive/2026/11/23/cmake-crossplatform-build.md`). Measured on Linux in the
 audit's container (Xvfb, Mesa software GL, freeglut 3.8); macOS and Windows were not

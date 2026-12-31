@@ -48,9 +48,7 @@ make check                                   # import every Python module, no di
 
 Every chapter 1 to 18 and chapter 21 demo that had a Linux Makefile. `chapt18/texfloat`
 is built only when OpenEXR is installed. Chapters 19 and 20 (Win32 and Cocoa programs),
-chapter 22 and `chapt10/bezier` (no Makefile) are not in the CMake build. The older
-per-platform trees under `examples/projects/` no longer build and are to be deleted
-(`tasks/cmake-verify-macos-windows.md`).
+chapter 22 and `chapt10/bezier` are not in the CMake build.
 
 Where things stand and why: `tasks/archive/2026/11/23/cmake-crossplatform-build.md`,
 `tasks/reference/audit-summary.md`.

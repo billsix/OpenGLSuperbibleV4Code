@@ -112,8 +112,8 @@ are third-party (MIT for glad, Apache 2.0 for the Khronos specifications;
 
 The book's loader, GLee 5.21 (© 2006 Ben Woodhouse, ~30k lines resolving entry points
 through `glXGetProcAddress`/`wglGetProcAddress`), was deleted when glad replaced it; it
-could not load in a native Wayland (EGL) process. The old per-platform Makefiles and
-project files under `examples/projects/` still name `GLee.c` and no longer build.
+could not load in a native Wayland (EGL) process. The old per-platform project files,
+which compiled it, are deleted.
 
 ## `shader_loader.h` / `shader_loader.cpp` — shaders from files
 

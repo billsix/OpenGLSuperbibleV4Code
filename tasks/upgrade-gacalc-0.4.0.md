@@ -1,12 +1,7 @@
 # Upgrade gacalc to 0.4.0 in the Python port, and use `with` for OpenGL state
 
-**Status:** blocked
-
-**Blocked on:** gacalc 0.4.0 being on PyPI (the maintainer is releasing it).
-
-**Recheck:**
-`curl -fsS https://pypi.org/pypi/gacalc/0.4.0/json >/dev/null && echo cleared`; cleared
-when it prints `cleared`.
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-31;
+gacalc 0.4.0 is on PyPI)
 
 **Priority:** 5
 

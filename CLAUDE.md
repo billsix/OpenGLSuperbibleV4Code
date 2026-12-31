@@ -136,6 +136,8 @@ Work lives in `tasks/` (the study that produced the reference set:
 `tasks/archive/2026/12/22/glut-shim-on-glfw.md`). Open:
 `tasks/cmake-verify-macos-windows.md`, `tasks/chapt15-shaders-imgui-on-opengl-2.md`,
 `tasks/ci-on-three-systems.md`, `tasks/windows-blocks-shinyjet.md`,
+`tasks/cpp-const-and-constexpr-sweep.md`,
+`tasks/research-generated-cpp-and-glsl-from-gacalc.md` (for Fable),
 `tasks/glut-shim-desktop-check.md`, and the port's own:
 `tasks/python-port-follow-the-modernized-cpp.md`,
 `tasks/verify-motionblur-imaging-on-desktop.md`, `tasks/ports-ux-pass.md`,

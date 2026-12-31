@@ -8,6 +8,8 @@
 
 #include <math.h>
 
+#include <numbers>
+
 struct Rectangle {
   int top;
   int bottom;
@@ -24,18 +26,14 @@ struct Rectangle boundingRect;  // Bounding rectangle
 GLuint selectedObject = 0;      // Who is selected
 float fAspect;                  // Display aspect ratio
 
-#if !defined(M_PI)
-#define M_PI 3.14159265f
-#endif
-
 ///////////////////////////////////////////////////////////
 // Draw a torus (doughnut)
 // at z = 0... torus aligns with xy plane
 void DrawTorus(int numMajor, int numMinor) {
   float majorRadius = 0.35F;
   float minorRadius = 0.15F;
-  double majorStep = 2.0F * M_PI / numMajor;
-  double minorStep = 2.0F * M_PI / numMinor;
+  double majorStep = 2.0F * std::numbers::pi / numMajor;
+  double minorStep = 2.0F * std::numbers::pi / numMinor;
   float c, r, z;
 
   const gl_state::Enabled enabled{GL_NORMALIZE};

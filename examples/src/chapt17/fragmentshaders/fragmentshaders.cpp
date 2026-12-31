@@ -11,6 +11,8 @@
 
 #include <stdio.h>
 
+#include <format>
+
 constexpr int SIMPLE = 0;
 constexpr int GRAYSCALE = 1;
 constexpr int SEPIA = 2;
@@ -320,14 +322,12 @@ void SetupRC() {
 
 void ProcessMenu(int value) {
   whichShader = value - 1;
-  {
-    char menuEntry[128];
-    sprintf(menuEntry,
-            "Choose fragment shader (currently \"%s\")",
-            shaderNames[whichShader]);
-    glutSetMenu(mainMenu);
-    glutChangeToSubMenu(1, menuEntry, shaderMenu);
-  }
+  glutSetMenu(mainMenu);
+  glutChangeToSubMenu(1,
+                      std::format("Choose fragment shader (currently \"{}\")",
+                                  shaderNames[whichShader])
+                          .c_str(),
+                      shaderMenu);
   glUseProgram(progObj[whichShader]);
 
   // Refresh the Window
@@ -417,19 +417,14 @@ int main(int argc, char* argv[]) {
   // Create the menus
   shaderMenu = glutCreateMenu(ProcessMenu);
   for (GLint i = 0; i < TOTAL_SHADERS; i++) {
-    char menuEntry[128];
-    sprintf(menuEntry, "\"%s\"", shaderNames[i]);
-    glutAddMenuEntry(menuEntry, 1 + i);
+    glutAddMenuEntry(std::format("\"{}\"", shaderNames[i]).c_str(), 1 + i);
   }
 
   mainMenu = glutCreateMenu(ProcessMenu);
-  {
-    char menuEntry[128];
-    sprintf(menuEntry,
-            "Choose fragment shader (currently \"%s\")",
-            shaderNames[0]);
-    glutAddSubMenu(menuEntry, shaderMenu);
-  }
+  glutAddSubMenu(
+      std::format("Choose fragment shader (currently \"{}\")", shaderNames[0])
+          .c_str(),
+      shaderMenu);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   glutMainLoop();

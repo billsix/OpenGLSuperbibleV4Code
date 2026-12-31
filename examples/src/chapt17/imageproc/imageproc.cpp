@@ -11,6 +11,8 @@
 
 #include <stdio.h>
 
+#include <format>
+
 constexpr int PASS_THROUGH = 0;
 constexpr int BLUR = 1;
 constexpr int SHARPEN = 2;
@@ -317,24 +319,23 @@ void ProcessMenu(int value) {
     case 4:
     case 5:
       numPasses = value;
-      {
-        char menuEntry[128];
-        sprintf(menuEntry, "Choose number of passes (currently %d)", numPasses);
-        glutSetMenu(mainMenu);
-        glutChangeToSubMenu(2, menuEntry, passMenu);
-      }
+      glutSetMenu(mainMenu);
+      glutChangeToSubMenu(
+          2,
+          std::format("Choose number of passes (currently {})", numPasses)
+              .c_str(),
+          passMenu);
       break;
 
     default:
       whichShader = value - MENU_FIRST_SHADER;
-      {
-        char menuEntry[128];
-        sprintf(menuEntry,
-                "Choose fragment shader (currently \"%s\")",
-                shaderNames[whichShader]);
-        glutSetMenu(mainMenu);
-        glutChangeToSubMenu(1, menuEntry, shaderMenu);
-      }
+      glutSetMenu(mainMenu);
+      glutChangeToSubMenu(
+          1,
+          std::format("Choose fragment shader (currently \"{}\")",
+                      shaderNames[whichShader])
+              .c_str(),
+          shaderMenu);
       break;
   }
 
@@ -453,9 +454,8 @@ int main(int argc, char* argv[]) {
   // Create the menus
   shaderMenu = glutCreateMenu(ProcessMenu);
   for (GLint i = 0; i < TOTAL_SHADERS; i++) {
-    char menuEntry[128];
-    sprintf(menuEntry, "\"%s\"", shaderNames[i]);
-    glutAddMenuEntry(menuEntry, MENU_FIRST_SHADER + i);
+    glutAddMenuEntry(std::format("\"{}\"", shaderNames[i]).c_str(),
+                     MENU_FIRST_SHADER + i);
   }
 
   passMenu = glutCreateMenu(ProcessMenu);
@@ -466,15 +466,11 @@ int main(int argc, char* argv[]) {
   glutAddMenuEntry("5", 5);
 
   mainMenu = glutCreateMenu(ProcessMenu);
-  {
-    char menuEntry[128];
-    sprintf(menuEntry,
-            "Choose fragment shader (currently \"%s\")",
-            shaderNames[0]);
-    glutAddSubMenu(menuEntry, shaderMenu);
-    sprintf(menuEntry, "Choose number of passes (currently 2)");
-    glutAddSubMenu(menuEntry, passMenu);
-  }
+  glutAddSubMenu(
+      std::format("Choose fragment shader (currently \"{}\")", shaderNames[0])
+          .c_str(),
+      shaderMenu);
+  glutAddSubMenu("Choose number of passes (currently 2)", passMenu);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   glutMainLoop();

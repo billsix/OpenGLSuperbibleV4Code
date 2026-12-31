@@ -14,6 +14,8 @@
 
 #include <stdio.h>
 
+#include <format>
+
 GLint windowWidth = 512;  // window size
 GLint windowHeight = 512;
 GLint dataWidth = 512;  // dimensions of PBOs & textures
@@ -160,15 +162,11 @@ void RenderScene(void) {
 
   // Do periodic frame rate calculation
   if (iFrames == 101) {
-    char cBuffer[64];
-
     float fps = 100.0f / frameTimer.GetElapsedSeconds();
-    if (usePBOs)
-      sprintf(cBuffer, "Draw scene with PBOs %.1f fps", fps);
-    else
-      sprintf(cBuffer, "Draw scene without PBOs %.1f fps", fps);
-
-    glutSetWindowTitle(cBuffer);
+    glutSetWindowTitle(std::format("Draw scene {} PBOs {:.1f} fps",
+                                   usePBOs ? "with" : "without",
+                                   fps)
+                           .c_str());
     frameTimer.Reset();
     iFrames = 1;
   }

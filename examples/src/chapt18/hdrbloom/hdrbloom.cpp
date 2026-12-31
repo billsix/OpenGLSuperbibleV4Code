@@ -68,6 +68,15 @@ constexpr int JUST_BLOOM = 4;
 constexpr int NO_AFTER_GLOW = 5;
 constexpr int JUST_AFTER_GLOW = 6;
 constexpr int FULL_SCENE = 7;
+// What the menu calls them, in the same order
+const char* sceneNames[] = {"original scene",
+                            "bright pass",
+                            "pre-blur",
+                            "post-blur",
+                            "just bloom",
+                            "no afterglow",
+                            "just afterglow",
+                            "combined scene"};
 GLint whichStopPoint = FULL_SCENE;
 
 GLboolean afterGlowValid = GL_FALSE;
@@ -837,45 +846,11 @@ int main(int argc, char* argv[]) {
   // Create the menus
   showMenu = glutCreateMenu(ProcessMenu);
   for (GLint i = ORIG_SCENE; i <= FULL_SCENE; i++) {
-    char menuEntry[128];
-    switch (i) {
-      case ORIG_SCENE:
-        sprintf(menuEntry, "original scene");
-        break;
-      case BRIGHT_PASS:
-        sprintf(menuEntry, "bright pass");
-        break;
-      case PRE_BLUR:
-        sprintf(menuEntry, "pre-blur");
-        break;
-      case POST_BLUR:
-        sprintf(menuEntry, "post-blur");
-        break;
-      case JUST_BLOOM:
-        sprintf(menuEntry, "just bloom");
-        break;
-      case NO_AFTER_GLOW:
-        sprintf(menuEntry, "no afterglow");
-        break;
-      case JUST_AFTER_GLOW:
-        sprintf(menuEntry, "just afterglow");
-        break;
-      case FULL_SCENE:
-        sprintf(menuEntry, "combined scene");
-        break;
-      default:
-        assert(0);
-        break;
-    }
-    glutAddMenuEntry(menuEntry, 1 + i);
+    glutAddMenuEntry(sceneNames[i], 1 + i);
   }
 
   mainMenu = glutCreateMenu(ProcessMenu);
-  {
-    char menuEntry[128];
-    sprintf(menuEntry, "Show intermediate results");
-    glutAddSubMenu(menuEntry, showMenu);
-  }
+  glutAddSubMenu("Show intermediate results", showMenu);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   glutMainLoop();

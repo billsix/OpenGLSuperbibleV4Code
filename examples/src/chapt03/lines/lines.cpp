@@ -8,6 +8,8 @@
 #include "../../shared/gl_state.h"  // Scope guards
 
 // Define a constant for the value of PI
+// A little less than pi on purpose: the loops below add up steps of a fraction
+// of it, and with the exact value rounding ends them one step early.
 constexpr float GL_PI = 3.1415f;
 
 // Rotation amounts

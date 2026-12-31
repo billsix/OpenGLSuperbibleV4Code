@@ -23,3 +23,6 @@ Checks: >
   -clang-analyzer-security.FloatLoopCounter
 WarningsAsErrors: '*'
 HeaderFilterRegex: 'examples/src/(chapt[^/]+/.*|shared/[^/]+)\.h$'
+# main() may end in std::format's exception: the program stops, and that is all a demo can do about it.
+CheckOptions:
+  bugprone-exception-escape.CheckMain: false

@@ -21,6 +21,8 @@
 #include <optional>
 #include <utility>
 
+#include <numbers>
+
 ///////////////////////////////////////////////////////////////////////////////
 // Get the OpenGL version number
 bool gltGetOpenGLVersion(int& nMajor, int& nMinor) {
@@ -227,8 +229,8 @@ void gltDrawTorus(GLfloat majorRadius,
 // For best results, put this in a display list
 // Draw a sphere at the origin
 void gltDrawSphere(GLfloat fRadius, GLint iSlices, GLint iStacks) {
-  GLfloat drho = (GLfloat)(3.141592653589) / (GLfloat)iStacks;
-  GLfloat dtheta = 2.0f * (GLfloat)(3.141592653589) / (GLfloat)iSlices;
+  GLfloat drho = std::numbers::pi_v<GLfloat> / (GLfloat)iStacks;
+  GLfloat dtheta = 2.0f * std::numbers::pi_v<GLfloat> / (GLfloat)iSlices;
   GLfloat ds = 1.0f / (GLfloat)iSlices;
   GLfloat dt = 1.0f / (GLfloat)iStacks;
   GLfloat t = 1.0f;

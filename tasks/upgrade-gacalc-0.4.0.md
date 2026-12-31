@@ -39,7 +39,10 @@ Fourteen files import gacalc, and all of them only `gacalc.g3`: vectors of float
 `cross`, `dot`, `scalar_part`, `abs`, and the coefficients, through
 `python/_geometry.py`'s `find_normal` and `plane_equation`. None of that changed.
 
-**Trial against 0.4.0's source: not run yet** (this section is from reading the code).
+**Trial against 0.4.0's source (2026-12-31), in the project's own image: nothing
+broke.** All 105 modules import, `plane_equation` of the floor triangle gives the same
+normal and offset, and the annotation checks report the same count, on 0.2.0 and on
+0.4.0.
 
 ## Part B: `with` blocks where state is set and put back
 
@@ -64,6 +67,14 @@ by side: use the same names and the same block boundaries in both.
    only where the demo already binds 0 again afterwards. These go back to 0, and many
    demos bind a texture once in `setup_rc` and draw with it ever after; wrapping one of
    those makes its objects untextured.
+
+**From doing the C++:** the sky-box demos (`cubemap`, `multitexture`, `thundergl`,
+`vbo`) turn texture generation off and on and never had it on beforehand, so a
+`disabled` around the sky box loses the reflection: leave those bare. Four demos have
+matrix pairs in different blocks (`block`, `motionblur`, `select`, `fboenvmap`). For a
+texture capability, the active texture unit has to be the same at both ends of the
+block. The list of guards and bare calls: `tasks/reference/gltools-framework.md`
+("`gl_state.h`").
 
 **Not used:** `gacalc.gl.matrix_stack.planar_shadow` computes what the copies of
 `make_planar_shadow_matrix` compute, but onto gacalc's own matrix stack, and these demos

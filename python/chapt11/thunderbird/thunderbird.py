@@ -13,14 +13,12 @@ import time
 import typing
 
 import glfw
-import imageio.v3 as iio
 import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
 from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
-from OpenGL.constant import Constant
 
 # The shared loader lives one directory up
 PWD = os.path.dirname(os.path.abspath(__file__))
@@ -29,6 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 sys.path.insert(0, os.path.dirname(PWD))
 import _common  # noqa: E402
 import _gl_blocks  # noqa: E402
+from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 from _thunderbird_data import load_model  # noqa: E402
@@ -93,24 +92,19 @@ def draw_glass(model: "dict[str, np.ndarray]") -> None:
 
 
 def load_texture(path: str) -> int:
-    img: np.ndarray = np.flipud(iio.imread(path))
-    shape: tuple[int, ...] = img.shape[:2]
-    fmt: Constant = (
-        GL.GL_RGBA if img.ndim == 3 and img.shape[2] == 4 else GL.GL_RGB
-    )
-    img = np.ascontiguousarray(img, dtype=np.uint8)
+    picture: Picture = load_picture(path)
     tex: int = GL.glGenTextures(1)
     GL.glBindTexture(GL.GL_TEXTURE_2D, tex)
     GL.glTexImage2D(
         GL.GL_TEXTURE_2D,
         0,
-        fmt,
-        shape[1],
-        shape[0],
+        picture.format,
+        picture.width,
+        picture.height,
         0,
-        fmt,
+        picture.format,
         GL.GL_UNSIGNED_BYTE,
-        img,
+        picture.pixels,
     )
     try:
         f_largest: float = GL.glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT)

@@ -17,13 +17,11 @@ import sys
 import typing
 
 import glfw
-import imageio.v3 as iio
 import numpy as np
 import OpenGL.GL as GL
 from gacalc.g3 import Vector
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
-from OpenGL.constant import Constant
 
 STAGE_LABELS: tuple[str, ...] = (
     "0  Wireframe cube",
@@ -55,6 +53,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
 import _gl_blocks  # noqa: E402
 from _geometry import plane_equation  # noqa: E402
+from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 
@@ -226,15 +225,7 @@ def draw_wire_cube(size: float) -> None:
 
 
 def load_tga_texture(path: str) -> int:
-    img: np.ndarray = iio.imread(path)
-    if img.ndim == 2:
-        img = np.stack([img, img, img], axis=-1)
-    # OpenGL expects bottom-up; imageio returns top-down
-    img = np.flipud(img)
-    # (height, width) of the image
-    img_size: tuple[int, ...] = img.shape[:2]
-    channels: int = img.shape[2] if img.ndim == 3 else 1
-    img = np.ascontiguousarray(img, dtype=np.uint8)
+    picture: Picture = load_picture(path)
 
     tex: int = GL.glGenTextures(1)
     GL.glBindTexture(GL.GL_TEXTURE_2D, tex)
@@ -242,18 +233,16 @@ def load_tga_texture(path: str) -> int:
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR)
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_REPEAT)
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_REPEAT)
-    fmt: Constant = GL.GL_RGBA if channels == 4 else GL.GL_RGB
-    internal: Constant = GL.GL_RGBA8 if channels == 4 else GL.GL_RGB8
     GL.glTexImage2D(
         GL.GL_TEXTURE_2D,
         0,
-        internal,
-        img_size[1],
-        img_size[0],
+        GL.GL_RGBA8 if picture.format == GL.GL_RGBA else GL.GL_RGB8,
+        picture.width,
+        picture.height,
         0,
-        fmt,
+        picture.format,
         GL.GL_UNSIGNED_BYTE,
-        img,
+        picture.pixels,
     )
     return tex
 

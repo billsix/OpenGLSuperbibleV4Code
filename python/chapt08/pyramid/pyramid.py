@@ -11,8 +11,6 @@ import time
 import typing
 
 import glfw
-import imageio.v3 as iio
-import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
 from gacalc.g3 import Vector
@@ -25,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
 import _gl_blocks  # noqa: E402
 from _geometry import find_normal  # noqa: E402
+from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 
@@ -50,14 +49,7 @@ state: AppState = AppState()
 
 
 def load_texture() -> None:
-    img: np.ndarray = iio.imread(os.path.join(ASSET_DIR, "stone.tga"))
-    img = np.flipud(img)
-    img_size: tuple[int, ...] = img.shape[:2]
-    fmt: Constant = (
-        GL.GL_RGBA if img.ndim == 3 and img.shape[2] == 4 else GL.GL_RGB
-    )
-    internal: Constant = GL.GL_RGBA8 if fmt == GL.GL_RGBA else GL.GL_RGB8
-    img = np.ascontiguousarray(img, dtype=np.uint8)
+    picture: Picture = load_picture(os.path.join(ASSET_DIR, "stone.tga"))
 
     GL.glPixelStorei(GL.GL_UNPACK_ALIGNMENT, 1)
     state.texture_id = GL.glGenTextures(1)
@@ -65,13 +57,13 @@ def load_texture() -> None:
     GL.glTexImage2D(
         GL.GL_TEXTURE_2D,
         0,
-        internal,
-        img_size[1],
-        img_size[0],
+        GL.GL_RGBA8 if picture.format == GL.GL_RGBA else GL.GL_RGB8,
+        picture.width,
+        picture.height,
         0,
-        fmt,
+        picture.format,
         GL.GL_UNSIGNED_BYTE,
-        img,
+        picture.pixels,
     )
     GL.glTexEnvi(GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_MODULATE)
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR)

@@ -12,8 +12,6 @@ import time
 import typing
 
 import glfw
-import imageio.v3 as iio
-import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
 from imgui_bundle import imgui
@@ -24,6 +22,7 @@ PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
 import _gl_blocks  # noqa: E402
+from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 import _primitives  # noqa: E402
@@ -66,20 +65,6 @@ cube_targets: list[Constant] = [
     GL.GL_TEXTURE_CUBE_MAP_POSITIVE_Z,
     GL.GL_TEXTURE_CUBE_MAP_NEGATIVE_Z,
 ]
-
-
-def load_image(fname: str) -> "tuple[np.ndarray, int, int, Constant]":
-    img: np.ndarray = np.flipud(iio.imread(os.path.join(ASSET_DIR, fname)))
-    img_size: tuple[int, ...] = img.shape[:2]
-    fmt: Constant = (
-        GL.GL_RGBA if img.ndim == 3 and img.shape[2] == 4 else GL.GL_RGB
-    )
-    return (
-        np.ascontiguousarray(img, dtype=np.uint8),
-        img_size[1],
-        img_size[0],
-        fmt,
-    )
 
 
 # Sphere with a tarnish color-map on unit 0. Its texcoords go on TEXTURE0
@@ -186,7 +171,7 @@ def setup_rc() -> None:
     i: int
     fname: str
     for i, fname in enumerate(cube_faces):
-        face_image: tuple[np.ndarray, int, int, Constant] = load_image(fname)
+        face: Picture = load_picture(os.path.join(ASSET_DIR, fname))
         GL.glTexParameteri(
             GL.GL_TEXTURE_CUBE_MAP,
             GL.GL_GENERATE_MIPMAP,
@@ -195,13 +180,13 @@ def setup_rc() -> None:
         GL.glTexImage2D(
             cube_targets[i],
             0,
-            face_image[3],
-            face_image[1],
-            face_image[2],
+            face.format,
+            face.width,
+            face.height,
             0,
-            face_image[3],
+            face.format,
             GL.GL_UNSIGNED_BYTE,
-            face_image[0],
+            face.pixels,
         )
 
     # Color map
@@ -214,19 +199,17 @@ def setup_rc() -> None:
     ]:
         GL.glTexParameteri(GL.GL_TEXTURE_2D, p[0], p[1])
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_GENERATE_MIPMAP, GL.GL_TRUE)
-    color_image: tuple[np.ndarray, int, int, Constant] = load_image(
-        "tarnish.tga"
-    )
+    color: Picture = load_picture(os.path.join(ASSET_DIR, "tarnish.tga"))
     GL.glTexImage2D(
         GL.GL_TEXTURE_2D,
         0,
-        color_image[3],
-        color_image[1],
-        color_image[2],
+        color.format,
+        color.width,
+        color.height,
         0,
-        color_image[3],
+        color.format,
         GL.GL_UNSIGNED_BYTE,
-        color_image[0],
+        color.pixels,
     )
 
     # Texture units

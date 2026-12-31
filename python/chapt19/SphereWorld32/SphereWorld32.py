@@ -18,7 +18,6 @@ import time
 import typing
 
 import glfw
-import imageio.v3 as iio
 import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
@@ -32,6 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
 import _gl_blocks  # noqa: E402
 from _geometry import plane_equation  # noqa: E402
+from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 
@@ -304,21 +304,16 @@ def setup_rc() -> None:
     i: int
     name: str
     for i, name in enumerate(texture_files):
-        img: np.ndarray = iio.imread(os.path.join(ASSET_DIR, name))
-        img = np.flipud(img)
-        if img.ndim == 3 and img.shape[2] == 4:
-            img = img[:, :, :3]
-        img = np.ascontiguousarray(img, dtype=np.uint8)
-        img_shape: tuple[int, ...] = img.shape[:2]
+        picture: Picture = load_picture(os.path.join(ASSET_DIR, name))
         GL.glBindTexture(GL.GL_TEXTURE_2D, state.texture_objects[i])
         GLU.gluBuild2DMipmaps(
             GL.GL_TEXTURE_2D,
             GL.GL_RGB,
-            img_shape[1],
-            img_shape[0],
+            picture.width,
+            picture.height,
             GL.GL_RGB,
             GL.GL_UNSIGNED_BYTE,
-            img,
+            picture.pixels,
         )
         GL.glTexParameteri(
             GL.GL_TEXTURE_2D,

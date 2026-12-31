@@ -1,8 +1,9 @@
 # Verify the CMake build on macOS and Windows, then delete the old project trees
 
-**Status:** in progress. The macOS build succeeds (reported by William Emerison Six
-<billsix@gmail.com>, 2026-12-31); left are the demo runs on macOS and all of Windows,
-both the maintainer's to run.
+**Status:** in progress. The default build (`-DSB4_GLUT=freeglut`) succeeds on macOS and
+on Windows, and many demos were run on Windows (reported by William Emerison Six
+<billsix@gmail.com>, 2026-12-31). Left, all the maintainer's: the check demos below, the
+second build (`-DSB4_GLUT=glfw`) on both, and the decision to delete the old trees.
 
 **Priority:** 5
 
@@ -15,8 +16,8 @@ both the maintainer's to run.
 
 ## BLUF
 
-The CMake build was built and run on Linux, and builds on macOS. Done means: on macOS
-and on Windows (Visual Studio 2022) the build succeeds both ways, with the platform GLUT
+The default CMake build succeeds on Linux, macOS and Windows. Done means: on macOS and
+on Windows (Visual Studio 2022) the build succeeds both ways, with the platform GLUT
 (`-DSB4_GLUT=freeglut`, the default) and with the GLUT shim on GLFW (`-DSB4_GLUT=glfw`),
 both loading OpenGL through glad 2; `chapt01/block` and the four check demos below run;
 then the other chapters are widened, and the per-platform trees under
@@ -26,9 +27,8 @@ build since `GLee.c` was deleted) are deleted.
 ## Context
 
 - `README.md` has the commands. On Windows, freeglut 3.8.0 is downloaded and built
-  static by CMake (`SB4_FETCH_FREEGLUT`, default ON there); this configure path was
-  exercised on Linux but not MSVC. On macOS the system GLUT framework is used;
-  `gltools.h` includes `<Carbon/Carbon.h>` on Apple, which a current SDK may reject.
+  static by CMake (`SB4_FETCH_FREEGLUT`, default ON there). On macOS the system GLUT
+  framework is used.
 - With `-DSB4_GLUT=glfw`, GLFW 3.4 is downloaded and built by CMake on Windows and macOS
   (`SB4_FETCH_GLFW`, default ON there). The shim (`examples/glut_shim/`) was built and
   run on Linux only (X11 under Xvfb, Wayland under a headless weston:
@@ -89,8 +89,10 @@ None.
   maintainer's request.
 - 2026-12-22: widened to test the GLUT shim on GLFW and the glad 2 loader, which
   replaced GLee (`tasks/archive/2026/12/22/glut-shim-on-glfw.md`).
-- 2026-12-31: the maintainer built it on macOS. One error was fixed on the way
-  (`tasks/archive/2026/12/31/macos-glu-callback-type.md`), so the Carbon header is
-  accepted. Which of the two GLUTs was built was not said; the command given was the
-  default one. `chapt15/shaders` failed when run:
-  `tasks/chapt15-shaders-imgui-on-opengl-2.md`.
+- 2026-12-31: the maintainer built it on macOS and on Windows with the README's default
+  commands. macOS needed one fix
+  (`tasks/archive/2026/12/31/macos-glu-callback-type.md`), and `chapt15/shaders` failed
+  when run (`tasks/chapt15-shaders-imgui-on-opengl-2.md`). On Windows, PowerShell
+  rejected the `&&` of the README's command (Windows PowerShell 5.1 does not have it),
+  so the README gives two lines; and Windows refused to start `chapt05/shinyjet`
+  (`tasks/windows-blocks-shinyjet.md`), while many other demos ran.

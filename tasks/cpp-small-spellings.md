@@ -1,7 +1,7 @@
 # f(), <cmath>, nullptr, and variables declared where they are used
 
-**Status:** proposed, needs go-ahead (William Emerison Six <billsix@gmail.com>): read
-the two samples in commit `e566b52` first
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>,
+2026-12-31), on the branch `cpp-const-and-small-spellings`
 
 **Priority:** 4
 

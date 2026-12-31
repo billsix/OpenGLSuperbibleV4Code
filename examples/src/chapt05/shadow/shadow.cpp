@@ -14,11 +14,11 @@ static GLfloat yRot = 0.0f;
 
 // These values need to be available globally
 // Light values and coordinates
-GLfloat ambientLight[] = {0.3f, 0.3f, 0.3f, 1.0f};
-GLfloat diffuseLight[] = {0.7f, 0.7f, 0.7f, 1.0f};
-GLfloat specular[] = {1.0f, 1.0f, 1.0f, 1.0f};
-GLfloat lightPos[] = {-75.0f, 150.0f, -50.0f, 0.0f};
-GLfloat specref[] = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr GLfloat ambientLight[] = {0.3f, 0.3f, 0.3f, 1.0f};
+constexpr GLfloat diffuseLight[] = {0.7f, 0.7f, 0.7f, 1.0f};
+constexpr GLfloat specular[] = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr GLfloat lightPos[] = {-75.0f, 150.0f, -50.0f, 0.0f};
+constexpr GLfloat specref[] = {1.0f, 1.0f, 1.0f, 1.0f};
 
 // Transformation matrix to project shadow
 M3DMatrix44f shadowMat;
@@ -235,7 +235,7 @@ void DrawJet(int nShadow) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -377,7 +377,7 @@ void ChangeSize(int w, int h) {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
   gluPerspective(60.0f, fAspect, 200.0, 500.0);
 
   glMatrixMode(GL_MODELVIEW);

@@ -9,9 +9,9 @@
 
 #include "../../shared/glframe.h"  // OpenGL toolkit
 
-#include <stdio.h>
+#include <cstdio>
 
-#include <assert.h>
+#include <cassert>
 
 constexpr int HDRBALL = 0;
 constexpr int GAUSSIAN = 1;
@@ -23,10 +23,10 @@ GLuint fShader[TOTAL_SHADER_SETS];  // shader object names
 GLuint vShader[TOTAL_SHADER_SETS];
 GLuint progObj[TOTAL_SHADER_SETS];
 GLboolean needsValidation[TOTAL_SHADER_SETS];
-const char* shaderNames[TOTAL_SHADER_SETS] = {"hdrball",
-                                              "gaussian",
-                                              "combine",
-                                              "show2d"};
+constexpr const char* shaderNames[TOTAL_SHADER_SETS] = {"hdrball",
+                                                        "gaussian",
+                                                        "combine",
+                                                        "show2d"};
 
 GLboolean npotTexturesAvailable = GL_FALSE;
 
@@ -51,9 +51,9 @@ GLint iCursorX = 0;        // integer cursor position [0,w/h]
 GLint mainMenu, showMenu;  // menu handles
 
 GLfloat cameraPos[] = {50.0f, 50.0f, 150.0f, 1.0f};
-GLdouble cameraZoom = 0.4;
+constexpr GLdouble cameraZoom = 0.4;
 
-GLfloat lightPos[] = {140.0f, 250.0f, 140.0f, 1.0f};
+constexpr GLfloat lightPos[] = {140.0f, 250.0f, 140.0f, 1.0f};
 
 GLfloat texCoordOffsets[4][5 * 5 * 2];
 GLfloat lightRotation = 30.0f;
@@ -69,14 +69,14 @@ constexpr int NO_AFTER_GLOW = 5;
 constexpr int JUST_AFTER_GLOW = 6;
 constexpr int FULL_SCENE = 7;
 // What the menu calls them, in the same order
-const char* sceneNames[] = {"original scene",
-                            "bright pass",
-                            "pre-blur",
-                            "post-blur",
-                            "just bloom",
-                            "no afterglow",
-                            "just afterglow",
-                            "combined scene"};
+constexpr const char* sceneNames[] = {"original scene",
+                                      "bright pass",
+                                      "pre-blur",
+                                      "post-blur",
+                                      "just bloom",
+                                      "no afterglow",
+                                      "just afterglow",
+                                      "combined scene"};
 GLint whichStopPoint = FULL_SCENE;
 
 GLboolean afterGlowValid = GL_FALSE;
@@ -99,7 +99,7 @@ void PrepareShader(GLint shaderNum) {
 }
 
 // Called to draw scene objects
-void DrawModels(void) {
+void DrawModels() {
   M3DVector3f lightPosEye;
   M3DMatrix44f mv;
 
@@ -123,12 +123,12 @@ void DrawModels(void) {
 // 1st pass:
 //  - render full scene to color attachment 0 -- texture
 //  - render bright parts of scene to color attachment 1 -- texture
-void FirstPass(void) {
+void FirstPass() {
   glUseProgram(progObj[HDRBALL]);
   glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, framebufferID[0]);
   glViewport(0, 0, fboWidth, fboHeight);
 
-  GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
+  const GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
   if (fboStatus != GL_FRAMEBUFFER_COMPLETE_EXT) {
     fprintf(stderr, "FBO #1 Error!\n");
   }
@@ -152,7 +152,7 @@ void FirstPass(void) {
 
 // 2nd pass:
 //  - actually 4 passes, one for each level of bright pass texture 0-3
-void SecondPass(void) {
+void SecondPass() {
   glUseProgram(progObj[GAUSSIAN]);
 
   // Validate our shader before first use
@@ -167,7 +167,7 @@ void SecondPass(void) {
     glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, framebufferID[1 + i]);
     glViewport(0, 0, (fboWidth >> i), (fboHeight >> i));
 
-    GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
+    const GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
     if (fboStatus != GL_FRAMEBUFFER_COMPLETE_EXT) {
       fprintf(stderr, "FBO #2/%d Error!\n", i);
     }
@@ -195,7 +195,7 @@ void SecondPass(void) {
 
 // final pass:
 //  - output to backbuffer the final image
-void FinalPass(void) {
+void FinalPass() {
   glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
   glViewport(0, 0, windowWidth, windowHeight);
 
@@ -332,7 +332,7 @@ void FinalPass(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   if (!paused) {
     // spin objects
     animationAngle += angleIncrement;
@@ -347,7 +347,7 @@ void RenderScene(void) {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   if (windowWidth > windowHeight) {
-    GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
+    const GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
     glFrustum(-ar * cameraZoom,
               ar * cameraZoom,
               -cameraZoom,
@@ -355,7 +355,7 @@ void RenderScene(void) {
               1.0,
               1000.0);
   } else {
-    GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
+    const GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
     glFrustum(-cameraZoom,
               cameraZoom,
               -ar * cameraZoom,
@@ -403,7 +403,7 @@ void RenderScene(void) {
   glutSwapBuffers();
 }
 
-void SetupTextures(void) {
+void SetupTextures() {
   // Set up the render textures: 2 for 1st pass, 4 for 2nd
   glGenTextures(7, textureID);
 
@@ -421,7 +421,7 @@ void SetupTextures(void) {
                  0,
                  GL_RGB,
                  GL_FLOAT,
-                 0);
+                 nullptr);
   }
   for (int i = 2; i < 7; i++) {
     glActiveTexture(GL_TEXTURE1 + i - 2);
@@ -439,7 +439,7 @@ void SetupTextures(void) {
                    0,
                    GL_RGBA,
                    GL_UNSIGNED_BYTE,
-                   0);
+                   nullptr);
     } else {
       glTexImage2D(GL_TEXTURE_2D,
                    0,
@@ -449,7 +449,7 @@ void SetupTextures(void) {
                    0,
                    GL_RGB,
                    GL_UNSIGNED_BYTE,
-                   0);
+                   nullptr);
     }
   }
   glActiveTexture(GL_TEXTURE0);
@@ -587,7 +587,7 @@ void SetupRC() {
   glGenBuffers(1, &pboID);
   {
     const gl_state::BoundBuffer bound_buffer{GL_PIXEL_PACK_BUFFER, pboID};
-    glBufferData(GL_PIXEL_PACK_BUFFER, 1, NULL, GL_STREAM_COPY);
+    glBufferData(GL_PIXEL_PACK_BUFFER, 1, nullptr, GL_STREAM_COPY);
   }
 
   // Set up some renderbuffer state
@@ -711,7 +711,7 @@ void KeyPressFunc(unsigned char key, int x, int y) {
 }
 
 void MouseMotion(int x, int y) {
-  float newIncrement = (float)(x - iCursorX) / 5.0f;
+  const float newIncrement = (float)(x - iCursorX) / 5.0f;
   if (((angleIncrement >= 0.0f) && (newIncrement < 0.0f)) ||
       ((angleIncrement <= 0.0f) && (newIncrement > 0.0f)) ||
       (fabs(newIncrement) > fabs(angleIncrement))) {
@@ -744,11 +744,8 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat xInc, yInc;
-
-  GLint origWidth = fboWidth;
-  GLint origHeight = fboHeight;
-  GLint i;
+  const GLint origWidth = fboWidth;
+  const GLint origHeight = fboHeight;
   windowWidth = fboWidth = w;
   windowHeight = fboHeight = h;
 
@@ -756,13 +753,11 @@ void ChangeSize(int w, int h) {
   // or next larger power of two if necessary
   if (!npotTexturesAvailable) {
     // Try each size until we get one larger than the window
-    i = 0;
-    while ((1 << i) < windowWidth) i++;
-    fboWidth = (1 << i);
+    fboWidth = 1;
+    while (fboWidth < windowWidth) fboWidth *= 2;
 
-    i = 0;
-    while ((1 << i) < windowHeight) i++;
-    fboHeight = (1 << i);
+    fboHeight = 1;
+    while (fboHeight < windowHeight) fboHeight *= 2;
   }
 
   if (fboWidth > maxTexSize) {
@@ -778,7 +773,7 @@ void ChangeSize(int w, int h) {
       const gl_state::BoundBuffer bound_buffer{GL_PIXEL_PACK_BUFFER, pboID};
       glBufferData(GL_PIXEL_PACK_BUFFER,
                    fboHeight * (((fboWidth * 3) + 3) & ~0x3),
-                   NULL,
+                   nullptr,
                    GL_STREAM_COPY);
     }
     afterGlowValid = GL_FALSE;
@@ -788,7 +783,7 @@ void ChangeSize(int w, int h) {
                              fboWidth,
                              fboHeight);
 
-    for (i = 0; i < 2; i++) {
+    for (GLint i = 0; i < 2; i++) {
       glBindTexture(GL_TEXTURE_2D, textureID[i]);
       glTexImage2D(GL_TEXTURE_2D,
                    0,
@@ -798,9 +793,9 @@ void ChangeSize(int w, int h) {
                    0,
                    GL_RGB,
                    GL_FLOAT,
-                   0);
+                   nullptr);
     }
-    for (i = 2; i < 7; i++) {
+    for (GLint i = 2; i < 7; i++) {
       glBindTexture(GL_TEXTURE_2D, textureID[i]);
       glTexImage2D(GL_TEXTURE_2D,
                    0,
@@ -810,14 +805,14 @@ void ChangeSize(int w, int h) {
                    0,
                    GL_RGBA,
                    GL_UNSIGNED_BYTE,
-                   0);
+                   nullptr);
     }
 
     for (int k = 0; k < 4; k++) {
-      xInc = 1.0f / (GLfloat)(fboWidth >> k);
-      yInc = 1.0f / (GLfloat)(fboHeight >> k);
+      const GLfloat xInc = 1.0f / (GLfloat)(fboWidth >> k);
+      const GLfloat yInc = 1.0f / (GLfloat)(fboHeight >> k);
 
-      for (i = 0; i < 5; i++) {
+      for (GLint i = 0; i < 5; i++) {
         for (GLint j = 0; j < 5; j++) {
           texCoordOffsets[k][(((i * 5) + j) * 2) + 0] =
               (-1.0f * xInc) + ((GLfloat)i * xInc);

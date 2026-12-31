@@ -1,0 +1,25 @@
+# Run by `make lint` (tools/lint_cpp.sh). The checks that find defects, minus those that object to the style the demos
+# keep from the book (CLAUDE.md, "Conventions"):
+#   easily-swappable-parameters, narrowing-conversions, signed-bitwise,
+#   implicit-widening-...        OpenGL's own signatures and types
+#   float-loop-counter           the book steps angles and coordinates in float loops
+#   throwing-static-...          a global ImVec4 or GLFrame, whose constructor does not throw
+#   unhandled-code-paths         says again what switch-missing-default-case says
+#   unchecked-string-to-number   atoi on OpenGL's version string
+Checks: >
+  -*,
+  bugprone-*,
+  clang-analyzer-*,
+  performance-*,
+  cppcoreguidelines-no-malloc,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-float-loop-counter,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-narrowing-conversions,
+  -bugprone-signed-bitwise,
+  -bugprone-throwing-static-initialization,
+  -bugprone-unchecked-string-to-number-conversion,
+  -bugprone-unhandled-code-paths,
+  -clang-analyzer-security.FloatLoopCounter
+WarningsAsErrors: '*'
+HeaderFilterRegex: 'examples/src/(chapt[^/]+/.*|shared/[^/]+)\.h$'

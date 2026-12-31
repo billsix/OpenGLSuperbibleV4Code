@@ -3,31 +3,32 @@
 // Demonstrates fragment shaders
 // Program by Benjamin Lipchak
 
-#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/shader_loader.h"
 #include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/glframe.h"  // OpenGL toolkit
 
 #include <stdio.h>
 
-#define SIMPLE 0
-#define GRAYSCALE 1
-#define SEPIA 2
-#define HEATSIG 3
-#define FOG 4
-#define GRAYINVERT 5
-#define COLORINVERT 6
-#define TOTAL_SHADERS 7
+constexpr int SIMPLE = 0;
+constexpr int GRAYSCALE = 1;
+constexpr int SEPIA = 2;
+constexpr int HEATSIG = 3;
+constexpr int FOG = 4;
+constexpr int GRAYINVERT = 5;
+constexpr int COLORINVERT = 6;
+constexpr int TOTAL_SHADERS = 7;
 
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-char* shaderNames[TOTAL_SHADERS] = {"simple",
-                                    "grayscale",
-                                    "sepia",
-                                    "heatsig",
-                                    "fog",
-                                    "grayinvert",
-                                    "colorinvert"};
+const char* shaderNames[TOTAL_SHADERS] = {"simple",
+                                          "grayscale",
+                                          "sepia",
+                                          "heatsig",
+                                          "fog",
+                                          "grayinvert",
+                                          "colorinvert"};
 
 GLint whichShader = SIMPLE;  // current shader
 
@@ -50,16 +51,13 @@ GLfloat fogColor[] = {0.5f, 0.8f, 0.5f, 1.0f};
 GLfloat lightRotation = 0.0f;
 GLfloat density = 1.0f;
 
-#define MAX_INFO_LOG_SIZE 2048
-
 // Create 1D texture to map luminance to heat signature
 GLvoid CreateHeatSigMap(GLfloat r, GLfloat g, GLfloat b) {
   GLfloat texels[512 * 4];
   GLint texSize = (maxTexSize > 512) ? 512 : maxTexSize;
-  GLint x;
   GLfloat p;
 
-  for (x = 0; x < texSize; x++) {
+  for (GLint x = 0; x < texSize; x++) {
     p = (float)((double)x / (double)(texSize - 1));
 
     // Gradient from black to blue to green to yellow to red
@@ -108,75 +106,12 @@ GLvoid CreateHeatSigMap(GLfloat r, GLfloat g, GLfloat b) {
                texels);
 }
 
-// Load shader from disk into a null-terminated string
-GLchar* LoadShaderText(const char* fileName) {
-  GLchar* shaderText = NULL;
-  GLint shaderLength = 0;
-  FILE* fp;
-
-  fp = fopen(fileName, "r");
-  if (fp != NULL) {
-    while (fgetc(fp) != EOF) {
-      shaderLength++;
-    }
-    rewind(fp);
-    shaderText = (GLchar*)malloc(shaderLength + 1);
-    if (shaderText != NULL) {
-      fread(shaderText, 1, shaderLength, fp);
-    }
-    shaderText[shaderLength] = '\0';
-    fclose(fp);
-  }
-
-  return shaderText;
-}
-
 // Compile shaders
 void PrepareShader(GLint shaderNum) {
-  char fullFileName[255];
-  GLchar* fsString;
-  const GLchar* fsStringPtr[1];
-  GLint success;
-
-  // Create shader objects and specify shader text
-  sprintf(fullFileName, "./shaders/%s.fs", shaderNames[shaderNum]);
-  fsString = LoadShaderText(fullFileName);
-  if (!fsString) {
-    fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
-    Sleep(5000);
-    exit(0);
-  }
-  fShader[shaderNum] = glCreateShader(GL_FRAGMENT_SHADER);
-  fsStringPtr[0] = fsString;
-  glShaderSource(fShader[shaderNum], 1, fsStringPtr, NULL);
-  free(fsString);
-
-  // Compile shaders and check for any errors
-  glCompileShader(fShader[shaderNum]);
-  glGetShaderiv(fShader[shaderNum], GL_COMPILE_STATUS, &success);
-  if (!success) {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetShaderInfoLog(fShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    fprintf(stderr, "Error in fragment shader #%d compilation!\n", shaderNum);
-    fprintf(stderr, "Info log: %s\n", infoLog);
-    Sleep(10000);
-    exit(0);
-  }
-
-  // Create program object, attach shader, then link
-  progObj[shaderNum] = glCreateProgram();
-  glAttachShader(progObj[shaderNum], fShader[shaderNum]);
-
-  glLinkProgram(progObj[shaderNum]);
-  glGetProgramiv(progObj[shaderNum], GL_LINK_STATUS, &success);
-  if (!success) {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetProgramInfoLog(progObj[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    fprintf(stderr, "Error in program #%d linkage!\n", shaderNum);
-    fprintf(stderr, "Info log: %s\n", infoLog);
-    Sleep(10000);
-    exit(0);
-  }
+  const std::string name = shaderNames[shaderNum];
+  fShader[shaderNum] =
+      gltLoadShader(GL_FRAGMENT_SHADER, "./shaders/" + name + ".fs");
+  progObj[shaderNum] = gltLinkProgram({fShader[shaderNum]});
 
   // Program object has changed, so we should revalidate
   needsValidation[shaderNum] = GL_TRUE;
@@ -302,22 +237,7 @@ void RenderScene(void) {
 
   // Validate our shader before first use
   if (needsValidation[whichShader]) {
-    GLint success;
-
-    glValidateProgram(progObj[whichShader]);
-    glGetProgramiv(progObj[whichShader], GL_VALIDATE_STATUS, &success);
-    if (!success) {
-      GLchar infoLog[MAX_INFO_LOG_SIZE];
-      glGetProgramInfoLog(progObj[whichShader],
-                          MAX_INFO_LOG_SIZE,
-                          NULL,
-                          infoLog);
-      fprintf(stderr, "Error in program #%d validation!\n", whichShader);
-      fprintf(stderr, "Info log: %s\n", infoLog);
-      Sleep(10000);
-      exit(0);
-    }
-
+    gltValidateProgram(progObj[whichShader]);
     needsValidation[whichShader] = GL_FALSE;
   }
 
@@ -333,8 +253,6 @@ void RenderScene(void) {
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  GLint i;
-
   fprintf(stdout, "Fragment Shaders Demo\n\n");
 
   // Make sure required functionality is available!
@@ -343,7 +261,7 @@ void SetupRC() {
        !GLEE_ARB_shading_language_100)) {
     fprintf(stderr, "GLSL extensions not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   // Make sure we have multitexture and cube maps!
@@ -353,7 +271,7 @@ void SetupRC() {
             "Neither OpenGL 1.3 nor necessary"
             " extensions are available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTexSize);
@@ -392,7 +310,7 @@ void SetupRC() {
   CreateHeatSigMap(1.0, 1.0, 1.0);
 
   // Load and compile shaders
-  for (i = 0; i < TOTAL_SHADERS; i++) {
+  for (GLint i = 0; i < TOTAL_SHADERS; i++) {
     PrepareShader(i);
   }
 
@@ -440,6 +358,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -483,8 +403,6 @@ void ChangeSize(int w, int h) {
 }
 
 int main(int argc, char* argv[]) {
-  GLint i;
-
   glutInit(&argc, argv);
   glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
   glutInitWindowSize(windowWidth, windowHeight);
@@ -498,7 +416,7 @@ int main(int argc, char* argv[]) {
 
   // Create the menus
   shaderMenu = glutCreateMenu(ProcessMenu);
-  for (i = 0; i < TOTAL_SHADERS; i++) {
+  for (GLint i = 0; i < TOTAL_SHADERS; i++) {
     char menuEntry[128];
     sprintf(menuEntry, "\"%s\"", shaderNames[i]);
     glutAddMenuEntry(menuEntry, 1 + i);
@@ -517,7 +435,7 @@ int main(int argc, char* argv[]) {
   glutMainLoop();
 
   if (glDeleteShader && glDeleteProgram) {
-    for (i = 0; i < TOTAL_SHADERS; i++) {
+    for (GLint i = 0; i < TOTAL_SHADERS; i++) {
       glDeleteProgram(progObj[i]);
       glDeleteShader(fShader[i]);
     }

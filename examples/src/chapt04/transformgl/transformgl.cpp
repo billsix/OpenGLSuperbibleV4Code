@@ -15,7 +15,7 @@
 
 // Called to draw scene
 void RenderScene(void) {
-  M3DMatrix44f rotationMatrix, translationMatrix, transformationMatrix;
+  M3DMatrix44f transformationMatrix;
 
   static GLfloat yRot = 0.0f;  // Rotation angle for animation
   yRot += 0.5f;
@@ -61,15 +61,13 @@ void TimerFunction(int value) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
-
   // Prevent a divide by zero, when window is too short
   // (you cant make a window of zero width).
   if (h == 0) h = 1;
 
   glViewport(0, 0, w, h);
 
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

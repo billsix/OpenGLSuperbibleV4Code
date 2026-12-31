@@ -11,23 +11,27 @@
 #include <stdlib.h>
 
 // Array of small stars
-#define SMALL_STARS 100
+constexpr int SMALL_STARS = 100;
 M3DVector2f vSmallStars[SMALL_STARS];
 
-#define MEDIUM_STARS 40
+constexpr int MEDIUM_STARS = 40;
 M3DVector2f vMediumStars[MEDIUM_STARS];
 
-#define LARGE_STARS 15
+constexpr int LARGE_STARS = 15;
 M3DVector2f vLargeStars[LARGE_STARS];
 
-#define SCREEN_X 800
-#define SCREEN_Y 600
+constexpr int SCREEN_X = 800;
+constexpr int SCREEN_Y = 600;
+
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_ANTIALIASED = 1;
+constexpr int MENU_NORMAL = 2;
 
 ///////////////////////////////////////////////////////////////////////
 // Reset flags as appropriate in response to menu selections
 void ProcessMenu(int value) {
   switch (value) {
-    case 1:
+    case MENU_ANTIALIASED:
       // Turn on antialiasing, and give hint to do the best
       // job possible.
       glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -40,7 +44,7 @@ void ProcessMenu(int value) {
       glHint(GL_POLYGON_SMOOTH_HINT, GL_NICEST);
       break;
 
-    case 2:
+    case MENU_NORMAL:
       // Turn off blending and all smoothing
       glDisable(GL_BLEND);
       glDisable(GL_LINE_SMOOTH);
@@ -59,7 +63,6 @@ void ProcessMenu(int value) {
 ///////////////////////////////////////////////////
 // Called to draw scene
 void RenderScene(void) {
-  int i;               // Loop variable
   GLfloat x = 700.0f;  // Location and radius of moon
   GLfloat y = 500.0f;
   GLfloat r = 50.0f;
@@ -74,19 +77,19 @@ void RenderScene(void) {
   // Draw small stars
   glPointSize(1.0f);
   glBegin(GL_POINTS);
-  for (i = 0; i < SMALL_STARS; i++) glVertex2fv(vSmallStars[i]);
+  for (int i = 0; i < SMALL_STARS; i++) glVertex2fv(vSmallStars[i]);
   glEnd();
 
   // Draw medium sized stars
   glPointSize(3.05f);
   glBegin(GL_POINTS);
-  for (i = 0; i < MEDIUM_STARS; i++) glVertex2fv(vMediumStars[i]);
+  for (int i = 0; i < MEDIUM_STARS; i++) glVertex2fv(vMediumStars[i]);
   glEnd();
 
   // Draw largest stars
   glPointSize(5.5f);
   glBegin(GL_POINTS);
-  for (i = 0; i < LARGE_STARS; i++) glVertex2fv(vLargeStars[i]);
+  for (int i = 0; i < LARGE_STARS; i++) glVertex2fv(vLargeStars[i]);
   glEnd();
 
   // Draw the "moon"
@@ -121,22 +124,20 @@ void RenderScene(void) {
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  int i;
-
   // Populate star list
-  for (i = 0; i < SMALL_STARS; i++) {
+  for (int i = 0; i < SMALL_STARS; i++) {
     vSmallStars[i][0] = (GLfloat)(rand() % SCREEN_X);
     vSmallStars[i][1] = (GLfloat)(rand() % (SCREEN_Y - 100)) + 100.0f;
   }
 
   // Populate star list
-  for (i = 0; i < MEDIUM_STARS; i++) {
+  for (int i = 0; i < MEDIUM_STARS; i++) {
     vMediumStars[i][0] = (GLfloat)(rand() % SCREEN_X * 10) / 10.0f;
     vMediumStars[i][1] = (GLfloat)(rand() % (SCREEN_Y - 100)) + 100.0f;
   }
 
   // Populate star list
-  for (i = 0; i < LARGE_STARS; i++) {
+  for (int i = 0; i < LARGE_STARS; i++) {
     vLargeStars[i][0] = (GLfloat)(rand() % SCREEN_X * 10) / 10.0f;
     vLargeStars[i][1] =
         (GLfloat)(rand() % (SCREEN_Y - 100) * 10.0f) / 10.0f + 100.0f;
@@ -176,8 +177,8 @@ int main(int argc, char* argv[]) {
 
   // Create the Menu
   glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Antialiased Rendering", 1);
-  glutAddMenuEntry("Normal Rendering", 2);
+  glutAddMenuEntry("Antialiased Rendering", MENU_ANTIALIASED);
+  glutAddMenuEntry("Normal Rendering", MENU_NORMAL);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   glutReshapeFunc(ChangeSize);

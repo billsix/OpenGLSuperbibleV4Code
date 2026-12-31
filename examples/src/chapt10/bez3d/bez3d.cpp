@@ -17,15 +17,13 @@ GLfloat ctrlPoints[3][3][3] = {
 
 // This function is used to superimpose the control points over the curve
 void DrawPoints(void) {
-  int i, j;  // Counting variables
-
   // Set point size larger to make more visible
   glPointSize(5.0f);
 
   // Loop through all control points for this example
   glBegin(GL_POINTS);
-  for (i = 0; i < nNumPoints; i++)
-    for (j = 0; j < 3; j++) glVertex3fv(ctrlPoints[i][j]);
+  for (int i = 0; i < nNumPoints; i++)
+    for (int j = 0; j < 3; j++) glVertex3fv(ctrlPoints[i][j]);
   glEnd();
 }
 

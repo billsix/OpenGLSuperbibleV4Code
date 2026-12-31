@@ -8,7 +8,7 @@
 #include <math.h>
 
 // Define a constant for the value of PI
-#define GL_PI 3.1415f
+constexpr float GL_PI = 3.1415f;
 
 // Rotation amounts
 static GLfloat xRot = 0.0f;
@@ -20,19 +20,24 @@ int iCull = 0;
 int iOutline = 0;
 int iDepth = 0;
 
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_DEPTH_TEST = 1;
+constexpr int MENU_CULL_FACE = 2;
+constexpr int MENU_OUTLINE_BACK = 3;
+
 ///////////////////////////////////////////////////////////////////////////////
 // Reset flags as appropriate in response to menu selections
 void ProcessMenu(int value) {
   switch (value) {
-    case 1:
+    case MENU_DEPTH_TEST:
       iDepth = !iDepth;
       break;
 
-    case 2:
+    case MENU_CULL_FACE:
       iCull = !iCull;
       break;
 
-    case 3:
+    case MENU_OUTLINE_BACK:
       iOutline = !iOutline;
     default:
       break;
@@ -204,9 +209,9 @@ int main(int argc, char* argv[]) {
 
   // Create the Menu
   glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Toggle depth test", 1);
-  glutAddMenuEntry("Toggle cull backface", 2);
-  glutAddMenuEntry("Toggle outline back", 3);
+  glutAddMenuEntry("Toggle depth test", MENU_DEPTH_TEST);
+  glutAddMenuEntry("Toggle cull backface", MENU_CULL_FACE);
+  glutAddMenuEntry("Toggle outline back", MENU_OUTLINE_BACK);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   glutReshapeFunc(ChangeSize);

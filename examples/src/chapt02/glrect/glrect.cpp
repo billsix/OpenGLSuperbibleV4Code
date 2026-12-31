@@ -33,8 +33,6 @@ void SetupRC(void) {
 ///////////////////////////////////////////////////////////
 // Called by GLUT library when the window has chanaged size
 void ChangeSize(int w, int h) {
-  GLfloat aspectRatio;
-
   // Prevent a divide by zero
   if (h == 0) h = 1;
 
@@ -46,7 +44,7 @@ void ChangeSize(int w, int h) {
   glLoadIdentity();
 
   // Establish clipping volume (left, right, bottom, top, near, far)
-  aspectRatio = (GLfloat)w / (GLfloat)h;
+  GLfloat aspectRatio = (GLfloat)w / (GLfloat)h;
   if (w <= h)
     glOrtho(-100.0, 100.0, -100 / aspectRatio, 100.0 / aspectRatio, 1.0, -1.0);
   else

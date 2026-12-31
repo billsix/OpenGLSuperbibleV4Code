@@ -5,8 +5,8 @@
 
 #include "math3d.h"
 
-#ifndef _ORTHO_FRAME_
-#define _ORTHO_FRAME_
+#ifndef GLFRAME_HEADER
+#define GLFRAME_HEADER
 
 // The GLFrame (OrthonormalFrame) class. Possibly the most useful little piece
 // of 3D graphics code for OpenGL immersive environments. Richard S. Wright Jr.
@@ -140,16 +140,17 @@ class GLFrame {
     M3DVector3f vXAxis;
     m3dCrossProduct(vXAxis, vUp, vForward);
 
-    // Set matrix column does not fill in the fourth value...
-    m3dSetMatrixColumn44(matrix, vXAxis, 0);
+    // Each vector has three values, so copy three; the fourth of each column is
+    // set by hand.
+    memcpy(matrix, vXAxis, sizeof(M3DVector3f));
     matrix[3] = 0.0f;
 
     // Y Column
-    m3dSetMatrixColumn44(matrix, vUp, 1);
+    memcpy(matrix + 4, vUp, sizeof(M3DVector3f));
     matrix[7] = 0.0f;
 
     // Z Column
-    m3dSetMatrixColumn44(matrix, vForward, 2);
+    memcpy(matrix + 8, vForward, sizeof(M3DVector3f));
     matrix[11] = 0.0f;
 
     // Translation (already done)
@@ -158,7 +159,7 @@ class GLFrame {
       matrix[13] = 0.0f;
       matrix[14] = 0.0f;
     } else
-      m3dSetMatrixColumn44(matrix, vOrigin, 3);
+      memcpy(matrix + 12, vOrigin, sizeof(M3DVector3f));
 
     matrix[15] = 1.0f;
   }
@@ -180,7 +181,7 @@ class GLFrame {
 
 // Matrix has no translation information and is
 // transposed.... (rows instead of columns)
-#define M(row, col) m[col * 4 + row]
+#define M(row, col) m[(col) * 4 + (row)]
     M(0, 0) = x[0];
     M(0, 1) = x[1];
     M(0, 2) = x[2];

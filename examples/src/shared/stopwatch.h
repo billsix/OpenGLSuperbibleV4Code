@@ -3,18 +3,13 @@
 // Code by Richard S. Wright Jr.
 // March 23, 1999
 //
-// This function uses the High performance counter on Win32 and
-// gettimeofday on Mac OS X/Linux. gettimeofday is actually pretty
-// good on the Mac (about 10ms).
+// Uses the monotonic clock of the C++ library, which a change of the system's
+// time does not move.
 
 #ifndef STOPWATCH_HEADER
 #define STOPWATCH_HEADER
 
-#ifdef WIN32
-#include <windows.h>
-#else
-#include <sys/time.h>
-#endif
+#include <chrono>
 
 ///////////////////////////////////////////////////////////////////////////////
 // Simple Stopwatch class. Use this for high resolution timing
@@ -23,51 +18,19 @@
 // Reset(), or GetElapsedSeconds().
 class CStopWatch {
  public:
-  CStopWatch(void)  // Constructor
-  {
-#ifdef WIN32
-    QueryPerformanceFrequency(&m_CounterFrequency);
-    QueryPerformanceCounter(&m_LastCount);
-#else
-    gettimeofday(&m_LastCount, 0);
-#endif
-  }
-
   // Resets timer (difference) to zero
-  inline void Reset(void) {
-#ifdef WIN32
-    QueryPerformanceCounter(&m_LastCount);
-#else
-    gettimeofday(&m_LastCount, 0);
-#endif
-  }
+  void Reset(void) { m_LastCount = std::chrono::steady_clock::now(); }
 
   // Get elapsed time in seconds
-  float GetElapsedSeconds(void) {
-// Get the current count
-#ifdef WIN32
-    LARGE_INTEGER lCurrent;
-    QueryPerformanceCounter(&lCurrent);
-
-    return float((lCurrent.QuadPart - m_LastCount.QuadPart) /
-                 double(m_CounterFrequency.QuadPart));
-#else
-    timeval lcurrent;
-    gettimeofday(&lcurrent, 0);
-    float fSeconds = (float)(lcurrent.tv_sec - m_LastCount.tv_sec);
-    float fFraction =
-        (float)(lcurrent.tv_usec - m_LastCount.tv_usec) * 0.000001f;
-    return fSeconds + fFraction;
-#endif
+  float GetElapsedSeconds(void) const {
+    return std::chrono::duration<float>(std::chrono::steady_clock::now() -
+                                        m_LastCount)
+        .count();
   }
 
  protected:
-#ifdef WIN32
-  LARGE_INTEGER m_CounterFrequency;
-  LARGE_INTEGER m_LastCount;
-#else
-  timeval m_LastCount;
-#endif
+  std::chrono::steady_clock::time_point m_LastCount =
+      std::chrono::steady_clock::now();
 };
 
 #endif

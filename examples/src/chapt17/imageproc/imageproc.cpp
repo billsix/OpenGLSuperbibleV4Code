@@ -3,33 +3,34 @@
 // Demonstrates convolution via fragment shaders
 // Program by Benjamin Lipchak
 
-#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/shader_loader.h"
 #include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/glframe.h"  // OpenGL toolkit
 
 #include <stdio.h>
 
-#define PASS_THROUGH 0
-#define BLUR 1
-#define SHARPEN 2
-#define DILATION 3
-#define EROSION 4
-#define LAPLACIAN 5
-#define SOBEL 6
-#define PREWITT 7
-#define TOTAL_SHADERS 8
+constexpr int PASS_THROUGH = 0;
+constexpr int BLUR = 1;
+constexpr int SHARPEN = 2;
+constexpr int DILATION = 3;
+constexpr int EROSION = 4;
+constexpr int LAPLACIAN = 5;
+constexpr int SOBEL = 6;
+constexpr int PREWITT = 7;
+constexpr int TOTAL_SHADERS = 8;
 
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-char* shaderNames[TOTAL_SHADERS] = {"passthrough",
-                                    "blur",
-                                    "sharpen",
-                                    "dilation",
-                                    "erosion",
-                                    "laplacian",
-                                    "sobel",
-                                    "prewitt"};
+const char* shaderNames[TOTAL_SHADERS] = {"passthrough",
+                                          "blur",
+                                          "sharpen",
+                                          "dilation",
+                                          "erosion",
+                                          "laplacian",
+                                          "sobel",
+                                          "prewitt"};
 
 GLint whichShader = PASS_THROUGH;  // current shader
 
@@ -55,86 +56,12 @@ GLfloat lightRotation = 0.0f;
 GLfloat texCoordOffsets[18];
 GLint numPasses = 2;
 
-#define MAX_INFO_LOG_SIZE 2048
-
-// Load shader from disk into a null-terminated string
-GLchar* LoadShaderText(const char* fileName) {
-  GLchar* shaderText = NULL;
-  GLint shaderLength = 0;
-  FILE* fp;
-
-  fp = fopen(fileName, "r");
-  if (fp != NULL) {
-    while (fgetc(fp) != EOF) {
-      shaderLength++;
-    }
-    rewind(fp);
-    shaderText = (GLchar*)malloc(shaderLength + 1);
-    if (shaderText != NULL) {
-      fread(shaderText, 1, shaderLength, fp);
-    }
-    shaderText[shaderLength] = '\0';
-    fclose(fp);
-  }
-
-  return shaderText;
-}
-
 // Compile shaders
 void PrepareShader(GLint shaderNum) {
-  char fullFileName[255];
-  GLchar* fsString;
-  const GLchar* fsStringPtr[1];
-  GLint success;
-
-  // Create shader objects and specify shader text
-  sprintf(fullFileName, "./shaders/%s.fs", shaderNames[shaderNum]);
-  fsString = LoadShaderText(fullFileName);
-  if (!fsString) {
-    fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
-    Sleep(5000);
-    exit(0);
-  }
-  fShader[shaderNum] = glCreateShader(GL_FRAGMENT_SHADER);
-  fsStringPtr[0] = fsString;
-  glShaderSource(fShader[shaderNum], 1, fsStringPtr, NULL);
-  free(fsString);
-
-  // Compile shaders and check for any errors
-  glCompileShader(fShader[shaderNum]);
-  glGetShaderiv(fShader[shaderNum], GL_COMPILE_STATUS, &success);
-  if (!success) {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetShaderInfoLog(fShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    fprintf(stderr, "Error in fragment shader #%d compilation!\n", shaderNum);
-    fprintf(stderr, "Info log: %s\n", infoLog);
-    Sleep(10000);
-    exit(0);
-  } else {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetShaderInfoLog(fShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    // fprintf(stderr, "Fragment shader #%d compile info log: %s\n", shaderNum,
-    // infoLog);
-  }
-
-  // Create program object, attach shader, then link
-  progObj[shaderNum] = glCreateProgram();
-  glAttachShader(progObj[shaderNum], fShader[shaderNum]);
-
-  glLinkProgram(progObj[shaderNum]);
-  glGetProgramiv(progObj[shaderNum], GL_LINK_STATUS, &success);
-  if (!success) {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetProgramInfoLog(progObj[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    fprintf(stderr, "Error in program #%d linkage!\n", shaderNum);
-    fprintf(stderr, "Info log: %s\n", infoLog);
-    Sleep(10000);
-    exit(0);
-  } else {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetProgramInfoLog(progObj[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    // fprintf(stderr, "Program #%d link info log: %s\n", shaderNum, infoLog);
-  }
+  const std::string name = shaderNames[shaderNum];
+  fShader[shaderNum] =
+      gltLoadShader(GL_FRAGMENT_SHADER, "./shaders/" + name + ".fs");
+  progObj[shaderNum] = gltLinkProgram({fShader[shaderNum]});
 
   // Program object has changed, so we should revalidate
   needsValidation[shaderNum] = GL_TRUE;
@@ -202,8 +129,6 @@ void DrawModels(void) {
 
 // Called to draw scene
 void RenderScene(void) {
-  GLint pass;
-
   // Track camera angle
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
@@ -245,22 +170,7 @@ void RenderScene(void) {
 
   // Validate our shader before first use
   if (needsValidation[whichShader]) {
-    GLint success;
-
-    glValidateProgram(progObj[whichShader]);
-    glGetProgramiv(progObj[whichShader], GL_VALIDATE_STATUS, &success);
-    if (!success) {
-      GLchar infoLog[MAX_INFO_LOG_SIZE];
-      glGetProgramInfoLog(progObj[whichShader],
-                          MAX_INFO_LOG_SIZE,
-                          NULL,
-                          infoLog);
-      fprintf(stderr, "Error in program #%d validation!\n", whichShader);
-      fprintf(stderr, "Info log: %s\n", infoLog);
-      Sleep(10000);
-      exit(0);
-    }
-
+    gltValidateProgram(progObj[whichShader]);
     needsValidation[whichShader] = GL_FALSE;
   }
 
@@ -286,7 +196,7 @@ void RenderScene(void) {
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
 
-    for (pass = 0; pass < numPasses; pass++) {
+    for (GLint pass = 0; pass < numPasses; pass++) {
       // Copy original scene to texture
       glCopyTexImage2D(GL_TEXTURE_2D,
                        0,
@@ -324,8 +234,6 @@ void RenderScene(void) {
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  GLint i;
-
   fprintf(stdout, "Image Processing Demo\n\n");
 
   // Make sure required functionality is available!
@@ -334,7 +242,7 @@ void SetupRC() {
        !GLEE_ARB_shading_language_100)) {
     fprintf(stderr, "GLSL extensions not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   if (GLEE_VERSION_2_0 || GLEE_ARB_texture_non_power_of_two) {
@@ -356,7 +264,7 @@ void SetupRC() {
             "Neither OpenGL 1.3 nor necessary"
             " extensions are available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTexSize);
@@ -392,10 +300,14 @@ void SetupRC() {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
   // Load and compile shaders
-  for (i = 0; i < TOTAL_SHADERS; i++) {
+  for (GLint i = 0; i < TOTAL_SHADERS; i++) {
     PrepareShader(i);
   }
 }
+
+// The entries of the pass menu pass the number of passes, 1 to 5. The entry of
+// a shader passes MENU_FIRST_SHADER plus its index.
+constexpr int MENU_FIRST_SHADER = 6;
 
 void ProcessMenu(int value) {
   switch (value) {
@@ -414,7 +326,7 @@ void ProcessMenu(int value) {
       break;
 
     default:
-      whichShader = value - 6;
+      whichShader = value - MENU_FIRST_SHADER;
       {
         char menuEntry[128];
         sprintf(menuEntry,
@@ -454,6 +366,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -483,7 +397,7 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 void ChangeSize(int w, int h) {
-  GLint i, j;
+  GLint i;
   GLfloat xInc, yInc;
 
   windowWidth = textureWidth = w;
@@ -494,12 +408,12 @@ void ChangeSize(int w, int h) {
     // Find the largest power of two that will fit in window.
 
     // Try each width until we get one that's too big
-    i = 0;
+    i = 1;
     while ((1 << i) <= textureWidth) i++;
     textureWidth = (1 << (i - 1));
 
     // Now for height
-    i = 0;
+    i = 1;
     while ((1 << i) <= textureHeight) i++;
     textureHeight = (1 << (i - 1));
   }
@@ -515,7 +429,7 @@ void ChangeSize(int w, int h) {
   yInc = 1.0f / (GLfloat)textureHeight;
 
   for (i = 0; i < 3; i++) {
-    for (j = 0; j < 3; j++) {
+    for (GLint j = 0; j < 3; j++) {
       texCoordOffsets[(((i * 3) + j) * 2) + 0] =
           (-1.0f * xInc) + ((GLfloat)i * xInc);
       texCoordOffsets[(((i * 3) + j) * 2) + 1] =
@@ -525,8 +439,6 @@ void ChangeSize(int w, int h) {
 }
 
 int main(int argc, char* argv[]) {
-  GLint i;
-
   glutInit(&argc, argv);
   glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
   glutInitWindowSize(windowWidth, windowHeight);
@@ -540,10 +452,10 @@ int main(int argc, char* argv[]) {
 
   // Create the menus
   shaderMenu = glutCreateMenu(ProcessMenu);
-  for (i = 0; i < TOTAL_SHADERS; i++) {
+  for (GLint i = 0; i < TOTAL_SHADERS; i++) {
     char menuEntry[128];
     sprintf(menuEntry, "\"%s\"", shaderNames[i]);
-    glutAddMenuEntry(menuEntry, 6 + i);
+    glutAddMenuEntry(menuEntry, MENU_FIRST_SHADER + i);
   }
 
   passMenu = glutCreateMenu(ProcessMenu);
@@ -568,7 +480,7 @@ int main(int argc, char* argv[]) {
   glutMainLoop();
 
   if (glDeleteProgram && glDeleteShader) {
-    for (i = 0; i < TOTAL_SHADERS; i++) {
+    for (GLint i = 0; i < TOTAL_SHADERS; i++) {
       glDeleteProgram(progObj[i]);
       glDeleteShader(fShader[i]);
     }

@@ -3,7 +3,8 @@
 // Demonstrates multiple render targets with FBOs
 // Program by Benjamin Lipchak
 
-#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/shader_loader.h"
 #include "../../shared/gl_state.h"  // Scope guards
 
 #include <assert.h>
@@ -27,10 +28,10 @@ GLint maxTexUnits;          // maximum number of texture image units
 GLint maxDrawBuffers;       // maximum number of drawbuffers supported
 GLint maxColorAttachments;  // maximum number of FBO color attachments
 
-#define TOTAL_SHADERS 6
+constexpr int TOTAL_SHADERS = 6;
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-char* shaderNames[TOTAL_SHADERS] =
+const char* shaderNames[TOTAL_SHADERS] =
     {"multirender", "combine", "blur", "laplacian", "grayscale", "colorinvert"};
 
 GLuint framebufferID[2];    // FBO names
@@ -48,86 +49,12 @@ GLdouble cameraZoom = 1.5;
 
 GLfloat animationAngle = 0.0f;  // used to spin objects
 
-#define MAX_INFO_LOG_SIZE 2048
-
-// Load shader from disk into a null-terminated string
-GLchar* LoadShaderText(const char* fileName) {
-  GLchar* shaderText = NULL;
-  GLint shaderLength = 0;
-  FILE* fp;
-
-  fp = fopen(fileName, "r");
-  if (fp != NULL) {
-    while (fgetc(fp) != EOF) {
-      shaderLength++;
-    }
-    rewind(fp);
-    shaderText = (GLchar*)malloc(shaderLength + 1);
-    if (shaderText != NULL) {
-      fread(shaderText, 1, shaderLength, fp);
-    }
-    shaderText[shaderLength] = '\0';
-    fclose(fp);
-  }
-
-  return shaderText;
-}
-
 // Compile shaders
 void PrepareShader(GLint shaderNum) {
-  char fullFileName[255];
-  GLchar* fsString;
-  const GLchar* fsStringPtr[1];
-  GLint success;
-
-  // Create shader objects and specify shader text
-  sprintf(fullFileName, "./shaders/%s.fs", shaderNames[shaderNum]);
-  fsString = LoadShaderText(fullFileName);
-  if (!fsString) {
-    fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
-    Sleep(5000);
-    exit(0);
-  }
-  fShader[shaderNum] = glCreateShader(GL_FRAGMENT_SHADER);
-  fsStringPtr[0] = fsString;
-  glShaderSource(fShader[shaderNum], 1, fsStringPtr, NULL);
-  free(fsString);
-
-  // Compile shaders and check for any errors
-  glCompileShader(fShader[shaderNum]);
-  glGetShaderiv(fShader[shaderNum], GL_COMPILE_STATUS, &success);
-  if (!success) {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetShaderInfoLog(fShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    fprintf(stderr, "Error in fragment shader #%d compilation!\n", shaderNum);
-    fprintf(stderr, "Info log: %s\n", infoLog);
-    Sleep(10000);
-    exit(0);
-  } else {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetShaderInfoLog(fShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    // fprintf(stderr, "Fragment shader #%d compile info log: %s\n", shaderNum,
-    // infoLog);
-  }
-
-  // Create program object, attach shader, then link
-  progObj[shaderNum] = glCreateProgram();
-  glAttachShader(progObj[shaderNum], fShader[shaderNum]);
-
-  glLinkProgram(progObj[shaderNum]);
-  glGetProgramiv(progObj[shaderNum], GL_LINK_STATUS, &success);
-  if (!success) {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetProgramInfoLog(progObj[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    fprintf(stderr, "Error in program #%d linkage!\n", shaderNum);
-    fprintf(stderr, "Info log: %s\n", infoLog);
-    Sleep(10000);
-    exit(0);
-  } else {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetProgramInfoLog(progObj[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    // fprintf(stderr, "Program #%d link info log: %s\n", shaderNum, infoLog);
-  }
+  const std::string name = shaderNames[shaderNum];
+  fShader[shaderNum] =
+      gltLoadShader(GL_FRAGMENT_SHADER, "./shaders/" + name + ".fs");
+  progObj[shaderNum] = gltLinkProgram({fShader[shaderNum]});
 
   // Program object has changed, so we should revalidate
   needsValidation[shaderNum] = GL_TRUE;
@@ -321,22 +248,7 @@ void RenderScene(void) {
   // Validate our shader before first use
   for (int whichShader = 0; whichShader < TOTAL_SHADERS; whichShader++) {
     if (needsValidation[whichShader]) {
-      GLint success;
-
-      glValidateProgram(progObj[whichShader]);
-      glGetProgramiv(progObj[whichShader], GL_VALIDATE_STATUS, &success);
-      if (!success) {
-        GLchar infoLog[MAX_INFO_LOG_SIZE];
-        glGetProgramInfoLog(progObj[whichShader],
-                            MAX_INFO_LOG_SIZE,
-                            NULL,
-                            infoLog);
-        fprintf(stderr, "Error in program #%d validation!\n", whichShader);
-        fprintf(stderr, "Info log: %s\n", infoLog);
-        Sleep(10000);
-        exit(0);
-      }
-
+      gltValidateProgram(progObj[whichShader]);
       needsValidation[whichShader] = GL_FALSE;
     }
   }
@@ -456,42 +368,26 @@ void SetupTextures(void) {
   // Create 4 texture objects and load them up
   glGenTextures(4, wallTextureID);
 
-  GLint w, h, c;
-  GLenum format;
-  GLbyte* texels;
-
+  const char* const wallFiles[4] = {"WRHS.tga",
+                                    "MAMS.tga",
+                                    "WPI.tga",
+                                    "Babson.tga"};
   for (int i = 0; i < 4; i++) {
-    switch (i) {
-      case 0:
-        texels = gltLoadTGA("WRHS.tga", &w, &h, &c, &format);
-        break;
-      case 1:
-        texels = gltLoadTGA("MAMS.tga", &w, &h, &c, &format);
-        break;
-      case 2:
-        texels = gltLoadTGA("WPI.tga", &w, &h, &c, &format);
-        break;
-      case 3:
-        texels = gltLoadTGA("Babson.tga", &w, &h, &c, &format);
-        break;
-      default:
-        break;
-    }
+    const GltImage image = gltLoadImage(wallFiles[i]);
 
-    assert(c == GL_RGB8);
+    assert(image.components == GL_RGB8);
 
     glBindTexture(GL_TEXTURE_2D, wallTextureID[i]);
     glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, 1);
     glTexImage2D(GL_TEXTURE_2D,
                  0,
-                 c,
-                 w,
-                 h,
+                 image.components,
+                 image.width,
+                 image.height,
                  0,
-                 format,
+                 image.format,
                  GL_UNSIGNED_BYTE,
-                 texels);
-    free(texels);
+                 image.pixels.data());
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D,
@@ -552,7 +448,7 @@ void SetupRC() {
   if (!GLEE_VERSION_1_4) {
     fprintf(stderr, "OpenGL 1.4 is not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   if (GLEE_ARB_texture_non_power_of_two) {
@@ -568,7 +464,7 @@ void SetupRC() {
   if (!GLEE_EXT_framebuffer_object) {
     fprintf(stderr, "GL_EXT_framebuffer_object extension is unavailable!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   // we'll use up to 4 render targets if they're available
@@ -586,7 +482,7 @@ void SetupRC() {
       (maxDrawBuffers != 4)) {
     fprintf(stderr, "Support for at least 4 draw buffers is unavailable!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTexSize);
@@ -663,7 +559,7 @@ void ChangeSize(int w, int h) {
 
   GLint origWidth = fboWidth;
   GLint origHeight = fboHeight;
-  GLint i, j;
+  GLint i;
   windowWidth = fboWidth = w;
   windowHeight = fboHeight = h;
 
@@ -712,7 +608,7 @@ void ChangeSize(int w, int h) {
     yInc = 1.0f / (GLfloat)fboHeight;
 
     for (i = 0; i < 3; i++) {
-      for (j = 0; j < 3; j++) {
+      for (GLint j = 0; j < 3; j++) {
         texCoordOffsets[(((i * 3) + j) * 2) + 0] =
             (-1.0f * xInc) + ((GLfloat)i * xInc);
         texCoordOffsets[(((i * 3) + j) * 2) + 1] =
@@ -722,25 +618,35 @@ void ChangeSize(int w, int h) {
   }
 }
 
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_TOGGLE_DRAW_BUFFERS = 1;
+constexpr int MENU_TOGGLE_POST_PROCESSING = 2;
+
 void ProcessMenu(int value) {
   switch (value) {
-    case 1:
+    case MENU_TOGGLE_DRAW_BUFFERS:
       useDrawBuffers = !useDrawBuffers;
       if (useDrawBuffers) {
-        glutChangeToMenuEntry(1, "Toggle draw buffers usage (currently ON)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle draw buffers usage (currently ON)",
+                              MENU_TOGGLE_DRAW_BUFFERS);
       } else {
         glutChangeToMenuEntry(1,
                               "Toggle draw buffers usage (currently OFF)",
-                              1);
+                              MENU_TOGGLE_DRAW_BUFFERS);
       }
       break;
 
-    case 2:
+    case MENU_TOGGLE_POST_PROCESSING:
       doProcessing = !doProcessing;
       if (doProcessing) {
-        glutChangeToMenuEntry(2, "Toggle post-processing (currently ON)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle post-processing (currently ON)",
+                              MENU_TOGGLE_POST_PROCESSING);
       } else {
-        glutChangeToMenuEntry(2, "Toggle post-processing (currently OFF)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle post-processing (currently OFF)",
+                              MENU_TOGGLE_POST_PROCESSING);
       }
       break;
 
@@ -776,26 +682,34 @@ void KeyPressFunc(unsigned char key, int x, int y) {
     case 'D':
       useDrawBuffers = !useDrawBuffers;
       if (useDrawBuffers) {
-        glutChangeToMenuEntry(1, "Toggle draw buffers usage (currently ON)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle draw buffers usage (currently ON)",
+                              MENU_TOGGLE_DRAW_BUFFERS);
       } else {
         glutChangeToMenuEntry(1,
                               "Toggle draw buffers usage (currently OFF)",
-                              1);
+                              MENU_TOGGLE_DRAW_BUFFERS);
       }
       break;
     case 'p':
     case 'P':
       doProcessing = !doProcessing;
       if (doProcessing) {
-        glutChangeToMenuEntry(2, "Toggle post-processing (currently ON)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle post-processing (currently ON)",
+                              MENU_TOGGLE_POST_PROCESSING);
       } else {
-        glutChangeToMenuEntry(2, "Toggle post-processing (currently OFF)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle post-processing (currently OFF)",
+                              MENU_TOGGLE_POST_PROCESSING);
       }
       break;
     case 'q':
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -837,8 +751,10 @@ int main(int argc, char* argv[]) {
 
   // Create the Menu
   glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Toggle draw buffers usage (currently ON)", 1);
-  glutAddMenuEntry("Toggle post-processing (currently ON)", 2);
+  glutAddMenuEntry("Toggle draw buffers usage (currently ON)",
+                   MENU_TOGGLE_DRAW_BUFFERS);
+  glutAddMenuEntry("Toggle post-processing (currently ON)",
+                   MENU_TOGGLE_POST_PROCESSING);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   SetupRC();

@@ -11,7 +11,13 @@ static GLfloat xRot = 0.0f;
 static GLfloat yRot = 0.0f;
 
 GLuint toTextures[2];  // Two texture objects
-int iRenderMode = 3;   // Sphere Mapped is default
+
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_OBJECT_LINEAR = 1;
+constexpr int MENU_EYE_LINEAR = 2;
+constexpr int MENU_SPHERE_MAP = 3;
+
+int iRenderMode = MENU_SPHERE_MAP;  // Sphere Mapped is default
 
 ///////////////////////////////////////////////////////////////////////////////
 // Reset flags as appropriate in response to menu selections
@@ -24,7 +30,7 @@ void ProcessMenu(int value) {
 
   // Set up textgen based on menu selection
   switch (value) {
-    case 1:
+    case MENU_OBJECT_LINEAR:
       // Object Linear
       glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
       glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
@@ -32,7 +38,7 @@ void ProcessMenu(int value) {
       glTexGenfv(GL_T, GL_OBJECT_PLANE, zPlane);
       break;
 
-    case 2:
+    case MENU_EYE_LINEAR:
       // Eye Linear
       glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
       glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
@@ -40,7 +46,7 @@ void ProcessMenu(int value) {
       glTexGenfv(GL_T, GL_EYE_PLANE, zPlane);
       break;
 
-    case 3:
+    case MENU_SPHERE_MAP:
     default:
       // Sphere Map
       glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_SPHERE_MAP);
@@ -120,10 +126,6 @@ void RenderScene(void) {
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  GLbyte* pBytes;                      // Texture bytes
-  GLint iComponents, iWidth, iHeight;  // Texture sizes
-  GLenum eFormat;                      // Texture format
-
   glEnable(GL_DEPTH_TEST);  // Hidden surface removal
   glFrontFace(GL_CCW);      // Counter clock-wise polygons face out
   glEnable(GL_CULL_FACE);   // Do not calculate inside of jet
@@ -140,17 +142,16 @@ void SetupRC() {
   ///////////////////////////////////////////
   // Load the main texture
   glBindTexture(GL_TEXTURE_2D, toTextures[0]);
-  pBytes = gltLoadTGA("stripes.tga", &iWidth, &iHeight, &iComponents, &eFormat);
+  GltImage image = gltLoadImage("stripes.tga");
   glTexImage2D(GL_TEXTURE_2D,
                0,
-               iComponents,
-               iWidth,
-               iHeight,
+               image.components,
+               image.width,
+               image.height,
                0,
-               eFormat,
+               image.format,
                GL_UNSIGNED_BYTE,
-               (void*)pBytes);
-  free(pBytes);
+               image.pixels.data());
 
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -161,18 +162,16 @@ void SetupRC() {
   ///////////////////////////////////////////
   // Load environment map
   glBindTexture(GL_TEXTURE_2D, toTextures[1]);
-  pBytes =
-      gltLoadTGA("Environment.tga", &iWidth, &iHeight, &iComponents, &eFormat);
+  image = gltLoadImage("Environment.tga");
   glTexImage2D(GL_TEXTURE_2D,
                0,
-               iComponents,
-               iWidth,
-               iHeight,
+               image.components,
+               image.width,
+               image.height,
                0,
-               eFormat,
+               image.format,
                GL_UNSIGNED_BYTE,
-               (void*)pBytes);
-  free(pBytes);
+               image.pixels.data());
 
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -215,8 +214,6 @@ void SpecialKeys(int key, int x, int y) {
 //////////////////////////////////////////////////////////
 // Reset projection and light position
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
-
   // Prevent a divide by zero
   if (h == 0) h = 1;
 
@@ -227,7 +224,7 @@ void ChangeSize(int w, int h) {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
 
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
   gluPerspective(45.0f, fAspect, 1.0f, 225.0f);
 
   glMatrixMode(GL_MODELVIEW);
@@ -248,9 +245,9 @@ int main(int argc, char* argv[]) {
 
   // Create the Menu
   glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Object Linear", 1);
-  glutAddMenuEntry("Eye Linear", 2);
-  glutAddMenuEntry("Sphere Map", 3);
+  glutAddMenuEntry("Object Linear", MENU_OBJECT_LINEAR);
+  glutAddMenuEntry("Eye Linear", MENU_EYE_LINEAR);
+  glutAddMenuEntry("Sphere Map", MENU_SPHERE_MAP);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   glutMainLoop();

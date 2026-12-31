@@ -18,18 +18,15 @@ anything.
 | `math3d.h`/`.cpp` | **LIVE (core)** | linked in every Makefile; 17 direct + universal transitive includes |
 | `glframe.h` | **LIVE** | 28 includes; `GLFrame` used in 17 demos |
 | `glfrustum.h` | **DEAD** | 0 includes (verified); calls a `m3d*f` API that **does not exist** here (only in a comment at `math3d.cpp:1024`) + case-wrong includes — a 5th-ed header orphaned in-tree; would not compile |
-| `gltools.h`/`.cpp` | **LIVE (umbrella)** | 106 includes; `gltLoadTGA` in 27, `gltDrawTorus` in 12, `gltDrawSphere` in 6 |
+| `gltools.h`/`.cpp` | **LIVE (umbrella)** | 106 includes; `gltLoadImage` in 22, `gltDrawTorus` in 12, `gltDrawSphere` in 6 |
 | `gl_state.h` | **LIVE** | 68 demos; not part of the book's GLTools (added 2026-12-31) |
+| `shader_loader.h`/`.cpp` | **LIVE** | the 10 shader demos of chapters 16 to 18; not part of the book's GLTools (added 2026-12-31) |
 | `sb4_gl_loader.h`/`.c`, `glad/` | **LIVE (universal)** | the extension loader in the CMake build (glad 2; replaced the book's GLee on 2026-12-22) |
 | `TriangleMesh` | LIVE, marginal | 1 demo (`chapt11/thundergl`) |
 | `VBOMesh` | **LIVE** | 5 demos |
 | `stopwatch.h` | **LIVE** | 6 demos (animation timing) |
 | `wglext.h` | LIVE, Win32-only | `#ifdef _WIN32` in `gltools.cpp`; compiled out elsewhere |
 | `openexr-*/` | Vendored, single-consumer | only `chapt18/texfloat`; bundled libs for Win/Mac, **system** OpenEXR on Linux |
-
-Also **present-but-unused**: `gltLoadShaderPair` / `bLoadShaderFile` in `gltools.cpp` —
-0 demos call them (verified); GLSL demos load shaders inline instead. Documented API,
-dead within the sample set.
 
 ## `math3d.h` / `math3d.cpp` — the math core
 
@@ -77,15 +74,16 @@ is the core placement abstraction (sphereworld camera, jet, etc.).
 `gltools.h` is the master include (106 demos) — brings in the loader header
 `sb4_gl_loader.h` and the platform GL/GLU/GLUT headers (per-platform blocks), and
 defines `glutCreateWindow` as `sb4CreateWindowAndLoadGL` so the loader runs once the
-window's context exists. `MAX_SHADER_LENGTH 8192` `:74`; endian swap helpers.
+window's context exists. It also holds the endian swap helpers.
 
 - **Geometry (immediate-mode `glBegin`/`glEnd`):** `gltDrawTorus` `gltools.cpp:180` (12
   demos), `gltDrawSphere` `:227` (6), `gltDrawUnitAxes` `:114` (GLU-quadric RGB axis
   gizmo). These are the 4th-ed `gltDraw*` helpers — no `gltMake*`, no `GLBatch`.
-- **Texture loader:** `gltLoadTGA` `:382` (8/24/32-bit TGA, no RLE) — the primary
-  texture path, 27 demos; `gltWriteTGA` `:298` (screenshot).
-- **Shader helpers (present, unused):** `bLoadShaderFile` `:465`, `gltLoadShaderPair`
-  `:506` (ARB entry points) — 0 callers.
+- **Pictures:** `gltLoadImage` returns a `GltImage` (width, height, internal format,
+  channel order, and the pixels in a `std::vector`). It reads 8, 24 and 32-bit TGA files
+  without RLE; a file it cannot read is named on stderr and ends the program with status
+  1\. `gltLoadTGA` is the book's signature over the same reader, for chapters 19 and 20
+  only: the caller calls `free()`. `gltWriteTGA` saves a screenshot.
 - **Extension/version:** `gltGetOpenGLVersion` `:22`, `gltIsExtSupported` `:43`,
   `gltIsWGLExtSupported` (Win32) `:69`.
 
@@ -116,6 +114,15 @@ through `glXGetProcAddress`/`wglGetProcAddress`), was deleted when glad replaced
 could not load in a native Wayland (EGL) process. The old per-platform Makefiles and
 project files under `examples/projects/` still name `GLee.c` and no longer build.
 
+## `shader_loader.h` / `shader_loader.cpp` — shaders from files
+
+This project's own files, not the book's. `gltLoadShader(type, file)` compiles a file,
+`gltLinkProgram({shaders})` links, and `gltValidateProgram(program)` validates a program
+against the state of the moment, so a demo calls it before the first drawing that uses
+the program. Each prints the file's name or OpenGL's info log and exits with status 1
+when its step fails. `chapt15/shaders` does not use them: it is the book's first shader
+demo, and it keeps the whole sequence written out.
+
 ## `gl_state.h` — scope guards for OpenGL state
 
 This project's own header, not the book's. Each class sets a piece of OpenGL state in
@@ -137,6 +144,8 @@ the change lasts:
 | `Enabled`, `Disabled` | puts each capability back as it was |
 | `UsedProgram`, `BoundBuffer`, `BoundFramebuffer` | binds 0 |
 
+- **A guard inside another guard's scope is named for what it places** (`moon_matrix`,
+  `shadow_matrix`), so that it does not hide the outer one.
 - **Every guard has a name.** An unnamed one is undone at the semicolon; the
   constructors are `[[nodiscard]]`, so g++ and clang++ warn.
 - **What is current at the brace is what gets restored.** The matrix mode has to be the
@@ -155,13 +164,14 @@ the change lasts:
 
 ## Mesh classes & timing
 
-- **`CTriangleMesh`** (`TriangleMesh.h:21`) — indexed-triangle container; `AddTriangle`
-  dedups verts/normals/texcoords (ε=1e-6) building an index array; `Draw()` via
-  client-side vertex arrays. Used by 1 demo (precursor to VBOMesh).
-- **`CVBOMesh`** (`VBOMesh.h:31`) — same API/dedup, but `EndMesh()` uploads to **VBOs**
-  (`glGenBuffers`/`glBufferData`, `VBOMesh.cpp:129-165`) and draws from GPU. 5 demos.
-- **`CStopWatch`** (`stopwatch.h:24`) — high-res timer (`QueryPerformanceCounter` /
-  `gettimeofday`).
+- **`CTriangleMesh`** (`TriangleMesh.h`): an indexed triangle container. `AddTriangle`
+  finds repeated vertices (within 1e-6) and builds an index array; `Draw()` uses client
+  vertex arrays. The arrays are `std::vector`, so a mesh can be copied. 1 demo.
+- **`CVBOMesh`** (`VBOMesh.h`): the same interface, but `EndMesh()` moves the arrays to
+  buffer objects and `Draw()` reads them from there. It owns the buffer objects, so it
+  cannot be copied. 5 demos. The two classes are nearly the same code; they stay two
+  because chapter 11 compares the two ways of drawing.
+- **`CStopWatch`** (`stopwatch.h`): elapsed seconds on `std::chrono::steady_clock`.
 
 ## OpenEXR (vendored)
 

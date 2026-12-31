@@ -3,8 +3,8 @@
 // the accompanying math.c are meant to suppliment math.h by adding
 // geometry/math routines useful for graphics, simulation, and physics
 // applications (3D stuff). Richard S. Wright Jr.
-#ifndef _MATH3D_LIBRARY__
-#define _MATH3D_LIBRARY__
+#ifndef MATH3D_HEADER
+#define MATH3D_HEADER
 
 #include <math.h>
 #include <memory.h>
@@ -47,23 +47,16 @@ typedef double
 
 ///////////////////////////////////////////////////////////////////////////////
 // Useful constants
-#define M3D_PI (3.14159265358979323846)
-#define M3D_2PI (2.0 * M3D_PI)
-#define M3D_PI_DIV_180 (0.017453292519943296)
-#define M3D_INV_PI_DIV_180 (57.2957795130823229)
+constexpr double M3D_PI = 3.14159265358979323846;
+constexpr double M3D_2PI = 2.0 * M3D_PI;
+constexpr double M3D_PI_DIV_180 = 0.017453292519943296;
+constexpr double M3D_INV_PI_DIV_180 = 57.2957795130823229;
 
 ///////////////////////////////////////////////////////////////////////////////
 // Useful shortcuts and macros
 // Radians are king... but we need a way to swap back and forth
 #define m3dDegToRad(x) ((x) * M3D_PI_DIV_180)
 #define m3dRadToDeg(x) ((x) * M3D_INV_PI_DIV_180)
-
-// Hour angles
-#define m3dHrToDeg(x) ((x) * (1.0 / 15.0))
-#define m3dHrToRad(x) m3dDegToRad(m3dHrToDeg(x))
-
-#define m3dDegToHr(x)	((x) * 15.0))
-#define m3dRadToHr(x) m3dDegToHr(m3dRadToDeg(x))
 
 // Returns the same number if it is a power of
 // two. Returns a larger integer if it is not a
@@ -79,10 +72,10 @@ inline unsigned int m3dIsPOW2(unsigned int iValue) {
 
 ///////////////////////////////////////////////////////////////////////////////
 // Inline accessor functions for people who just can't count to 3 - Vectors
-#define m3dGetVectorX(v) (v[0])
-#define m3dGetVectorY(v) (v[1])
-#define m3dGetVectorZ(v) (v[2])
-#define m3dGetVectorW(v) (v[3])
+#define m3dGetVectorX(v) ((v)[0])
+#define m3dGetVectorY(v) ((v)[1])
+#define m3dGetVectorZ(v) ((v)[2])
+#define m3dGetVectorW(v) ((v)[3])
 
 #define m3dSetVectorX(v, x) ((v)[0] = (x))
 #define m3dSetVectorY(v, y) ((v)[1] = (y))
@@ -726,13 +719,13 @@ inline void m3dScaleMatrix44(M3DMatrix44d m, double x, double y, double z) {
 }
 
 // Transpose/Invert - Only 4x4 matricies supported
-#define TRANSPOSE44(dst, src)                \
-  {                                          \
-    for (int j = 0; j < 4; j++) {            \
-      for (int i = 0; i < 4; i++) {          \
-        dst[(j * 4) + i] = src[(i * 4) + j]; \
-      }                                      \
-    }                                        \
+#define TRANSPOSE44(dst, src)                    \
+  {                                              \
+    for (int j = 0; j < 4; j++) {                \
+      for (int i = 0; i < 4; i++) {              \
+        (dst)[(j * 4) + i] = (src)[(i * 4) + j]; \
+      }                                          \
+    }                                            \
   }
 inline void m3dTransposeMatrix44(M3DMatrix44f dst, const M3DMatrix44f src) {
   TRANSPOSE44(dst, src);

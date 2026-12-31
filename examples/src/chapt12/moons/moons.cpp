@@ -10,16 +10,15 @@
 
 ///////////////////////////////
 // Define object names
-#define EARTH 1
-#define MARS 2
-#define MOON1 3
-#define MOON2 4
+constexpr int EARTH = 1;
+constexpr int MARS = 2;
+constexpr int MOON1 = 3;
+constexpr int MOON2 = 4;
 
 ///////////////////////////////////////////////////////////
 // Just draw a sphere of some given radius
 void DrawSphere(float radius) {
-  GLUquadricObj* pObj;
-  pObj = gluNewQuadric();
+  GLUquadricObj* pObj = gluNewQuadric();
   gluQuadricNormals(pObj, GLU_SMOOTH);
   gluSphere(pObj, radius, 26, 13);
   gluDeleteQuadric(pObj);
@@ -45,7 +44,7 @@ void RenderScene(void) {
 
     // Draw the Earth
     {
-      const gl_state::PushedMatrix pushed_matrix;
+      const gl_state::PushedMatrix earth_matrix;
       glColor3f(0.0f, 0.0f, 1.0f);
       glTranslatef(-100.0f, 0.0f, 0.0f);
       glLoadName(EARTH);
@@ -62,7 +61,7 @@ void RenderScene(void) {
     // Draw Mars
     glColor3f(1.0f, 0.0f, 0.0f);
     {
-      const gl_state::PushedMatrix pushed_matrix;
+      const gl_state::PushedMatrix mars_matrix;
       glTranslatef(100.0f, 0.0f, 0.0f);
       glLoadName(MARS);
       DrawSphere(20.0f);
@@ -92,8 +91,7 @@ void RenderScene(void) {
 // planet/moon was selected
 void ProcessPlanet(GLuint* pSelectBuff) {
   int id, count;
-  char cMessage[64];
-  strcpy(cMessage, "Error, no selection detected");
+  const char* cMessage = "Error, no selection detected";
 
   // How many names on the name stack
   count = pSelectBuff[0];
@@ -104,26 +102,29 @@ void ProcessPlanet(GLuint* pSelectBuff) {
   // Select on earth or mars, whichever was picked
   switch (id) {
     case EARTH:
-      strcpy(cMessage, "You clicked Earth.");
+      cMessage = "You clicked Earth.";
 
       // If there is another name on the name stack,
       // then it must be the moon that was selected
       // This is what was actually clicked on
-      if (count == 2) strcat(cMessage, " - Specifically the moon.");
+      if (count == 2) {
+        cMessage = "You clicked Earth. - Specifically the moon.";
+      }
 
       break;
 
     case MARS:
-      strcpy(cMessage, "You clicked Mars.");
+      cMessage = "You clicked Mars.";
 
       // We know the name stack is only two deep. The precise
       // moon that was selected will be here.
       if (count == 2) {
-        if (pSelectBuff[4] == MOON1)
-          strcat(cMessage, " - Specifically Moon #1.");
-        else
-          strcat(cMessage, " - Specifically Moon #2.");
+        cMessage = (pSelectBuff[4] == MOON1)
+                       ? "You clicked Mars. - Specifically Moon #1."
+                       : "You clicked Mars. - Specifically Moon #2.";
       }
+      break;
+    default:
       break;
   }
 
@@ -134,7 +135,7 @@ void ProcessPlanet(GLuint* pSelectBuff) {
 ///////////////////////////////////////////////////////////
 // Process the selection, which is triggered by a right mouse
 // click at (xPos, yPos).
-#define BUFFER_LENGTH 64
+constexpr int BUFFER_LENGTH = 64;
 void ProcessSelection(int xPos, int yPos) {
   GLfloat fAspect;  // Screen aspect ratio
 
@@ -233,8 +234,6 @@ void SetupRC() {
 ///////////////////////////////////////////////////////////
 // Window changed size, reset viewport and projection
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;  // Screen aspect ratio
-
   // Prevent a divide by zero
   if (h == 0) h = 1;
 
@@ -242,7 +241,7 @@ void ChangeSize(int w, int h) {
   glViewport(0, 0, w, h);
 
   // Calculate aspect ratio of the window
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Set the perspective coordinate system
   glMatrixMode(GL_PROJECTION);

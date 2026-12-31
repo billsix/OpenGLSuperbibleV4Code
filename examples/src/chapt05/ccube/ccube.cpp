@@ -166,8 +166,6 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
-
   // Prevent a divide by zero
   if (h == 0) h = 1;
 
@@ -178,7 +176,7 @@ void ChangeSize(int w, int h) {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
 
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
   gluPerspective(35.0f, fAspect, 1.0f, 1000.0f);
 
   glMatrixMode(GL_MODELVIEW);

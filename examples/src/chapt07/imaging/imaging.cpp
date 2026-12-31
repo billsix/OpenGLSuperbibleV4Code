@@ -13,12 +13,19 @@
 
 //////////////////////////////////////////////////////////////////
 // Module globals to save source image data
-static GLbyte* pImage = NULL;
-static GLint iWidth, iHeight, iComponents;
-static GLenum eFormat;
+static GltImage image;
+
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_SAVE_IMAGE = 0;
+constexpr int MENU_RAW_IMAGE = 1;
+constexpr int MENU_INCREASE_CONTRAST = 2;
+constexpr int MENU_INVERT_COLOR = 3;
+constexpr int MENU_EMBOSS = 4;
+constexpr int MENU_SHARPEN = 5;
+constexpr int MENU_HISTOGRAM = 6;
 
 // Global variable to store desired drawing mode
-static GLint iRenderMode = 1;
+static GLint iRenderMode = MENU_RAW_IMAGE;
 static GLboolean bHistogram = GL_FALSE;
 
 //////////////////////////////////////////////////////////////////
@@ -30,12 +37,7 @@ void SetupRC(void) {
 
   // Load the horse image
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-  pImage = gltLoadTGA("horse.tga", &iWidth, &iHeight, &iComponents, &eFormat);
-}
-
-void ShutdownRC(void) {
-  // Free the original image data
-  free(pImage);
+  image = gltLoadImage("horse.tga");
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -43,14 +45,14 @@ void ShutdownRC(void) {
 void ProcessMenu(int value) {
   // For historgram, do not change render mode, just set
   // histogram flag to true
-  if (value == 6)  // Histogram
+  if (value == MENU_HISTOGRAM)  // Histogram
   {
     bHistogram = GL_TRUE;
     glutPostRedisplay();
     return;
   }
 
-  if (value == 0)
+  if (value == MENU_SAVE_IMAGE)
     // Save image
     gltWriteTGA("ScreenShot.tga");
   else
@@ -71,7 +73,7 @@ void ProcessMenu(int value) {
 // Bytes per pixel of the loaded image, and the index of its red, green and
 // blue bytes (the TGA loader returns BGR or BGRA on most files).
 static int PixelBytes(void) {
-  switch (eFormat) {
+  switch (image.format) {
     case GL_BGRA_EXT:
     case GL_RGBA:
       return 4;
@@ -83,7 +85,7 @@ static int PixelBytes(void) {
 }
 
 static int RedIndex(void) {
-  return (eFormat == GL_BGR_EXT || eFormat == GL_BGRA_EXT) ? 2 : 0;
+  return (image.format == GL_BGR_EXT || image.format == GL_BGRA_EXT) ? 2 : 0;
 }
 
 static GLubyte ClampToByte(GLfloat f) {
@@ -98,27 +100,27 @@ static void Convolve3x3(const GLubyte* pSrc,
                         const GLfloat kernel[3][3]) {
   int nBytes = PixelBytes();
   int nColor = (nBytes == 4) ? 3 : nBytes;  // alpha is left alone
-  for (int y = 0; y < iHeight; y++) {
-    for (int x = 0; x < iWidth; x++) {
+  for (int y = 0; y < image.height; y++) {
+    for (int x = 0; x < image.width; x++) {
       for (int c = 0; c < nBytes; c++) {
         if (c >= nColor) {
-          pDst[(y * iWidth + x) * nBytes + c] =
-              pSrc[(y * iWidth + x) * nBytes + c];
+          pDst[(y * image.width + x) * nBytes + c] =
+              pSrc[(y * image.width + x) * nBytes + c];
           continue;
         }
         GLfloat sum = 0.0f;
         for (int i = 0; i < 3; i++) {
           int sy = y + i - 1;
           if (sy < 0) sy = 0;
-          if (sy >= iHeight) sy = iHeight - 1;
+          if (sy >= image.height) sy = image.height - 1;
           for (int j = 0; j < 3; j++) {
             int sx = x + j - 1;
             if (sx < 0) sx = 0;
-            if (sx >= iWidth) sx = iWidth - 1;
-            sum += kernel[i][j] * pSrc[(sy * iWidth + sx) * nBytes + c];
+            if (sx >= image.width) sx = image.width - 1;
+            sum += kernel[i][j] * pSrc[(sy * image.width + sx) * nBytes + c];
           }
         }
-        pDst[(y * iWidth + x) * nBytes + c] = ClampToByte(sum);
+        pDst[(y * image.width + x) * nBytes + c] = ClampToByte(sum);
       }
     }
   }
@@ -136,7 +138,7 @@ static GLubyte Luminance(const GLubyte* pPixel) {
 static void ToLuminance(GLubyte* pImageData) {
   int nBytes = PixelBytes();
   if (nBytes == 1) return;
-  for (int i = 0; i < iWidth * iHeight; i++) {
+  for (int i = 0; i < image.width * image.height; i++) {
     GLubyte* pPixel = pImageData + i * nBytes;
     GLubyte lum = Luminance(pPixel);
     pPixel[0] = pPixel[1] = pPixel[2] = lum;
@@ -145,7 +147,7 @@ static void ToLuminance(GLubyte* pImageData) {
 
 // Returns a newly allocated copy of the source image with the operation for
 // the given render mode applied.
-static GLubyte* ProcessImage(GLint iMode) {
+static std::vector<GLubyte> ProcessImage(GLint iMode) {
   static GLfloat mSharpen[3][3] = {// Sharpen convolution kernel
                                    {0.0f, -1.0f, 0.0f},
                                    {-1.0f, 5.0f, -1.0f},
@@ -158,46 +160,45 @@ static GLubyte* ProcessImage(GLint iMode) {
 
   int nBytes = PixelBytes();
   int nColor = (nBytes == 4) ? 3 : nBytes;  // alpha is left alone
-  size_t nSize = (size_t)iWidth * iHeight * nBytes;
-  GLubyte* pOut = (GLubyte*)malloc(nSize);
-  const GLubyte* pIn = (const GLubyte*)pImage;
+  size_t nSize = (size_t)image.width * image.height * nBytes;
+  std::vector<GLubyte> out(nSize);
+  const GLubyte* pIn = image.pixels.data();
 
   switch (iMode) {
-    case 5:  // Sharpen image
-      Convolve3x3(pIn, pOut, mSharpen);
+    case MENU_SHARPEN:  // Sharpen image
+      Convolve3x3(pIn, out.data(), mSharpen);
       break;
 
-    case 4:  // Emboss image, then take the luminance
-      Convolve3x3(pIn, pOut, mEmboss);
-      ToLuminance(pOut);
+    case MENU_EMBOSS:  // Emboss image, then take the luminance
+      Convolve3x3(pIn, out.data(), mEmboss);
+      ToLuminance(out.data());
       break;
 
-    case 3:  // Invert Image
+    case MENU_INVERT_COLOR:  // Invert Image
       for (size_t i = 0; i < nSize; i++) {
         int c = (int)(i % nBytes);
-        pOut[i] = (c < nColor) ? (GLubyte)(255 - pIn[i]) : pIn[i];
+        out[i] = (c < nColor) ? (GLubyte)(255 - pIn[i]) : pIn[i];
       }
       break;
 
-    case 2:  // Brighten Image
+    case MENU_INCREASE_CONTRAST:  // Brighten Image
       for (size_t i = 0; i < nSize; i++) {
         int c = (int)(i % nBytes);
-        pOut[i] = (c < nColor) ? ClampToByte(1.25f * pIn[i]) : pIn[i];
+        out[i] = (c < nColor) ? ClampToByte(1.25f * pIn[i]) : pIn[i];
       }
       break;
 
-    case 1:  // Just do a plain old image copy
+    case MENU_RAW_IMAGE:  // Just do a plain old image copy
     default:
-      for (size_t i = 0; i < nSize; i++) pOut[i] = pIn[i];
+      for (size_t i = 0; i < nSize; i++) out[i] = pIn[i];
       break;
   }
-  return pOut;
+  return out;
 }
 
 ///////////////////////////////////////////////////////////////////////
 // Called to draw scene
 void RenderScene(void) {
-  GLint i;             // Looping variable
   GLint iViewport[4];  // Viewport
   GLint iLargest;      // Largest histogram value
 
@@ -209,40 +210,42 @@ void RenderScene(void) {
   // Current Raster Position always at bottom left hand corner of window
   glRasterPos2i(0, 0);
   glGetIntegerv(GL_VIEWPORT, iViewport);
-  glPixelZoom((GLfloat)iViewport[2] / (GLfloat)iWidth,
-              (GLfloat)iViewport[3] / (GLfloat)iHeight);
+  glPixelZoom((GLfloat)iViewport[2] / (GLfloat)image.width,
+              (GLfloat)iViewport[3] / (GLfloat)image.height);
 
   // Do image operation, depending on rendermode index
-  GLubyte* pProcessed = ProcessImage(iRenderMode);
+  const std::vector<GLubyte> processed = ProcessImage(iRenderMode);
 
   // Do the pixel draw
-  glDrawPixels(iWidth, iHeight, eFormat, GL_UNSIGNED_BYTE, pProcessed);
+  glDrawPixels(image.width,
+               image.height,
+               image.format,
+               GL_UNSIGNED_BYTE,
+               processed.data());
 
   // Collect and draw histogram?
   if (bHistogram == GL_TRUE) {
     // 256 luminance values, using our conversion formula
     int nBytes = PixelBytes();
-    for (i = 0; i < 256; i++) histoGram[i] = 0;
-    for (i = 0; i < iWidth * iHeight; i++)
-      histoGram[Luminance(pProcessed + i * nBytes)]++;
+    for (GLint i = 0; i < 256; i++) histoGram[i] = 0;
+    for (GLint i = 0; i < image.width * image.height; i++)
+      histoGram[Luminance(processed.data() + i * nBytes)]++;
 
     // Find largest value for scaling graph down
     iLargest = 1;
-    for (i = 0; i < 255; i++)
+    for (GLint i = 0; i < 255; i++)
       if (iLargest < histoGram[i]) iLargest = histoGram[i];
 
     // White lines
     glColor3f(1.0f, 1.0f, 1.0f);
     glBegin(GL_LINE_STRIP);
-    for (i = 0; i < 255; i++)
+    for (GLint i = 0; i < 255; i++)
       glVertex2f((GLfloat)i,
                  (GLfloat)histoGram[i] / (GLfloat)iLargest * 128.0f);
     glEnd();
 
     bHistogram = GL_FALSE;
   }
-
-  free(pProcessed);
 
   // Show our hard work...
   glutSwapBuffers();
@@ -279,21 +282,19 @@ int main(int argc, char* argv[]) {
 
   // Create the Menu and add choices
   glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Save Image", 0);
-  glutAddMenuEntry("Raw Stretched Image", 1);
-  glutAddMenuEntry("Increase Contrast", 2);
-  glutAddMenuEntry("Invert Color", 3);
-  glutAddMenuEntry("Emboss Image", 4);
-  glutAddMenuEntry("Sharpen Image", 5);
-  glutAddMenuEntry("Histogram", 6);
+  glutAddMenuEntry("Save Image", MENU_SAVE_IMAGE);
+  glutAddMenuEntry("Raw Stretched Image", MENU_RAW_IMAGE);
+  glutAddMenuEntry("Increase Contrast", MENU_INCREASE_CONTRAST);
+  glutAddMenuEntry("Invert Color", MENU_INVERT_COLOR);
+  glutAddMenuEntry("Emboss Image", MENU_EMBOSS);
+  glutAddMenuEntry("Sharpen Image", MENU_SHARPEN);
+  glutAddMenuEntry("Histogram", MENU_HISTOGRAM);
 
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   SetupRC();  // Do setup
 
   glutMainLoop();  // Main program loop
-
-  ShutdownRC();  // Do shutdown
 
   return 0;
 }

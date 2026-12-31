@@ -5,10 +5,10 @@ SuperBible, 4th edition* (Richard S. Wright Jr. et al., ~2007), **© the authors
 Bill's original work. This checkout is Bill's fork (`origin` = a self-hosted Pi git
 remote): the root commit is the verbatim upstream import; everything since is Bill's
 revival work (build fixes on Linux/macOS/Windows, a Dear ImGui retrofit into 4 demos, a
-Windows include-order fix, two GLSL specular fixes, clang-format hygiene). Do not treat
-it as a maintained product or "modernize" it.
+Windows include-order fix, two GLSL specular fixes, clang-format hygiene). What may be
+modernized in it, and what stays as the book has it, is under "Conventions".
 
-**Two languages, one branch:** `examples/` is the C++ (frozen at the 4th edition);
+**Two languages, one branch:** `examples/` is the C++ (the 4th edition's demos);
 `python/` is a faithful Python port of every demo (moved here 2026-11-24 from the course
 repository, `github.com/billsix/modelviewprojection`, with its history), reading the
 same textures and shaders from `examples/src/`. Each half is the other's oracle: compare
@@ -83,6 +83,14 @@ state): run it before and after a change to the C++ that should not change what 
 draws. The audit's one-shot scripts and snapshot data are in git history under
 `tasks/adhoc/cmake-crossplatform-build/` (removed when the task archived).
 
+**The gates of the C++ demos** (both also run on the host, as `tools/lint_cpp.sh` and
+`tools/sanitize_demos.sh`): `make lint` compiles the first-party code with Clang's
+warnings as errors and runs clang-tidy; `.clang-tidy` gives the reason for each check
+that is off. `make sanitize` runs every demo under AddressSanitizer and
+UndefinedBehaviorSanitizer with the frame probe's input, in about a minute
+(`DEMO=chapt01/block` for one). Neither shows that a picture is unchanged; that is
+`tools/probe_demo_frames.sh`.
+
 ## Python port (`python/`, added 2026-11-24)
 
 `make run DEMO=chapt01/block` runs the Python port, `make run-c DEMO=chapt01/block` the
@@ -101,7 +109,7 @@ under `examples/src/`); the only asset files beside the Python are
 `tasks/reference/python-port/translation-guide.md` before porting or bulk-editing the
 port and `gl-and-imgui-gotchas.md` there before debugging GL or imgui. The Python
 follows the maintainer's Python standard (annotate every binding, Google docstrings),
-not the "don't modernize" rule below, which covers `examples/` only.
+not the rules below for the C++ under `examples/`.
 
 `make shell` loads the maintainer's configuration like the other projects of the
 template: the host's `~/.tmux.conf` and `~/.gitconfig` are mounted when present (`:Z`
@@ -123,7 +131,8 @@ Work lives in `tasks/` (the study that produced the reference set:
 `tasks/archive/2026/11/23/cmake-crossplatform-build.md`; the GLUT shim and glad:
 `tasks/archive/2026/12/22/glut-shim-on-glfw.md`). Open:
 `tasks/cmake-verify-macos-windows.md`, `tasks/glut-shim-desktop-check.md`, and the
-port's own: `tasks/verify-motionblur-imaging-on-desktop.md`, `tasks/ports-ux-pass.md`,
+port's own: `tasks/python-port-follow-the-modernized-cpp.md`,
+`tasks/verify-motionblur-imaging-on-desktop.md`, `tasks/ports-ux-pass.md`,
 `tasks/pixbufobj-port-fidelity.md`, `tasks/v4-chapt14-shadowmap-fix.md`,
 `tasks/curate-superbible-v4-demos.md`; the 88-demo fixes:
 `tasks/archive/2026/11/23/headless-demo-gaps.md`. Completed work moves to
@@ -131,21 +140,27 @@ port's own: `tasks/verify-motionblur-imaging-on-desktop.md`, `tasks/ports-ux-pas
 
 ## Conventions
 
-- It's a teaching artifact frozen at the 4th edition; **don't refactor or modernize**
-  the C++ under `examples/` (formatting is Google style through `.clang-format`, one
-  argument per line when a call does not fit; `make format` applies it). The vendored
-  code is never formatted: `contrib/imgui/`, `examples/src/shared/openexr-*/`,
+- It's a teaching artifact of the 4th edition. **What a demo draws and how it calls
+  OpenGL stay as in the book**: `glBegin`, the fixed pipeline, the `SetupRC` /
+  `RenderScene` / `ChangeSize` shape and its globals, the `M3DVector3f` arrays, the
+  Hungarian names. **The code around that is modern C++** (William Emerison Six
+  <billsix@gmail.com>, 2026-12-31): the shared library, loading files and shaders,
+  memory, constants. A change of that kind leaves every frame identical, checked with
+  `tools/probe_demo_frames.sh`. Chapters 19, 20 and 22 are not built here, so they are
+  not edited. Formatting is Google style through `.clang-format`, one argument per line
+  when a call does not fit; `make format` applies it. The vendored code is never
+  formatted: `contrib/imgui/`, `examples/src/shared/openexr-*/`,
   `examples/src/shared/glad/` and `examples/glut_shim/freeglut/` carry a `.clang-format`
   with `DisableFormat: true`, and `examples/src/shared/.clang-format-ignore` lists the
   SGI header `wglext.h`. Numeric tables whose packing carries meaning are fenced with
   `clang-format off` and a reason.
-- **One exception to that rule: scope guards for OpenGL state** (William Emerison Six
-  <billsix@gmail.com>, 2026-12-31). Where a C++ demo sets state and puts it back, it
-  uses the guards of `examples/src/shared/gl_state.h` (`PushedMatrix`, `Enabled`,
-  `Disabled`, …), whose closing brace is the undo; a new pair is written the same way.
-  Every guard has a name (an unnamed one is undone at the semicolon). `glBegin` /
-  `glEnd`, state set once in `SetupRC`, and a pair whose two halves are in different
-  blocks stay bare calls.
+- **Scope guards for OpenGL state** (William Emerison Six <billsix@gmail.com>,
+  2026-12-31). Where a C++ demo sets state and puts it back, it uses the guards of
+  `examples/src/shared/gl_state.h` (`PushedMatrix`, `Enabled`, `Disabled`, …), whose
+  closing brace is the undo; a new pair is written the same way. Every guard has a name
+  (an unnamed one is undone at the semicolon). `glBegin` / `glEnd`, state set once in
+  `SetupRC`, and a pair whose two halves are in different blocks stay bare calls.
+- A menu's values are `constexpr int MENU_…` constants declared above their first use.
 - Keep source edits minimal so the code stays like the book, but fixing a program that
   does not work is a valid reason to edit it (maintainer's rule, William Emerison Six
   <billsix@gmail.com>, 2026-11-23). Edits so far: `windows.h` guard in

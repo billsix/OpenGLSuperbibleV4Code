@@ -29,9 +29,9 @@ GLboolean npotTexturesAvailable = GL_FALSE;
 GLboolean usePBOs = GL_FALSE;
 GLboolean useMotionBlur = GL_TRUE;
 
-GLubyte* pixels[3];       // 3 old frames the size of window
-GLboolean frameGood[3];   // is this frame valid yet?
-GLuint currentFrame = 0;  // which old frame are we on?
+std::vector<GLubyte> pixels[3];  // 3 old frames the size of window
+GLboolean frameGood[3];          // is this frame valid yet?
+GLuint currentFrame = 0;         // which old frame are we on?
 
 GLfloat angleIncrement = 1.0f;
 
@@ -68,15 +68,14 @@ void RenderScene(void) {
   }
 
   // Draw objects in the scene
-  int i;
   glBegin(GL_QUADS);
-  for (i = 0; i < 3; i++) glMultiTexCoord2f(GL_TEXTURE0 + i, 0.0f, 0.0f);
+  for (int i = 0; i < 3; i++) glMultiTexCoord2f(GL_TEXTURE0 + i, 0.0f, 0.0f);
   glVertex2f(-1.0f, -1.0f);
-  for (i = 0; i < 3; i++) glMultiTexCoord2f(GL_TEXTURE0 + i, 0.0f, 1.0f);
+  for (int i = 0; i < 3; i++) glMultiTexCoord2f(GL_TEXTURE0 + i, 0.0f, 1.0f);
   glVertex2f(-1.0f, 1.0f);
-  for (i = 0; i < 3; i++) glMultiTexCoord2f(GL_TEXTURE0 + i, 1.0f, 1.0f);
+  for (int i = 0; i < 3; i++) glMultiTexCoord2f(GL_TEXTURE0 + i, 1.0f, 1.0f);
   glVertex2f(1.0f, 1.0f);
-  for (i = 0; i < 3; i++) glMultiTexCoord2f(GL_TEXTURE0 + i, 1.0f, 0.0f);
+  for (int i = 0; i < 3; i++) glMultiTexCoord2f(GL_TEXTURE0 + i, 1.0f, 0.0f);
   glVertex2f(1.0f, -1.0f);
   glEnd();
 
@@ -98,20 +97,20 @@ void RenderScene(void) {
                  dataHeight,
                  GL_RGB,
                  GL_UNSIGNED_BYTE,
-                 pixels[currentFrame]);
+                 pixels[currentFrame].data());
   }
 
   frameGood[currentFrame] = GL_TRUE;
 
   // Prepare the last frame by dividing colors by 4
+  GLubyte* lastPixels = pixels[lastFrame].data();
   if (usePBOs) {
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, lastFrame + 1);
-    pixels[lastFrame] =
-        (GLubyte*)glMapBuffer(GL_PIXEL_UNPACK_BUFFER, GL_READ_WRITE);
+    lastPixels = (GLubyte*)glMapBuffer(GL_PIXEL_UNPACK_BUFFER, GL_READ_WRITE);
   }
   for (int y = 0; y < dataHeight; y++) {
     for (int x = 0; x < dataWidth; x++) {
-      GLubyte* ptr = (GLubyte*)pixels[lastFrame] + (y * dataPitch) + (x * 3);
+      GLubyte* ptr = lastPixels + (y * dataPitch) + (x * 3);
       *(ptr + 0) >>= 2;
       *(ptr + 1) >>= 2;
       *(ptr + 2) >>= 2;
@@ -119,7 +118,6 @@ void RenderScene(void) {
   }
   if (usePBOs) {
     glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER);
-    pixels[lastFrame] = NULL;
   }
 
   glActiveTexture(GL_TEXTURE1);
@@ -146,7 +144,7 @@ void RenderScene(void) {
                  0,
                  GL_RGB,
                  GL_UNSIGNED_BYTE,
-                 pixels[lastFrame]);
+                 pixels[lastFrame].data());
   }
 
   glActiveTexture(GL_TEXTURE2);
@@ -162,10 +160,9 @@ void RenderScene(void) {
 
   // Do periodic frame rate calculation
   if (iFrames == 101) {
-    float fps;
     char cBuffer[64];
 
-    fps = 100.0f / frameTimer.GetElapsedSeconds();
+    float fps = 100.0f / frameTimer.GetElapsedSeconds();
     if (usePBOs)
       sprintf(cBuffer, "Draw scene with PBOs %.1f fps", fps);
     else
@@ -180,14 +177,12 @@ void RenderScene(void) {
 void SetupTextures(void) {
   // Create 4 texture objects and load up original texture in all.
   // Divide colors by 2 and 4 to accommodate our additive blending
-  GLint w, h, c;
-  GLenum format;
-  GLbyte* texels = gltLoadTGA("reservoir.tga", &w, &h, &c, &format);
-  assert(c == GL_RGB8);
-  assert((w % 4) == 0);
-  for (int y = 0; y < h; y++) {
-    for (int x = 0; x < w; x++) {
-      GLubyte* ptr = (GLubyte*)texels + ((y * w) + x) * 3;
+  GltImage image = gltLoadImage("reservoir.tga");
+  assert(image.components == GL_RGB8);
+  assert((image.width % 4) == 0);
+  for (int y = 0; y < image.height; y++) {
+    for (int x = 0; x < image.width; x++) {
+      GLubyte* ptr = image.pixels.data() + ((y * image.width) + x) * 3;
       *(ptr + 0) >>= 1;
       *(ptr + 1) >>= 1;
       *(ptr + 2) >>= 1;
@@ -195,14 +190,22 @@ void SetupTextures(void) {
   }
   // This texture object will hold the current frame, rendered at 50% brightness
   glBindTexture(GL_TEXTURE_2D, 1);
-  glTexImage2D(GL_TEXTURE_2D, 0, c, w, h, 0, format, GL_UNSIGNED_BYTE, texels);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               image.components,
+               image.width,
+               image.height,
+               0,
+               image.format,
+               GL_UNSIGNED_BYTE,
+               image.pixels.data());
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
-  for (int y = 0; y < h; y++) {
-    for (int x = 0; x < w; x++) {
-      GLubyte* ptr = (GLubyte*)texels + ((y * w) + x) * 3;
+  for (int y = 0; y < image.height; y++) {
+    for (int x = 0; x < image.width; x++) {
+      GLubyte* ptr = image.pixels.data() + ((y * image.width) + x) * 3;
       *(ptr + 0) >>= 1;
       *(ptr + 1) >>= 1;
       *(ptr + 2) >>= 1;
@@ -213,19 +216,18 @@ void SetupTextures(void) {
     glBindTexture(GL_TEXTURE_2D, i);
     glTexImage2D(GL_TEXTURE_2D,
                  0,
-                 c,
-                 w,
-                 h,
+                 image.components,
+                 image.width,
+                 image.height,
                  0,
-                 format,
+                 image.format,
                  GL_UNSIGNED_BYTE,
-                 texels);
+                 image.pixels.data());
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
   }
-  free(texels);
 
   // Set up texture units for additive 2D multitexturing
   for (int i = 0; i < 3; i++) {
@@ -245,7 +247,6 @@ void SetupTextures(void) {
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  pixels[0] = pixels[1] = pixels[2] = NULL;
   frameGood[0] = frameGood[1] = frameGood[2] = GL_FALSE;
 
   fprintf(stdout, "Pixel Buffer Object Demo\n\n");
@@ -254,7 +255,7 @@ void SetupRC() {
   if (!GLEE_VERSION_2_1 && !GLEE_ARB_pixel_buffer_object) {
     fprintf(stderr, "PBO extension is not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   if (GLEE_ARB_texture_non_power_of_two) {
@@ -271,13 +272,13 @@ void SetupRC() {
   if (intVal < 3) {
     fprintf(stderr, "Fewer than 3 texture units available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, &intVal);
   if (intVal < 1024) {
     fprintf(stderr, "1024x1024 texture not supported!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   fprintf(stdout, "Controls:\n");
@@ -298,17 +299,34 @@ void SetupRC() {
   SetupTextures();
 }
 
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_TOGGLE_PBOS = 1;
+constexpr int MENU_TOGGLE_MOTION_BLUR = 2;
+constexpr int MENU_STREAM_DRAW = 3;
+constexpr int MENU_STREAM_READ = 4;
+constexpr int MENU_STREAM_COPY = 5;
+constexpr int MENU_STATIC_DRAW = 6;
+constexpr int MENU_STATIC_READ = 7;
+constexpr int MENU_STATIC_COPY = 8;
+constexpr int MENU_DYNAMIC_DRAW = 9;
+constexpr int MENU_DYNAMIC_READ = 10;
+constexpr int MENU_DYNAMIC_COPY = 11;
+
 void toggleMotionBlur(void) {
   useMotionBlur = !useMotionBlur;
 
   if (useMotionBlur) {
-    glutChangeToMenuEntry(2, "Toggle motion blur (currently ON)", 2);
+    glutChangeToMenuEntry(2,
+                          "Toggle motion blur (currently ON)",
+                          MENU_TOGGLE_MOTION_BLUR);
     glActiveTexture(GL_TEXTURE1);
     glLoadIdentity();
     glActiveTexture(GL_TEXTURE2);
     glEnable(GL_TEXTURE_2D);
   } else {
-    glutChangeToMenuEntry(2, "Toggle motion blur (currently OFF)", 2);
+    glutChangeToMenuEntry(2,
+                          "Toggle motion blur (currently OFF)",
+                          MENU_TOGGLE_MOTION_BLUR);
     glActiveTexture(GL_TEXTURE2);
     glDisable(GL_TEXTURE_2D);
   }
@@ -318,36 +336,37 @@ void togglePBOs(void) {
   usePBOs = !usePBOs;
 
   if (usePBOs) {
-    glutChangeToMenuEntry(1, "Toggle PBO usage (currently ON)", 1);
+    glutChangeToMenuEntry(1,
+                          "Toggle PBO usage (currently ON)",
+                          MENU_TOGGLE_PBOS);
 
     // first upload client memory to PBOs, then free them
     for (int i = 0; i < 3; i++) {
       glBindBuffer(GL_PIXEL_PACK_BUFFER, i + 1);
       glBufferData(GL_PIXEL_PACK_BUFFER,
                    dataHeight * dataPitch,
-                   pixels[i],
+                   pixels[i].data(),
                    usageHint);
 
-      assert(pixels[i]);
-      free(pixels[i]);
-      pixels[i] = NULL;
+      pixels[i].clear();
+      pixels[i].shrink_to_fit();
     }
     glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
   } else {
-    glutChangeToMenuEntry(1, "Toggle PBO usage (currently OFF)", 1);
+    glutChangeToMenuEntry(1,
+                          "Toggle PBO usage (currently OFF)",
+                          MENU_TOGGLE_PBOS);
 
     // allocate read buffer, size of window
     for (int i = 0; i < 3; i++) {
-      assert(!pixels[i]);
-      pixels[i] = (GLubyte*)malloc(dataHeight * dataPitch);
-      assert(pixels[i]);
+      pixels[i].resize(dataHeight * dataPitch);
 
       // upload PBO data, then delete
       glBindBuffer(GL_PIXEL_PACK_BUFFER, i + 1);
       glGetBufferSubData(GL_PIXEL_PACK_BUFFER,
                          0,
                          dataHeight * dataPitch,
-                         pixels[i]);
+                         pixels[i].data());
     }
     GLuint names[3] = {1, 2, 3};
     glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
@@ -357,17 +376,17 @@ void togglePBOs(void) {
 
 void ProcessMenu(int value) {
   switch (value) {
-    case 1:
+    case MENU_TOGGLE_PBOS:
       togglePBOs();
       break;
 
-    case 2:
+    case MENU_TOGGLE_MOTION_BLUR:
       toggleMotionBlur();
       break;
 
     default:
       // we have a change of usage
-      usageHint = GL_STREAM_DRAW + (value - 3);
+      usageHint = GL_STREAM_DRAW + (value - MENU_STREAM_DRAW);
       if (usePBOs) {
         // destroy then recreate PBOs
         togglePBOs();
@@ -394,6 +413,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -445,7 +466,6 @@ void ChangeSize(int w, int h) {
   // allocate read buffers, size of data region within window
   for (int i = 0; i < 3; i++) {
     if (usePBOs) {
-      assert(!pixels[i]);
       const gl_state::BoundBuffer bound_buffer{GL_PIXEL_PACK_BUFFER,
                                                static_cast<GLuint>(i + 1)};
       glBufferData(GL_PIXEL_PACK_BUFFER,
@@ -453,10 +473,7 @@ void ChangeSize(int w, int h) {
                    NULL,
                    usageHint);
     } else {
-      // pixels[i] may not be set up yet on 1st time through
-      if (pixels[i]) free(pixels[i]);
-      pixels[i] = (GLubyte*)malloc(dataHeight * dataPitch);
-      assert(pixels[i]);
+      pixels[i].resize(dataHeight * dataPitch);
     }
   }
 }
@@ -476,27 +493,24 @@ int main(int argc, char* argv[]) {
 
   // Create the menus
   usageMenu = glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("GL_STREAM_DRAW", 3);
-  glutAddMenuEntry("GL_STREAM_READ", 4);
-  glutAddMenuEntry("GL_STREAM_COPY", 5);
-  glutAddMenuEntry("GL_STATIC_DRAW", 6);
-  glutAddMenuEntry("GL_STATIC_READ", 7);
-  glutAddMenuEntry("GL_STATIC_COPY", 8);
-  glutAddMenuEntry("GL_DYNAMIC_DRAW", 9);
-  glutAddMenuEntry("GL_DYNAMIC_READ", 10);
-  glutAddMenuEntry("GL_DYNAMIC_COPY", 11);
+  glutAddMenuEntry("GL_STREAM_DRAW", MENU_STREAM_DRAW);
+  glutAddMenuEntry("GL_STREAM_READ", MENU_STREAM_READ);
+  glutAddMenuEntry("GL_STREAM_COPY", MENU_STREAM_COPY);
+  glutAddMenuEntry("GL_STATIC_DRAW", MENU_STATIC_DRAW);
+  glutAddMenuEntry("GL_STATIC_READ", MENU_STATIC_READ);
+  glutAddMenuEntry("GL_STATIC_COPY", MENU_STATIC_COPY);
+  glutAddMenuEntry("GL_DYNAMIC_DRAW", MENU_DYNAMIC_DRAW);
+  glutAddMenuEntry("GL_DYNAMIC_READ", MENU_DYNAMIC_READ);
+  glutAddMenuEntry("GL_DYNAMIC_COPY", MENU_DYNAMIC_COPY);
 
   mainMenu = glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Toggle PBO usage (currently OFF)", 1);
-  glutAddMenuEntry("Toggle motion blur (currently ON)", 2);
+  glutAddMenuEntry("Toggle PBO usage (currently OFF)", MENU_TOGGLE_PBOS);
+  glutAddMenuEntry("Toggle motion blur (currently ON)",
+                   MENU_TOGGLE_MOTION_BLUR);
   glutAddSubMenu("Choose PBO usage (currently GL_STREAM_COPY)", usageMenu);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   glutMainLoop();
-
-  for (int i = 0; i < 3; i++) {
-    if (!usePBOs) free(pixels[i]);
-  }
 
   return 0;
 }

@@ -2,7 +2,9 @@
 // OpenGL SuperBible
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gltools.h"  // OpenGL toolkit
+
+#include <stdio.h>
 #include "../../shared/gl_state.h"  // Scope guards
 
 #include <string.h>
@@ -50,16 +52,14 @@ GLfloat insidePts[4][2] = /* clockwise */
 
 // Called to draw the control points in Red over the NURB
 void DrawPoints(void) {
-  int i, j;
-
   // Large Red Points
   glPointSize(5.0f);
   glColor3ub(255, 0, 0);
 
   // Draw all the points in the array
   glBegin(GL_POINTS);
-  for (i = 0; i < 4; i++)
-    for (j = 0; j < 4; j++) glVertex3fv(ctrlPoints[i][j]);
+  for (int i = 0; i < 4; i++)
+    for (int j = 0; j < 4; j++) glVertex3fv(ctrlPoints[i][j]);
   glEnd();
 }
 
@@ -68,8 +68,10 @@ void NurbsErrorHandler(GLenum nErrorCode) {
   char cMessage[64];
 
   // Extract a text message of the error
-  strcpy(cMessage, "NURBS error occured: ");
-  strcat(cMessage, (char*)gluErrorString(nErrorCode));
+  snprintf(cMessage,
+           sizeof(cMessage),
+           "NURBS error occured: %s",
+           (const char*)gluErrorString(nErrorCode));
 
   // Display the message to the user
   glutSetWindowTitle(cMessage);
@@ -133,7 +135,6 @@ void RenderScene(void) {
 // the scene.
 void SetupRC() {
   // Light values and coordinates
-  GLfloat whiteLight[] = {0.7f, 0.7f, 0.7f, 1.0f};
   GLfloat specular[] = {0.7f, 0.7f, 0.7f, 1.0f};
   GLfloat shine[] = {100.0f};
 

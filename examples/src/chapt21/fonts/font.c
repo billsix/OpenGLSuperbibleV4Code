@@ -12,7 +12,6 @@
 #include <string.h>
 
 GLuint uiDListStart;
-XFontStruct* xFont;
 
 void RenderScene(void) {
   char* szString = "GLX Fonts";

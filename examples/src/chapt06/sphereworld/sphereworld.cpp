@@ -14,7 +14,7 @@
 
 #include <stdlib.h>
 
-#define NUM_SPHERES 30
+constexpr int NUM_SPHERES = 30;
 GLFrame spheres[NUM_SPHERES];
 GLFrame frameCamera;
 
@@ -33,7 +33,6 @@ void SetupRC() {
   M3DVector3f vPoints[3] = {{0.0f, -0.4f, 0.0f},
                             {10.0f, -0.4f, 0.0f},
                             {5.0f, -0.4f, -5.0f}};
-  int iSphere;
 
   glEnable(GL_MULTISAMPLE_ARB);
 
@@ -82,7 +81,7 @@ void SetupRC() {
   glMateriali(GL_FRONT, GL_SHININESS, 128);
 
   // Randomly place the sphere inhabitants
-  for (iSphere = 0; iSphere < NUM_SPHERES; iSphere++) {
+  for (int iSphere = 0; iSphere < NUM_SPHERES; iSphere++) {
     // Pick a random location between -20 and 20 at .1 increments
     spheres[iSphere].SetOrigin(((float)((rand() % 400) - 200) * 0.1f),
                                0.0,
@@ -114,7 +113,6 @@ void DrawGround(void) {
 // Draw random inhabitants and the rotating torus/sphere duo
 void DrawInhabitants(GLint nShadow) {
   static GLfloat yRot = 0.0f;  // Rotation angle for animation
-  GLint i;
 
   if (nShadow == 0)
     yRot += 0.5f;
@@ -124,7 +122,7 @@ void DrawInhabitants(GLint nShadow) {
   // Draw the randomly located spheres
   if (nShadow == 0) glColor3f(0.0f, 1.0f, 0.0f);
 
-  for (i = 0; i < NUM_SPHERES; i++) {
+  for (GLint i = 0; i < NUM_SPHERES; i++) {
     const gl_state::PushedMatrix pushed_matrix;
     spheres[i].ApplyActorTransform();
     glutSolidSphere(0.3f, 21, 11);
@@ -136,7 +134,7 @@ void DrawInhabitants(GLint nShadow) {
   if (nShadow == 0) glColor3f(0.0f, 0.0f, 1.0f);
 
   {
-    const gl_state::PushedMatrix pushed_matrix;
+    const gl_state::PushedMatrix moon_matrix;
     glRotatef(-yRot * 2.0f, 0.0f, 1.0f, 0.0f);
     glTranslatef(1.0f, 0.0f, 0.0f);
     glutSolidSphere(0.1f, 21, 11);
@@ -174,7 +172,7 @@ void RenderScene(void) {
       const gl_state::Disabled disabled{GL_DEPTH_TEST, GL_LIGHTING};
       const gl_state::Enabled enabled{GL_BLEND, GL_STENCIL_TEST};
       glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-      const gl_state::PushedMatrix pushed_matrix;
+      const gl_state::PushedMatrix shadow_matrix;
       glMultMatrixf(mShadowMatrix);
       DrawInhabitants(1);
     }
@@ -211,15 +209,13 @@ void TimerFunction(int value) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
-
   // Prevent a divide by zero, when window is too short
   // (you cant make a window of zero width).
   if (h == 0) h = 1;
 
   glViewport(0, 0, w, h);
 
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

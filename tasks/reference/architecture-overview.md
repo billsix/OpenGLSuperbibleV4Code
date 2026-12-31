@@ -62,8 +62,6 @@ stack is absent (verified). Full API map + a live/dead table: `gltools-framework
 - **`shared/glfrustum.h` is DEAD** — 0 includes; it calls a `m3d*f` math API that
   doesn't exist in this edition (a 5th-ed header orphaned in-tree; won't compile). Don't
   reference it.
-- **`gltLoadShaderPair` / `bLoadShaderFile`** in `gltools.cpp` — 0 callers; GLSL demos
-  load shaders inline. Documented but unused.
 - Later platform chapters lack build wrappers on some platforms; `chapt22/ES_example`
   needs an external ES emulator (non-buildable as-is).
 

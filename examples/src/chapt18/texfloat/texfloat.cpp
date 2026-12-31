@@ -3,7 +3,8 @@
 // Demonstrates use of floating-point textures
 // Program by Benjamin Lipchak
 
-#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/shader_loader.h"
 #include "../../shared/gl_state.h"  // Scope guards
 
 #include <ImfRgbaFile.h>  // OpenEXR headers
@@ -20,10 +21,12 @@
 
 #include <stdio.h>
 
+#include <string>
+
 GLint windowWidth = 1024;  // window size
 GLint windowHeight = 768;
 
-GLfloat* fTexels;  // read back the framebuffer to here
+std::vector<GLfloat> fTexels;  // read back the framebuffer to here
 
 GLfloat fCursorX = 0.0f;  // float cursor position [-1,1]
 GLfloat fCursorY = 0.0f;
@@ -34,18 +37,18 @@ GLfloat maxR = 0.0f;
 GLfloat maxG = 0.0f;
 GLfloat maxB = 0.0f;
 
-#define CLAMPED 0
-#define TRIVIAL 1
-#define IRIS 2
-#define WHITEBALANCE 3
-#define TOTAL_SHADERS 4
+constexpr int CLAMPED = 0;
+constexpr int TRIVIAL = 1;
+constexpr int IRIS = 2;
+constexpr int WHITEBALANCE = 3;
+constexpr int TOTAL_SHADERS = 4;
 
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-char* shaderNames[TOTAL_SHADERS] = {"clamped",
-                                    "trivial",
-                                    "iris",
-                                    "whitebalance"};
+const char* shaderNames[TOTAL_SHADERS] = {"clamped",
+                                          "trivial",
+                                          "iris",
+                                          "whitebalance"};
 int currentShader = TRIVIAL;
 
 GLint npotTextureWidth, npotTextureHeight;  // texture size
@@ -58,86 +61,12 @@ GLint mainMenu;  // menu handles
 GLint shaderMenu;
 GLint textureMenu;
 
-#define MAX_INFO_LOG_SIZE 2048
-
-// Load shader from disk into a null-terminated string
-GLchar* LoadShaderText(const char* fileName) {
-  GLchar* shaderText = NULL;
-  GLint shaderLength = 0;
-  FILE* fp;
-
-  fp = fopen(fileName, "r");
-  if (fp != NULL) {
-    while (fgetc(fp) != EOF) {
-      shaderLength++;
-    }
-    rewind(fp);
-    shaderText = (GLchar*)malloc(shaderLength + 1);
-    if (shaderText != NULL) {
-      fread(shaderText, 1, shaderLength, fp);
-    }
-    shaderText[shaderLength] = '\0';
-    fclose(fp);
-  }
-
-  return shaderText;
-}
-
 // Compile shaders
 void PrepareShader(GLint shaderNum) {
-  char fullFileName[255];
-  GLchar* fsString;
-  const GLchar* fsStringPtr[1];
-  GLint success;
-
-  // Create shader objects and specify shader text
-  sprintf(fullFileName, "./shaders/%s.fs", shaderNames[shaderNum]);
-  fsString = LoadShaderText(fullFileName);
-  if (!fsString) {
-    fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
-    Sleep(5000);
-    exit(0);
-  }
-  fShader[shaderNum] = glCreateShader(GL_FRAGMENT_SHADER);
-  fsStringPtr[0] = fsString;
-  glShaderSource(fShader[shaderNum], 1, fsStringPtr, NULL);
-  free(fsString);
-
-  // Compile shaders and check for any errors
-  glCompileShader(fShader[shaderNum]);
-  glGetShaderiv(fShader[shaderNum], GL_COMPILE_STATUS, &success);
-  if (!success) {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetShaderInfoLog(fShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    fprintf(stderr, "Error in fragment shader #%d compilation!\n", shaderNum);
-    fprintf(stderr, "Info log: %s\n", infoLog);
-    Sleep(10000);
-    exit(0);
-  } else {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetShaderInfoLog(fShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    // fprintf(stderr, "Fragment shader #%d compile info log: %s\n", shaderNum,
-    // infoLog);
-  }
-
-  // Create program object, attach shader, then link
-  progObj[shaderNum] = glCreateProgram();
-  glAttachShader(progObj[shaderNum], fShader[shaderNum]);
-
-  glLinkProgram(progObj[shaderNum]);
-  glGetProgramiv(progObj[shaderNum], GL_LINK_STATUS, &success);
-  if (!success) {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetProgramInfoLog(progObj[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    fprintf(stderr, "Error in program #%d linkage!\n", shaderNum);
-    fprintf(stderr, "Info log: %s\n", infoLog);
-    Sleep(10000);
-    exit(0);
-  } else {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetProgramInfoLog(progObj[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    // fprintf(stderr, "Program #%d link info log: %s\n", shaderNum, infoLog);
-  }
+  const std::string name = shaderNames[shaderNum];
+  fShader[shaderNum] =
+      gltLoadShader(GL_FRAGMENT_SHADER, "./shaders/" + name + ".fs");
+  progObj[shaderNum] = gltLinkProgram({fShader[shaderNum]});
 
   // Program object has changed, so we should revalidate
   needsValidation[shaderNum] = GL_TRUE;
@@ -175,7 +104,7 @@ void RenderScene(void) {
               (v >= npotTextureHeight))
             continue;
 
-          ptr = fTexels + ((v * potTextureWidth + u) * 3);
+          ptr = fTexels.data() + ((v * potTextureWidth + u) * 3);
 
           newMaxR = (ptr[0] > newMaxR) ? ptr[0] : newMaxR;
           newMaxG = (ptr[1] > newMaxG) ? ptr[1] : newMaxG;
@@ -252,40 +181,30 @@ void AlterAspect() {
 using namespace Imf;
 using namespace Imath;
 
+// The images, in the order of the menu
+constexpr int NUM_EXRS = 8;
+const char* const exrNames[NUM_EXRS] = {"Blobbies.exr",
+                                        "Desk.exr",
+                                        "GoldenGate.exr",
+                                        "MtTamWest.exr",
+                                        "Ocean.exr",
+                                        "Spirals.exr",
+                                        "StillLife.exr",
+                                        "Tree.exr"};
+
+// What each menu entry passes to ProcessMenu. The entry of an image passes
+// MENU_FIRST_EXR plus its index.
+constexpr int MENU_CLAMPED = 1;
+constexpr int MENU_TRIVIAL = 2;
+constexpr int MENU_IRIS = 3;
+constexpr int MENU_WHITEBALANCE = 4;
+constexpr int MENU_FIRST_EXR = 5;
+
 void SetupTextures(int whichEXR) {
   Array2D<Rgba> pixels;
-  char name[256];
-
-  switch (whichEXR) {
-    case 0:
-      strcpy(name, "openexr-images/Blobbies.exr");
-      break;
-    case 1:
-      strcpy(name, "openexr-images/Desk.exr");
-      break;
-    case 2:
-      strcpy(name, "openexr-images/GoldenGate.exr");
-      break;
-    case 3:
-      strcpy(name, "openexr-images/MtTamWest.exr");
-      break;
-    case 4:
-      strcpy(name, "openexr-images/Ocean.exr");
-      break;
-    case 5:
-      strcpy(name, "openexr-images/Spirals.exr");
-      break;
-    case 6:
-      strcpy(name, "openexr-images/StillLife.exr");
-      break;
-    case 7:
-      strcpy(name, "openexr-images/Tree.exr");
-      break;
-    default:
-      assert(0);
-      break;
-  }
-  RgbaInputFile file(name);
+  assert(whichEXR >= 0 && whichEXR < NUM_EXRS);
+  const std::string name = std::string{"openexr-images/"} + exrNames[whichEXR];
+  RgbaInputFile file(name.c_str());
   Box2i dw = file.dataWindow();
 
   npotTextureWidth = dw.max.x - dw.min.x + 1;
@@ -309,13 +228,11 @@ void SetupTextures(int whichEXR) {
   if ((potTextureWidth > maxTexSize) || (potTextureHeight > maxTexSize)) {
     fprintf(stderr, "Texture is too big!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
-  if (fTexels) free(fTexels);
-  fTexels = (GLfloat*)malloc(potTextureWidth * potTextureHeight * 3 *
-                             sizeof(GLfloat));
-  GLfloat* ptr = fTexels;
+  fTexels.resize(potTextureWidth * potTextureHeight * 3);
+  GLfloat* ptr = fTexels.data();
   for (int v = 0; v < potTextureHeight; v++) {
     for (int u = 0; u < potTextureWidth; u++) {
       if ((v >= npotTextureHeight) || (u >= npotTextureWidth)) {
@@ -345,7 +262,7 @@ void SetupTextures(int whichEXR) {
                0,
                GL_RGB,
                GL_FLOAT,
-               fTexels);
+               fTexels.data());
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D,
                   GL_TEXTURE_MIN_FILTER,
@@ -382,7 +299,7 @@ void SetupRC() {
   if (!GLEE_ARB_texture_float) {
     fprintf(stderr, "GL_ARB_texture_float extension is not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   if (GLEE_ARB_texture_non_power_of_two) {
@@ -413,24 +330,24 @@ void SetupRC() {
 
 void ProcessMenu(int value) {
   switch (value) {
-    case 1:
+    case MENU_CLAMPED:
       currentShader = CLAMPED;
       break;
 
-    case 2:
+    case MENU_TRIVIAL:
       currentShader = TRIVIAL;
       break;
 
-    case 3:
+    case MENU_IRIS:
       currentShader = IRIS;
       break;
 
-    case 4:
+    case MENU_WHITEBALANCE:
       currentShader = WHITEBALANCE;
       break;
 
     default:
-      SetupTextures(value - 5);
+      SetupTextures(value - MENU_FIRST_EXR);
       break;
   }
 
@@ -444,6 +361,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -537,20 +456,15 @@ int main(int argc, char* argv[]) {
 
   // Create the menus
   shaderMenu = glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("CLAMPED", 1);
-  glutAddMenuEntry("TRIVIAL", 2);
-  glutAddMenuEntry("IRIS", 3);
-  glutAddMenuEntry("WHITEBALANCE", 4);
+  glutAddMenuEntry("CLAMPED", MENU_CLAMPED);
+  glutAddMenuEntry("TRIVIAL", MENU_TRIVIAL);
+  glutAddMenuEntry("IRIS", MENU_IRIS);
+  glutAddMenuEntry("WHITEBALANCE", MENU_WHITEBALANCE);
 
   textureMenu = glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Blobbies.exr", 5);
-  glutAddMenuEntry("Desk.exr", 6);
-  glutAddMenuEntry("GoldenGate.exr", 7);
-  glutAddMenuEntry("MtTamWest.exr", 8);
-  glutAddMenuEntry("Ocean.exr", 9);
-  glutAddMenuEntry("Spirals.exr", 10);
-  glutAddMenuEntry("StillLife.exr", 11);
-  glutAddMenuEntry("Tree.exr", 12);
+  for (int i = 0; i < NUM_EXRS; i++) {
+    glutAddMenuEntry(exrNames[i], MENU_FIRST_EXR + i);
+  }
 
   mainMenu = glutCreateMenu(ProcessMenu);
   glutAddSubMenu("Choose tone mapping", shaderMenu);
@@ -558,8 +472,6 @@ int main(int argc, char* argv[]) {
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   glutMainLoop();
-
-  free(fTexels);
 
   return 0;
 }

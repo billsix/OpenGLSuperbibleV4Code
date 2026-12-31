@@ -351,7 +351,7 @@ void RenderScene(void) {
       glLoadIdentity();
       glMatrixMode(GL_MODELVIEW);
       {
-        const gl_state::PushedMatrix pushed_matrix;
+        const gl_state::PushedMatrix modelview_matrix;
         glLoadIdentity();
 
         const gl_state::Enabled enabled{GL_TEXTURE_2D};
@@ -360,14 +360,13 @@ void RenderScene(void) {
 
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 
-        GLubyte* texels = (GLubyte*)malloc(envMapSize * envMapSize * 4);
-        assert(texels);
+        std::vector<GLubyte> texels(envMapSize * envMapSize * 4);
 
         for (GLenum i = GL_TEXTURE_CUBE_MAP_POSITIVE_X;
              i < GL_TEXTURE_CUBE_MAP_POSITIVE_X + 6;
              i++) {
           // Grab the cubemap face
-          glGetTexImage(i, 0, GL_RGBA, GL_UNSIGNED_BYTE, texels);
+          glGetTexImage(i, 0, GL_RGBA, GL_UNSIGNED_BYTE, texels.data());
           glTexImage2D(GL_TEXTURE_2D,
                        0,
                        GL_RGBA8,
@@ -376,9 +375,9 @@ void RenderScene(void) {
                        0,
                        GL_RGBA,
                        GL_UNSIGNED_BYTE,
-                       texels);
+                       texels.data());
 
-          const gl_state::PushedMatrix pushed_matrix;
+          const gl_state::PushedMatrix face_matrix;
 
           // position the cube face for display
           switch (i) {
@@ -418,8 +417,6 @@ void RenderScene(void) {
           glVertex2f(-1.0f, 1.0f);
           glEnd();
         }
-
-        free(texels);
       }
       glMatrixMode(GL_PROJECTION);
     }
@@ -439,10 +436,9 @@ void RenderScene(void) {
 
   // Do periodic frame rate calculation
   if (iFrames == 101) {
-    float fps;
     char cBuffer[64];
 
-    fps = 100.0f / frameTimer.GetElapsedSeconds();
+    float fps = 100.0f / frameTimer.GetElapsedSeconds();
     if (useFBO)
       sprintf(cBuffer, "Draw scene with FBOs %.1f fps", fps);
     else
@@ -458,42 +454,26 @@ void SetupTextures(void) {
   // Create 5 texture objects and load up 4 of them
   glGenTextures(5, wallTextureID);
 
-  GLint w, h, c;
-  GLenum format;
-  GLbyte* texels;
-
+  const char* const wallFiles[4] = {"WRHS.tga",
+                                    "MAMS.tga",
+                                    "WPI.tga",
+                                    "Babson.tga"};
   for (int i = 0; i < 4; i++) {
-    switch (i) {
-      case 0:
-        texels = gltLoadTGA("WRHS.tga", &w, &h, &c, &format);
-        break;
-      case 1:
-        texels = gltLoadTGA("MAMS.tga", &w, &h, &c, &format);
-        break;
-      case 2:
-        texels = gltLoadTGA("WPI.tga", &w, &h, &c, &format);
-        break;
-      case 3:
-        texels = gltLoadTGA("Babson.tga", &w, &h, &c, &format);
-        break;
-      default:
-        break;
-    }
+    const GltImage image = gltLoadImage(wallFiles[i]);
 
-    assert(c == GL_RGB8);
+    assert(image.components == GL_RGB8);
 
     glBindTexture(GL_TEXTURE_2D, wallTextureID[i]);
     glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, 1);
     glTexImage2D(GL_TEXTURE_2D,
                  0,
-                 c,
-                 w,
-                 h,
+                 image.components,
+                 image.width,
+                 image.height,
                  0,
-                 format,
+                 image.format,
                  GL_UNSIGNED_BYTE,
-                 texels);
-    free(texels);
+                 image.pixels.data());
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D,
@@ -553,7 +533,7 @@ void SetupRC() {
   if (!GLEE_VERSION_1_4) {
     fprintf(stderr, "OpenGL 1.4 is not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   if (GLEE_ARB_texture_non_power_of_two) {
@@ -568,7 +548,7 @@ void SetupRC() {
   if (!GLEE_EXT_framebuffer_object) {
     fprintf(stderr, "GL_EXT_framebuffer_object extension is unavailable!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   glGetIntegerv(GL_MAX_CUBE_MAP_TEXTURE_SIZE, &maxCubeTexSize);
@@ -647,7 +627,7 @@ void ChangeSize(int w, int h) {
     // Find the largest power of two that will fit in window.
 
     // Try each size until we get one that's too big
-    i = 0;
+    i = 1;
     while ((1 << i) <= envMapSize) i++;
     envMapSize = (1 << (i - 1));
   }
@@ -662,10 +642,10 @@ void ChangeSize(int w, int h) {
                              envMapSize,
                              envMapSize);
 
-    for (GLenum i = GL_TEXTURE_CUBE_MAP_POSITIVE_X;
-         i < GL_TEXTURE_CUBE_MAP_POSITIVE_X + 6;
-         i++) {
-      glTexImage2D(i,
+    for (GLenum face = GL_TEXTURE_CUBE_MAP_POSITIVE_X;
+         face < GL_TEXTURE_CUBE_MAP_POSITIVE_X + 6;
+         face++) {
+      glTexImage2D(face,
                    0,
                    GL_RGBA8,
                    envMapSize,
@@ -678,36 +658,57 @@ void ChangeSize(int w, int h) {
   }
 }
 
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_TOGGLE_ENV_MAP = 1;
+constexpr int MENU_TOGGLE_SHOW_ENV_MAP = 2;
+constexpr int MENU_TOGGLE_FBO = 3;
+
 void ProcessMenu(int value) {
   switch (value) {
-    case 1:
+    case MENU_TOGGLE_ENV_MAP:
       useEnvMap = !useEnvMap;
       showEnvMap = GL_FALSE;
       if (useEnvMap) {
-        glutChangeToMenuEntry(1, "Toggle envmap (currently ON)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle envmap (currently ON)",
+                              MENU_TOGGLE_ENV_MAP);
       } else {
-        glutChangeToMenuEntry(1, "Toggle envmap (currently OFF)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle envmap (currently OFF)",
+                              MENU_TOGGLE_ENV_MAP);
       }
-      glutChangeToMenuEntry(2, "Toggle show envmap (currently OFF)", 2);
+      glutChangeToMenuEntry(2,
+                            "Toggle show envmap (currently OFF)",
+                            MENU_TOGGLE_SHOW_ENV_MAP);
       break;
 
-    case 2:
+    case MENU_TOGGLE_SHOW_ENV_MAP:
       showEnvMap = !showEnvMap;
       useEnvMap = GL_TRUE;
       if (showEnvMap) {
-        glutChangeToMenuEntry(2, "Toggle show envmap (currently ON)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle show envmap (currently ON)",
+                              MENU_TOGGLE_SHOW_ENV_MAP);
       } else {
-        glutChangeToMenuEntry(2, "Toggle show envmap (currently OFF)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle show envmap (currently OFF)",
+                              MENU_TOGGLE_SHOW_ENV_MAP);
       }
-      glutChangeToMenuEntry(1, "Toggle envmap (currently ON)", 1);
+      glutChangeToMenuEntry(1,
+                            "Toggle envmap (currently ON)",
+                            MENU_TOGGLE_ENV_MAP);
       break;
 
-    case 3:
+    case MENU_TOGGLE_FBO:
       useFBO = !useFBO;
       if (useFBO) {
-        glutChangeToMenuEntry(3, "Toggle FBO usage (currently ON)", 3);
+        glutChangeToMenuEntry(3,
+                              "Toggle FBO usage (currently ON)",
+                              MENU_TOGGLE_FBO);
       } else {
-        glutChangeToMenuEntry(3, "Toggle FBO usage (currently OFF)", 3);
+        glutChangeToMenuEntry(3,
+                              "Toggle FBO usage (currently OFF)",
+                              MENU_TOGGLE_FBO);
       }
       ChangeSize(windowWidth, windowHeight);
       break;
@@ -745,19 +746,29 @@ void KeyPressFunc(unsigned char key, int x, int y) {
       useEnvMap = !useEnvMap;
       showEnvMap = GL_FALSE;
       if (useEnvMap) {
-        glutChangeToMenuEntry(1, "Toggle envmap (currently ON)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle envmap (currently ON)",
+                              MENU_TOGGLE_ENV_MAP);
       } else {
-        glutChangeToMenuEntry(1, "Toggle envmap (currently OFF)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle envmap (currently OFF)",
+                              MENU_TOGGLE_ENV_MAP);
       }
-      glutChangeToMenuEntry(2, "Toggle show envmap (currently OFF)", 2);
+      glutChangeToMenuEntry(2,
+                            "Toggle show envmap (currently OFF)",
+                            MENU_TOGGLE_SHOW_ENV_MAP);
       break;
     case 'f':
     case 'F':
       useFBO = !useFBO;
       if (useFBO) {
-        glutChangeToMenuEntry(3, "Toggle FBO usage (currently ON)", 3);
+        glutChangeToMenuEntry(3,
+                              "Toggle FBO usage (currently ON)",
+                              MENU_TOGGLE_FBO);
       } else {
-        glutChangeToMenuEntry(3, "Toggle FBO usage (currently OFF)", 3);
+        glutChangeToMenuEntry(3,
+                              "Toggle FBO usage (currently OFF)",
+                              MENU_TOGGLE_FBO);
       }
       ChangeSize(windowWidth, windowHeight);
       break;
@@ -766,16 +777,24 @@ void KeyPressFunc(unsigned char key, int x, int y) {
       showEnvMap = !showEnvMap;
       useEnvMap = GL_TRUE;
       if (showEnvMap) {
-        glutChangeToMenuEntry(2, "Toggle show envmap (currently ON)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle show envmap (currently ON)",
+                              MENU_TOGGLE_SHOW_ENV_MAP);
       } else {
-        glutChangeToMenuEntry(2, "Toggle show envmap (currently OFF)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle show envmap (currently OFF)",
+                              MENU_TOGGLE_SHOW_ENV_MAP);
       }
-      glutChangeToMenuEntry(1, "Toggle envmap (currently ON)", 1);
+      glutChangeToMenuEntry(1,
+                            "Toggle envmap (currently ON)",
+                            MENU_TOGGLE_ENV_MAP);
       break;
     case 'q':
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -817,9 +836,10 @@ int main(int argc, char* argv[]) {
 
   // Create the Menu
   glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Toggle envmap (currently ON)", 1);
-  glutAddMenuEntry("Toggle show envmap (currently OFF)", 2);
-  glutAddMenuEntry("Toggle FBO usage (currently OFF)", 3);
+  glutAddMenuEntry("Toggle envmap (currently ON)", MENU_TOGGLE_ENV_MAP);
+  glutAddMenuEntry("Toggle show envmap (currently OFF)",
+                   MENU_TOGGLE_SHOW_ENV_MAP);
+  glutAddMenuEntry("Toggle FBO usage (currently OFF)", MENU_TOGGLE_FBO);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   SetupRC();

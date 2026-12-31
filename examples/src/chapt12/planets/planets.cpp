@@ -8,17 +8,16 @@
 
 ///////////////////////////////
 // Define object names
-#define SUN 1
-#define MERCURY 2
-#define VENUS 3
-#define EARTH 4
-#define MARS 5
+constexpr int SUN = 1;
+constexpr int MERCURY = 2;
+constexpr int VENUS = 3;
+constexpr int EARTH = 4;
+constexpr int MARS = 5;
 
 ///////////////////////////////////////////////////////////
 // Just draw a sphere of some given radius
 void DrawSphere(float radius) {
-  GLUquadricObj* pObj;
-  pObj = gluNewQuadric();
+  GLUquadricObj* pObj = gluNewQuadric();
   gluQuadricNormals(pObj, GLU_SMOOTH);
   gluSphere(pObj, radius, 26, 13);
   gluDeleteQuadric(pObj);
@@ -50,7 +49,7 @@ void RenderScene(void) {
     // Draw Mercury
     glColor3f(0.5f, 0.0f, 0.0f);
     {
-      const gl_state::PushedMatrix pushed_matrix;
+      const gl_state::PushedMatrix mercury_matrix;
       glTranslatef(24.0f, 0.0f, 0.0f);
       glLoadName(MERCURY);
       DrawSphere(2.0f);
@@ -59,7 +58,7 @@ void RenderScene(void) {
     // Draw Venus
     glColor3f(0.5f, 0.5f, 1.0f);
     {
-      const gl_state::PushedMatrix pushed_matrix;
+      const gl_state::PushedMatrix venus_matrix;
       glTranslatef(60.0f, 0.0f, 0.0f);
       glLoadName(VENUS);
       DrawSphere(4.0f);
@@ -68,7 +67,7 @@ void RenderScene(void) {
     // Draw the Earth
     glColor3f(0.0f, 0.0f, 1.0f);
     {
-      const gl_state::PushedMatrix pushed_matrix;
+      const gl_state::PushedMatrix earth_matrix;
       glTranslatef(100.0f, 0.0f, 0.0f);
       glLoadName(EARTH);
       DrawSphere(8.0f);
@@ -77,7 +76,7 @@ void RenderScene(void) {
     // Draw Mars
     glColor3f(1.0f, 0.0f, 0.0f);
     {
-      const gl_state::PushedMatrix pushed_matrix;
+      const gl_state::PushedMatrix mars_matrix;
       glTranslatef(150.0f, 0.0f, 0.0f);
       glLoadName(MARS);
       DrawSphere(4.0f);
@@ -123,7 +122,7 @@ void ProcessPlanet(GLuint id) {
 ///////////////////////////////////////////////////////////
 // Process the selection, which is triggered by a right mouse
 // click at (xPos, yPos).
-#define BUFFER_LENGTH 64
+constexpr int BUFFER_LENGTH = 64;
 void ProcessSelection(int xPos, int yPos) {
   GLfloat fAspect;
 
@@ -163,7 +162,6 @@ void ProcessSelection(int xPos, int yPos) {
     // Collect the hits
     hits = glRenderMode(GL_RENDER);
 
-    GLuint nErr = glGetError();
     // If a single hit occurred, display the info.
     if (hits == 1)
       ProcessPlanet(selectBuff[3]);
@@ -220,8 +218,6 @@ void SetupRC() {
 ///////////////////////////////////////////////////////////
 // Window changed size, reset viewport and projection
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
-
   // Prevent a divide by zero
   if (h == 0) h = 1;
 
@@ -229,7 +225,7 @@ void ChangeSize(int w, int h) {
   glViewport(0, 0, w, h);
 
   // Calculate aspect ratio of the window
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Set the perspective coordinate system
   glMatrixMode(GL_PROJECTION);

@@ -138,9 +138,6 @@ void RenderScene(void) {
 
     // Uniform colored surface, looks 2D and goofey
     case 2:
-      glutSolidCube(50.0f);
-      break;
-
     case 3:
       glutSolidCube(50.0f);
       break;
@@ -231,6 +228,8 @@ void RenderScene(void) {
       glColor3f(0.0f, 0.0f, 0.0f);
       glutSolidCube(50.0f);
       break;
+    default:
+      break;
   }
 
   glPopMatrix();
@@ -242,10 +241,6 @@ void RenderScene(void) {
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  GLbyte* pBytes;
-  GLint nWidth, nHeight, nComponents;
-  GLenum format;
-
   // Black background
   glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
@@ -253,7 +248,7 @@ void SetupRC() {
   glGenTextures(4, textures);
 
   // Load the texture objects
-  pBytes = gltLoadTGA("floor.tga", &nWidth, &nHeight, &nComponents, &format);
+  GltImage image = gltLoadImage("floor.tga");
   glBindTexture(GL_TEXTURE_2D, textures[0]);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -261,16 +256,15 @@ void SetupRC() {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
   glTexImage2D(GL_TEXTURE_2D,
                0,
-               nComponents,
-               nWidth,
-               nHeight,
+               image.components,
+               image.width,
+               image.height,
                0,
-               format,
+               image.format,
                GL_UNSIGNED_BYTE,
-               pBytes);
-  free(pBytes);
+               image.pixels.data());
 
-  pBytes = gltLoadTGA("Block4.tga", &nWidth, &nHeight, &nComponents, &format);
+  image = gltLoadImage("Block4.tga");
   glBindTexture(GL_TEXTURE_2D, textures[1]);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -278,16 +272,15 @@ void SetupRC() {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
   glTexImage2D(GL_TEXTURE_2D,
                0,
-               nComponents,
-               nWidth,
-               nHeight,
+               image.components,
+               image.width,
+               image.height,
                0,
-               format,
+               image.format,
                GL_UNSIGNED_BYTE,
-               pBytes);
-  free(pBytes);
+               image.pixels.data());
 
-  pBytes = gltLoadTGA("Block5.tga", &nWidth, &nHeight, &nComponents, &format);
+  image = gltLoadImage("Block5.tga");
   glBindTexture(GL_TEXTURE_2D, textures[2]);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -295,16 +288,15 @@ void SetupRC() {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
   glTexImage2D(GL_TEXTURE_2D,
                0,
-               nComponents,
-               nWidth,
-               nHeight,
+               image.components,
+               image.width,
+               image.height,
                0,
-               format,
+               image.format,
                GL_UNSIGNED_BYTE,
-               pBytes);
-  free(pBytes);
+               image.pixels.data());
 
-  pBytes = gltLoadTGA("Block6.tga", &nWidth, &nHeight, &nComponents, &format);
+  image = gltLoadImage("Block6.tga");
   glBindTexture(GL_TEXTURE_2D, textures[3]);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -312,14 +304,13 @@ void SetupRC() {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
   glTexImage2D(GL_TEXTURE_2D,
                0,
-               nComponents,
-               nWidth,
-               nHeight,
+               image.components,
+               image.width,
+               image.height,
                0,
-               format,
+               image.format,
                GL_UNSIGNED_BYTE,
-               pBytes);
-  free(pBytes);
+               image.pixels.data());
 }
 
 void KeyPressFunc(unsigned char key, int x, int y) {

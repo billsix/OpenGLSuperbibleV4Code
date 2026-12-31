@@ -22,15 +22,13 @@ static GLfloat extraradius = 0.0f;
 
 // Change viewing volume and viewport.  Called when window is resized
 void ChangeSize(int w, int h) {
-  GLfloat fAspect;
-
   // Prevent a divide by zero
   if (h == 0) h = 1;
 
   // Set Viewport to window dimensions
   glViewport(0, 0, w, h);
 
-  fAspect = (GLfloat)w / (GLfloat)h;
+  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset coordinate system
   glMatrixMode(GL_PROJECTION);
@@ -48,10 +46,6 @@ void ChangeSize(int w, int h) {
 // context.  Here it sets up and initializes the lighting for
 // the scene.
 void SetupRC() {
-  GLbyte* pBytes;
-  GLint iWidth, iHeight, iComponents;
-  GLenum eFormat;
-
   // Light values and coordinates
   GLfloat whiteLight[] = {0.05f, 0.05f, 0.05f, 1.0f};
   GLfloat sourceLight[] = {0.25f, 0.25f, 0.25f, 1.0f};
@@ -82,21 +76,19 @@ void SetupRC() {
 
   // Load texture
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-  pBytes = gltLoadTGA("stone.tga", &iWidth, &iHeight, &iComponents, &eFormat);
+  const GltImage image = gltLoadImage("stone.tga");
   glTexImage2D(GL_TEXTURE_2D,
                0,
-               iComponents,
-               iWidth,
-               iHeight,
+               image.components,
+               image.width,
+               image.height,
                0,
-               eFormat,
+               image.format,
                GL_UNSIGNED_BYTE,
-               pBytes);
+               image.pixels.data());
   glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-  free(pBytes);
 }
 
 // Respond to arrow keys
@@ -165,28 +157,29 @@ void RenderScene(void) {
     }
 
     {
-      const char* items[] = {"Linear", "Nearest"};
-      static const char* item_current =
-          items[0];  // Here our selection is a single pointer stored outside
-                     // the object.
+      const char* minFilterItems[] = {"Linear", "Nearest"};
+      static const char* minFilterCurrent =
+          minFilterItems[0];  // Here our selection is a single pointer stored
+                              // outside the object.
       if (ImGui::BeginCombo("Min Filter",
-                            item_current,
+                            minFilterCurrent,
                             0))  // The second parameter is the label previewed
                                  // before opening the combo.
       {
-        for (int n = 0; n < IM_ARRAYSIZE(items); n++) {
-          bool is_selected = (item_current == items[n]);
-          if (ImGui::Selectable(items[n], is_selected)) item_current = items[n];
+        for (int n = 0; n < IM_ARRAYSIZE(minFilterItems); n++) {
+          bool is_selected = (minFilterCurrent == minFilterItems[n]);
+          if (ImGui::Selectable(minFilterItems[n], is_selected))
+            minFilterCurrent = minFilterItems[n];
           if (is_selected)
             ImGui::SetItemDefaultFocus();  // Set the initial focus when opening
                                            // the combo (scrolling + for
                                            // keyboard navigation support in the
                                            // upcoming navigation branch)
         }
-        if (item_current == items[0]) {
+        if (minFilterCurrent == minFilterItems[0]) {
           glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         }
-        if (item_current == items[1]) {
+        if (minFilterCurrent == minFilterItems[1]) {
           glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
         }
 
@@ -195,28 +188,29 @@ void RenderScene(void) {
     }
 
     {
-      const char* items[] = {"Linear", "Nearest"};
-      static const char* item_current =
-          items[0];  // Here our selection is a single pointer stored outside
-                     // the object.
+      const char* magFilterItems[] = {"Linear", "Nearest"};
+      static const char* magFilterCurrent =
+          magFilterItems[0];  // Here our selection is a single pointer stored
+                              // outside the object.
       if (ImGui::BeginCombo("Mag Filter",
-                            item_current,
+                            magFilterCurrent,
                             0))  // The second parameter is the label previewed
                                  // before opening the combo.
       {
-        for (int n = 0; n < IM_ARRAYSIZE(items); n++) {
-          bool is_selected = (item_current == items[n]);
-          if (ImGui::Selectable(items[n], is_selected)) item_current = items[n];
+        for (int n = 0; n < IM_ARRAYSIZE(magFilterItems); n++) {
+          bool is_selected = (magFilterCurrent == magFilterItems[n]);
+          if (ImGui::Selectable(magFilterItems[n], is_selected))
+            magFilterCurrent = magFilterItems[n];
           if (is_selected)
             ImGui::SetItemDefaultFocus();  // Set the initial focus when opening
                                            // the combo (scrolling + for
                                            // keyboard navigation support in the
                                            // upcoming navigation branch)
         }
-        if (item_current == items[0]) {
+        if (magFilterCurrent == magFilterItems[0]) {
           glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         }
-        if (item_current == items[1]) {
+        if (magFilterCurrent == magFilterItems[1]) {
           glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         }
 

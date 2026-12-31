@@ -20,22 +20,32 @@
  *  Yes, I know all about inheritance, and it's all good....
  */
 
+#ifndef VBOMESH_HEADER
+#define VBOMESH_HEADER
+
 #include "gltools.h"
 #include "math3d.h"
 
-#define VERTEX_DATA 0
-#define NORMAL_DATA 1
-#define TEXTURE_DATA 2
-#define INDEX_DATA 3
+#include <array>
+#include <vector>
+
+constexpr int VERTEX_DATA = 0;
+constexpr int NORMAL_DATA = 1;
+constexpr int TEXTURE_DATA = 2;
+constexpr int INDEX_DATA = 3;
 
 class CVBOMesh {
  public:
-  CVBOMesh(void);
+  CVBOMesh(void) = default;
   ~CVBOMesh(void);
+
+  // The buffer objects belong to one mesh, so a mesh is never copied
+  CVBOMesh(const CVBOMesh&) = delete;
+  CVBOMesh& operator=(const CVBOMesh&) = delete;
 
   // Use these three functions to add triangles
   void BeginMesh(GLuint nMaxVerts);
-  void AddTriangle(M3DVector3f verts[3],
+  void AddTriangle(M3DVector3f vVerts[3],
                    M3DVector3f vNorms[3],
                    M3DVector2f vTexCoords[3]);
   void EndMesh(void);
@@ -51,14 +61,17 @@ class CVBOMesh {
   void Draw(void);
 
  protected:
-  GLushort* pIndexes;       // Array of indexes
-  M3DVector3f* pVerts;      // Array of vertices
-  M3DVector3f* pNorms;      // Array of normals
-  M3DVector2f* pTexCoords;  // Array of texture coordinates
+  std::vector<GLushort> indexes;              // Array of indexes
+  std::vector<std::array<GLfloat, 3>> verts;  // Array of vertices
+  std::vector<std::array<GLfloat, 3>> norms;  // Array of normals
+  // Array of texture coordinates
+  std::vector<std::array<GLfloat, 2>> texCoords;
 
-  GLuint nMaxIndexes;  // Maximum workspace
-  GLuint nNumIndexes;  // Number of indexes currently used
-  GLuint nNumVerts;    // Number of vertices actually used
+  // EndMesh moves the arrays to the buffer objects, so the counts are kept
+  GLuint nNumIndexes = 0;  // Number of indexes currently used
+  GLuint nNumVerts = 0;    // Number of vertices actually used
 
-  GLuint bufferObjects[4];
+  GLuint bufferObjects[4] = {0, 0, 0, 0};
 };
+
+#endif

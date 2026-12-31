@@ -4,31 +4,32 @@
 // Program by Benjamin Lipchak
 
 #include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/shader_loader.h"
 
 #include "../../shared/glframe.h"  // OpenGL toolkit
 
 #include <stdio.h>
 
-#define BUMPMAP 0
-#define SHOWBUMP 1
-#define TOTAL_SHADER_SETS 2
+constexpr int BUMPMAP = 0;
+constexpr int SHOWBUMP = 1;
+constexpr int TOTAL_SHADER_SETS = 2;
 
-#define BOX 0
-#define CYLINDER 1
-#define TORUS 2
-#define TOTAL_SHAPES 3
+constexpr int BOX = 0;
+constexpr int CYLINDER = 1;
+constexpr int TORUS = 2;
+constexpr int TOTAL_SHAPES = 3;
 
-#define RIVETS 0
-#define PYRAMIDS 1
-#define TOTAL_BUMPMAPS 2
+constexpr int RIVETS = 0;
+constexpr int PYRAMIDS = 1;
+constexpr int TOTAL_BUMPMAPS = 2;
 
 GLuint fShader[TOTAL_SHADER_SETS];  // shader object names
 GLuint vShader[TOTAL_SHADER_SETS];
 GLuint progObj[TOTAL_SHADER_SETS];
 GLboolean needsValidation[TOTAL_SHADER_SETS];
-char* shaderNames[TOTAL_SHADER_SETS] = {"bumpmap", "showbump"};
-char* shapeNames[TOTAL_SHAPES] = {"box", "cylinder", "torus"};
-char* bumpmapNames[TOTAL_BUMPMAPS] = {"rivets", "pyramids"};
+const char* shaderNames[TOTAL_SHADER_SETS] = {"bumpmap", "showbump"};
+const char* shapeNames[TOTAL_SHAPES] = {"box", "cylinder", "torus"};
+const char* bumpmapNames[TOTAL_BUMPMAPS] = {"rivets", "pyramids"};
 
 GLint whichShader = BUMPMAP;  // current shader
 GLint whichShape = BOX;       // current shape
@@ -46,20 +47,17 @@ GLfloat lightPos0[3];
 
 GLfloat lightRotation = 90.0f;
 
-#define MAX_INFO_LOG_SIZE 2048
-
 // 2D raised rivets and divets
 GLvoid CreateRivetMap() {
   GLfloat texels[128 * 128 * 4];
   GLint texSize = (maxTexSize > 128) ? 128 : maxTexSize;
   GLfloat x, y, radius, nx, ny, nz, scale;
-  GLint u, v;
 
-  for (v = 0; v < texSize; v++) {
+  for (GLint v = 0; v < texSize; v++) {
     y = ((GLfloat)v - (((GLfloat)texSize - 1.0f) * 0.5f)) /
         (((GLfloat)texSize - 1.0f) * 0.5f);
 
-    for (u = 0; u < texSize; u++) {
+    for (GLint u = 0; u < texSize; u++) {
       x = ((GLfloat)u - (((GLfloat)texSize - 1.0f) * 0.5f)) /
           (((GLfloat)texSize - 1.0f) * 0.5f);
       radius = (x * x) + (y * y);
@@ -99,13 +97,12 @@ GLvoid CreatePyramidMap() {
   GLfloat texels[128 * 128 * 4];
   GLint texSize = (maxTexSize > 128) ? 128 : maxTexSize;
   GLfloat x, y, nx, ny, nz, scale;
-  GLint u, v;
 
-  for (v = 0; v < texSize; v++) {
+  for (GLint v = 0; v < texSize; v++) {
     y = ((GLfloat)v - (((GLfloat)texSize - 1.0f) * 0.5f)) /
         (((GLfloat)texSize - 1.0f) * 0.5f);
 
-    for (u = 0; u < texSize; u++) {
+    for (GLint u = 0; u < texSize; u++) {
       x = ((GLfloat)u - (((GLfloat)texSize - 1.0f) * 0.5f)) /
           (((GLfloat)texSize - 1.0f) * 0.5f);
 
@@ -150,100 +147,14 @@ GLvoid CreatePyramidMap() {
                texels);
 }
 
-// Load shader from disk into a null-terminated string
-GLchar* LoadShaderText(const char* fileName) {
-  GLchar* shaderText = NULL;
-  GLint shaderLength = 0;
-  FILE* fp;
-
-  fp = fopen(fileName, "r");
-  if (fp != NULL) {
-    while (fgetc(fp) != EOF) {
-      shaderLength++;
-    }
-    rewind(fp);
-    shaderText = (GLchar*)malloc(shaderLength + 1);
-    if (shaderText != NULL) {
-      fread(shaderText, 1, shaderLength, fp);
-    }
-    shaderText[shaderLength] = '\0';
-    fclose(fp);
-  }
-
-  return shaderText;
-}
-
 // Compile shaders
 void PrepareShader(GLint shaderNum) {
-  char fullFileName[255];
-  GLchar* shString;
-  const GLchar* shStringPtr[1];
-  GLint success;
-
-  // Create shader objects and specify shader text
-  sprintf(fullFileName, "./shaders/%s.vs", shaderNames[shaderNum]);
-  shString = LoadShaderText(fullFileName);
-  if (!shString) {
-    fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
-    Sleep(5000);
-    exit(0);
-  }
-  vShader[shaderNum] = glCreateShader(GL_VERTEX_SHADER);
-  shStringPtr[0] = shString;
-  glShaderSource(vShader[shaderNum], 1, shStringPtr, NULL);
-  free(shString);
-
-  // Compile shaders and check for any errors
-  glCompileShader(vShader[shaderNum]);
-  glGetShaderiv(vShader[shaderNum], GL_COMPILE_STATUS, &success);
-  if (!success) {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetShaderInfoLog(vShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    fprintf(stderr, "Error in vertex shader #%d compilation!\n", shaderNum);
-    fprintf(stderr, "Info log: %s\n", infoLog);
-    Sleep(10000);
-    exit(0);
-  }
-
-  sprintf(fullFileName, "./shaders/%s.fs", shaderNames[shaderNum]);
-  shString = LoadShaderText(fullFileName);
-  if (!shString) {
-    fprintf(stderr, "Unable to load \"%s\"\n", fullFileName);
-    Sleep(5000);
-    exit(0);
-  }
-  fShader[shaderNum] = glCreateShader(GL_FRAGMENT_SHADER);
-  shStringPtr[0] = shString;
-  glShaderSource(fShader[shaderNum], 1, shStringPtr, NULL);
-  free(shString);
-
-  // Compile shaders and check for any errors
-  glCompileShader(fShader[shaderNum]);
-  glGetShaderiv(fShader[shaderNum], GL_COMPILE_STATUS, &success);
-  if (!success) {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetShaderInfoLog(fShader[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    fprintf(stderr, "Error in fragment shader #%d compilation!\n", shaderNum);
-    fprintf(stderr, "Info log: %s\n", infoLog);
-    Sleep(10000);
-    exit(0);
-  }
-
-  // Create program object, attach shader, then link
-  progObj[shaderNum] = glCreateProgram();
-  glAttachShader(progObj[shaderNum], vShader[shaderNum]);
-  glAttachShader(progObj[shaderNum], fShader[shaderNum]);
-
-  glLinkProgram(progObj[shaderNum]);
-  glGetProgramiv(progObj[shaderNum], GL_LINK_STATUS, &success);
-  if (!success) {
-    GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetProgramInfoLog(progObj[shaderNum], MAX_INFO_LOG_SIZE, NULL, infoLog);
-    fprintf(stderr, "Error in program #%d linkage!\n", shaderNum);
-    fprintf(stderr, "Info log: %s\n", infoLog);
-    Sleep(10000);
-    exit(0);
-  }
+  const std::string name = shaderNames[shaderNum];
+  vShader[shaderNum] =
+      gltLoadShader(GL_VERTEX_SHADER, "./shaders/" + name + ".vs");
+  fShader[shaderNum] =
+      gltLoadShader(GL_FRAGMENT_SHADER, "./shaders/" + name + ".fs");
+  progObj[shaderNum] = gltLinkProgram({vShader[shaderNum], fShader[shaderNum]});
 
   // Program object has changed, so we should revalidate
   needsValidation[shaderNum] = GL_TRUE;
@@ -255,11 +166,10 @@ void DrawCylinder(GLfloat radius,
                   GLfloat xTexScale,
                   GLfloat yTexScale) {
   GLfloat angleInc = (2.0f * 3.14159265f) / (GLfloat)slices;
-  GLint i;
 
   glBegin(GL_QUAD_STRIP);
 
-  for (i = 0; i <= slices; i++) {
+  for (GLint i = 0; i <= slices; i++) {
     glMultiTexCoord2f(GL_TEXTURE0, xTexScale * i / (GLfloat)slices, 0.0f);
     glMultiTexCoord3f(GL_TEXTURE1,
                       cos((angleInc * i) + (3.14159265f * 0.5f)),
@@ -289,7 +199,7 @@ void DrawCylinder(GLfloat radius,
   glMultiTexCoord3f(GL_TEXTURE3, 0.0f, 1.0f, 0.0f);  // normal
   glVertex3f(0.0f, height * 0.5f, 0.0f);
 
-  for (i = 0; i <= slices; i++) {
+  for (GLint i = 0; i <= slices; i++) {
     glMultiTexCoord2f(GL_TEXTURE0,
                       xTexScale * cos(angleInc * i) * 0.159155f,
                       xTexScale * sin(angleInc * i) * 0.159155f);
@@ -308,7 +218,7 @@ void DrawCylinder(GLfloat radius,
   glMultiTexCoord3f(GL_TEXTURE3, 0.0f, -1.0f, 0.0f);  // normal
   glVertex3f(0.0f, -height * 0.5f, 0.0f);
 
-  for (i = 0; i <= slices; i++) {
+  for (GLint i = 0; i <= slices; i++) {
     glMultiTexCoord2f(GL_TEXTURE0,
                       xTexScale * cos(angleInc * i) * 0.159155f,
                       xTexScale * sin(angleInc * i) * 0.159155f);
@@ -328,12 +238,11 @@ void DrawTorus(GLfloat innerRadius,
                GLfloat yTexScale) {
   GLfloat sliceAngleInc = (2.0f * 3.14159265f) / (GLfloat)slices;
   GLfloat ringAngleInc = (2.0f * 3.14159265f) / (GLfloat)rings;
-  GLint i, j;
 
-  for (i = 0; i <= rings; i++) {
+  for (GLint i = 0; i <= rings; i++) {
     glBegin(GL_QUAD_STRIP);
 
-    for (j = 0; j <= slices; j++) {
+    for (GLint j = 0; j <= slices; j++) {
       glMultiTexCoord2f(GL_TEXTURE0,
                         xTexScale * (i + 1) / (GLfloat)rings,
                         yTexScale * j / (GLfloat)slices);
@@ -513,22 +422,7 @@ void RenderScene(void) {
 
   // Validate our shader before first use
   if (needsValidation[whichShader]) {
-    GLint success;
-
-    glValidateProgram(progObj[whichShader]);
-    glGetProgramiv(progObj[whichShader], GL_VALIDATE_STATUS, &success);
-    if (!success) {
-      GLchar infoLog[MAX_INFO_LOG_SIZE];
-      glGetProgramInfoLog(progObj[whichShader],
-                          MAX_INFO_LOG_SIZE,
-                          NULL,
-                          infoLog);
-      fprintf(stderr, "Error in program #%d validation!\n", whichShader);
-      fprintf(stderr, "Info log: %s\n", infoLog);
-      Sleep(10000);
-      exit(0);
-    }
-
+    gltValidateProgram(progObj[whichShader]);
     needsValidation[whichShader] = GL_FALSE;
   }
 
@@ -544,8 +438,6 @@ void RenderScene(void) {
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  GLint i;
-
   fprintf(stdout, "Bump Mapping Demo\n\n");
 
   // Make sure required functionality is available!
@@ -554,7 +446,7 @@ void SetupRC() {
        !GLEE_ARB_shader_objects || !GLEE_ARB_shading_language_100)) {
     fprintf(stderr, "GLSL extensions not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   // Make sure we have multitexture!
@@ -563,7 +455,7 @@ void SetupRC() {
             "Neither OpenGL 1.3 nor necessary"
             " extensions are available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTexSize);
@@ -612,7 +504,7 @@ void SetupRC() {
   lightPos0[2] = 300.0f * sin(-lightRotation * 3.14159265f / 180.0f);
 
   // Load and compile shaders
-  for (i = 0; i < TOTAL_SHADER_SETS; i++) {
+  for (GLint i = 0; i < TOTAL_SHADER_SETS; i++) {
     PrepareShader(i);
   }
 
@@ -677,6 +569,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
     case 'Q':
     case 27: /* ESC */
       exit(0);
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -716,8 +610,6 @@ void ChangeSize(int w, int h) {
 }
 
 int main(int argc, char* argv[]) {
-  GLint i;
-
   glutInit(&argc, argv);
   glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
   glutInitWindowSize(windowWidth, windowHeight);
@@ -731,21 +623,21 @@ int main(int argc, char* argv[]) {
 
   // Create the menus
   shapeMenu = glutCreateMenu(ProcessMenu);
-  for (i = 0; i < TOTAL_SHAPES; i++) {
+  for (GLint i = 0; i < TOTAL_SHAPES; i++) {
     char menuEntry[128];
     sprintf(menuEntry, "\"%s\"", shapeNames[i]);
     glutAddMenuEntry(menuEntry, 1 + i);
   }
 
   shaderMenu = glutCreateMenu(ProcessMenu);
-  for (i = 0; i < TOTAL_SHADER_SETS; i++) {
+  for (GLint i = 0; i < TOTAL_SHADER_SETS; i++) {
     char menuEntry[128];
     sprintf(menuEntry, "\"%s\"", shaderNames[i]);
     glutAddMenuEntry(menuEntry, 1 + TOTAL_SHAPES + i);
   }
 
   bumpmapMenu = glutCreateMenu(ProcessMenu);
-  for (i = 0; i < TOTAL_BUMPMAPS; i++) {
+  for (GLint i = 0; i < TOTAL_BUMPMAPS; i++) {
     char menuEntry[128];
     sprintf(menuEntry, "\"%s\"", bumpmapNames[i]);
     glutAddMenuEntry(menuEntry, 1 + TOTAL_SHAPES + TOTAL_SHADER_SETS + i);
@@ -766,7 +658,7 @@ int main(int argc, char* argv[]) {
   glutMainLoop();
 
   if (glDeleteProgram && glDeleteShader) {
-    for (i = 0; i < TOTAL_SHADER_SETS; i++) {
+    for (GLint i = 0; i < TOTAL_SHADER_SETS; i++) {
       glDeleteProgram(progObj[i]);
       glDeleteShader(vShader[i]);
       glDeleteShader(fShader[i]);

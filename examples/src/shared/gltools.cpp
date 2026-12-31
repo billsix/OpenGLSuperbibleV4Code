@@ -13,9 +13,13 @@
 
 #include <stdio.h>
 
-#include <assert.h>
-
 #include <stdlib.h>
+
+#include <string.h>
+
+#include <fstream>
+#include <optional>
+#include <utility>
 
 ///////////////////////////////////////////////////////////////////////////////
 // Get the OpenGL version number
@@ -74,10 +78,9 @@ int gltIsWGLExtSupported(HDC hDC, const char* szExtension) {
   GLubyte* extensions = NULL;
   const GLubyte* start;
   GLubyte *where, *terminator;
-  PFNWGLGETEXTENSIONSSTRINGARBPROC wglGetExtensionsStringARB;
 
   // Just look or the entry point
-  wglGetExtensionsStringARB =
+  PFNWGLGETEXTENSIONSSTRINGARBPROC wglGetExtensionsStringARB =
       (PFNWGLGETEXTENSIONSSTRINGARBPROC)wglGetProcAddress(
           "wglGetExtensionsStringARB");
   if (wglGetExtensionsStringARB == NULL) return 0;
@@ -112,8 +115,6 @@ int gltIsWGLExtSupported(HDC hDC, const char* szExtension) {
 // be lit. These are all built using the quadric shapes. For best
 // results, put this in a display list.
 void gltDrawUnitAxes(void) {
-  GLUquadricObj* pObj;  // Temporary, used for quadrics
-
   // Measurements
   float fAxisRadius = 0.025f;
   float fAxisHeight = 1.0f;
@@ -121,7 +122,7 @@ void gltDrawUnitAxes(void) {
   float fArrowHeight = 0.1f;
 
   // Setup the quadric object
-  pObj = gluNewQuadric();
+  GLUquadricObj* pObj = gluNewQuadric();
   gluQuadricDrawStyle(pObj, GLU_FILL);
   gluQuadricNormals(pObj, GLU_SMOOTH);
   gluQuadricOrientation(pObj, GLU_OUTSIDE);
@@ -184,9 +185,8 @@ void gltDrawTorus(GLfloat majorRadius,
   M3DVector3f vNormal;
   double majorStep = 2.0f * M3D_PI / numMajor;
   double minorStep = 2.0f * M3D_PI / numMinor;
-  int i, j;
 
-  for (i = 0; i < numMajor; ++i) {
+  for (int i = 0; i < numMajor; ++i) {
     double a0 = i * majorStep;
     double a1 = a0 + majorStep;
     GLfloat x0 = (GLfloat)cos(a0);
@@ -195,7 +195,7 @@ void gltDrawTorus(GLfloat majorRadius,
     GLfloat y1 = (GLfloat)sin(a1);
 
     glBegin(GL_TRIANGLE_STRIP);
-    for (j = 0; j <= numMinor; ++j) {
+    for (int j = 0; j <= numMinor; ++j) {
       double b = j * minorStep;
       GLfloat c = (GLfloat)cos(b);
       GLfloat r = minorRadius * c + majorRadius;
@@ -233,9 +233,8 @@ void gltDrawSphere(GLfloat fRadius, GLint iSlices, GLint iStacks) {
   GLfloat dt = 1.0f / (GLfloat)iStacks;
   GLfloat t = 1.0f;
   GLfloat s = 0.0f;
-  GLint i, j;  // Looping variables
 
-  for (i = 0; i < iStacks; i++) {
+  for (GLint i = 0; i < iStacks; i++) {
     GLfloat rho = (GLfloat)i * drho;
     GLfloat srho = (GLfloat)(sin(rho));
     GLfloat crho = (GLfloat)(cos(rho));
@@ -247,7 +246,7 @@ void gltDrawSphere(GLfloat fRadius, GLint iSlices, GLint iStacks) {
     // artifacts at the poles on some OpenGL implementations
     glBegin(GL_TRIANGLE_STRIP);
     s = 0.0f;
-    for (j = 0; j <= iSlices; j++) {
+    for (GLint j = 0; j <= iSlices; j++) {
       GLfloat theta = (j == iSlices) ? 0.0f : j * dtheta;
       GLfloat stheta = (GLfloat)(-sin(theta));
       GLfloat ctheta = (GLfloat)(cos(theta));
@@ -298,22 +297,16 @@ typedef struct {
 // glFinish for single buffered contexts before calling this function.
 // Returns 0 if an error occurs, or 1 on success.
 GLint gltWriteTGA(const char* szFileName) {
-  FILE* pFile;               // File pointer
-  TGAHEADER tgaHeader;       // TGA file header
-  unsigned long lImageSize;  // Size in bytes of image
-  GLbyte* pBits = NULL;      // Pointer to bits
-  GLint iViewport[4];        // Viewport in pixels
-  GLenum lastBuffer;         // Storage for the current read buffer setting
+  FILE* pFile;          // File pointer
+  TGAHEADER tgaHeader;  // TGA file header
+  GLint iViewport[4];   // Viewport in pixels
+  GLenum lastBuffer;    // Storage for the current read buffer setting
 
   // Get the viewport dimensions
   glGetIntegerv(GL_VIEWPORT, iViewport);
 
   // How big is the image going to be (targas are tightly packed)
-  lImageSize = iViewport[2] * 3 * iViewport[3];
-
-  // Allocate block. If this doesn't work, go home
-  pBits = (GLbyte*)malloc(lImageSize);
-  if (pBits == NULL) return 0;
+  std::vector<GLubyte> bits(size_t{3} * iViewport[2] * iViewport[3]);
 
   // Read bits from color buffer
   glPixelStorei(GL_PACK_ALIGNMENT, 1);
@@ -332,7 +325,7 @@ GLint gltWriteTGA(const char* szFileName) {
                iViewport[3],
                GL_BGR_EXT,
                GL_UNSIGNED_BYTE,
-               pBits);
+               bits.data());
   glReadBuffer(lastBuffer);
 
   // Initialize the Targa header
@@ -361,215 +354,92 @@ GLint gltWriteTGA(const char* szFileName) {
 
   // Attempt to open the file
   pFile = fopen(szFileName, "wb");
-  if (pFile == NULL) {
-    free(pBits);  // Free buffer and return error
-    return 0;
-  }
+  if (pFile == NULL) return 0;
 
   // Write the header
   fwrite(&tgaHeader, sizeof(TGAHEADER), 1, pFile);
 
   // Write the image data
-  fwrite(pBits, lImageSize, 1, pFile);
-
-  // Free temporary buffer and close the file
-  free(pBits);
+  fwrite(bits.data(), bits.size(), 1, pFile);
   fclose(pFile);
 
   // Success!
   return 1;
 }
 
+namespace {
+
 ////////////////////////////////////////////////////////////////////
-// Allocate memory and load targa bits. Returns pointer to new buffer,
-// height, and width of texture, and the OpenGL format of data.
-// Call free() on buffer when finished!
-// This only works on pretty vanilla targas... 8, 24, or 32 bit color
-// only, no palettes, no RLE encoding.
+// Read a targa file, or nothing when it is missing, cut short, or not one of
+// the pretty vanilla targas this understands: 8, 24, or 32 bit color only, no
+// palettes, no RLE encoding.
+std::optional<GltImage> ReadTGA(const char* szFileName) {
+  std::ifstream file{szFileName, std::ios::binary};
+  TGAHEADER tgaHeader;
+  if (!file.read(reinterpret_cast<char*>(&tgaHeader), sizeof(tgaHeader))) {
+    return std::nullopt;
+  }
+
+  GltImage image;
+  image.width = tgaHeader.width;
+  image.height = tgaHeader.height;
+
+  // Set OpenGL format expected
+  switch (tgaHeader.bits) {
+    case 24:  // Most likely case
+      image.format = GL_BGR_EXT;
+      image.components = GL_RGB8;
+      break;
+    case 32:
+      image.format = GL_BGRA_EXT;
+      image.components = GL_RGBA8;
+      break;
+    case 8:
+      image.format = GL_LUMINANCE;
+      image.components = GL_LUMINANCE8;
+      break;
+    default:
+      return std::nullopt;
+  }
+
+  // This should catch RLE or other weird formats that I don't want to
+  // recognize
+  image.pixels.resize(size_t{tgaHeader.width} * tgaHeader.height *
+                      (tgaHeader.bits / 8));
+  if (!file.read(reinterpret_cast<char*>(image.pixels.data()),
+                 static_cast<std::streamsize>(image.pixels.size()))) {
+    return std::nullopt;
+  }
+  return image;
+}
+
+}  // namespace
+
+GltImage gltLoadImage(const char* szFileName) {
+  std::optional<GltImage> image = ReadTGA(szFileName);
+  if (!image) {
+    fprintf(stderr, "Unable to load \"%s\"\n", szFileName);
+    Sleep(5000);
+    exit(1);
+  }
+  return *std::move(image);
+}
+
 GLbyte* gltLoadTGA(const char* szFileName,
                    GLint* iWidth,
                    GLint* iHeight,
                    GLint* iComponents,
                    GLenum* eFormat) {
-  FILE* pFile;               // File pointer
-  TGAHEADER tgaHeader;       // TGA file header
-  unsigned long lImageSize;  // Size in bytes of image
-  short sDepth;              // Pixel depth;
-  GLbyte* pBits = NULL;      // Pointer to bits
+  const std::optional<GltImage> image = ReadTGA(szFileName);
+  const GltImage found = image.value_or(GltImage{});
+  *iWidth = found.width;
+  *iHeight = found.height;
+  *iComponents = found.components;
+  *eFormat = found.format;
+  if (!image) return NULL;
 
-  // Default/Failed values
-  *iWidth = 0;
-  *iHeight = 0;
-  *eFormat = GL_BGR_EXT;
-  *iComponents = GL_RGB8;
-
-  // Attempt to open the fil
-  pFile = fopen(szFileName, "rb");
-  if (pFile == NULL) return NULL;
-
-  // Read in header (binary)
-  fread(&tgaHeader, 18 /* sizeof(TGAHEADER)*/, 1, pFile);
-
-  // Do byte swap for big vs little endian
-
-  // Get width, height, and depth of texture
-  *iWidth = tgaHeader.width;
-  *iHeight = tgaHeader.height;
-  sDepth = tgaHeader.bits / 8;
-
-  // Put some validity checks here. Very simply, I only understand
-  // or care about 8, 24, or 32 bit targa's.
-  if (tgaHeader.bits != 8 && tgaHeader.bits != 24 && tgaHeader.bits != 32)
-    return NULL;
-
-  // Calculate size of image buffer
-  lImageSize = tgaHeader.width * tgaHeader.height * sDepth;
-
-  // Allocate memory and check for success
-  pBits = (GLbyte*)malloc(lImageSize * sizeof(GLbyte));
-  if (pBits == NULL) return NULL;
-
-  // Read in the bits
-  // Check for read error. This should catch RLE or other
-  // weird formats that I don't want to recognize
-  if (fread(pBits, lImageSize, 1, pFile) != 1) {
-    free(pBits);
-    return NULL;
-  }
-
-  // Set OpenGL format expected
-  switch (sDepth) {
-    case 3:  // Most likely case
-      *eFormat = GL_BGR_EXT;
-      *iComponents = GL_RGB8;
-      break;
-    case 4:
-      *eFormat = GL_BGRA_EXT;
-      *iComponents = GL_RGBA8;
-      break;
-    case 1:
-      *eFormat = GL_LUMINANCE;
-      *iComponents = GL_LUMINANCE8;
-      break;
-  };
-
-  // Done with File
-  fclose(pFile);
-
-  // Return pointer to image data
+  // NOLINTNEXTLINE(cppcoreguidelines-no-malloc): the caller calls free()
+  GLbyte* pBits = (GLbyte*)malloc(found.pixels.size());
+  if (pBits != NULL) memcpy(pBits, found.pixels.data(), found.pixels.size());
   return pBits;
-}
-
-// Rather than malloc/free a block everytime a shader must be loaded,
-// I will dedicate a single 4k page for reading in shaders. Thanks to
-// modern OS design, this page will be swapped out to disk later if never
-// used again after program initialization. Where-as mallocing different size
-// shader blocks could lead to heap fragmentation, which would actually be
-// worse.
-// #define MAX_SHADER_LENGTH   4096  -> This is defined in gltools.h
-static GLubyte shaderText[MAX_SHADER_LENGTH];
-
-////////////////////////////////////////////////////////////////
-// Load the shader from the specified file. Returns false if the
-// shader could not be loaded
-bool bLoadShaderFile(const char* szFile, GLhandleARB shader) {
-  GLint shaderLength = 0;
-  FILE* fp;
-  GLcharARB* fsStringPtr[1];
-
-  // Open the shader file
-  fp = fopen(szFile, "r");
-  if (fp != NULL) {
-    // See how long the file s
-    while (fgetc(fp) != EOF) shaderLength++;
-
-    // Allocate a block of memory to send in the shader
-    assert(shaderLength < MAX_SHADER_LENGTH);  // make me bigger!
-    if (shaderLength > MAX_SHADER_LENGTH) {
-      fclose(fp);
-      return false;
-    }
-
-    // Go back to beginning of file
-    rewind(fp);
-
-    // Read the whole file in
-    if (shaderText != NULL) fread(shaderText, 1, shaderLength, fp);
-
-    // Make sure it is null terminated and close the file
-    shaderText[shaderLength] = '\0';
-    fclose(fp);
-  } else
-    return false;
-
-  // Load the string
-  fsStringPtr[0] = (GLcharARB*)shaderText;
-  glShaderSourceARB(shader, 1, (const GLcharARB**)fsStringPtr, NULL);
-
-  return true;
-}
-
-/////////////////////////////////////////////////////////////////
-// Load a pair of shaders, compile, and link together. Specify the complete
-// path and file name of each ASCII shader file. Note, there is no support for
-// just loading say a vertex program... you have to do both.
-GLhandleARB gltLoadShaderPair(const char* szVertexProg,
-                              const char* szFragmentProg) {
-  // Temporary Shader objects
-  GLhandleARB hVertexShader;
-  GLhandleARB hFragmentShader;
-  GLhandleARB hReturn = 0;
-  GLint testVal;
-
-  // Create shader objects
-  hVertexShader = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
-  hFragmentShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
-
-  // Load them. If fail clean up and return null
-  if (bLoadShaderFile(szVertexProg, hVertexShader) == false) {
-    glDeleteObjectARB(hVertexShader);
-    glDeleteObjectARB(hFragmentShader);
-    return 0;
-  }
-
-  if (bLoadShaderFile(szFragmentProg, hFragmentShader) == false) {
-    glDeleteObjectARB(hVertexShader);
-    glDeleteObjectARB(hFragmentShader);
-    return 0;
-  }
-
-  // Compile them
-  glCompileShaderARB(hVertexShader);
-  glCompileShaderARB(hFragmentShader);
-
-  // Check for errors
-  glGetObjectParameterivARB(hVertexShader,
-                            GL_OBJECT_COMPILE_STATUS_ARB,
-                            &testVal);
-  if (testVal == GL_FALSE) {
-    glDeleteObjectARB(hVertexShader);
-    glDeleteObjectARB(hFragmentShader);
-    return 0;
-  }
-
-  glGetObjectParameterivARB(hFragmentShader,
-                            GL_OBJECT_COMPILE_STATUS_ARB,
-                            &testVal);
-  if (testVal == GL_FALSE) {
-    glDeleteObjectARB(hVertexShader);
-    glDeleteObjectARB(hFragmentShader);
-    return 0;
-  }
-
-  // Link them - assuming it works...
-  hReturn = glCreateProgramObjectARB();
-  glAttachObjectARB(hReturn, hVertexShader);
-  glAttachObjectARB(hReturn, hFragmentShader);
-  glLinkProgramARB(hReturn);
-
-  // These are no longer needed
-  glDeleteObjectARB(hVertexShader);
-  glDeleteObjectARB(hFragmentShader);
-
-  return hReturn;
 }

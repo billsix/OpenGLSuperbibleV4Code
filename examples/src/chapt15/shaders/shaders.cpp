@@ -6,6 +6,8 @@
 #include "../../shared/gltools.h"
 #include "../../shared/gl_state.h"  // Scope guards
 
+#include <stdio.h>
+
 #include "imgui.h"
 
 #include "imgui_impl_glut.h"
@@ -35,7 +37,7 @@ GLint flickerLocation = -1;
 GLfloat cameraPos[] = {100.0f, 150.0f, 200.0f, 1.0f};
 GLdouble cameraZoom = 0.6;
 
-#define MAX_INFO_LOG_SIZE 2048
+constexpr int MAX_INFO_LOG_SIZE = 2048;
 
 void Link(GLboolean firstTime) {
   GLint success;
@@ -45,12 +47,9 @@ void Link(GLboolean firstTime) {
   if (!success) {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
     glGetProgramInfoLog(progObj, MAX_INFO_LOG_SIZE, NULL, infoLog);
-    glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
-    // gltPrintf(GLUT_BITMAP_9_BY_15, 0, 0, "Error in program linkage!  Info
-    // log:"); gltPrintf(GLUT_BITMAP_HELVETICA_10, 2, 0, "%s", infoLog);
-    glutSwapBuffers();
+    fprintf(stderr, "Error in program linkage!  Info log:\n%s\n", infoLog);
     Sleep(5000);
-    exit(0);
+    exit(1);
   }
 
   if (firstTime) glUseProgram(progObj);
@@ -69,7 +68,6 @@ void Relink() { Link(GL_FALSE); }
 
 // Our state
 static bool show_demo_window = true;
-static bool show_another_window = false;
 static ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
 
 void my_display_code() {
@@ -83,8 +81,6 @@ void my_display_code() {
   {
     static bool shaderWindow = true;
     ImGui::Begin("Shader window", &shaderWindow);
-    static float f = 0.0f;
-    static int counter = 0;
 
     ImGui::Text("Hello from shader window!");
 
@@ -217,12 +213,9 @@ void RenderScene(void) {
     if (!success) {
       GLchar infoLog[MAX_INFO_LOG_SIZE];
       glGetProgramInfoLog(progObj, MAX_INFO_LOG_SIZE, NULL, infoLog);
-      glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
-      // gltPrintf(GLUT_BITMAP_9_BY_15, 0, 0, "Error in program validation! Info
-      // log:"); gltPrintf(GLUT_BITMAP_HELVETICA_10, 2, 0, "%s", infoLog);
-      glutSwapBuffers();
+      fprintf(stderr, "Error in program validation!  Info log:\n%s\n", infoLog);
       Sleep(5000);
-      exit(0);
+      exit(1);
     }
 
     needsValidation = GL_FALSE;
@@ -321,19 +314,17 @@ void SetupRC() {
   if (!GLEE_VERSION_2_0 &&
       (!GLEE_ARB_vertex_shader || !GLEE_ARB_fragment_shader ||
        !GLEE_ARB_shader_objects || !GLEE_ARB_shading_language_100)) {
-    // gltPrintf(GLUT_BITMAP_9_BY_15, 0, 3, "GLSL extensions not available!");
-    glutSwapBuffers();
+    fprintf(stderr, "GLSL extensions not available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   if (!GLEE_VERSION_1_4 && !GLEE_EXT_secondary_color) {
-    // gltPrintf(GLUT_BITMAP_9_BY_15, 0, 3, "Neither OpenGL 1.4 nor
-    // GL_EXT_secondary_color"); gltPrintf(GLUT_BITMAP_9_BY_15, 1, 3, "
-    // extension is available!");
-    glutSwapBuffers();
+    fprintf(stderr,
+            "Neither OpenGL 1.4 nor GL_EXT_secondary_color"
+            " extension is available!\n");
     Sleep(2000);
-    exit(0);
+    exit(1);
   }
 
   // Black background
@@ -360,23 +351,22 @@ void SetupRC() {
   if (!success) {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
     glGetShaderInfoLog(vShader, MAX_INFO_LOG_SIZE, NULL, infoLog);
-    // gltPrintf(GLUT_BITMAP_9_BY_15, 0, 0, "Error in vertex shader compilation!
-    // Info log:"); gltPrintf(GLUT_BITMAP_HELVETICA_10, 2, 0, "%s", infoLog);
-    glutSwapBuffers();
+    fprintf(stderr,
+            "Error in vertex shader compilation!  Info log:\n%s\n",
+            infoLog);
     Sleep(5000);
-    exit(0);
+    exit(1);
   }
   glCompileShader(fShader);
   glGetShaderiv(fShader, GL_COMPILE_STATUS, &success);
   if (!success) {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
     glGetShaderInfoLog(fShader, MAX_INFO_LOG_SIZE, NULL, infoLog);
-    // gltPrintf(GLUT_BITMAP_9_BY_15, 0, 0, "Error in fragment shader
-    // compilation!  Info log:"); gltPrintf(GLUT_BITMAP_HELVETICA_10, 2, 0,
-    // "%s", infoLog);
-    glutSwapBuffers();
+    fprintf(stderr,
+            "Error in fragment shader compilation!  Info log:\n%s\n",
+            infoLog);
     Sleep(5000);
-    exit(0);
+    exit(1);
   }
 
   // Create program object, attach shaders, then link
@@ -387,40 +377,57 @@ void SetupRC() {
   Link(GL_TRUE);
 }
 
+// What each menu entry passes to ProcessMenu
+constexpr int MENU_TOGGLE_VERTEX_SHADER = 1;
+constexpr int MENU_TOGGLE_FRAGMENT_SHADER = 2;
+constexpr int MENU_TOGGLE_FLICKER = 3;
+
 void ProcessMenu(int value) {
   switch (value) {
-    case 1:
+    case MENU_TOGGLE_VERTEX_SHADER:
       useVertexShader = !useVertexShader;
       if (useVertexShader) {
-        glutChangeToMenuEntry(1, "Toggle vertex shader (currently ON)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle vertex shader (currently ON)",
+                              MENU_TOGGLE_VERTEX_SHADER);
         glAttachShader(progObj, vShader);
       } else {
-        glutChangeToMenuEntry(1, "Toggle vertex shader (currently OFF)", 1);
+        glutChangeToMenuEntry(1,
+                              "Toggle vertex shader (currently OFF)",
+                              MENU_TOGGLE_VERTEX_SHADER);
         glDetachShader(progObj, vShader);
       }
 
       Relink();
       break;
 
-    case 2:
+    case MENU_TOGGLE_FRAGMENT_SHADER:
       useFragmentShader = !useFragmentShader;
       if (useFragmentShader) {
-        glutChangeToMenuEntry(2, "Toggle fragment shader (currently ON)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle fragment shader (currently ON)",
+                              MENU_TOGGLE_FRAGMENT_SHADER);
         glAttachShader(progObj, fShader);
       } else {
-        glutChangeToMenuEntry(2, "Toggle fragment shader (currently OFF)", 2);
+        glutChangeToMenuEntry(2,
+                              "Toggle fragment shader (currently OFF)",
+                              MENU_TOGGLE_FRAGMENT_SHADER);
         glDetachShader(progObj, fShader);
       }
 
       Relink();
       break;
 
-    case 3:
+    case MENU_TOGGLE_FLICKER:
       doBlink = !doBlink;
       if (doBlink) {
-        glutChangeToMenuEntry(3, "Toggle flicker (currently ON)", 3);
+        glutChangeToMenuEntry(3,
+                              "Toggle flicker (currently ON)",
+                              MENU_TOGGLE_FLICKER);
       } else {
-        glutChangeToMenuEntry(3, "Toggle flicker (currently OFF)", 3);
+        glutChangeToMenuEntry(3,
+                              "Toggle flicker (currently OFF)",
+                              MENU_TOGGLE_FLICKER);
       }
       if (!doBlink && (flickerLocation != -1))
         glUniform1f(flickerLocation, 1.0f);
@@ -464,6 +471,8 @@ void KeyPressFunc(unsigned char key, int x, int y) {
 #else
       exit(0);
 #endif
+    default:
+      break;
   }
 
   // Refresh the Window
@@ -524,9 +533,11 @@ int main(int argc, char* argv[]) {
 
   // Create the Menu
   glutCreateMenu(ProcessMenu);
-  glutAddMenuEntry("Toggle vertex shader (currently ON)", 1);
-  glutAddMenuEntry("Toggle fragment shader (currently ON)", 2);
-  glutAddMenuEntry("Toggle flicker (currently OFF)", 3);
+  glutAddMenuEntry("Toggle vertex shader (currently ON)",
+                   MENU_TOGGLE_VERTEX_SHADER);
+  glutAddMenuEntry("Toggle fragment shader (currently ON)",
+                   MENU_TOGGLE_FRAGMENT_SHADER);
+  glutAddMenuEntry("Toggle flicker (currently OFF)", MENU_TOGGLE_FLICKER);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 
   SetupRC();

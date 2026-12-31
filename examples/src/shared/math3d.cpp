@@ -87,9 +87,9 @@ double m3dGetDistanceSquared(const M3DVector3d u, const M3DVector3d v) {
   return (x + y + z);
 }
 
-#define A(row, col) a[(col << 2) + row]
-#define B(row, col) b[(col << 2) + row]
-#define P(row, col) product[(col << 2) + row]
+#define A(row, col) a[((col) << 2) + (row)]
+#define B(row, col) b[((col) << 2) + (row)]
+#define P(row, col) product[((col) << 2) + (row)]
 
 ///////////////////////////////////////////////////////////////////////////////
 // Multiply two 4x4 matricies
@@ -106,9 +106,9 @@ void m3dMatrixMultiply44(M3DMatrix44f product,
 }
 
 // Ditto above, but for doubles
-void m3dMatrixMultiply(M3DMatrix44d product,
-                       const M3DMatrix44d a,
-                       const M3DMatrix44d b) {
+void m3dMatrixMultiply44(M3DMatrix44d product,
+                         const M3DMatrix44d a,
+                         const M3DMatrix44d b) {
   for (int i = 0; i < 4; i++) {
     double ai0 = A(i, 0), ai1 = A(i, 1), ai2 = A(i, 2), ai3 = A(i, 3);
     P(i, 0) = ai0 * B(0, 0) + ai1 * B(1, 0) + ai2 * B(2, 0) + ai3 * B(3, 0);
@@ -121,9 +121,9 @@ void m3dMatrixMultiply(M3DMatrix44d product,
 #undef B
 #undef P
 
-#define A33(row, col) a[(col * 3) + row]
-#define B33(row, col) b[(col * 3) + row]
-#define P33(row, col) product[(col * 3) + row]
+#define A33(row, col) a[((col) * 3) + (row)]
+#define B33(row, col) b[((col) * 3) + (row)]
+#define P33(row, col) product[((col) * 3) + (row)]
 
 ///////////////////////////////////////////////////////////////////////////////
 // Multiply two 3x3 matricies
@@ -139,7 +139,7 @@ void m3dMatrixMultiply33(M3DMatrix33f product,
 }
 
 // Ditto above, but for doubles
-void m3dMatrixMultiply44(M3DMatrix33d product,
+void m3dMatrixMultiply33(M3DMatrix33d product,
                          const M3DMatrix33d a,
                          const M3DMatrix33d b) {
   for (int i = 0; i < 3; i++) {
@@ -154,7 +154,7 @@ void m3dMatrixMultiply44(M3DMatrix33d product,
 #undef B33
 #undef P33
 
-#define M33(row, col) m[col * 3 + row]
+#define M33(row, col) m[(col) * 3 + (row)]
 
 ///////////////////////////////////////////////////////////////////////////////
 // Creates a 3x3 rotation matrix, takes radians NOT degrees
@@ -234,7 +234,7 @@ void m3dRotationMatrix44(M3DMatrix44f m,
   y /= mag;
   z /= mag;
 
-#define M(row, col) m[col * 4 + row]
+#define M(row, col) m[(col) * 4 + (row)]
 
   xx = x * x;
   yy = y * y;
@@ -296,7 +296,7 @@ void m3dRotationMatrix33(M3DMatrix33d m,
   y /= mag;
   z /= mag;
 
-#define M(row, col) m[col * 3 + row]
+#define M(row, col) m[(col) * 3 + (row)]
 
   xx = x * x;
   yy = y * y;
@@ -350,7 +350,7 @@ void m3dRotationMatrix44(M3DMatrix44d m,
   y /= mag;
   z /= mag;
 
-#define M(row, col) m[col * 4 + row]
+#define M(row, col) m[(col) * 4 + (row)]
 
   xx = x * x;
   yy = y * y;
@@ -1021,7 +1021,6 @@ void m3dCalculateTangentBasis(const M3DVector3f vTriangle[3],
                               M3DVector3f vTangent) {
   M3DVector3f dv2v1, dv3v1;
   float dc2c1t, dc2c1b, dc3c1t, dc3c1b;
-  float M;
 
   m3dSubtractVectors3(dv2v1, vTriangle[1], vTriangle[0]);
   m3dSubtractVectors3(dv3v1, vTriangle[2], vTriangle[0]);
@@ -1031,7 +1030,7 @@ void m3dCalculateTangentBasis(const M3DVector3f vTriangle[3],
   dc3c1t = vTexCoords[2][0] - vTexCoords[0][0];
   dc3c1b = vTexCoords[2][1] - vTexCoords[0][1];
 
-  M = (dc2c1t * dc3c1b) - (dc3c1t * dc2c1b);
+  float M = (dc2c1t * dc3c1b) - (dc3c1t * dc2c1b);
   M = 1.0f / M;
 
   m3dScaleVector3(dv2v1, dc3c1b);
@@ -1051,8 +1050,7 @@ void m3dCalculateTangentBasis(const M3DVector3f vTriangle[3],
 ////////////////////////////////////////////////////////////////////////////
 // Smoothly step between 0 and 1 between edge1 and edge 2
 double m3dSmoothStep(double edge1, double edge2, double x) {
-  double t;
-  t = (x - edge1) / (edge2 - edge1);
+  double t = (x - edge1) / (edge2 - edge1);
   if (t > 1.0) t = 1.0;
 
   if (t < 0.0) t = 0.0f;
@@ -1063,8 +1061,7 @@ double m3dSmoothStep(double edge1, double edge2, double x) {
 ////////////////////////////////////////////////////////////////////////////
 // Smoothly step between 0 and 1 between edge1 and edge 2
 float m3dSmoothStep(float edge1, float edge2, float x) {
-  float t;
-  t = (x - edge1) / (edge2 - edge1);
+  float t = (x - edge1) / (edge2 - edge1);
   if (t > 1.0f) t = 1.0f;
 
   if (t < 0.0) t = 0.0f;

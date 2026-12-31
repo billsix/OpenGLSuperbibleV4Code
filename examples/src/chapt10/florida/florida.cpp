@@ -9,7 +9,7 @@
 
 /////////////////////////////////
 // Coast Line Data
-#define COAST_POINTS 24
+constexpr int COAST_POINTS = 24;
 GLdouble vCoast[COAST_POINTS][3] = {{-70.0, 30.0, 0.0},
                                     {-50.0, 30.0, 0.0},
                                     {-50.0, 27.0, 0.0},
@@ -36,16 +36,16 @@ GLdouble vCoast[COAST_POINTS][3] = {{-70.0, 30.0, 0.0},
                                     {-70.0, 25.0, 0.0}};
 
 // Lake Okeechobee
-#define LAKE_POINTS 4
+constexpr int LAKE_POINTS = 4;
 GLdouble vLake[LAKE_POINTS][3] = {{10.0, -20.0, 0.0},
                                   {15.0, -25.0, 0.0},
                                   {10.0, -30.0, 0.0},
                                   {5.0, -25.0, 0.0}};
 
 // Which Drawing Method
-#define DRAW_LOOPS 0
-#define DRAW_CONCAVE 1
-#define DRAW_COMPLEX 2
+constexpr int DRAW_LOOPS = 0;
+constexpr int DRAW_CONCAVE = 1;
+constexpr int DRAW_COMPLEX = 2;
 int iMethod = DRAW_LOOPS;  // Default, draw line loops
 
 ////////////////////////////////////////////////////////////////////
@@ -71,8 +71,6 @@ void tessError(GLenum error) {
 ///////////////////////////////////////////////////
 // Called to draw scene
 void RenderScene(void) {
-  int i;  // Loop variable
-
   // Clear the window
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -83,25 +81,24 @@ void RenderScene(void) {
 
       // Line loop with coastline shape
       glBegin(GL_LINE_LOOP);
-      for (i = 0; i < COAST_POINTS; i++) glVertex3dv(vCoast[i]);
+      for (int i = 0; i < COAST_POINTS; i++) glVertex3dv(vCoast[i]);
       glEnd();
 
       // Line loop with shape of interior lake
       glBegin(GL_LINE_LOOP);
-      for (i = 0; i < LAKE_POINTS; i++) glVertex3dv(vLake[i]);
+      for (int i = 0; i < LAKE_POINTS; i++) glVertex3dv(vLake[i]);
       glEnd();
     } break;
 
     case DRAW_CONCAVE:  // Tesselate concave polygon
     {
       // Tesselator object
-      GLUtesselator* pTess;
 
       // Green polygon
       glColor3f(0.0f, 1.0f, 0.0f);
 
       // Create the tesselator object
-      pTess = gluNewTess();
+      GLUtesselator* pTess = gluNewTess();
 
       // Set callback functions
       // Just call glBegin at begining of triangle batch
@@ -123,7 +120,7 @@ void RenderScene(void) {
       gluTessBeginContour(pTess);
 
       // Feed in the list of vertices
-      for (i = 0; i < COAST_POINTS; i++)
+      for (int i = 0; i < COAST_POINTS; i++)
         gluTessVertex(pTess, vCoast[i], vCoast[i]);  // Can't be NULL
 
       // Close contour and polygon
@@ -137,13 +134,12 @@ void RenderScene(void) {
     case DRAW_COMPLEX:  // Tesselate, but with hole cut out
     {
       // Tesselator object
-      GLUtesselator* pTess;
 
       // Green polygon
       glColor3f(0.0f, 1.0f, 0.0f);
 
       // Create the tesselator object
-      pTess = gluNewTess();
+      GLUtesselator* pTess = gluNewTess();
 
       // Set callback functions
       // Just call glBegin at begining of triangle batch
@@ -166,13 +162,13 @@ void RenderScene(void) {
 
       // First contour, outline of state
       gluTessBeginContour(pTess);
-      for (i = 0; i < COAST_POINTS; i++)
+      for (int i = 0; i < COAST_POINTS; i++)
         gluTessVertex(pTess, vCoast[i], vCoast[i]);
       gluTessEndContour(pTess);
 
       // Second contour, outline of lake
       gluTessBeginContour(pTess);
-      for (i = 0; i < LAKE_POINTS; i++)
+      for (int i = 0; i < LAKE_POINTS; i++)
         gluTessVertex(pTess, vLake[i], vLake[i]);
       gluTessEndContour(pTess);
 
@@ -182,6 +178,8 @@ void RenderScene(void) {
       // No longer need tessellator object
       gluDeleteTess(pTess);
     } break;
+    default:
+      break;
   }
 
   // Swap buffers

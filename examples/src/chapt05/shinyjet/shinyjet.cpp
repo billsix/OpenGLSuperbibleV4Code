@@ -3,7 +3,8 @@
 // Demonstrates OpenGL Lighting
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // gltools library
+#include "../../shared/gltools.h"   // gltools library
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/math3d.h"
 
@@ -19,210 +20,211 @@ void RenderScene(void) {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
   // Save the matrix state and do the rotations
-  glPushMatrix();
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
-
-  // Nose Cone - Points straight down
-  // Set material color
-  glColor3ub(128, 128, 128);
-  glBegin(GL_TRIANGLES);
-  glNormal3f(0.0f, -1.0f, 0.0f);
-  glNormal3f(0.0f, -1.0f, 0.0f);
-  glVertex3f(0.0f, 0.0f, 60.0f);
-  glVertex3f(-15.0f, 0.0f, 30.0f);
-  glVertex3f(15.0f, 0.0f, 30.0f);
-
-  // Verticies for this panel
   {
-    M3DVector3f vPoints[3] = {{15.0f, 0.0f, 30.0f},
-                              {0.0f, 15.0f, 30.0f},
-                              {0.0f, 0.0f, 60.0f}};
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-    // Calculate the normal for the plane
-    m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
-    glNormal3fv(vNormal);
-    glVertex3fv(vPoints[0]);
-    glVertex3fv(vPoints[1]);
-    glVertex3fv(vPoints[2]);
+    // Nose Cone - Points straight down
+    // Set material color
+    glColor3ub(128, 128, 128);
+    glBegin(GL_TRIANGLES);
+    glNormal3f(0.0f, -1.0f, 0.0f);
+    glNormal3f(0.0f, -1.0f, 0.0f);
+    glVertex3f(0.0f, 0.0f, 60.0f);
+    glVertex3f(-15.0f, 0.0f, 30.0f);
+    glVertex3f(15.0f, 0.0f, 30.0f);
+
+    // Verticies for this panel
+    {
+      M3DVector3f vPoints[3] = {{15.0f, 0.0f, 30.0f},
+                                {0.0f, 15.0f, 30.0f},
+                                {0.0f, 0.0f, 60.0f}};
+
+      // Calculate the normal for the plane
+      m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
+      glNormal3fv(vNormal);
+      glVertex3fv(vPoints[0]);
+      glVertex3fv(vPoints[1]);
+      glVertex3fv(vPoints[2]);
+    }
+
+    {
+      M3DVector3f vPoints[3] = {{0.0f, 0.0f, 60.0f},
+                                {0.0f, 15.0f, 30.0f},
+                                {-15.0f, 0.0f, 30.0f}};
+
+      m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
+      glNormal3fv(vNormal);
+      glVertex3fv(vPoints[0]);
+      glVertex3fv(vPoints[1]);
+      glVertex3fv(vPoints[2]);
+    }
+
+    // Body of the Plane ////////////////////////
+    {
+      M3DVector3f vPoints[3] = {{-15.0f, 0.0f, 30.0f},
+                                {0.0f, 15.0f, 30.0f},
+                                {0.0f, 0.0f, -56.0f}};
+
+      m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
+      glNormal3fv(vNormal);
+      glVertex3fv(vPoints[0]);
+      glVertex3fv(vPoints[1]);
+      glVertex3fv(vPoints[2]);
+    }
+
+    {
+      M3DVector3f vPoints[3] = {{0.0f, 0.0f, -56.0f},
+                                {0.0f, 15.0f, 30.0f},
+                                {15.0f, 0.0f, 30.0f}};
+
+      m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
+      glNormal3fv(vNormal);
+      glVertex3fv(vPoints[0]);
+      glVertex3fv(vPoints[1]);
+      glVertex3fv(vPoints[2]);
+    }
+
+    glNormal3f(0.0f, -1.0f, 0.0f);
+    glVertex3f(15.0f, 0.0f, 30.0f);
+    glVertex3f(-15.0f, 0.0f, 30.0f);
+    glVertex3f(0.0f, 0.0f, -56.0f);
+
+    ///////////////////////////////////////////////
+    // Left wing
+    // Large triangle for bottom of wing
+    {
+      M3DVector3f vPoints[3] = {{0.0f, 2.0f, 27.0f},
+                                {-60.0f, 2.0f, -8.0f},
+                                {60.0f, 2.0f, -8.0f}};
+
+      m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
+      glNormal3fv(vNormal);
+      glVertex3fv(vPoints[0]);
+      glVertex3fv(vPoints[1]);
+      glVertex3fv(vPoints[2]);
+    }
+
+    {
+      M3DVector3f vPoints[3] = {{60.0f, 2.0f, -8.0f},
+                                {0.0f, 7.0f, -8.0f},
+                                {0.0f, 2.0f, 27.0f}};
+
+      m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
+      glNormal3fv(vNormal);
+      glVertex3fv(vPoints[0]);
+      glVertex3fv(vPoints[1]);
+      glVertex3fv(vPoints[2]);
+    }
+
+    {
+      M3DVector3f vPoints[3] = {{60.0f, 2.0f, -8.0f},
+                                {-60.0f, 2.0f, -8.0f},
+                                {0.0f, 7.0f, -8.0f}};
+
+      m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
+      glNormal3fv(vNormal);
+      glVertex3fv(vPoints[0]);
+      glVertex3fv(vPoints[1]);
+      glVertex3fv(vPoints[2]);
+    }
+
+    {
+      M3DVector3f vPoints[3] = {{0.0f, 2.0f, 27.0f},
+                                {0.0f, 7.0f, -8.0f},
+                                {-60.0f, 2.0f, -8.0f}};
+
+      m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
+      glNormal3fv(vNormal);
+      glVertex3fv(vPoints[0]);
+      glVertex3fv(vPoints[1]);
+      glVertex3fv(vPoints[2]);
+    }
+
+    // Tail section///////////////////////////////
+    // Bottom of back fin
+    glNormal3f(0.0f, -1.0f, 0.0f);
+    glVertex3f(-30.0f, -0.50f, -57.0f);
+    glVertex3f(30.0f, -0.50f, -57.0f);
+    glVertex3f(0.0f, -0.50f, -40.0f);
+
+    {
+      M3DVector3f vPoints[3] = {{0.0f, -0.5f, -40.0f},
+                                {30.0f, -0.5f, -57.0f},
+                                {0.0f, 4.0f, -57.0f}};
+
+      m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
+      glNormal3fv(vNormal);
+      glVertex3fv(vPoints[0]);
+      glVertex3fv(vPoints[1]);
+      glVertex3fv(vPoints[2]);
+    }
+
+    {
+      M3DVector3f vPoints[3] = {{0.0f, 4.0f, -57.0f},
+                                {-30.0f, -0.5f, -57.0f},
+                                {0.0f, -0.5f, -40.0f}};
+
+      m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
+      glNormal3fv(vNormal);
+      glVertex3fv(vPoints[0]);
+      glVertex3fv(vPoints[1]);
+      glVertex3fv(vPoints[2]);
+    }
+
+    {
+      M3DVector3f vPoints[3] = {{30.0f, -0.5f, -57.0f},
+                                {-30.0f, -0.5f, -57.0f},
+                                {0.0f, 4.0f, -57.0f}};
+
+      m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
+      glNormal3fv(vNormal);
+      glVertex3fv(vPoints[0]);
+      glVertex3fv(vPoints[1]);
+      glVertex3fv(vPoints[2]);
+    }
+
+    {
+      M3DVector3f vPoints[3] = {{0.0f, 0.5f, -40.0f},
+                                {3.0f, 0.5f, -57.0f},
+                                {0.0f, 25.0f, -65.0f}};
+
+      m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
+      glNormal3fv(vNormal);
+      glVertex3fv(vPoints[0]);
+      glVertex3fv(vPoints[1]);
+      glVertex3fv(vPoints[2]);
+    }
+
+    {
+      M3DVector3f vPoints[3] = {{0.0f, 25.0f, -65.0f},
+                                {-3.0f, 0.5f, -57.0f},
+                                {0.0f, 0.5f, -40.0f}};
+
+      m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
+      glNormal3fv(vNormal);
+      glVertex3fv(vPoints[0]);
+      glVertex3fv(vPoints[1]);
+      glVertex3fv(vPoints[2]);
+    }
+
+    {
+      M3DVector3f vPoints[3] = {{3.0f, 0.5f, -57.0f},
+                                {-3.0f, 0.5f, -57.0f},
+                                {0.0f, 25.0f, -65.0f}};
+
+      m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
+      glNormal3fv(vNormal);
+      glVertex3fv(vPoints[0]);
+      glVertex3fv(vPoints[1]);
+      glVertex3fv(vPoints[2]);
+    }
+
+    glEnd();
+
+    // Restore the matrix state
   }
-
-  {
-    M3DVector3f vPoints[3] = {{0.0f, 0.0f, 60.0f},
-                              {0.0f, 15.0f, 30.0f},
-                              {-15.0f, 0.0f, 30.0f}};
-
-    m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
-    glNormal3fv(vNormal);
-    glVertex3fv(vPoints[0]);
-    glVertex3fv(vPoints[1]);
-    glVertex3fv(vPoints[2]);
-  }
-
-  // Body of the Plane ////////////////////////
-  {
-    M3DVector3f vPoints[3] = {{-15.0f, 0.0f, 30.0f},
-                              {0.0f, 15.0f, 30.0f},
-                              {0.0f, 0.0f, -56.0f}};
-
-    m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
-    glNormal3fv(vNormal);
-    glVertex3fv(vPoints[0]);
-    glVertex3fv(vPoints[1]);
-    glVertex3fv(vPoints[2]);
-  }
-
-  {
-    M3DVector3f vPoints[3] = {{0.0f, 0.0f, -56.0f},
-                              {0.0f, 15.0f, 30.0f},
-                              {15.0f, 0.0f, 30.0f}};
-
-    m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
-    glNormal3fv(vNormal);
-    glVertex3fv(vPoints[0]);
-    glVertex3fv(vPoints[1]);
-    glVertex3fv(vPoints[2]);
-  }
-
-  glNormal3f(0.0f, -1.0f, 0.0f);
-  glVertex3f(15.0f, 0.0f, 30.0f);
-  glVertex3f(-15.0f, 0.0f, 30.0f);
-  glVertex3f(0.0f, 0.0f, -56.0f);
-
-  ///////////////////////////////////////////////
-  // Left wing
-  // Large triangle for bottom of wing
-  {
-    M3DVector3f vPoints[3] = {{0.0f, 2.0f, 27.0f},
-                              {-60.0f, 2.0f, -8.0f},
-                              {60.0f, 2.0f, -8.0f}};
-
-    m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
-    glNormal3fv(vNormal);
-    glVertex3fv(vPoints[0]);
-    glVertex3fv(vPoints[1]);
-    glVertex3fv(vPoints[2]);
-  }
-
-  {
-    M3DVector3f vPoints[3] = {{60.0f, 2.0f, -8.0f},
-                              {0.0f, 7.0f, -8.0f},
-                              {0.0f, 2.0f, 27.0f}};
-
-    m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
-    glNormal3fv(vNormal);
-    glVertex3fv(vPoints[0]);
-    glVertex3fv(vPoints[1]);
-    glVertex3fv(vPoints[2]);
-  }
-
-  {
-    M3DVector3f vPoints[3] = {{60.0f, 2.0f, -8.0f},
-                              {-60.0f, 2.0f, -8.0f},
-                              {0.0f, 7.0f, -8.0f}};
-
-    m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
-    glNormal3fv(vNormal);
-    glVertex3fv(vPoints[0]);
-    glVertex3fv(vPoints[1]);
-    glVertex3fv(vPoints[2]);
-  }
-
-  {
-    M3DVector3f vPoints[3] = {{0.0f, 2.0f, 27.0f},
-                              {0.0f, 7.0f, -8.0f},
-                              {-60.0f, 2.0f, -8.0f}};
-
-    m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
-    glNormal3fv(vNormal);
-    glVertex3fv(vPoints[0]);
-    glVertex3fv(vPoints[1]);
-    glVertex3fv(vPoints[2]);
-  }
-
-  // Tail section///////////////////////////////
-  // Bottom of back fin
-  glNormal3f(0.0f, -1.0f, 0.0f);
-  glVertex3f(-30.0f, -0.50f, -57.0f);
-  glVertex3f(30.0f, -0.50f, -57.0f);
-  glVertex3f(0.0f, -0.50f, -40.0f);
-
-  {
-    M3DVector3f vPoints[3] = {{0.0f, -0.5f, -40.0f},
-                              {30.0f, -0.5f, -57.0f},
-                              {0.0f, 4.0f, -57.0f}};
-
-    m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
-    glNormal3fv(vNormal);
-    glVertex3fv(vPoints[0]);
-    glVertex3fv(vPoints[1]);
-    glVertex3fv(vPoints[2]);
-  }
-
-  {
-    M3DVector3f vPoints[3] = {{0.0f, 4.0f, -57.0f},
-                              {-30.0f, -0.5f, -57.0f},
-                              {0.0f, -0.5f, -40.0f}};
-
-    m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
-    glNormal3fv(vNormal);
-    glVertex3fv(vPoints[0]);
-    glVertex3fv(vPoints[1]);
-    glVertex3fv(vPoints[2]);
-  }
-
-  {
-    M3DVector3f vPoints[3] = {{30.0f, -0.5f, -57.0f},
-                              {-30.0f, -0.5f, -57.0f},
-                              {0.0f, 4.0f, -57.0f}};
-
-    m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
-    glNormal3fv(vNormal);
-    glVertex3fv(vPoints[0]);
-    glVertex3fv(vPoints[1]);
-    glVertex3fv(vPoints[2]);
-  }
-
-  {
-    M3DVector3f vPoints[3] = {{0.0f, 0.5f, -40.0f},
-                              {3.0f, 0.5f, -57.0f},
-                              {0.0f, 25.0f, -65.0f}};
-
-    m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
-    glNormal3fv(vNormal);
-    glVertex3fv(vPoints[0]);
-    glVertex3fv(vPoints[1]);
-    glVertex3fv(vPoints[2]);
-  }
-
-  {
-    M3DVector3f vPoints[3] = {{0.0f, 25.0f, -65.0f},
-                              {-3.0f, 0.5f, -57.0f},
-                              {0.0f, 0.5f, -40.0f}};
-
-    m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
-    glNormal3fv(vNormal);
-    glVertex3fv(vPoints[0]);
-    glVertex3fv(vPoints[1]);
-    glVertex3fv(vPoints[2]);
-  }
-
-  {
-    M3DVector3f vPoints[3] = {{3.0f, 0.5f, -57.0f},
-                              {-3.0f, 0.5f, -57.0f},
-                              {0.0f, 25.0f, -65.0f}};
-
-    m3dFindNormal(vNormal, vPoints[0], vPoints[1], vPoints[2]);
-    glNormal3fv(vNormal);
-    glVertex3fv(vPoints[0]);
-    glVertex3fv(vPoints[1]);
-    glVertex3fv(vPoints[2]);
-  }
-
-  glEnd();
-
-  // Restore the matrix state
-  glPopMatrix();
   // Display the results
   glutSwapBuffers();
 }

@@ -3,7 +3,8 @@
 // Demonstrates procedural texture mapping
 // Program by Benjamin Lipchak
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/glframe.h"  // OpenGL toolkit
 
@@ -151,11 +152,12 @@ void DrawModels(void) {
   M3DMatrix44f mv;
 
   // Transform light position to eye space
-  glPushMatrix();
-  glRotatef(lightRotation, 0.0, 1.0, 0.0);
-  glGetFloatv(GL_MODELVIEW_MATRIX, mv);
-  m3dTransformVector3(lightPosEye, lightPos, mv);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(lightRotation, 0.0, 1.0, 0.0);
+    glGetFloatv(GL_MODELVIEW_MATRIX, mv);
+    m3dTransformVector3(lightPosEye, lightPos, mv);
+  }
 
   GLint uniformLoc = glGetUniformLocation(progObj[whichShader], "lightPos");
   if (uniformLoc != -1) {

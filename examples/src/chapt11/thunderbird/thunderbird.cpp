@@ -3,7 +3,8 @@
 // Demonstrates rendering a sample model with indexed vertex arrays
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include <math.h>
 
@@ -174,32 +175,33 @@ void RenderScene(void) {
 
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  glPushMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
 
-  glTranslatef(0.0f, 0.0f, -4.0f);
-  glRotatef(10.0f, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+    glTranslatef(0.0f, 0.0f, -4.0f);
+    glRotatef(10.0f, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  glPushMatrix();
-  glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
-  glBindTexture(GL_TEXTURE_2D, textureObjects[BODY_TEXTURE]);
-  glScalef(.01, .01, .01);
-  glCallList(bodyList);  // DrawBody();
-  glPopMatrix();
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+      glBindTexture(GL_TEXTURE_2D, textureObjects[BODY_TEXTURE]);
+      glScalef(.01, .01, .01);
+      glCallList(bodyList);  // DrawBody();
+    }
 
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  glTranslatef(0.0f, 0.132f, 0.555f);
-  glBindTexture(GL_TEXTURE_2D, textureObjects[GLASS_TEXTURE]);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glTranslatef(0.0f, 0.132f, 0.555f);
+    glBindTexture(GL_TEXTURE_2D, textureObjects[GLASS_TEXTURE]);
 
-  glScalef(0.01, 0.01, 0.01);
-  glFrontFace(GL_CW);
-  glCallList(glassList);  // DrawGlass();
-  glFrontFace(GL_CCW);
-  glCallList(glassList);  // DrawGlass();
-  glDisable(GL_BLEND);
-
-  glPopMatrix();
+    glScalef(0.01, 0.01, 0.01);
+    glFrontFace(GL_CW);
+    glCallList(glassList);  // DrawGlass();
+    glFrontFace(GL_CCW);
+    glCallList(glassList);  // DrawGlass();
+    glDisable(GL_BLEND);
+  }
 
   // Do the buffer Swap
   glutSwapBuffers();

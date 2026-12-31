@@ -3,7 +3,8 @@
 // Demonstrates rendering with Indexed Vertex Arrays
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 // Array containing the six vertices of the cube
 /* A numeric table reads better packed in rows than one element per line
@@ -45,21 +46,21 @@ void RenderScene(void) {
 
   // Save the matrix state
   glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
-  glTranslatef(0.0f, 0.0f, -200.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glTranslatef(0.0f, 0.0f, -200.0f);
 
-  // Rotate about x and y axes
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 0.0f, 1.0f);
+    // Rotate about x and y axes
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 0.0f, 1.0f);
 
-  // Enable and specify the vertex array
-  glEnableClientState(GL_VERTEX_ARRAY);
-  glVertexPointer(3, GL_FLOAT, 0, corners);
+    // Enable and specify the vertex array
+    glEnableClientState(GL_VERTEX_ARRAY);
+    glVertexPointer(3, GL_FLOAT, 0, corners);
 
-  // Using Drawarrays
-  glDrawElements(GL_QUADS, 24, GL_UNSIGNED_BYTE, indexes);
-
-  glPopMatrix();
+    // Using Drawarrays
+    glDrawElements(GL_QUADS, 24, GL_UNSIGNED_BYTE, indexes);
+  }
 
   // Swap buffers
   glutSwapBuffers();

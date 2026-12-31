@@ -3,7 +3,8 @@
 // Demonstrates line stippling
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include <math.h>
 
@@ -24,26 +25,27 @@ void RenderScene(void) {
   glClear(GL_COLOR_BUFFER_BIT);
 
   // Save matrix state and do the rotation
-  glPushMatrix();
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  // Step up Y axis 20 units at a time
-  for (y = -90.0f; y < 90.0f; y += 20.0f) {
-    // Reset the repeat factor and pattern
-    glLineStipple(factor, pattern);
+    // Step up Y axis 20 units at a time
+    for (y = -90.0f; y < 90.0f; y += 20.0f) {
+      // Reset the repeat factor and pattern
+      glLineStipple(factor, pattern);
 
-    // Draw the line
-    glBegin(GL_LINES);
-    glVertex2f(-80.0f, y);
-    glVertex2f(80.0f, y);
-    glEnd();
+      // Draw the line
+      glBegin(GL_LINES);
+      glVertex2f(-80.0f, y);
+      glVertex2f(80.0f, y);
+      glEnd();
 
-    factor++;
+      factor++;
+    }
+
+    // Restore transformations
   }
-
-  // Restore transformations
-  glPopMatrix();
 
   // Flush drawing commands
   glutSwapBuffers();

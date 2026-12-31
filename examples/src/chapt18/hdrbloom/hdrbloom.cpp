@@ -3,7 +3,8 @@
 // Demonstrates HDR rendering with bloom
 // Program by Benjamin Lipchak
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/glframe.h"  // OpenGL toolkit
 
@@ -190,20 +191,20 @@ void DrawModels(void) {
   M3DMatrix44f mv;
 
   // Transform light position to eye space
-  glPushMatrix();
-  glRotatef(lightRotation, 0.0, 1.0, 0.0);
-  glGetFloatv(GL_MODELVIEW_MATRIX, mv);
-  m3dTransformVector3(lightPosEye, lightPos, mv);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(lightRotation, 0.0, 1.0, 0.0);
+    glGetFloatv(GL_MODELVIEW_MATRIX, mv);
+    m3dTransformVector3(lightPosEye, lightPos, mv);
+  }
 
   glUniform3fv(lightPosLoc, 1, lightPosEye);
 
   // Draw sphere
-  glPushMatrix();
+  const gl_state::PushedMatrix pushed_matrix;
   // spin the ball, but 5x slower because it looks better
   glRotatef(animationAngle / 5.0f, 0.0f, 1.0f, 0.0f);
   glutSolidSphere(50.0f, tess, tess);
-  glPopMatrix();
 }
 
 // 1st pass:

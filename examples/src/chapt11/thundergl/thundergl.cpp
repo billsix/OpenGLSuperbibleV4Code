@@ -3,7 +3,8 @@
 // Demonstrates everything but the kitchen sink...
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/glframe.h"  // Camera class
 
@@ -351,12 +352,13 @@ void DrawThunderBird(void) {
   glDisable(GL_TEXTURE_CUBE_MAP);
   glActiveTexture(GL_TEXTURE0);
 
-  glPushMatrix();
-  glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
-  glTexEnvi(GL_TEXTURE_2D, GL_TEXTURE_ENV_MODE, GL_MODULATE);
-  glBindTexture(GL_TEXTURE_2D, textureObjects[BODY_TEXTURE]);
-  thunderBirdBody.Draw();
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+    glTexEnvi(GL_TEXTURE_2D, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+    glBindTexture(GL_TEXTURE_2D, textureObjects[BODY_TEXTURE]);
+    thunderBirdBody.Draw();
+  }
 
   glActiveTexture(GL_TEXTURE1);
   glEnable(GL_TEXTURE_CUBE_MAP);
@@ -385,96 +387,101 @@ void RenderScene(void) {
   // Clear the window
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  glPushMatrix();
-  frameCamera.ApplyCameraTransform();  // Move the camera about
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    frameCamera.ApplyCameraTransform();  // Move the camera about
 
-  // Sky Box is manually textured
-  glActiveTexture(GL_TEXTURE0);
-  glDisable(GL_TEXTURE_2D);
-  glActiveTexture(GL_TEXTURE1);
+    // Sky Box is manually textured
+    glActiveTexture(GL_TEXTURE0);
+    glDisable(GL_TEXTURE_2D);
+    glActiveTexture(GL_TEXTURE1);
 
-  glEnable(GL_TEXTURE_CUBE_MAP);
-  glDisable(GL_TEXTURE_GEN_S);
-  glDisable(GL_TEXTURE_GEN_T);
-  glDisable(GL_TEXTURE_GEN_R);
-  glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_DECAL);
-  DrawSkyBox();
+    glEnable(GL_TEXTURE_CUBE_MAP);
+    glDisable(GL_TEXTURE_GEN_S);
+    glDisable(GL_TEXTURE_GEN_T);
+    glDisable(GL_TEXTURE_GEN_R);
+    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_DECAL);
+    DrawSkyBox();
 
-  // Use texgen to apply cube map
-  glEnable(GL_TEXTURE_GEN_S);
-  glEnable(GL_TEXTURE_GEN_T);
-  glEnable(GL_TEXTURE_GEN_R);
-  glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
-  glDisable(GL_TEXTURE_CUBE_MAP);
+    // Use texgen to apply cube map
+    glEnable(GL_TEXTURE_GEN_S);
+    glEnable(GL_TEXTURE_GEN_T);
+    glEnable(GL_TEXTURE_GEN_R);
+    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+    glDisable(GL_TEXTURE_CUBE_MAP);
 
-  glActiveTexture(GL_TEXTURE0);
-  glEnable(GL_TEXTURE_2D);
+    glActiveTexture(GL_TEXTURE0);
+    glEnable(GL_TEXTURE_2D);
 
-  glActiveTexture(GL_TEXTURE1);
-  glMatrixMode(GL_TEXTURE);
-  glPushMatrix();
+    glActiveTexture(GL_TEXTURE1);
+    glMatrixMode(GL_TEXTURE);
+    {
+      const gl_state::PushedMatrix pushed_matrix;
 
-  // Invert camera matrix (rotation only) and apply to
-  // texture coordinates
-  M3DMatrix44f m, invert;
-  frameCamera.GetCameraOrientation(m);
-  m3dInvertMatrix44(invert, m);
-  glMultMatrixf(invert);
-  glActiveTexture(GL_TEXTURE0);
-  glMatrixMode(GL_MODELVIEW);
+      // Invert camera matrix (rotation only) and apply to
+      // texture coordinates
+      M3DMatrix44f m, invert;
+      frameCamera.GetCameraOrientation(m);
+      m3dInvertMatrix44(invert, m);
+      glMultMatrixf(invert);
+      glActiveTexture(GL_TEXTURE0);
+      glMatrixMode(GL_MODELVIEW);
 
-  // This displays a rotating ThunderBird Model
-  static GLfloat yRot = 0.0f;
-  yRot += 0.1f;
-  glTranslatef(0.0f, 19.6f, -3.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
-  DrawThunderBird();
+      // This displays a rotating ThunderBird Model
+      static GLfloat yRot = 0.0f;
+      yRot += 0.1f;
+      glTranslatef(0.0f, 19.6f, -3.0f);
+      glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+      DrawThunderBird();
 
-  // This shows four ThunderBirds flying in formation
-  // Coment out the above section, and uncomment
-  // the following section to see the four ThunderBirds
-  // in formation.
-  /*
-          glPushMatrix();
-              glTranslatef(0.0f, 21.5f, -7.0f);
-              glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
-              glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
-              glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
-              DrawThunderBird();
-          glPopMatrix();
+      // This shows four ThunderBirds flying in formation
+      // Coment out the above section, and uncomment
+      // the following section to see the four ThunderBirds
+      // in formation.
+      /*
+    {
+    const gl_state::PushedMatrix pushed_matrix;
+                  glTranslatef(0.0f, 21.5f, -7.0f);
+                  glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+                  glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
+                  glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
+                  DrawThunderBird();
+    }
 
-          glPushMatrix();
-              glTranslatef(0.85f, 20.75f, -6.5f);
-              glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
-              glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
-              glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
-              DrawThunderBird();
-          glPopMatrix();
+    {
+    const gl_state::PushedMatrix pushed_matrix;
+                  glTranslatef(0.85f, 20.75f, -6.5f);
+                  glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+                  glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
+                  glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
+                  DrawThunderBird();
+    }
 
-          glPushMatrix();
-              glTranslatef(-1.0f, 19.75f, -7.0f);
-              glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
-              glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
-              glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
-              DrawThunderBird();
-          glPopMatrix();
+    {
+    const gl_state::PushedMatrix pushed_matrix;
+                  glTranslatef(-1.0f, 19.75f, -7.0f);
+                  glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+                  glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
+                  glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
+                  DrawThunderBird();
+    }
 
-          glPushMatrix();
-              glTranslatef(-0.15f, 19.0f, -6.5f);
-              glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
-              glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
-              glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
-              DrawThunderBird();
-          glPopMatrix();
-  */
+    {
+    const gl_state::PushedMatrix pushed_matrix;
+                  glTranslatef(-0.15f, 19.0f, -6.5f);
+                  glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+                  glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
+                  glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
+                  DrawThunderBird();
+    }
+      */
 
-  glMatrixMode(GL_TEXTURE);
-  glActiveTexture(GL_TEXTURE1);
-  glPopMatrix();
-  glActiveTexture(GL_TEXTURE0);
-  glMatrixMode(GL_MODELVIEW);
-
-  glPopMatrix();
+      glMatrixMode(GL_TEXTURE);
+      glActiveTexture(GL_TEXTURE1);
+    }
+    glActiveTexture(GL_TEXTURE0);
+    glMatrixMode(GL_MODELVIEW);
+  }
 
   // Do the buffer Swap
   glutSwapBuffers();

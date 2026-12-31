@@ -22,7 +22,7 @@ sleep 1
 probe() {
     demo="$1"
     cd "$build/bin/$demo" || return
-    LD_PRELOAD="$logs/frame_probe.so" timeout 100 "./${demo#*/}" >"$logs/${demo//\//-}.log" 2>/dev/null
+    LD_PRELOAD="$logs/frame_probe.so" timeout 45 "./${demo#*/}" >"$logs/${demo//\//-}.log" 2>/dev/null
     echo "exit $?" >>"$logs/${demo//\//-}.log"
 }
 export -f probe

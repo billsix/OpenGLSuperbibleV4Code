@@ -3,7 +3,8 @@
 // Richard S. Wright Jr.
 // rwright@starstonesoftware.com
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include <math.h>
 
@@ -83,7 +84,7 @@ void DrawSphere(float radius) {
 void DrawObjects(void) {
   // Save the matrix state and do the rotations
   glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
+  const gl_state::PushedMatrix pushed_matrix;
 
   // Translate the whole scene out and into view
   glTranslatef(-0.75f, 0.0f, -2.5f);
@@ -107,7 +108,6 @@ void DrawObjects(void) {
   DrawSphere(0.5f);
 
   // Restore the matrix state
-  glPopMatrix();  // Modelview matrix
 }
 
 ///////////////////////////////////////////////////////////
@@ -241,29 +241,30 @@ void ProcessSelection(int xPos, int yPos) {
 
   // Switch to projection and save the matrix
   glMatrixMode(GL_PROJECTION);
-  glPushMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
 
-  // Change render mode
-  glRenderMode(GL_SELECT);
+    // Change render mode
+    glRenderMode(GL_SELECT);
 
-  // Establish new clipping volume to be unit cube around
-  // mouse cursor point (xPos, yPos) and extending two pixels
-  // in the vertical and horizontal direction
-  glLoadIdentity();
-  gluPickMatrix(xPos, viewport[3] - yPos + viewport[1], 2, 2, viewport);
+    // Establish new clipping volume to be unit cube around
+    // mouse cursor point (xPos, yPos) and extending two pixels
+    // in the vertical and horizontal direction
+    glLoadIdentity();
+    gluPickMatrix(xPos, viewport[3] - yPos + viewport[1], 2, 2, viewport);
 
-  // Apply perspective matrix
-  gluPerspective(60.0f, fAspect, 1.0, 425.0);
+    // Apply perspective matrix
+    gluPerspective(60.0f, fAspect, 1.0, 425.0);
 
-  // Draw the scene
-  DrawObjects();
+    // Draw the scene
+    DrawObjects();
 
-  // Collect the hits
-  hits = glRenderMode(GL_RENDER);
+    // Collect the hits
+    hits = glRenderMode(GL_RENDER);
 
-  // Restore the projection matrix
-  glMatrixMode(GL_PROJECTION);
-  glPopMatrix();
+    // Restore the projection matrix
+    glMatrixMode(GL_PROJECTION);
+  }
 
   // Go back to modelview for normal rendering
   glMatrixMode(GL_MODELVIEW);

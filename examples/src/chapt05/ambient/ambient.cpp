@@ -4,7 +4,8 @@
 // Demonstrates Ambient Lighting
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // System and OpenGL Stuff
+#include "../../shared/gltools.h"   // System and OpenGL Stuff
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "imgui.h"
 
@@ -39,101 +40,101 @@ void RenderScene(void) {
   }
 
   // Save the matrix state
-  glPushMatrix();
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  // Nose Cone /////////////////////////////
-  // Bright Green
-  glColor3ub(0, 255, 0);
-  glBegin(GL_TRIANGLES);
-  glVertex3f(0.0f, 0.0f, 60.0f);
-  glVertex3f(-15.0f, 0.0f, 30.0f);
-  glVertex3f(15.0f, 0.0f, 30.0f);
+    // Nose Cone /////////////////////////////
+    // Bright Green
+    glColor3ub(0, 255, 0);
+    glBegin(GL_TRIANGLES);
+    glVertex3f(0.0f, 0.0f, 60.0f);
+    glVertex3f(-15.0f, 0.0f, 30.0f);
+    glVertex3f(15.0f, 0.0f, 30.0f);
 
-  glVertex3f(15.0f, 0.0f, 30.0f);
-  glVertex3f(0.0f, 15.0f, 30.0f);
-  glVertex3f(0.0f, 0.0f, 60.0f);
+    glVertex3f(15.0f, 0.0f, 30.0f);
+    glVertex3f(0.0f, 15.0f, 30.0f);
+    glVertex3f(0.0f, 0.0f, 60.0f);
 
-  glVertex3f(0.0f, 0.0f, 60.0f);
-  glVertex3f(0.0f, 15.0f, 30.0f);
-  glVertex3f(-15.0f, 0.0f, 30.0f);
+    glVertex3f(0.0f, 0.0f, 60.0f);
+    glVertex3f(0.0f, 15.0f, 30.0f);
+    glVertex3f(-15.0f, 0.0f, 30.0f);
 
-  // Body of the Plane ////////////////////////
-  // light gray
-  glColor3ub(192, 192, 192);
-  glVertex3f(-15.0f, 0.0f, 30.0f);
-  glVertex3f(0.0f, 15.0f, 30.0f);
-  glVertex3f(0.0f, 0.0f, -56.0f);
+    // Body of the Plane ////////////////////////
+    // light gray
+    glColor3ub(192, 192, 192);
+    glVertex3f(-15.0f, 0.0f, 30.0f);
+    glVertex3f(0.0f, 15.0f, 30.0f);
+    glVertex3f(0.0f, 0.0f, -56.0f);
 
-  glVertex3f(0.0f, 0.0f, -56.0f);
-  glVertex3f(0.0f, 15.0f, 30.0f);
-  glVertex3f(15.0f, 0.0f, 30.0f);
+    glVertex3f(0.0f, 0.0f, -56.0f);
+    glVertex3f(0.0f, 15.0f, 30.0f);
+    glVertex3f(15.0f, 0.0f, 30.0f);
 
-  glVertex3f(15.0f, 0.0f, 30.0f);
-  glVertex3f(-15.0f, 0.0f, 30.0f);
-  glVertex3f(0.0f, 0.0f, -56.0f);
+    glVertex3f(15.0f, 0.0f, 30.0f);
+    glVertex3f(-15.0f, 0.0f, 30.0f);
+    glVertex3f(0.0f, 0.0f, -56.0f);
 
-  ///////////////////////////////////////////////
-  // Left wing
-  // Dark gray
-  glColor3ub(64, 64, 64);
-  glVertex3f(0.0f, 2.0f, 27.0f);
-  glVertex3f(-60.0f, 2.0f, -8.0f);
-  glVertex3f(60.0f, 2.0f, -8.0f);
+    ///////////////////////////////////////////////
+    // Left wing
+    // Dark gray
+    glColor3ub(64, 64, 64);
+    glVertex3f(0.0f, 2.0f, 27.0f);
+    glVertex3f(-60.0f, 2.0f, -8.0f);
+    glVertex3f(60.0f, 2.0f, -8.0f);
 
-  glVertex3f(60.0f, 2.0f, -8.0f);
-  glVertex3f(0.0f, 7.0f, -8.0f);
-  glVertex3f(0.0f, 2.0f, 27.0f);
+    glVertex3f(60.0f, 2.0f, -8.0f);
+    glVertex3f(0.0f, 7.0f, -8.0f);
+    glVertex3f(0.0f, 2.0f, 27.0f);
 
-  glVertex3f(60.0f, 2.0f, -8.0f);
-  glVertex3f(-60.0f, 2.0f, -8.0f);
-  glVertex3f(0.0f, 7.0f, -8.0f);
+    glVertex3f(60.0f, 2.0f, -8.0f);
+    glVertex3f(-60.0f, 2.0f, -8.0f);
+    glVertex3f(0.0f, 7.0f, -8.0f);
 
-  // Other wing top section
-  glVertex3f(0.0f, 2.0f, 27.0f);
-  glVertex3f(0.0f, 7.0f, -8.0f);
-  glVertex3f(-60.0f, 2.0f, -8.0f);
+    // Other wing top section
+    glVertex3f(0.0f, 2.0f, 27.0f);
+    glVertex3f(0.0f, 7.0f, -8.0f);
+    glVertex3f(-60.0f, 2.0f, -8.0f);
 
-  // Tail section///////////////////////////////
-  // Bottom of back fin
-  glColor3ub(255, 255, 0);
-  glVertex3f(-30.0f, -0.50f, -57.0f);
-  glVertex3f(30.0f, -0.50f, -57.0f);
-  glVertex3f(0.0f, -0.50f, -40.0f);
+    // Tail section///////////////////////////////
+    // Bottom of back fin
+    glColor3ub(255, 255, 0);
+    glVertex3f(-30.0f, -0.50f, -57.0f);
+    glVertex3f(30.0f, -0.50f, -57.0f);
+    glVertex3f(0.0f, -0.50f, -40.0f);
 
-  // top of left side
-  glVertex3f(0.0f, -0.5f, -40.0f);
-  glVertex3f(30.0f, -0.5f, -57.0f);
-  glVertex3f(0.0f, 4.0f, -57.0f);
+    // top of left side
+    glVertex3f(0.0f, -0.5f, -40.0f);
+    glVertex3f(30.0f, -0.5f, -57.0f);
+    glVertex3f(0.0f, 4.0f, -57.0f);
 
-  // top of right side
-  glVertex3f(0.0f, 4.0f, -57.0f);
-  glVertex3f(-30.0f, -0.5f, -57.0f);
-  glVertex3f(0.0f, -0.5f, -40.0f);
+    // top of right side
+    glVertex3f(0.0f, 4.0f, -57.0f);
+    glVertex3f(-30.0f, -0.5f, -57.0f);
+    glVertex3f(0.0f, -0.5f, -40.0f);
 
-  // back of bottom of tail
-  glVertex3f(30.0f, -0.5f, -57.0f);
-  glVertex3f(-30.0f, -0.5f, -57.0f);
-  glVertex3f(0.0f, 4.0f, -57.0f);
+    // back of bottom of tail
+    glVertex3f(30.0f, -0.5f, -57.0f);
+    glVertex3f(-30.0f, -0.5f, -57.0f);
+    glVertex3f(0.0f, 4.0f, -57.0f);
 
-  // Top of Tail section left
-  glColor3ub(255, 0, 0);
-  glVertex3f(0.0f, 0.5f, -40.0f);
-  glVertex3f(3.0f, 0.5f, -57.0f);
-  glVertex3f(0.0f, 25.0f, -65.0f);
+    // Top of Tail section left
+    glColor3ub(255, 0, 0);
+    glVertex3f(0.0f, 0.5f, -40.0f);
+    glVertex3f(3.0f, 0.5f, -57.0f);
+    glVertex3f(0.0f, 25.0f, -65.0f);
 
-  glVertex3f(0.0f, 25.0f, -65.0f);
-  glVertex3f(-3.0f, 0.5f, -57.0f);
-  glVertex3f(0.0f, 0.5f, -40.0f);
+    glVertex3f(0.0f, 25.0f, -65.0f);
+    glVertex3f(-3.0f, 0.5f, -57.0f);
+    glVertex3f(0.0f, 0.5f, -40.0f);
 
-  // Back of horizontal section
-  glVertex3f(3.0f, 0.5f, -57.0f);
-  glVertex3f(-3.0f, 0.5f, -57.0f);
-  glVertex3f(0.0f, 25.0f, -65.0f);
-  glEnd();
-
-  glPopMatrix();
+    // Back of horizontal section
+    glVertex3f(3.0f, 0.5f, -57.0f);
+    glVertex3f(-3.0f, 0.5f, -57.0f);
+    glVertex3f(0.0f, 25.0f, -65.0f);
+    glEnd();
+  }
 
   // Rendering
   ImGui::Render();

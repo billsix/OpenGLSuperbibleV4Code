@@ -2,7 +2,8 @@
 // OpenGL SuperBible
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include <string.h>
 
@@ -59,26 +60,27 @@ void RenderScene(void) {
 
   // Save the modelview matrix stack
   glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
 
-  // Rotate the mesh around to make it easier to see
-  glRotatef(330.0f, 1.0f, 0.0f, 0.0f);
+    // Rotate the mesh around to make it easier to see
+    glRotatef(330.0f, 1.0f, 0.0f, 0.0f);
 
-  // Render the NURB
-  // Begin the NURB definition
-  gluBeginCurve(pNurb);
+    // Render the NURB
+    // Begin the NURB definition
+    gluBeginCurve(pNurb);
 
-  // Evaluate the surface
-  gluNurbsCurve(pNurb, 8, Knots, 3, &ctrlPoints[0][0], 4, GL_MAP1_VERTEX_3);
+    // Evaluate the surface
+    gluNurbsCurve(pNurb, 8, Knots, 3, &ctrlPoints[0][0], 4, GL_MAP1_VERTEX_3);
 
-  // Done with surface
-  gluEndCurve(pNurb);
+    // Done with surface
+    gluEndCurve(pNurb);
 
-  // Show the control points
-  DrawPoints();
+    // Show the control points
+    DrawPoints();
 
-  // Restore the modelview matrix
-  glPopMatrix();
+    // Restore the modelview matrix
+  }
 
   // Dispalay the image
   glutSwapBuffers();

@@ -4,7 +4,8 @@
 // and a camera.
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/glframe.h"  // Frame Class
 
@@ -66,33 +67,35 @@ void RenderScene(void) {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  glPushMatrix();
-  frameCamera.ApplyCameraTransform();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    frameCamera.ApplyCameraTransform();
 
-  // Draw the ground
-  DrawGround();
+    // Draw the ground
+    DrawGround();
 
-  // Draw the randomly located spheres
-  for (i = 0; i < NUM_SPHERES; i++) {
-    glPushMatrix();
-    spheres[i].ApplyActorTransform();
-    glutSolidSphere(0.1f, 13, 26);
-    glPopMatrix();
+    // Draw the randomly located spheres
+    for (i = 0; i < NUM_SPHERES; i++) {
+      const gl_state::PushedMatrix pushed_matrix;
+      spheres[i].ApplyActorTransform();
+      glutSolidSphere(0.1f, 13, 26);
+    }
+
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glTranslatef(0.0f, 0.0f, -2.5f);
+
+      {
+        const gl_state::PushedMatrix pushed_matrix;
+        glRotatef(-yRot * 2.0f, 0.0f, 1.0f, 0.0f);
+        glTranslatef(1.0f, 0.0f, 0.0f);
+        glutSolidSphere(0.1f, 13, 26);
+      }
+
+      glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+      gltDrawTorus(0.35, 0.15, 40, 20);
+    }
   }
-
-  glPushMatrix();
-  glTranslatef(0.0f, 0.0f, -2.5f);
-
-  glPushMatrix();
-  glRotatef(-yRot * 2.0f, 0.0f, 1.0f, 0.0f);
-  glTranslatef(1.0f, 0.0f, 0.0f);
-  glutSolidSphere(0.1f, 13, 26);
-  glPopMatrix();
-
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
-  gltDrawTorus(0.35, 0.15, 40, 20);
-  glPopMatrix();
-  glPopMatrix();
 
   // Do the buffer Swap
   glutSwapBuffers();

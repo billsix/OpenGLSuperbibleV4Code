@@ -3,7 +3,8 @@
 // Demonstrates shadow mapping
 // Program by Benjamin Lipchak
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/math3d.h"
 
@@ -56,33 +57,35 @@ void DrawModels(GLboolean drawBasePlane) {
 
   // Draw green sphere
   glColor3f(0.0f, 1.0f, 0.0f);
-  glPushMatrix();
-  glTranslatef(-60.0f, 0.0f, 0.0f);
-  glutSolidSphere(25.0f, 50, 50);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glTranslatef(-60.0f, 0.0f, 0.0f);
+    glutSolidSphere(25.0f, 50, 50);
+  }
 
   // Draw yellow cone
   glColor3f(1.0f, 1.0f, 0.0f);
-  glPushMatrix();
-  glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
-  glTranslatef(60.0f, 0.0f, -24.0f);
-  glutSolidCone(25.0f, 50.0f, 50, 50);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+    glTranslatef(60.0f, 0.0f, -24.0f);
+    glutSolidCone(25.0f, 50.0f, 50, 50);
+  }
 
   // Draw magenta torus
   glColor3f(1.0f, 0.0f, 1.0f);
-  glPushMatrix();
-  glTranslatef(0.0f, 0.0f, 60.0f);
-  glutSolidTorus(8.0f, 16.0f, 50, 50);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glTranslatef(0.0f, 0.0f, 60.0f);
+    glutSolidTorus(8.0f, 16.0f, 50, 50);
+  }
 
   // Draw cyan octahedron
   glColor3f(0.0f, 1.0f, 1.0f);
-  glPushMatrix();
+  const gl_state::PushedMatrix pushed_matrix;
   glTranslatef(0.0f, 0.0f, -60.0f);
   glScalef(25.0f, 25.0f, 25.0f);
   glutSolidOctahedron();
-  glPopMatrix();
 }
 
 // Called to regenerate the shadow map
@@ -220,29 +223,30 @@ void RenderScene(void) {
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
     glMatrixMode(GL_TEXTURE);
-    glPushMatrix();
-    glLoadIdentity();
-    glEnable(GL_TEXTURE_2D);
-    glDisable(GL_LIGHTING);
-    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_NONE);
-    // Show the shadowMap at its actual size relative to window
-    glBegin(GL_QUADS);
-    glTexCoord2f(0.0f, 0.0f);
-    glVertex2f(-1.0f, -1.0f);
-    glTexCoord2f(1.0f, 0.0f);
-    glVertex2f(((GLfloat)shadowWidth / (GLfloat)windowWidth) * 2.0f - 1.0f,
-               -1.0f);
-    glTexCoord2f(1.0f, 1.0f);
-    glVertex2f(((GLfloat)shadowWidth / (GLfloat)windowWidth) * 2.0f - 1.0f,
-               ((GLfloat)shadowHeight / (GLfloat)windowHeight) * 2.0f - 1.0f);
-    glTexCoord2f(0.0f, 1.0f);
-    glVertex2f(-1.0f,
-               ((GLfloat)shadowHeight / (GLfloat)windowHeight) * 2.0f - 1.0f);
-    glEnd();
-    glDisable(GL_TEXTURE_2D);
-    glEnable(GL_LIGHTING);
-    glPopMatrix();
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glLoadIdentity();
+      glEnable(GL_TEXTURE_2D);
+      glDisable(GL_LIGHTING);
+      glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_NONE);
+      // Show the shadowMap at its actual size relative to window
+      glBegin(GL_QUADS);
+      glTexCoord2f(0.0f, 0.0f);
+      glVertex2f(-1.0f, -1.0f);
+      glTexCoord2f(1.0f, 0.0f);
+      glVertex2f(((GLfloat)shadowWidth / (GLfloat)windowWidth) * 2.0f - 1.0f,
+                 -1.0f);
+      glTexCoord2f(1.0f, 1.0f);
+      glVertex2f(((GLfloat)shadowWidth / (GLfloat)windowWidth) * 2.0f - 1.0f,
+                 ((GLfloat)shadowHeight / (GLfloat)windowHeight) * 2.0f - 1.0f);
+      glTexCoord2f(0.0f, 1.0f);
+      glVertex2f(-1.0f,
+                 ((GLfloat)shadowHeight / (GLfloat)windowHeight) * 2.0f - 1.0f);
+      glEnd();
+      glDisable(GL_TEXTURE_2D);
+      glEnable(GL_LIGHTING);
+    }
     glMatrixMode(GL_PROJECTION);
     gluPerspective(45.0f, 1.0f, 1.0f, 1000.0f);
     glMatrixMode(GL_MODELVIEW);

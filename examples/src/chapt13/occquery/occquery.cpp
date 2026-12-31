@@ -4,6 +4,7 @@
 // Program by Benjamin Lipchak
 
 #include "../../shared/gltools.h"
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/stopwatch.h"  // General purpose stop watch class
 
@@ -33,29 +34,30 @@ GLdouble cameraZoom = 0.6;
 void DrawOccluder(void) {
   glColor3f(0.5f, 0.25f, 0.0f);
 
-  glPushMatrix();
-  glScalef(30.0f, 30.0f, 1.0f);
-  glTranslatef(0.0f, 0.0f, 50.0f);
-  glutSolidCube(10.0f);
-  glTranslatef(0.0f, 0.0f, -100.0f);
-  glutSolidCube(10.0f);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glScalef(30.0f, 30.0f, 1.0f);
+    glTranslatef(0.0f, 0.0f, 50.0f);
+    glutSolidCube(10.0f);
+    glTranslatef(0.0f, 0.0f, -100.0f);
+    glutSolidCube(10.0f);
+  }
 
-  glPushMatrix();
-  glScalef(1.0f, 30.0f, 30.0f);
-  glTranslatef(50.0f, 0.0f, 0.0f);
-  glutSolidCube(10.0f);
-  glTranslatef(-100.0f, 0.0f, 0.0f);
-  glutSolidCube(10.0f);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glScalef(1.0f, 30.0f, 30.0f);
+    glTranslatef(50.0f, 0.0f, 0.0f);
+    glutSolidCube(10.0f);
+    glTranslatef(-100.0f, 0.0f, 0.0f);
+    glutSolidCube(10.0f);
+  }
 
-  glPushMatrix();
+  const gl_state::PushedMatrix pushed_matrix;
   glScalef(30.0f, 1.0f, 30.0f);
   glTranslatef(0.0f, 50.0f, 0.0f);
   glutSolidCube(10.0f);
   glTranslatef(0.0f, -100.0f, 0.0f);
   glutSolidCube(10.0f);
-  glPopMatrix();
 }
 
 // Called to draw sphere
@@ -102,7 +104,7 @@ void DrawModels(void) {
         for (b = 0; b < 3; b++) {
           if (showBoundingVolume) glColor3f(r * 0.5f, g * 0.5f, b * 0.5f);
 
-          glPushMatrix();
+          const gl_state::PushedMatrix pushed_matrix;
           glTranslatef(100.0f * r - 100.0f,
                        100.0f * g - 100.0f,
                        100.0f * b - 100.0f);
@@ -129,7 +131,6 @@ void DrawModels(void) {
               break;
           }
           glEndQuery(GL_SAMPLES_PASSED);
-          glPopMatrix();
         }
       }
     }
@@ -155,12 +156,11 @@ void DrawModels(void) {
       for (b = 0; b < 3; b++) {
         glColor3f(r * 0.5f, g * 0.5f, b * 0.5f);
 
-        glPushMatrix();
+        const gl_state::PushedMatrix pushed_matrix;
         glTranslatef(100.0f * r - 100.0f,
                      100.0f * g - 100.0f,
                      100.0f * b - 100.0f);
         DrawSphere((r * 9) + (g * 3) + b);
-        glPopMatrix();
       }
     }
   }

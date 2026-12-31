@@ -3,7 +3,8 @@
 // Demonstrates primative GL_LINES with line widths
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include <math.h>
 
@@ -24,31 +25,32 @@ void RenderScene(void) {
   glClear(GL_COLOR_BUFFER_BIT);
 
   // Save matrix state and do the rotation
-  glPushMatrix();
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  // Get line size metrics and save the smallest value
-  glGetFloatv(GL_LINE_WIDTH_RANGE, fSizes);
-  fCurrSize = fSizes[0];
+    // Get line size metrics and save the smallest value
+    glGetFloatv(GL_LINE_WIDTH_RANGE, fSizes);
+    fCurrSize = fSizes[0];
 
-  // Step up Y axis 20 units at a time
-  for (y = -90.0f; y < 90.0f; y += 20.0f) {
-    // Set the line width
-    glLineWidth(fCurrSize);
+    // Step up Y axis 20 units at a time
+    for (y = -90.0f; y < 90.0f; y += 20.0f) {
+      // Set the line width
+      glLineWidth(fCurrSize);
 
-    // Draw the line
-    glBegin(GL_LINES);
-    glVertex2f(-80.0f, y);
-    glVertex2f(80.0f, y);
-    glEnd();
+      // Draw the line
+      glBegin(GL_LINES);
+      glVertex2f(-80.0f, y);
+      glVertex2f(80.0f, y);
+      glEnd();
 
-    // Increase the line width
-    fCurrSize += 1.0f;
+      // Increase the line width
+      fCurrSize += 1.0f;
+    }
+
+    // Restore transformations
   }
-
-  // Restore transformations
-  glPopMatrix();
 
   // Flush drawing commands
   glutSwapBuffers();

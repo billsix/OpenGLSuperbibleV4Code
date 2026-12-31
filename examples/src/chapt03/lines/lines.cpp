@@ -4,7 +4,8 @@
 // Richard S. Wright Jr.
 // rwright@starstonesoftware.com
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 // Define a constant for the value of PI
 #define GL_PI 3.1415f
@@ -22,31 +23,32 @@ void RenderScene(void) {
   glClear(GL_COLOR_BUFFER_BIT);
 
   // Save matrix state and do the rotation
-  glPushMatrix();
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  // Call only once for all remaining points
-  glBegin(GL_LINES);
+    // Call only once for all remaining points
+    glBegin(GL_LINES);
 
-  z = 0.0f;
-  for (angle = 0.0f; angle <= GL_PI; angle += (GL_PI / 20.0f)) {
-    // Top half of the circle
-    x = 50.0f * sin(angle);
-    y = 50.0f * cos(angle);
-    glVertex3f(x, y, z);
+    z = 0.0f;
+    for (angle = 0.0f; angle <= GL_PI; angle += (GL_PI / 20.0f)) {
+      // Top half of the circle
+      x = 50.0f * sin(angle);
+      y = 50.0f * cos(angle);
+      glVertex3f(x, y, z);
 
-    // Bottom half of the circle
-    x = 50.0f * sin(angle + GL_PI);
-    y = 50.0f * cos(angle + GL_PI);
-    glVertex3f(x, y, z);
+      // Bottom half of the circle
+      x = 50.0f * sin(angle + GL_PI);
+      y = 50.0f * cos(angle + GL_PI);
+      glVertex3f(x, y, z);
+    }
+
+    // Done drawing points
+    glEnd();
+
+    // Restore transformations
   }
-
-  // Done drawing points
-  glEnd();
-
-  // Restore transformations
-  glPopMatrix();
 
   // Flush drawing commands
   glutSwapBuffers();

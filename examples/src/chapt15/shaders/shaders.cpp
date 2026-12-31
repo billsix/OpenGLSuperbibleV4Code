@@ -4,6 +4,7 @@
 // Program by Benjamin Lipchak
 
 #include "../../shared/gltools.h"
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "imgui.h"
 
@@ -127,33 +128,35 @@ void DrawModels(void) {
 
   // Draw green sphere
   glColor3f(0.0f, 1.0f, 0.0f);
-  glPushMatrix();
-  glTranslatef(-60.0f, 0.0f, 0.0f);
-  glutSolidSphere(25.0f, 50, 50);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glTranslatef(-60.0f, 0.0f, 0.0f);
+    glutSolidSphere(25.0f, 50, 50);
+  }
 
   // Draw yellow cone
   glColor3f(1.0f, 1.0f, 0.0f);
-  glPushMatrix();
-  glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
-  glTranslatef(60.0f, 0.0f, -24.0f);
-  glutSolidCone(25.0f, 50.0f, 50, 50);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+    glTranslatef(60.0f, 0.0f, -24.0f);
+    glutSolidCone(25.0f, 50.0f, 50, 50);
+  }
 
   // Draw magenta torus
   glColor3f(1.0f, 0.0f, 1.0f);
-  glPushMatrix();
-  glTranslatef(0.0f, 0.0f, 60.0f);
-  glutSolidTorus(8.0f, 16.0f, 50, 50);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glTranslatef(0.0f, 0.0f, 60.0f);
+    glutSolidTorus(8.0f, 16.0f, 50, 50);
+  }
 
   // Draw cyan octahedron
   glColor3f(0.0f, 1.0f, 1.0f);
-  glPushMatrix();
+  const gl_state::PushedMatrix pushed_matrix;
   glTranslatef(0.0f, 0.0f, -60.0f);
   glScalef(25.0f, 25.0f, 25.0f);
   glutSolidOctahedron();
-  glPopMatrix();
 }
 
 // Called to draw scene

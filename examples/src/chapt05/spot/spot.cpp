@@ -3,7 +3,8 @@
 // Demonstrates OpenGL Spotlight
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // System and OpenGL Stuff
+#include "../../shared/gltools.h"   // System and OpenGL Stuff
+#include "../../shared/gl_state.h"  // Scope guards
 
 // Rotation amounts
 static GLfloat xRot = 0.0f;
@@ -67,37 +68,38 @@ void RenderScene(void) {
 
   // First place the light
   // Save the coordinate transformation
-  glPushMatrix();
-  // Rotate coordinate system
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    // Rotate coordinate system
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
 
-  // Specify new position and direction in rotated coords.
-  glLightfv(GL_LIGHT0, GL_POSITION, lightPos);
-  glLightfv(GL_LIGHT0, GL_SPOT_DIRECTION, spotDir);
+    // Specify new position and direction in rotated coords.
+    glLightfv(GL_LIGHT0, GL_POSITION, lightPos);
+    glLightfv(GL_LIGHT0, GL_SPOT_DIRECTION, spotDir);
 
-  // Draw a red cone to enclose the light source
-  glColor3ub(255, 0, 0);
+    // Draw a red cone to enclose the light source
+    glColor3ub(255, 0, 0);
 
-  // Translate origin to move the cone out to where the light
-  // is positioned.
-  glTranslatef(lightPos[0], lightPos[1], lightPos[2]);
-  glutSolidCone(4.0f, 6.0f, 15, 15);
+    // Translate origin to move the cone out to where the light
+    // is positioned.
+    glTranslatef(lightPos[0], lightPos[1], lightPos[2]);
+    glutSolidCone(4.0f, 6.0f, 15, 15);
 
-  // Draw a smaller displaced sphere to denote the light bulb
-  // Save the lighting state variables
-  glPushAttrib(GL_LIGHTING_BIT);
+    // Draw a smaller displaced sphere to denote the light bulb
+    // Save the lighting state variables
+    glPushAttrib(GL_LIGHTING_BIT);
 
-  // Turn off lighting and specify a bright yellow sphere
-  glDisable(GL_LIGHTING);
-  glColor3ub(255, 255, 0);
-  glutSolidSphere(3.0f, 15, 15);
+    // Turn off lighting and specify a bright yellow sphere
+    glDisable(GL_LIGHTING);
+    glColor3ub(255, 255, 0);
+    glutSolidSphere(3.0f, 15, 15);
 
-  // Restore lighting state variables
-  glPopAttrib();
+    // Restore lighting state variables
+    glPopAttrib();
 
-  // Restore coordinate transformations
-  glPopMatrix();
+    // Restore coordinate transformations
+  }
 
   // Set material color and draw a sphere in the middle
   glColor3ub(0, 0, 255);

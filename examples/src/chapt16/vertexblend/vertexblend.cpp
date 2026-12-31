@@ -3,7 +3,8 @@
 // Demonstrates vertex blending
 // Program by Benjamin Lipchak
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/glframe.h"  // OpenGL toolkit
 
@@ -275,11 +276,12 @@ void DrawModels(void) {
   glUniform3fv(lightPosLoc, 1, lightPosEye);
 
   // Setup modelview matrices for upper arm
-  glPushMatrix();
-  glRotatef(elbowBend, 0.0f, 0.0f, 1.0f);
-  glTranslatef(-50.0f, 0.0f, 0.0f);
-  glGetFloatv(GL_MODELVIEW_MATRIX, mv2);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(elbowBend, 0.0f, 0.0f, 1.0f);
+    glTranslatef(-50.0f, 0.0f, 0.0f);
+    glGetFloatv(GL_MODELVIEW_MATRIX, mv2);
+  }
   glTranslatef(-50.0f, 0.0f, 0.0f);
 
   glUniformMatrix4fv(mv2Loc, 1, GL_FALSE, mv2);
@@ -299,9 +301,10 @@ void DrawModels(void) {
 
   // Setup modelview matrices for forearm
   glTranslatef(50.0f, 0.0f, 0.0f);
-  glPushMatrix();
-  glGetFloatv(GL_MODELVIEW_MATRIX, mv2);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glGetFloatv(GL_MODELVIEW_MATRIX, mv2);
+  }
   glRotatef(elbowBend, 0.0f, 0.0f, 1.0f);
 
   glUniformMatrix4fv(mv2Loc, 1, GL_FALSE, mv2);

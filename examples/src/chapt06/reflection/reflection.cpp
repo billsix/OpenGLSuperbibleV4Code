@@ -3,7 +3,8 @@
 // Demonstrates using blending/transparency
 // Program by Richard S. Wright Jr.
 
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include <math.h>
 
@@ -79,19 +80,18 @@ void DrawGround(void) {
 // Draw random inhabitants and the rotating torus/sphere duo
 void DrawWorld(void) {
   glColor3f(1.0f, 0.0f, 0.0f);
-  glPushMatrix();
+  const gl_state::PushedMatrix pushed_matrix;
   glTranslatef(0.0f, 0.5f, -3.5f);
 
-  glPushMatrix();
-  glRotatef(-yRot * 2.0f, 0.0f, 1.0f, 0.0f);
-  glTranslatef(1.0f, 0.0f, 0.0f);
-  glutSolidSphere(0.1f, 17, 9);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(-yRot * 2.0f, 0.0f, 1.0f, 0.0f);
+    glTranslatef(1.0f, 0.0f, 0.0f);
+    glutSolidSphere(0.1f, 17, 9);
+  }
 
   glRotatef(yRot, 0.0f, 1.0f, 0.0f);
   gltDrawTorus(0.35, 0.15, 61, 37);
-
-  glPopMatrix();
 }
 
 ///////////////////////////////////////////////////////////////////////
@@ -100,28 +100,30 @@ void RenderScene(void) {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  glPushMatrix();
-  // Move light under floor to light the "reflected" world
-  glLightfv(GL_LIGHT0, GL_POSITION, fLightPosMirror);
-  glPushMatrix();
-  glFrontFace(GL_CW);  // geometry is mirrored, swap orientation
-  glScalef(1.0f, -1.0f, 1.0f);
-  DrawWorld();
-  glFrontFace(GL_CCW);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    // Move light under floor to light the "reflected" world
+    glLightfv(GL_LIGHT0, GL_POSITION, fLightPosMirror);
+    {
+      const gl_state::PushedMatrix pushed_matrix;
+      glFrontFace(GL_CW);  // geometry is mirrored, swap orientation
+      glScalef(1.0f, -1.0f, 1.0f);
+      DrawWorld();
+      glFrontFace(GL_CCW);
+    }
 
-  // Draw the ground transparently over the reflection
-  glDisable(GL_LIGHTING);
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  DrawGround();
-  glDisable(GL_BLEND);
-  glEnable(GL_LIGHTING);
+    // Draw the ground transparently over the reflection
+    glDisable(GL_LIGHTING);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    DrawGround();
+    glDisable(GL_BLEND);
+    glEnable(GL_LIGHTING);
 
-  // Restore correct lighting and draw the world correctly
-  glLightfv(GL_LIGHT0, GL_POSITION, fLightPos);
-  DrawWorld();
-  glPopMatrix();
+    // Restore correct lighting and draw the world correctly
+    glLightfv(GL_LIGHT0, GL_POSITION, fLightPos);
+    DrawWorld();
+  }
 
   // Do the buffer Swap
   glutSwapBuffers();

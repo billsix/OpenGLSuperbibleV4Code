@@ -2,7 +2,8 @@
 // OpenGL SuperBible
 // Demonstrates OpenGL Triangle Fans, backface culling, and depth testing
 // Program by Richard S. Wright Jr.
-#include "../../shared/gltools.h"  // OpenGL toolkit
+#include "../../shared/gltools.h"   // OpenGL toolkit
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include <math.h>
 
@@ -67,68 +68,69 @@ void RenderScene(void) {
     glPolygonMode(GL_BACK, GL_FILL);
 
   // Save matrix state and do the rotation
-  glPushMatrix();
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  // Begin a triangle fan
-  glBegin(GL_TRIANGLE_FAN);
+    // Begin a triangle fan
+    glBegin(GL_TRIANGLE_FAN);
 
-  // Pinnacle of cone is shared vertex for fan, moved up Z axis
-  // to produce a cone instead of a circle
-  glVertex3f(0.0f, 0.0f, 75.0f);
+    // Pinnacle of cone is shared vertex for fan, moved up Z axis
+    // to produce a cone instead of a circle
+    glVertex3f(0.0f, 0.0f, 75.0f);
 
-  // Loop around in a circle and specify even points along the circle
-  // as the vertices of the triangle fan
-  for (angle = 0.0f; angle < (2.0f * GL_PI); angle += (GL_PI / 8.0f)) {
-    // Calculate x and y position of the next vertex
-    x = 50.0f * sin(angle);
-    y = 50.0f * cos(angle);
+    // Loop around in a circle and specify even points along the circle
+    // as the vertices of the triangle fan
+    for (angle = 0.0f; angle < (2.0f * GL_PI); angle += (GL_PI / 8.0f)) {
+      // Calculate x and y position of the next vertex
+      x = 50.0f * sin(angle);
+      y = 50.0f * cos(angle);
 
-    // Alternate color between red and green
-    if ((iPivot % 2) == 0)
-      glColor3f(0.0f, 1.0f, 0.0f);
-    else
-      glColor3f(1.0f, 0.0f, 0.0f);
+      // Alternate color between red and green
+      if ((iPivot % 2) == 0)
+        glColor3f(0.0f, 1.0f, 0.0f);
+      else
+        glColor3f(1.0f, 0.0f, 0.0f);
 
-    // Increment pivot to change color next time
-    iPivot++;
+      // Increment pivot to change color next time
+      iPivot++;
 
-    // Specify the next vertex for the triangle fan
-    glVertex2f(x, y);
+      // Specify the next vertex for the triangle fan
+      glVertex2f(x, y);
+    }
+
+    // Done drawing fan for cone
+    glEnd();
+
+    // Begin a new triangle fan to cover the bottom
+    glBegin(GL_TRIANGLE_FAN);
+
+    // Center of fan is at the origin
+    glVertex2f(0.0f, 0.0f);
+    for (angle = 0.0f; angle < (2.0f * GL_PI); angle += (GL_PI / 8.0f)) {
+      // Calculate x and y position of the next vertex
+      x = 50.0f * sin(angle);
+      y = 50.0f * cos(angle);
+
+      // Alternate color between red and green
+      if ((iPivot % 2) == 0)
+        glColor3f(0.0f, 1.0f, 0.0f);
+      else
+        glColor3f(1.0f, 0.0f, 0.0f);
+
+      // Increment pivot to change color next time
+      iPivot++;
+
+      // Specify the next vertex for the triangle fan
+      glVertex2f(x, y);
+    }
+
+    // Done drawing the fan that covers the bottom
+    glEnd();
+
+    // Restore transformations
   }
-
-  // Done drawing fan for cone
-  glEnd();
-
-  // Begin a new triangle fan to cover the bottom
-  glBegin(GL_TRIANGLE_FAN);
-
-  // Center of fan is at the origin
-  glVertex2f(0.0f, 0.0f);
-  for (angle = 0.0f; angle < (2.0f * GL_PI); angle += (GL_PI / 8.0f)) {
-    // Calculate x and y position of the next vertex
-    x = 50.0f * sin(angle);
-    y = 50.0f * cos(angle);
-
-    // Alternate color between red and green
-    if ((iPivot % 2) == 0)
-      glColor3f(0.0f, 1.0f, 0.0f);
-    else
-      glColor3f(1.0f, 0.0f, 0.0f);
-
-    // Increment pivot to change color next time
-    iPivot++;
-
-    // Specify the next vertex for the triangle fan
-    glVertex2f(x, y);
-  }
-
-  // Done drawing the fan that covers the bottom
-  glEnd();
-
-  // Restore transformations
-  glPopMatrix();
 
   glutSwapBuffers();
 }

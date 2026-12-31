@@ -4,6 +4,7 @@
 // Program by Richard S. Wright Jr.
 
 #include "../../shared/gltools.h"
+#include "../../shared/gl_state.h"  // Scope guards
 
 #include "../../shared/math3d.h"
 
@@ -250,45 +251,48 @@ void RenderScene(void) {
   glEnd();
 
   // Save the matrix state and do the rotations
-  glPushMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
 
-  // Draw jet at new orientation, put light in correct position
-  // before rotating the jet
-  glEnable(GL_LIGHTING);
-  glLightfv(GL_LIGHT0, GL_POSITION, lightPos);
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+    // Draw jet at new orientation, put light in correct position
+    // before rotating the jet
+    glEnable(GL_LIGHTING);
+    glLightfv(GL_LIGHT0, GL_POSITION, lightPos);
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  DrawJet(0);
+    DrawJet(0);
 
-  // Restore original matrix state
-  glPopMatrix();
+    // Restore original matrix state
+  }
 
   // Get ready to draw the shadow and the ground
   // First disable lighting and save the projection state
   glDisable(GL_DEPTH_TEST);
   glDisable(GL_LIGHTING);
-  glPushMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
 
-  // Multiply by shadow projection matrix
-  glMultMatrixf((GLfloat*)shadowMat);
+    // Multiply by shadow projection matrix
+    glMultMatrixf((GLfloat*)shadowMat);
 
-  // Now rotate the jet around in the new flattend space
-  glRotatef(xRot, 1.0f, 0.0f, 0.0f);
-  glRotatef(yRot, 0.0f, 1.0f, 0.0f);
+    // Now rotate the jet around in the new flattend space
+    glRotatef(xRot, 1.0f, 0.0f, 0.0f);
+    glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
-  // Pass true to indicate drawing shadow
-  DrawJet(1);
+    // Pass true to indicate drawing shadow
+    DrawJet(1);
 
-  // Restore the projection to normal
-  glPopMatrix();
+    // Restore the projection to normal
+  }
 
   // Draw the light source
-  glPushMatrix();
-  glTranslatef(lightPos[0], lightPos[1], lightPos[2]);
-  glColor3ub(255, 255, 0);
-  glutSolidSphere(5.0f, 10, 10);
-  glPopMatrix();
+  {
+    const gl_state::PushedMatrix pushed_matrix;
+    glTranslatef(lightPos[0], lightPos[1], lightPos[2]);
+    glColor3ub(255, 255, 0);
+    glutSolidSphere(5.0f, 10, 10);
+  }
 
   // Restore lighting state variables
   glEnable(GL_DEPTH_TEST);

@@ -10,14 +10,17 @@ and shaders from `examples/src/`; see `python/README.md`.
 
 ```sh
 # [LINUX] needs cmake, a C/C++ compiler, freeglut, Mesa and GLU development packages (Fedora: freeglut-devel mesa-libGLU-devel)
-cmake -B build/cmake && cmake --build build/cmake
+cmake -B build/cmake
+cmake --build build/cmake
 build/cmake/bin/chapt01/block/block
 
 # [MACOS] system GLUT framework
-cmake -B build/cmake && cmake --build build/cmake
+cmake -B build/cmake
+cmake --build build/cmake
 
 # [WINDOWS, Visual Studio 2022] freeglut is downloaded and built by CMake (needs network on first configure)
-cmake -B build/cmake && cmake --build build/cmake --config Release
+cmake -B build/cmake
+cmake --build build/cmake --config Release
 ```
 
 Each demo lands in `build/cmake/bin/<chapter>/<demo>/` with its texture and shader files
@@ -46,8 +49,8 @@ make check                                   # import every Python module, no di
 Every chapter 1 to 18 and chapter 21 demo that had a Linux Makefile. `chapt18/texfloat`
 is built only when OpenEXR is installed. Chapters 19 and 20 (Win32 and Cocoa programs),
 chapter 22 and `chapt10/bezier` (no Makefile) are not in the CMake build. The older
-per-platform trees under `examples/projects/` remain until the CMake build has been
-verified on macOS and Windows.
+per-platform trees under `examples/projects/` no longer build and are to be deleted
+(`tasks/cmake-verify-macos-windows.md`).
 
 Where things stand and why: `tasks/archive/2026/11/23/cmake-crossplatform-build.md`,
 `tasks/reference/audit-summary.md`.

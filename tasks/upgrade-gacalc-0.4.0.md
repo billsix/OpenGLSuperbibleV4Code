@@ -47,8 +47,8 @@ Fourteen files import gacalc, and all of them only `gacalc.g3`: vectors of float
 keeps that as a general principle, and decided that here the port may use Python's
 features to make the code cleaner (Decisions, below). The demo's structure, names, order
 and picture still follow the C++. The C++ gets the same treatment in
-`tasks/cpp-scope-guards-for-gl-state.md`, so the two still read side by side: use the
-same names and the same block boundaries in both.
+`tasks/archive/2026/12/31/cpp-scope-guards-for-gl-state.md`, so the two still read side
+by side: use the same names and the same block boundaries in both.
 
 1. **`enabled` / `disabled`.** In 39 files some function both enables and disables the
    same capability (138 pairs, 93 of them in a `render_scene`). Example, the shadow pass
@@ -92,7 +92,7 @@ GLSL.
 1. **The port uses `gl_state`.** The agent had recommended keeping it call for call. The
    maintainer: he likes that as a general principle, but for this case, no; Python's
    features can make the code cleaner. He asked for the C++ to get the equivalent, which
-   is `tasks/cpp-scope-guards-for-gl-state.md`.
+   is `tasks/archive/2026/12/31/cpp-scope-guards-for-gl-state.md`.
 
 ## Open questions
 

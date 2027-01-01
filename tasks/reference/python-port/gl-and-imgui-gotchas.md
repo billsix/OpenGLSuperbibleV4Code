@@ -141,8 +141,8 @@ the CCW plane into the textbook formula yields negative `w` for the typical
 ground-plane/overhead-light setup.
 
 Fix: `sign = 1.0 if (a*lx + b*ly + c*lz) > 0.0 else -1.0`, multiply the whole 4×4.
-Reference implementation: `make_planar_shadow_matrix` in `python/chapt01/block/Block.py`
-(applied to the sphereworld family and chapt19/SphereWorld32).
+Reference implementation: `make_planar_shadow_matrix` in `python/_geometry.py` (applied
+to the sphereworld family and chapt19/SphereWorld32).
 
 Diagnosis pattern worth copying: renders were pixel-identical, `glGetError()` clean,
 `glGetFloatv(GL_MODELVIEW_MATRIX)` correct — the smoking gun was a manual `M @ v`

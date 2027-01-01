@@ -28,24 +28,23 @@ void SetupRC() {
   glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
   // Randomly place the sphere inhabitants
-  for (int iSphere = 0; iSphere < NUM_SPHERES; iSphere++) {
+  for (GLFrame& sphere : spheres) {
     // Pick a random location between -20 and 20 at .1 increments
-    float x = ((float)((rand() % 400) - 200) * 0.1f);
-    float z = (float)((rand() % 400) - 200) * 0.1f;
-    spheres[iSphere].SetOrigin(x, 0.0f, z);
+    const float x = ((float)((rand() % 400) - 200) * 0.1f);
+    const float z = (float)((rand() % 400) - 200) * 0.1f;
+    sphere.SetOrigin(x, 0.0f, z);
   }
 }
 
 ///////////////////////////////////////////////////////////
 // Draw a gridded ground
-void DrawGround(void) {
-  GLfloat fExtent = 20.0f;
-  GLfloat fStep = 1.0f;
-  GLfloat y = -0.4f;
-  GLfloat iLine;
+void DrawGround() {
+  constexpr GLfloat fExtent = 20.0f;
+  constexpr GLfloat fStep = 1.0f;
+  constexpr GLfloat y = -0.4f;
 
   glBegin(GL_LINES);
-  for (iLine = -fExtent; iLine <= fExtent; iLine += fStep) {
+  for (GLfloat iLine = -fExtent; iLine <= fExtent; iLine += fStep) {
     glVertex3f(iLine, y, fExtent);  // Draw Z lines
     glVertex3f(iLine, y, -fExtent);
 
@@ -57,7 +56,7 @@ void DrawGround(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   static GLfloat yRot = 0.0f;  // Rotation angle for animation
   yRot += 0.5f;
 
@@ -72,9 +71,9 @@ void RenderScene(void) {
     DrawGround();
 
     // Draw the randomly located spheres
-    for (int i = 0; i < NUM_SPHERES; i++) {
+    for (GLFrame& sphere : spheres) {
       const gl_state::PushedMatrix sphere_matrix;
-      spheres[i].ApplyActorTransform();
+      sphere.ApplyActorTransform();
       glutSolidSphere(0.1f, 13, 26);
     }
 
@@ -128,7 +127,7 @@ void ChangeSize(int w, int h) {
 
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

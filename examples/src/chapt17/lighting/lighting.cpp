@@ -23,10 +23,10 @@ GLuint fShader[TOTAL_SHADER_SETS];  // shader object names
 GLuint vShader[TOTAL_SHADER_SETS];
 GLuint progObj[TOTAL_SHADER_SETS];
 GLboolean needsValidation[TOTAL_SHADER_SETS];
-const char* shaderNames[TOTAL_SHADER_SETS] = {"simple",
-                                              "diffuse",
-                                              "specular",
-                                              "3lights"};
+constexpr const char* shaderNames[TOTAL_SHADER_SETS] = {"simple",
+                                                        "diffuse",
+                                                        "specular",
+                                                        "3lights"};
 
 GLint whichShader = SIMPLE;  // current shader
 
@@ -36,11 +36,11 @@ GLint windowHeight = 768;
 GLint mainMenu, shaderMenu;  // menu handles
 
 GLfloat cameraPos[] = {100.0f, 75.0f, 150.0f, 1.0f};
-GLdouble cameraZoom = 0.4;
+constexpr GLdouble cameraZoom = 0.4;
 
-GLfloat lightPos0[] = {140.0f, 250.0f, 140.0f, 1.0f};
-GLfloat lightPos1[] = {-140.0f, 250.0f, 140.0f, 1.0f};
-GLfloat lightPos2[] = {0.0f, 250.0f, -200.0f, 1.0f};
+constexpr GLfloat lightPos0[] = {140.0f, 250.0f, 140.0f, 1.0f};
+constexpr GLfloat lightPos1[] = {-140.0f, 250.0f, 140.0f, 1.0f};
+constexpr GLfloat lightPos2[] = {0.0f, 250.0f, -200.0f, 1.0f};
 
 GLfloat lightRotation = 0.0f;
 
@@ -58,7 +58,7 @@ void PrepareShader(GLint shaderNum) {
 }
 
 // Called to draw scene objects
-void DrawModels(void) {
+void DrawModels() {
   M3DVector3f lightPos0Eye, lightPos1Eye, lightPos2Eye;
   M3DMatrix44f mv;
 
@@ -138,12 +138,12 @@ void DrawModels(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Track camera angle
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   if (windowWidth > windowHeight) {
-    GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
+    const GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
     glFrustum(-ar * cameraZoom,
               ar * cameraZoom,
               -cameraZoom,
@@ -151,7 +151,7 @@ void RenderScene(void) {
               1.0,
               1000.0);
   } else {
-    GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
+    const GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
     glFrustum(-cameraZoom,
               cameraZoom,
               -ar * cameraZoom,

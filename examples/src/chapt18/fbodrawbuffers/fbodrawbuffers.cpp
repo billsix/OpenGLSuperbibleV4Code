@@ -31,7 +31,7 @@ GLint maxColorAttachments;  // maximum number of FBO color attachments
 constexpr int TOTAL_SHADERS = 6;
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-const char* shaderNames[TOTAL_SHADERS] =
+constexpr const char* shaderNames[TOTAL_SHADERS] =
     {"multirender", "combine", "blur", "laplacian", "grayscale", "colorinvert"};
 
 GLuint framebufferID[2];    // FBO names
@@ -39,13 +39,13 @@ GLuint renderbufferID;      // renderbuffer object name
 GLint maxRenderbufferSize;  // maximum allowed size for FBO renderbuffer
 GLfloat texCoordOffsets[18];
 
-GLfloat ambientLight[] = {0.4f, 0.4f, 0.4f, 1.0f};
-GLfloat diffuseLight[] = {0.6f, 0.6f, 0.6f, 1.0f};
-GLfloat specularLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
-GLfloat lightPos[] = {0.0f, 125.0f, 0.0f, 1.0f};
+constexpr GLfloat ambientLight[] = {0.4f, 0.4f, 0.4f, 1.0f};
+constexpr GLfloat diffuseLight[] = {0.6f, 0.6f, 0.6f, 1.0f};
+constexpr GLfloat specularLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr GLfloat lightPos[] = {0.0f, 125.0f, 0.0f, 1.0f};
 
 GLfloat cameraPos[] = {50.0f, 50.0f, 100.0f, 1.0f};
-GLdouble cameraZoom = 1.5;
+constexpr GLdouble cameraZoom = 1.5;
 
 GLfloat animationAngle = 0.0f;  // used to spin objects
 
@@ -182,7 +182,7 @@ void DrawModels(GLboolean drawTeapot) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // spin objects
   animationAngle += 1.0f;
   if (animationAngle == 360.0f) animationAngle = 0.0f;
@@ -191,7 +191,7 @@ void RenderScene(void) {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   if (windowWidth > windowHeight) {
-    GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
+    const GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
     glFrustum(-ar * cameraZoom,
               ar * cameraZoom,
               -cameraZoom,
@@ -199,7 +199,7 @@ void RenderScene(void) {
               2.0,
               1000.0);
   } else {
-    GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
+    const GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
     glFrustum(-cameraZoom,
               cameraZoom,
               -ar * cameraZoom,
@@ -233,7 +233,7 @@ void RenderScene(void) {
     glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, framebufferID[0]);
     glViewport(0, 0, fboWidth, fboHeight);
 
-    GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
+    const GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
     if (fboStatus != GL_FRAMEBUFFER_COMPLETE_EXT) {
       fprintf(stderr, "FBO #1 Error!\n");
     }
@@ -256,7 +256,6 @@ void RenderScene(void) {
   DrawModels(GL_TRUE);
 
   if (doProcessing) {
-    GLint uniformLoc;
     int loopCount;
     // The passes below draw one full-screen quad each
     const gl_state::Disabled disabled{GL_DEPTH_TEST};
@@ -289,7 +288,7 @@ void RenderScene(void) {
       }
 
       glUseProgram(progObj[shaderNum]);
-      uniformLoc = glGetUniformLocation(progObj[shaderNum], "sampler0");
+      GLint uniformLoc = glGetUniformLocation(progObj[shaderNum], "sampler0");
       if (uniformLoc != -1) {
         glUniform1i(uniformLoc, 0);
       }
@@ -303,7 +302,7 @@ void RenderScene(void) {
       glMatrixMode(GL_MODELVIEW);
       glLoadIdentity();
 
-      GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
+      const GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
       if (fboStatus != GL_FRAMEBUFFER_COMPLETE_EXT) {
         fprintf(stderr, "FBO #2 Error!\n");
       }
@@ -325,7 +324,7 @@ void RenderScene(void) {
     glViewport(0, 0, windowWidth, windowHeight);
 
     glUseProgram(progObj[1]);
-    uniformLoc = glGetUniformLocation(progObj[1], "sampler0");
+    GLint uniformLoc = glGetUniformLocation(progObj[1], "sampler0");
     if (uniformLoc != -1) {
       glUniform1i(uniformLoc, 0);
     }
@@ -364,7 +363,7 @@ void RenderScene(void) {
   glutSwapBuffers();
 }
 
-void SetupTextures(void) {
+void SetupTextures() {
   // Create 4 texture objects and load them up
   glGenTextures(4, wallTextureID);
 
@@ -423,12 +422,12 @@ void SetupTextures(void) {
                  0,
                  GL_RGBA,
                  GL_UNSIGNED_BYTE,
-                 0);
+                 nullptr);
   }
   glActiveTexture(GL_TEXTURE0);
 }
 
-void SetupShaders(void) {
+void SetupShaders() {
   // we'll leave fixed functionality vertex shading in place,
   // but we'll swap between two fragment shaders
 
@@ -555,11 +554,8 @@ void SetupRC() {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat xInc, yInc;
-
-  GLint origWidth = fboWidth;
-  GLint origHeight = fboHeight;
-  GLint i;
+  const GLint origWidth = fboWidth;
+  const GLint origHeight = fboHeight;
   windowWidth = fboWidth = w;
   windowHeight = fboHeight = h;
 
@@ -567,7 +563,7 @@ void ChangeSize(int w, int h) {
   // or next larger power of two if necessary
   if (!npotTexturesAvailable) {
     // Try each size until we get one larger than the window
-    i = 0;
+    GLint i = 0;
     while ((1 << i) <= windowWidth) i++;
     fboWidth = (1 << i);
 
@@ -591,7 +587,7 @@ void ChangeSize(int w, int h) {
                              fboHeight);
 
     // 1 for 1st pass, up to 4 for 2nd pass
-    for (i = 0; i < maxDrawBuffers + 1; i++) {
+    for (GLint i = 0; i < maxDrawBuffers + 1; i++) {
       glBindTexture(GL_TEXTURE_2D, renderTextureID[i]);
       glTexImage2D(GL_TEXTURE_2D,
                    0,
@@ -601,13 +597,13 @@ void ChangeSize(int w, int h) {
                    0,
                    GL_RGBA,
                    GL_UNSIGNED_BYTE,
-                   0);
+                   nullptr);
     }
 
-    xInc = 1.0f / (GLfloat)fboWidth;
-    yInc = 1.0f / (GLfloat)fboHeight;
+    const GLfloat xInc = 1.0f / (GLfloat)fboWidth;
+    const GLfloat yInc = 1.0f / (GLfloat)fboHeight;
 
-    for (i = 0; i < 3; i++) {
+    for (GLint i = 0; i < 3; i++) {
       for (GLint j = 0; j < 3; j++) {
         texCoordOffsets[(((i * 3) + j) * 2) + 0] =
             (-1.0f * xInc) + ((GLfloat)i * xInc);

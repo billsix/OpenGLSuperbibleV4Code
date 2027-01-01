@@ -11,8 +11,6 @@ import time
 import typing
 
 import glfw
-import imageio.v3 as iio
-import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
 from gacalc.g3 import Vector
@@ -23,7 +21,9 @@ from OpenGL.constant import Constant
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 from _geometry import find_normal  # noqa: E402
+from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 
@@ -49,14 +49,7 @@ state: AppState = AppState()
 
 
 def load_texture() -> None:
-    img: np.ndarray = iio.imread(os.path.join(ASSET_DIR, "stone.tga"))
-    img = np.flipud(img)
-    img_size: tuple[int, ...] = img.shape[:2]
-    fmt: Constant = (
-        GL.GL_RGBA if img.ndim == 3 and img.shape[2] == 4 else GL.GL_RGB
-    )
-    internal: Constant = GL.GL_RGBA8 if fmt == GL.GL_RGBA else GL.GL_RGB8
-    img = np.ascontiguousarray(img, dtype=np.uint8)
+    picture: Picture = load_picture(os.path.join(ASSET_DIR, "stone.tga"))
 
     GL.glPixelStorei(GL.GL_UNPACK_ALIGNMENT, 1)
     state.texture_id = GL.glGenTextures(1)
@@ -64,13 +57,13 @@ def load_texture() -> None:
     GL.glTexImage2D(
         GL.GL_TEXTURE_2D,
         0,
-        internal,
-        img_size[1],
-        img_size[0],
+        GL.GL_RGBA8 if picture.format == GL.GL_RGBA else GL.GL_RGB8,
+        picture.width,
+        picture.height,
         0,
-        fmt,
+        picture.format,
         GL.GL_UNSIGNED_BYTE,
-        img,
+        picture.pixels,
     )
     GL.glTexEnvi(GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_MODULATE)
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR)
@@ -99,48 +92,47 @@ def render_scene() -> None:
     ]
 
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, -0.25, -4.0 - state.extra_radius)
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, -0.25, -4.0 - state.extra_radius)
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
 
-    GL.glColor3f(1.0, 1.0, 1.0)
-    GL.glBegin(GL.GL_TRIANGLES)
+        GL.glColor3f(1.0, 1.0, 1.0)
+        GL.glBegin(GL.GL_TRIANGLES)
 
-    # Bottom -- two triangles, normal points down
-    GL.glNormal3f(0.0, -1.0, 0.0)
-    GL.glTexCoord2f(1.0, 1.0)
-    GL.glVertex3f(*corners[2])
-    GL.glTexCoord2f(0.0, 0.0)
-    GL.glVertex3f(*corners[4])
-    GL.glTexCoord2f(0.0, 1.0)
-    GL.glVertex3f(*corners[1])
-    GL.glTexCoord2f(1.0, 1.0)
-    GL.glVertex3f(*corners[2])
-    GL.glTexCoord2f(1.0, 0.0)
-    GL.glVertex3f(*corners[3])
-    GL.glTexCoord2f(0.0, 0.0)
-    GL.glVertex3f(*corners[4])
-
-    # Front, left, back, right faces -- normal computed via mathutils
-    tri: tuple[Vector, Vector, Vector]
-    for tri in [
-        (corners[0], corners[4], corners[3]),
-        (corners[0], corners[1], corners[4]),
-        (corners[0], corners[2], corners[1]),
-        (corners[0], corners[3], corners[2]),
-    ]:
-        n: Vector = find_normal(*tri)
-        GL.glNormal3f(n.coeff_e_1, n.coeff_e_2, n.coeff_e_3)
-        GL.glTexCoord2f(0.5, 1.0)
-        GL.glVertex3f(*tri[0])
+        # Bottom -- two triangles, normal points down
+        GL.glNormal3f(0.0, -1.0, 0.0)
+        GL.glTexCoord2f(1.0, 1.0)
+        GL.glVertex3f(*corners[2])
         GL.glTexCoord2f(0.0, 0.0)
-        GL.glVertex3f(*tri[1])
+        GL.glVertex3f(*corners[4])
+        GL.glTexCoord2f(0.0, 1.0)
+        GL.glVertex3f(*corners[1])
+        GL.glTexCoord2f(1.0, 1.0)
+        GL.glVertex3f(*corners[2])
         GL.glTexCoord2f(1.0, 0.0)
-        GL.glVertex3f(*tri[2])
+        GL.glVertex3f(*corners[3])
+        GL.glTexCoord2f(0.0, 0.0)
+        GL.glVertex3f(*corners[4])
 
-    GL.glEnd()
-    GL.glPopMatrix()
+        # Front, left, back, right faces -- normal computed via mathutils
+        tri: tuple[Vector, Vector, Vector]
+        for tri in [
+            (corners[0], corners[4], corners[3]),
+            (corners[0], corners[1], corners[4]),
+            (corners[0], corners[2], corners[1]),
+            (corners[0], corners[3], corners[2]),
+        ]:
+            n: Vector = find_normal(*tri)
+            GL.glNormal3f(n.coeff_e_1, n.coeff_e_2, n.coeff_e_3)
+            GL.glTexCoord2f(0.5, 1.0)
+            GL.glVertex3f(*tri[0])
+            GL.glTexCoord2f(0.0, 0.0)
+            GL.glVertex3f(*tri[1])
+            GL.glTexCoord2f(1.0, 0.0)
+            GL.glVertex3f(*tri[2])
+
+        GL.glEnd()
 
 
 def setup_rc() -> None:

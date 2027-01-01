@@ -312,13 +312,13 @@ inline double m3dDotProduct(const M3DVector3d u, const M3DVector3d v) {
 // radians...
 inline float m3dGetAngleBetweenVectors(const M3DVector3f u,
                                        const M3DVector3f v) {
-  float dTemp = m3dDotProduct(u, v);
+  const float dTemp = m3dDotProduct(u, v);
   return float(acos(double(dTemp)));
 }
 
 inline double m3dGetAngleBetweenVectors(const M3DVector3d u,
                                         const M3DVector3d v) {
-  double dTemp = m3dDotProduct(u, v);
+  const double dTemp = m3dDotProduct(u, v);
   return acos(dTemp);
 }
 

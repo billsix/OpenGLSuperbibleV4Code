@@ -17,13 +17,11 @@ import sys
 import typing
 
 import glfw
-import imageio.v3 as iio
 import numpy as np
 import OpenGL.GL as GL
 from gacalc.g3 import Vector
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
-from OpenGL.constant import Constant
 
 STAGE_LABELS: tuple[str, ...] = (
     "0  Wireframe cube",
@@ -53,7 +51,12 @@ ground: list[Vector] = [
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
-from _geometry import plane_equation  # noqa: E402
+import _gl_blocks  # noqa: E402
+from _geometry import (  # noqa: E402
+    make_planar_shadow_matrix,
+    plane_equation,
+)
+from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 
@@ -86,60 +89,6 @@ state: AppState = AppState()
 # plane-equation helper, however, now lives in mathutils.py (Tier-1
 # task #5) and is imported above.
 # ---------------------------------------------------------------------------
-
-
-def make_planar_shadow_matrix(
-    plane_normal: Vector,
-    plane_d: float,
-    light_pos: "tuple[float, float, float, float]",
-) -> "np.ndarray":
-    """4x4 column-major shadow projection matrix that "squishes"
-    geometry onto the plane along rays from light_pos. Mirrors
-    m3dMakePlanarShadowMatrix in math3d.cpp. Note that this matrix
-    is rank 3 (not invertible) -- it is the pedagogical example of a
-    transform that is NOT a Cayley graph edge.
-
-    Negation note: the bottom-right entry below is the w of every
-    transformed vertex (rows 0-2 of column 3 are 0). Two homogeneous
-    points (p, w) and (-p, -w) represent the same 3D point after
-    perspective divide -- but OpenGL clips on w *before* the divide,
-    discarding everything with w<0. SuperBible's plane equation uses
-    CW winding so w lands positive; mvp's plane_equation uses CCW so
-    w lands negative and the shadow gets clipped away. We negate the
-    whole matrix when needed to keep w positive."""
-    a: float = plane_normal.coeff_e_1
-    b: float = plane_normal.coeff_e_2
-    c: float = plane_normal.coeff_e_3
-    d: float = plane_d
-    dx: float = -light_pos[0]
-    dy: float = -light_pos[1]
-    dz: float = -light_pos[2]
-    sign: float = 1.0 if (a * dx + b * dy + c * dz) > 0.0 else -1.0
-    return np.array(
-        [
-            # column 0
-            sign * (b * dy + c * dz),
-            sign * -a * dy,
-            sign * -a * dz,
-            0.0,
-            # column 1
-            sign * -b * dx,
-            sign * (a * dx + c * dz),
-            sign * -b * dz,
-            0.0,
-            # column 2
-            sign * -c * dx,
-            sign * -c * dy,
-            sign * (a * dx + b * dy),
-            0.0,
-            # column 3
-            sign * -d * dx,
-            sign * -d * dy,
-            sign * -d * dz,
-            sign * (a * dx + b * dy + c * dz),
-        ],
-        dtype=np.float32,
-    )
 
 
 # ---------------------------------------------------------------------------
@@ -225,15 +174,7 @@ def draw_wire_cube(size: float) -> None:
 
 
 def load_tga_texture(path: str) -> int:
-    img: np.ndarray = iio.imread(path)
-    if img.ndim == 2:
-        img = np.stack([img, img, img], axis=-1)
-    # OpenGL expects bottom-up; imageio returns top-down
-    img = np.flipud(img)
-    # (height, width) of the image
-    img_size: tuple[int, ...] = img.shape[:2]
-    channels: int = img.shape[2] if img.ndim == 3 else 1
-    img = np.ascontiguousarray(img, dtype=np.uint8)
+    picture: Picture = load_picture(path)
 
     tex: int = GL.glGenTextures(1)
     GL.glBindTexture(GL.GL_TEXTURE_2D, tex)
@@ -241,18 +182,16 @@ def load_tga_texture(path: str) -> int:
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR)
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_REPEAT)
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_REPEAT)
-    fmt: Constant = GL.GL_RGBA if channels == 4 else GL.GL_RGB
-    internal: Constant = GL.GL_RGBA8 if channels == 4 else GL.GL_RGB8
     GL.glTexImage2D(
         GL.GL_TEXTURE_2D,
         0,
-        internal,
-        img_size[1],
-        img_size[0],
+        GL.GL_RGBA8 if picture.format == GL.GL_RGBA else GL.GL_RGB8,
+        picture.width,
+        picture.height,
         0,
-        fmt,
+        picture.format,
         GL.GL_UNSIGNED_BYTE,
-        img,
+        picture.pixels,
     )
     return tex
 
@@ -267,175 +206,176 @@ def render_scene() -> None:
     GL.glShadeModel(GL.GL_SMOOTH)
     GL.glEnable(GL.GL_NORMALIZE)
 
-    GL.glPushMatrix()
-
-    # Draw the ground plane (textured at step 5, blue otherwise)
-    GL.glDisable(GL.GL_LIGHTING)
-    if state.n_step == 5:
-        GL.glColor3ub(255, 255, 255)
-        GL.glEnable(GL.GL_TEXTURE_2D)
-        GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[0])
-        GL.glBegin(GL.GL_QUADS)
-        GL.glTexCoord2f(0.0, 0.0)
-        GL.glVertex3f(-100.0, -25.3, -100.0)
-        GL.glTexCoord2f(0.0, 1.0)
-        GL.glVertex3f(-100.0, -25.3, 100.0)
-        GL.glTexCoord2f(1.0, 1.0)
-        GL.glVertex3f(100.0, -25.3, 100.0)
-        GL.glTexCoord2f(1.0, 0.0)
-        GL.glVertex3f(100.0, -25.3, -100.0)
-        GL.glEnd()
-    else:
-        GL.glColor3f(0.0, 0.0, 0.90)
-        GL.glBegin(GL.GL_QUADS)
-        GL.glVertex3f(-100.0, -25.3, -100.0)
-        GL.glVertex3f(-100.0, -25.3, 100.0)
-        GL.glVertex3f(100.0, -25.3, 100.0)
-        GL.glVertex3f(100.0, -25.3, -100.0)
-        GL.glEnd()
-
-    GL.glColor3f(1.0, 0.0, 0.0)
-
-    if state.n_step > 2:
-        GL.glEnable(GL.GL_DEPTH_TEST)
-        GL.glDepthFunc(GL.GL_LEQUAL)
-        GL.glEnable(GL.GL_COLOR_MATERIAL)
-
-        GL.glLightfv(GL.GL_LIGHT0, GL.GL_AMBIENT, light_ambient)
-        GL.glLightfv(GL.GL_LIGHT0, GL.GL_DIFFUSE, light_diffuse)
-        GL.glLightfv(GL.GL_LIGHT0, GL.GL_SPECULAR, light_specular)
-        GL.glEnable(GL.GL_LIGHTING)
-        GL.glEnable(GL.GL_LIGHT0)
-        GL.glMaterialfv(GL.GL_FRONT, GL.GL_SPECULAR, light_specular)
-        GL.glMaterialfv(GL.GL_FRONT, GL.GL_AMBIENT_AND_DIFFUSE, material_color)
-        GL.glMateriali(GL.GL_FRONT, GL.GL_SHININESS, 128)
-
-    # Move the cube slightly forward and to the left
-    GL.glTranslatef(-10.0, 0.0, 10.0)
-
-    if state.n_step == 0:
-        # Wireframe cube
-        draw_wire_cube(50.0)
-    elif state.n_step == 1:
-        # Wireframe cube with hidden-line removal simulated by drawing
-        # only the front three faces' edges
-        GL.glBegin(GL.GL_LINES)
-        # Front face (before rotation)
-        GL.glVertex3f(25.0, 25.0, 25.0)
-        GL.glVertex3f(25.0, -25.0, 25.0)
-        GL.glVertex3f(25.0, -25.0, 25.0)
-        GL.glVertex3f(-25.0, -25.0, 25.0)
-        GL.glVertex3f(-25.0, -25.0, 25.0)
-        GL.glVertex3f(-25.0, 25.0, 25.0)
-        GL.glVertex3f(-25.0, 25.0, 25.0)
-        GL.glVertex3f(25.0, 25.0, 25.0)
-        GL.glEnd()
-        GL.glBegin(GL.GL_LINES)
-        # Top face
-        GL.glVertex3f(25.0, 25.0, 25.0)
-        GL.glVertex3f(25.0, 25.0, -25.0)
-        GL.glVertex3f(25.0, 25.0, -25.0)
-        GL.glVertex3f(-25.0, 25.0, -25.0)
-        GL.glVertex3f(-25.0, 25.0, -25.0)
-        GL.glVertex3f(-25.0, 25.0, 25.0)
-        GL.glVertex3f(-25.0, 25.0, 25.0)
-        GL.glVertex3f(25.0, 25.0, 25.0)
-        GL.glEnd()
-        GL.glBegin(GL.GL_LINES)
-        # Last two segments
-        GL.glVertex3f(25.0, 25.0, -25.0)
-        GL.glVertex3f(25.0, -25.0, -25.0)
-        GL.glVertex3f(25.0, -25.0, -25.0)
-        GL.glVertex3f(25.0, -25.0, 25.0)
-        GL.glEnd()
-    elif state.n_step == 2:
-        draw_solid_cube(50.0)
-    elif state.n_step == 3:
-        draw_solid_cube(50.0)
-    elif state.n_step == 4:
-        # Lit cube + planar shadow
-        cube_transform: np.ndarray = GL.glGetFloatv(  # noqa: F841
-            GL.GL_MODELVIEW_MATRIX
-        )
-        draw_solid_cube(50.0)
-        GL.glPopMatrix()
-
+    with _gl_blocks.pushed_matrix():
+        # Draw the ground plane (textured at step 5, blue otherwise)
         GL.glDisable(GL.GL_LIGHTING)
-        GL.glPushMatrix()
+        if state.n_step == 5:
+            GL.glColor3ub(255, 255, 255)
+            GL.glEnable(GL.GL_TEXTURE_2D)
+            GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[0])
+            GL.glBegin(GL.GL_QUADS)
+            GL.glTexCoord2f(0.0, 0.0)
+            GL.glVertex3f(-100.0, -25.3, -100.0)
+            GL.glTexCoord2f(0.0, 1.0)
+            GL.glVertex3f(-100.0, -25.3, 100.0)
+            GL.glTexCoord2f(1.0, 1.0)
+            GL.glVertex3f(100.0, -25.3, 100.0)
+            GL.glTexCoord2f(1.0, 0.0)
+            GL.glVertex3f(100.0, -25.3, -100.0)
+            GL.glEnd()
+        else:
+            GL.glColor3f(0.0, 0.0, 0.90)
+            GL.glBegin(GL.GL_QUADS)
+            GL.glVertex3f(-100.0, -25.3, -100.0)
+            GL.glVertex3f(-100.0, -25.3, 100.0)
+            GL.glVertex3f(100.0, -25.3, 100.0)
+            GL.glVertex3f(100.0, -25.3, -100.0)
+            GL.glEnd()
 
-        # (unit normal, signed offset d)
-        plane: tuple[Vector, float] = plane_equation(
-            ground[0],
-            ground[1],
-            ground[2],
-        )
-        shadow_mat: np.ndarray = make_planar_shadow_matrix(
-            plane[0],
-            plane[1],
-            v_light_pos,
-        )
-        GL.glMultMatrixf(shadow_mat)
+        GL.glColor3f(1.0, 0.0, 0.0)
 
+        if state.n_step > 2:
+            GL.glEnable(GL.GL_DEPTH_TEST)
+            GL.glDepthFunc(GL.GL_LEQUAL)
+            GL.glEnable(GL.GL_COLOR_MATERIAL)
+
+            GL.glLightfv(GL.GL_LIGHT0, GL.GL_AMBIENT, light_ambient)
+            GL.glLightfv(GL.GL_LIGHT0, GL.GL_DIFFUSE, light_diffuse)
+            GL.glLightfv(GL.GL_LIGHT0, GL.GL_SPECULAR, light_specular)
+            GL.glEnable(GL.GL_LIGHTING)
+            GL.glEnable(GL.GL_LIGHT0)
+            GL.glMaterialfv(GL.GL_FRONT, GL.GL_SPECULAR, light_specular)
+            GL.glMaterialfv(
+                GL.GL_FRONT, GL.GL_AMBIENT_AND_DIFFUSE, material_color
+            )
+            GL.glMateriali(GL.GL_FRONT, GL.GL_SHININESS, 128)
+
+        # Move the cube slightly forward and to the left
         GL.glTranslatef(-10.0, 0.0, 10.0)
-        GL.glColor3f(0.0, 0.0, 0.0)
-        draw_solid_cube(50.0)
-    elif state.n_step == 5:
-        # Textured cube + planar shadow on textured floor
-        GL.glColor3ub(255, 255, 255)
 
-        # Front face
-        GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[1])
-        GL.glBegin(GL.GL_QUADS)
-        GL.glTexCoord2f(1.0, 1.0)
-        GL.glVertex3f(25.0, 25.0, 25.0)
-        GL.glTexCoord2f(1.0, 0.0)
-        GL.glVertex3f(25.0, -25.0, 25.0)
-        GL.glTexCoord2f(0.0, 0.0)
-        GL.glVertex3f(-25.0, -25.0, 25.0)
-        GL.glTexCoord2f(0.0, 1.0)
-        GL.glVertex3f(-25.0, 25.0, 25.0)
-        GL.glEnd()
+        if state.n_step == 0:
+            # Wireframe cube
+            draw_wire_cube(50.0)
+        elif state.n_step == 1:
+            # Wireframe cube with hidden-line removal simulated by drawing
+            # only the front three faces' edges
+            GL.glBegin(GL.GL_LINES)
+            # Front face (before rotation)
+            GL.glVertex3f(25.0, 25.0, 25.0)
+            GL.glVertex3f(25.0, -25.0, 25.0)
+            GL.glVertex3f(25.0, -25.0, 25.0)
+            GL.glVertex3f(-25.0, -25.0, 25.0)
+            GL.glVertex3f(-25.0, -25.0, 25.0)
+            GL.glVertex3f(-25.0, 25.0, 25.0)
+            GL.glVertex3f(-25.0, 25.0, 25.0)
+            GL.glVertex3f(25.0, 25.0, 25.0)
+            GL.glEnd()
+            GL.glBegin(GL.GL_LINES)
+            # Top face
+            GL.glVertex3f(25.0, 25.0, 25.0)
+            GL.glVertex3f(25.0, 25.0, -25.0)
+            GL.glVertex3f(25.0, 25.0, -25.0)
+            GL.glVertex3f(-25.0, 25.0, -25.0)
+            GL.glVertex3f(-25.0, 25.0, -25.0)
+            GL.glVertex3f(-25.0, 25.0, 25.0)
+            GL.glVertex3f(-25.0, 25.0, 25.0)
+            GL.glVertex3f(25.0, 25.0, 25.0)
+            GL.glEnd()
+            GL.glBegin(GL.GL_LINES)
+            # Last two segments
+            GL.glVertex3f(25.0, 25.0, -25.0)
+            GL.glVertex3f(25.0, -25.0, -25.0)
+            GL.glVertex3f(25.0, -25.0, -25.0)
+            GL.glVertex3f(25.0, -25.0, 25.0)
+            GL.glEnd()
+        elif state.n_step == 2:
+            draw_solid_cube(50.0)
+        elif state.n_step == 3:
+            draw_solid_cube(50.0)
+        elif state.n_step == 4:
+            # Lit cube + planar shadow
+            cube_transform: np.ndarray = GL.glGetFloatv(  # noqa: F841
+                GL.GL_MODELVIEW_MATRIX
+            )
+            draw_solid_cube(50.0)
+            GL.glPopMatrix()
 
-        # Top face
-        GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[2])
-        GL.glBegin(GL.GL_QUADS)
-        GL.glTexCoord2f(0.0, 0.0)
-        GL.glVertex3f(25.0, 25.0, 25.0)
-        GL.glTexCoord2f(1.0, 0.0)
-        GL.glVertex3f(25.0, 25.0, -25.0)
-        GL.glTexCoord2f(1.0, 1.0)
-        GL.glVertex3f(-25.0, 25.0, -25.0)
-        GL.glTexCoord2f(0.0, 1.0)
-        GL.glVertex3f(-25.0, 25.0, 25.0)
-        GL.glEnd()
+            GL.glDisable(GL.GL_LIGHTING)
+            GL.glPushMatrix()
 
-        # Right face
-        GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[3])
-        GL.glBegin(GL.GL_QUADS)
-        GL.glTexCoord2f(1.0, 1.0)
-        GL.glVertex3f(25.0, 25.0, -25.0)
-        GL.glTexCoord2f(1.0, 0.0)
-        GL.glVertex3f(25.0, -25.0, -25.0)
-        GL.glTexCoord2f(0.0, 0.0)
-        GL.glVertex3f(25.0, -25.0, 25.0)
-        GL.glTexCoord2f(0.0, 1.0)
-        GL.glVertex3f(25.0, 25.0, 25.0)
-        GL.glEnd()
+            # (unit normal, signed offset d)
+            plane: tuple[Vector, float] = plane_equation(
+                ground[0],
+                ground[1],
+                ground[2],
+            )
+            shadow_mat: np.ndarray = make_planar_shadow_matrix(
+                plane[0],
+                plane[1],
+                v_light_pos,
+            )
+            GL.glMultMatrixf(shadow_mat)
 
-        GL.glPopMatrix()
-        GL.glDisable(GL.GL_LIGHTING)
-        GL.glDisable(GL.GL_TEXTURE_2D)
+            GL.glTranslatef(-10.0, 0.0, 10.0)
+            GL.glColor3f(0.0, 0.0, 0.0)
+            draw_solid_cube(50.0)
+        elif state.n_step == 5:
+            # Textured cube + planar shadow on textured floor
+            GL.glColor3ub(255, 255, 255)
 
-        GL.glPushMatrix()
-        plane = plane_equation(ground[0], ground[1], ground[2])
-        shadow_mat = make_planar_shadow_matrix(plane[0], plane[1], v_light_pos)
-        GL.glMultMatrixf(shadow_mat)
+            # Front face
+            GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[1])
+            GL.glBegin(GL.GL_QUADS)
+            GL.glTexCoord2f(1.0, 1.0)
+            GL.glVertex3f(25.0, 25.0, 25.0)
+            GL.glTexCoord2f(1.0, 0.0)
+            GL.glVertex3f(25.0, -25.0, 25.0)
+            GL.glTexCoord2f(0.0, 0.0)
+            GL.glVertex3f(-25.0, -25.0, 25.0)
+            GL.glTexCoord2f(0.0, 1.0)
+            GL.glVertex3f(-25.0, 25.0, 25.0)
+            GL.glEnd()
 
-        GL.glTranslatef(-10.0, 0.0, 10.0)
-        GL.glColor3f(0.0, 0.0, 0.0)
-        draw_solid_cube(50.0)
+            # Top face
+            GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[2])
+            GL.glBegin(GL.GL_QUADS)
+            GL.glTexCoord2f(0.0, 0.0)
+            GL.glVertex3f(25.0, 25.0, 25.0)
+            GL.glTexCoord2f(1.0, 0.0)
+            GL.glVertex3f(25.0, 25.0, -25.0)
+            GL.glTexCoord2f(1.0, 1.0)
+            GL.glVertex3f(-25.0, 25.0, -25.0)
+            GL.glTexCoord2f(0.0, 1.0)
+            GL.glVertex3f(-25.0, 25.0, 25.0)
+            GL.glEnd()
 
-    GL.glPopMatrix()
+            # Right face
+            GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[3])
+            GL.glBegin(GL.GL_QUADS)
+            GL.glTexCoord2f(1.0, 1.0)
+            GL.glVertex3f(25.0, 25.0, -25.0)
+            GL.glTexCoord2f(1.0, 0.0)
+            GL.glVertex3f(25.0, -25.0, -25.0)
+            GL.glTexCoord2f(0.0, 0.0)
+            GL.glVertex3f(25.0, -25.0, 25.0)
+            GL.glTexCoord2f(0.0, 1.0)
+            GL.glVertex3f(25.0, 25.0, 25.0)
+            GL.glEnd()
+
+            GL.glPopMatrix()
+            GL.glDisable(GL.GL_LIGHTING)
+            GL.glDisable(GL.GL_TEXTURE_2D)
+
+            GL.glPushMatrix()
+            plane = plane_equation(ground[0], ground[1], ground[2])
+            shadow_mat = make_planar_shadow_matrix(
+                plane[0], plane[1], v_light_pos
+            )
+            GL.glMultMatrixf(shadow_mat)
+
+            GL.glTranslatef(-10.0, 0.0, 10.0)
+            GL.glColor3f(0.0, 0.0, 0.0)
+            draw_solid_cube(50.0)
 
 
 def setup_rc() -> None:

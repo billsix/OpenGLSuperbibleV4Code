@@ -11,17 +11,16 @@ import sys
 import typing
 
 import glfw
-import imageio.v3 as iio
 import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
-from OpenGL.constant import Constant
 
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 
@@ -30,6 +29,11 @@ SCREEN_Y: int = 600
 SMALL_STARS: int = 100
 MEDIUM_STARS: int = 40
 LARGE_STARS: int = 15
+
+# The menu's entries, by the names the C++ gives them
+MENU_NORMAL_POINTS: int = 1
+MENU_ANTIALIASED_POINTS: int = 2
+MENU_POINT_SPRITES: int = 3
 
 
 @dataclasses.dataclass
@@ -48,7 +52,7 @@ class AppState:
         default_factory=lambda: np.zeros((LARGE_STARS, 2), dtype=np.float32)
     )
 
-    draw_mode: int = 1
+    draw_mode: int = MENU_NORMAL_POINTS
     textures: list[int] = dataclasses.field(default_factory=lambda: [0, 0])
 
 
@@ -60,24 +64,19 @@ def load_textures() -> None:
     i: int
     fname: str
     for i, fname in enumerate(["star.tga", "moon.tga"]):
-        img: np.ndarray = np.flipud(iio.imread(os.path.join(ASSET_DIR, fname)))
-        shape: tuple[int, ...] = img.shape[:2]
-        fmt: Constant = (
-            GL.GL_RGBA if img.ndim == 3 and img.shape[2] == 4 else GL.GL_RGB
-        )
-        img = np.ascontiguousarray(img, dtype=np.uint8)
+        picture: Picture = load_picture(os.path.join(ASSET_DIR, fname))
         state.textures[i] = GL.glGenTextures(1)
         GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[i])
         GL.glTexImage2D(
             GL.GL_TEXTURE_2D,
             0,
-            fmt,
-            shape[1],
-            shape[0],
+            picture.format,
+            picture.width,
+            picture.height,
             0,
-            fmt,
+            picture.format,
             GL.GL_UNSIGNED_BYTE,
-            img,
+            picture.pixels,
         )
         GL.glTexParameteri(
             GL.GL_TEXTURE_2D,
@@ -92,7 +91,7 @@ def load_textures() -> None:
 
 
 def apply_mode(mode: int) -> None:
-    if mode == 1:
+    if mode == MENU_NORMAL_POINTS:
         GL.glDisable(GL.GL_BLEND)
         GL.glDisable(GL.GL_LINE_SMOOTH)
         GL.glDisable(GL.GL_POINT_SMOOTH)
@@ -101,7 +100,7 @@ def apply_mode(mode: int) -> None:
             GL.glDisable(GL.GL_POINT_SPRITE)
         except Exception:
             pass
-    elif mode == 2:
+    elif mode == MENU_ANTIALIASED_POINTS:
         GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
         GL.glEnable(GL.GL_BLEND)
         GL.glEnable(GL.GL_POINT_SMOOTH)
@@ -111,7 +110,7 @@ def apply_mode(mode: int) -> None:
             GL.glDisable(GL.GL_POINT_SPRITE)
         except Exception:
             pass
-    elif mode == 3:
+    elif mode == MENU_POINT_SPRITES:
         GL.glEnable(GL.GL_BLEND)
         GL.glBlendFunc(GL.GL_SRC_COLOR, GL.GL_ONE_MINUS_SRC_COLOR)
         GL.glDisable(GL.GL_LINE_SMOOTH)
@@ -123,7 +122,7 @@ def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
     GL.glColor3f(1.0, 1.0, 1.0)
 
-    if state.draw_mode == 3:
+    if state.draw_mode == MENU_POINT_SPRITES:
         GL.glEnable(GL.GL_POINT_SPRITE)
         GL.glEnable(GL.GL_TEXTURE_2D)
         GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[0])
@@ -146,7 +145,7 @@ def render_scene() -> None:
     GL.glDisableClientState(GL.GL_VERTEX_ARRAY)
 
     GL.glPointSize(120.0)
-    if state.draw_mode == 3:
+    if state.draw_mode == MENU_POINT_SPRITES:
         GL.glDisable(GL.GL_BLEND)
         GL.glBindTexture(GL.GL_TEXTURE_2D, state.textures[1])
 
@@ -253,9 +252,9 @@ def imgui_menubar() -> None:
         label: str
         value: int
         for label, value in [
-            ("Normal Points", 1),
-            ("Antialiased Points", 2),
-            ("Point Sprites", 3),
+            ("Normal Points", MENU_NORMAL_POINTS),
+            ("Antialiased Points", MENU_ANTIALIASED_POINTS),
+            ("Point Sprites", MENU_POINT_SPRITES),
         ]:
             _common.menu_action(
                 label,

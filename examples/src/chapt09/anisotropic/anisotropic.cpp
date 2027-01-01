@@ -15,9 +15,9 @@ constexpr int TEXTURE_FLOOR = 1;
 constexpr int TEXTURE_CEILING = 2;
 constexpr int TEXTURE_COUNT = 3;
 GLuint textures[TEXTURE_COUNT];
-const char* szTextureFiles[TEXTURE_COUNT] = {"brick.tga",
-                                             "floor.tga",
-                                             "ceiling.tga"};
+constexpr const char* szTextureFiles[TEXTURE_COUNT] = {"brick.tga",
+                                                       "floor.tga",
+                                                       "ceiling.tga"};
 
 // What each menu entry passes to ProcessMenu
 constexpr int MENU_NEAREST = 0;
@@ -34,8 +34,8 @@ constexpr int MENU_ANISOTROPIC_OFF = 7;
 void ProcessMenu(int value) {
   GLfloat fLargest;
 
-  for (GLint iLoop = 0; iLoop < TEXTURE_COUNT; iLoop++) {
-    glBindTexture(GL_TEXTURE_2D, textures[iLoop]);
+  for (const GLuint texture : textures) {
+    glBindTexture(GL_TEXTURE_2D, texture);
 
     switch (value) {
       case MENU_NEAREST:
@@ -127,7 +127,7 @@ void SetupRC() {
 ///////////////////////////////////////////////////
 // Shutdown the rendering context. Just deletes the
 // texture objects
-void ShutdownRC(void) { glDeleteTextures(TEXTURE_COUNT, textures); }
+void ShutdownRC() { glDeleteTextures(TEXTURE_COUNT, textures); }
 
 ///////////////////////////////////////////////////
 // Respond to arrow keys, move the viewpoint back
@@ -150,7 +150,7 @@ void ChangeSize(int w, int h) {
   // Set Viewport to window dimensions
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset coordinate system
   glMatrixMode(GL_PROJECTION);
@@ -165,9 +165,7 @@ void ChangeSize(int w, int h) {
 
 ///////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
-  GLfloat z;
-
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -178,7 +176,7 @@ void RenderScene(void) {
     glTranslatef(0.0f, 0.0f, zPos);
 
     // Floor
-    for (z = 60.0f; z >= 0.0f; z -= 10) {
+    for (GLfloat z = 60.0f; z >= 0.0f; z -= 10) {
       glBindTexture(GL_TEXTURE_2D, textures[TEXTURE_FLOOR]);
       glBegin(GL_QUADS);
       glTexCoord2f(0.0f, 0.0f);

@@ -59,7 +59,7 @@ void ProcessMenu(int value) {
 
 ///////////////////////////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -224,7 +224,7 @@ void ChangeSize(int w, int h) {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
   gluPerspective(45.0f, fAspect, 1.0f, 225.0f);
 
   glMatrixMode(GL_MODELVIEW);

@@ -10,11 +10,14 @@
 #include <stdio.h>
 
 // Light and material Data
-GLfloat fLightPos[4] = {-100.0f, 100.0f, 50.0f, 1.0f};  // Point source
-GLfloat fLightPosMirror[4] = {-100.0f, -100.0f, 50.0f, 1.0f};
-GLfloat fNoLight[] = {0.0f, 0.0f, 0.0f, 0.0f};
-GLfloat fLowLight[] = {0.25f, 0.25f, 0.25f, 1.0f};
-GLfloat fBrightLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr GLfloat fLightPos[4] = {-100.0f,
+                                  100.0f,
+                                  50.0f,
+                                  1.0f};  // Point source
+constexpr GLfloat fLightPosMirror[4] = {-100.0f, -100.0f, 50.0f, 1.0f};
+constexpr GLfloat fNoLight[] = {0.0f, 0.0f, 0.0f, 0.0f};
+constexpr GLfloat fLowLight[] = {0.25f, 0.25f, 0.25f, 1.0f};
+constexpr GLfloat fBrightLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
 
 GLfloat yRot = 45.0f;
 
@@ -61,18 +64,17 @@ void SetupRC() {
 // Draw the ground as a series of triangle strips. The
 // shading model and colors are set such that we end up
 // with a black and white checkerboard pattern.
-void DrawGround(void) {
-  GLfloat fExtent = 20.0f;
-  GLfloat fStep = 0.5f;
-  GLfloat y = 0.0f;
+void DrawGround() {
+  constexpr GLfloat fExtent = 20.0f;
+  constexpr GLfloat fStep = 0.5f;
+  constexpr GLfloat y = 0.0f;
   GLfloat fColor;
-  GLfloat iStrip, iRun;
   GLint iBounce = 0;
 
   glShadeModel(GL_FLAT);
-  for (iStrip = -fExtent; iStrip <= fExtent; iStrip += fStep) {
+  for (GLfloat iStrip = -fExtent; iStrip <= fExtent; iStrip += fStep) {
     glBegin(GL_TRIANGLE_STRIP);
-    for (iRun = fExtent; iRun >= -fExtent; iRun -= fStep) {
+    for (GLfloat iRun = fExtent; iRun >= -fExtent; iRun -= fStep) {
       if ((iBounce % 2) == 0)
         fColor = 1.0f;
       else
@@ -91,7 +93,7 @@ void DrawGround(void) {
 
 /////////////////////////////////////////////////////////////
 // Draw the ground and the revolving sphere
-void DrawGeometry(void) {
+void DrawGeometry() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -117,7 +119,7 @@ void CopyColorBufferTo(GLuint texture) {
 }
 
 // Prepare to add full-window textured quads to a black color buffer.
-void BeginTextureSum(void) {
+void BeginTextureSum() {
   glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_COLOR_BUFFER_BIT |
                GL_TEXTURE_BIT);
   glDisable(GL_LIGHTING);
@@ -137,7 +139,7 @@ void BeginTextureSum(void) {
   glLoadIdentity();
 }
 
-void EndTextureSum(void) {
+void EndTextureSum() {
   glMatrixMode(GL_PROJECTION);
   glPopMatrix();
   glMatrixMode(GL_MODELVIEW);
@@ -166,21 +168,20 @@ void AddTexture(GLuint texture, GLfloat weight) {
 // Called to draw scene. The world is drawn multiple times with each
 // frame blended with the last. The current rotation is advanced each
 // time to create the illusion of motion blur.
-void RenderScene(void) {
-  GLfloat fPass;
-  GLfloat fPasses = 10.0f;
+void RenderScene() {
+  constexpr GLfloat fPasses = 10.0f;
 
   // Set the current rotation back a few degrees
   yRot = 35.0f;
 
-  for (fPass = 0.0f; fPass < fPasses; fPass += 1.0f) {
+  for (GLfloat fPass = 0.0f; fPass < fPasses; fPass += 1.0f) {
     yRot += .75f;  // 1.0f / (fPass+1.0f);
 
     // Draw sphere
     DrawGeometry();
 
     // Accumulate to back buffer
-    GLfloat fWeight = (fPass == 0.0f) ? 0.5f : 0.5f * (1.0f / fPasses);
+    const GLfloat fWeight = (fPass == 0.0f) ? 0.5f : 0.5f * (1.0f / fPasses);
     if (bHasAccum) {
       if (fPass == 0.0f)
         glAccum(GL_LOAD, fWeight);
@@ -215,9 +216,9 @@ void ChangeSize(int w, int h) {
   nWidth = w;
   nHeight = h;
   if (!bHasAccum) {
-    GLuint textures[2] = {texPass, texSum};
-    for (int i = 0; i < 2; i++) {
-      glBindTexture(GL_TEXTURE_2D, textures[i]);
+    const GLuint textures[2] = {texPass, texSum};
+    for (const GLuint texture : textures) {
+      glBindTexture(GL_TEXTURE_2D, texture);
       glTexImage2D(GL_TEXTURE_2D,
                    0,
                    GL_RGBA8,
@@ -226,11 +227,11 @@ void ChangeSize(int w, int h) {
                    0,
                    GL_RGBA,
                    GL_UNSIGNED_BYTE,
-                   NULL);
+                   nullptr);
     }
   }
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);
@@ -265,9 +266,9 @@ int main(int argc, char* argv[]) {
   if (!bHasAccum) {
     glGenTextures(1, &texPass);
     glGenTextures(1, &texSum);
-    GLuint textures[2] = {texPass, texSum};
-    for (int i = 0; i < 2; i++) {
-      glBindTexture(GL_TEXTURE_2D, textures[i]);
+    const GLuint textures[2] = {texPass, texSum};
+    for (const GLuint texture : textures) {
+      glBindTexture(GL_TEXTURE_2D, texture);
       // one level, no mipmaps, so the default filter must change
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);

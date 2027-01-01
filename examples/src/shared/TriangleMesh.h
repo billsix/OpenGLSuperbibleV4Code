@@ -31,15 +31,11 @@ class CTriangleMesh {
   void AddTriangle(M3DVector3f vVerts[3],
                    M3DVector3f vNorms[3],
                    M3DVector2f vTexCoords[3]);
-  void EndMesh(void);
+  void EndMesh();
 
   // Useful for statistics
-  inline GLuint GetIndexCount(void) {
-    return static_cast<GLuint>(indexes.size());
-  }
-  inline GLuint GetVertexCount(void) {
-    return static_cast<GLuint>(verts.size());
-  }
+  inline GLuint GetIndexCount() { return static_cast<GLuint>(indexes.size()); }
+  inline GLuint GetVertexCount() { return static_cast<GLuint>(verts.size()); }
 
   // In place scale of the vertices
   void Scale(GLfloat fScaleValue) {
@@ -49,7 +45,7 @@ class CTriangleMesh {
   }
 
   // Draw - make sure you call glEnableClientState for these arrays
-  void Draw(void) {
+  void Draw() {
     // Here's where the data is now
     glVertexPointer(3, GL_FLOAT, 0, verts.data());
     glNormalPointer(GL_FLOAT, 0, norms.data());

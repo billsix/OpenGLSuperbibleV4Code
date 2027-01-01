@@ -12,7 +12,7 @@ static GLfloat xRot = 0.0f;
 static GLfloat yRot = 0.0f;
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -165,7 +165,7 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat nRange = 80.0f;
+  constexpr GLfloat nRange = 80.0f;
   // Prevent a divide by zero
   if (h == 0) h = 1;
 

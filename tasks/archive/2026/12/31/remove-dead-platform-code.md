@@ -12,7 +12,7 @@ can be read; the WGL extension test and `wglext.h`, for chapter 19; and Carbon i
 `gltools.h`, for chapter 20.
 
 The builds on macOS and Windows are checked by the first CI run
-(`tasks/ci-on-three-systems.md`).
+(`tasks/archive/2026/12/31/ci-on-three-systems.md`).
 
 ## Milestones
 

@@ -3,7 +3,7 @@
 **Done** 2026-12-31. Asked for by William Emerison Six <billsix@gmail.com>: "make a task
 in OpenGLSuperBibleV4Code to use C++ RAII, or whatever from C++ would allow similar
 features" (similar to the context managers the Python port is to get in
-`tasks/upgrade-gacalc-0.4.0.md`, part B).
+`tasks/archive/2026/12/31/upgrade-gacalc-0.4.0.md`, part B).
 
 A demo that changed OpenGL state and put it back did so with two calls that a reader had
 to match up. 68 of the demos that CMake builds now use the guards of

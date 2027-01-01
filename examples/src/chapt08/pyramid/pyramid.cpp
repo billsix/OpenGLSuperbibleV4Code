@@ -28,7 +28,7 @@ void ChangeSize(int w, int h) {
   // Set Viewport to window dimensions
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset coordinate system
   glMatrixMode(GL_PROJECTION);
@@ -115,7 +115,7 @@ void TimerFunction(int value) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Start the Dear ImGui frame
   ImGui_ImplOpenGL2_NewFrame();
   ImGui_ImplGLUT_NewFrame();
@@ -137,9 +137,9 @@ void RenderScene(void) {
                           0))  // The second parameter is the label previewed
                                // before opening the combo.
     {
-      for (int n = 0; n < IM_ARRAYSIZE(items); n++) {
-        bool is_selected = (item_current == items[n]);
-        if (ImGui::Selectable(items[n], is_selected)) item_current = items[n];
+      for (const char* item : items) {
+        const bool is_selected = (item_current == item);
+        if (ImGui::Selectable(item, is_selected)) item_current = item;
         if (is_selected)
           ImGui::SetItemDefaultFocus();  // Set the initial focus when opening
                                          // the combo (scrolling + for keyboard
@@ -166,10 +166,9 @@ void RenderScene(void) {
                             0))  // The second parameter is the label previewed
                                  // before opening the combo.
       {
-        for (int n = 0; n < IM_ARRAYSIZE(minFilterItems); n++) {
-          bool is_selected = (minFilterCurrent == minFilterItems[n]);
-          if (ImGui::Selectable(minFilterItems[n], is_selected))
-            minFilterCurrent = minFilterItems[n];
+        for (const char* item : minFilterItems) {
+          const bool is_selected = (minFilterCurrent == item);
+          if (ImGui::Selectable(item, is_selected)) minFilterCurrent = item;
           if (is_selected)
             ImGui::SetItemDefaultFocus();  // Set the initial focus when opening
                                            // the combo (scrolling + for
@@ -197,10 +196,9 @@ void RenderScene(void) {
                             0))  // The second parameter is the label previewed
                                  // before opening the combo.
       {
-        for (int n = 0; n < IM_ARRAYSIZE(magFilterItems); n++) {
-          bool is_selected = (magFilterCurrent == magFilterItems[n]);
-          if (ImGui::Selectable(magFilterItems[n], is_selected))
-            magFilterCurrent = magFilterItems[n];
+        for (const char* item : magFilterItems) {
+          const bool is_selected = (magFilterCurrent == item);
+          if (ImGui::Selectable(item, is_selected)) magFilterCurrent = item;
           if (is_selected)
             ImGui::SetItemDefaultFocus();  // Set the initial focus when opening
                                            // the combo (scrolling + for
@@ -318,7 +316,7 @@ void RenderScene(void) {
 
   // Rendering
   ImGui::Render();
-  ImGuiIO& io = ImGui::GetIO();
+  const ImGuiIO& io = ImGui::GetIO();
   glViewport(0, 0, (GLsizei)io.DisplaySize.x, (GLsizei)io.DisplaySize.y);
   ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
 
@@ -340,7 +338,7 @@ int main(int argc, char* argv[]) {
   // Setup Dear ImGui context
   IMGUI_CHECKVERSION();
   ImGui::CreateContext();
-  ImGuiIO& io = ImGui::GetIO();
+  const ImGuiIO& io = ImGui::GetIO();
   (void)io;
   // io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable
   // Keyboard Controls

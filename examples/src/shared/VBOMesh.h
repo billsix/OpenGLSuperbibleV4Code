@@ -36,8 +36,8 @@ constexpr int INDEX_DATA = 3;
 
 class CVBOMesh {
  public:
-  CVBOMesh(void) = default;
-  ~CVBOMesh(void);
+  CVBOMesh() = default;
+  ~CVBOMesh();
 
   // The buffer objects belong to one mesh, so a mesh is never copied
   CVBOMesh(const CVBOMesh&) = delete;
@@ -48,17 +48,17 @@ class CVBOMesh {
   void AddTriangle(M3DVector3f vVerts[3],
                    M3DVector3f vNorms[3],
                    M3DVector2f vTexCoords[3]);
-  void EndMesh(void);
+  void EndMesh();
 
   // Useful for statistics
-  inline GLuint GetIndexCount(void) { return nNumIndexes; }
-  inline GLuint GetVertexCount(void) { return nNumVerts; }
+  inline GLuint GetIndexCount() { return nNumIndexes; }
+  inline GLuint GetVertexCount() { return nNumVerts; }
 
   // In place scale of the vertices
   void Scale(GLfloat fScaleValue);
 
   // Draw - make sure you call glEnableClientState for these arrays
-  void Draw(void);
+  void Draw();
 
  protected:
   std::vector<GLushort> indexes;              // Array of indexes

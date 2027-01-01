@@ -19,10 +19,13 @@ GLFrame spheres[NUM_SPHERES];
 GLFrame frameCamera;
 
 // Light and material Data
-GLfloat fLightPos[4] = {-100.0f, 100.0f, 50.0f, 1.0f};  // Point source
-GLfloat fNoLight[] = {0.0f, 0.0f, 0.0f, 0.0f};
-GLfloat fLowLight[] = {0.25f, 0.25f, 0.25f, 1.0f};
-GLfloat fBrightLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr GLfloat fLightPos[4] = {-100.0f,
+                                  100.0f,
+                                  50.0f,
+                                  1.0f};  // Point source
+constexpr GLfloat fNoLight[] = {0.0f, 0.0f, 0.0f, 0.0f};
+constexpr GLfloat fLowLight[] = {0.25f, 0.25f, 0.25f, 1.0f};
+constexpr GLfloat fBrightLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
 
 M3DMatrix44f mShadowMatrix;
 
@@ -32,7 +35,7 @@ constexpr int SPHERE_TEXTURE = 2;
 constexpr int NUM_TEXTURES = 3;
 GLuint textureObjects[NUM_TEXTURES];
 
-const char* szTextureFiles[] = {"grass.tga", "wood.tga", "orb.tga"};
+constexpr const char* szTextureFiles[] = {"grass.tga", "wood.tga", "orb.tga"};
 
 //////////////////////////////////////////////////////////////////
 // This function does any needed initialization on the rendering
@@ -80,11 +83,11 @@ void SetupRC() {
   glMateriali(GL_FRONT, GL_SHININESS, 128);
 
   // Randomly place the sphere inhabitants
-  for (int iSphere = 0; iSphere < NUM_SPHERES; iSphere++) {
+  for (GLFrame& sphere : spheres) {
     // Pick a random location between -20 and 20 at .1 increments
-    spheres[iSphere].SetOrigin(((float)((rand() % 400) - 200) * 0.1f),
-                               0.0,
-                               (float)((rand() % 400) - 200) * 0.1f);
+    sphere.SetOrigin(((float)((rand() % 400) - 200) * 0.1f),
+                     0.0,
+                     (float)((rand() % 400) - 200) * 0.1f);
   }
 
   // Set up texture maps
@@ -116,31 +119,30 @@ void SetupRC() {
 
 ////////////////////////////////////////////////////////////////////////
 // Do shutdown for the rendering context
-void ShutdownRC(void) {
+void ShutdownRC() {
   // Delete the textures
   glDeleteTextures(NUM_TEXTURES, textureObjects);
 }
 
 ///////////////////////////////////////////////////////////
 // Draw the ground as a series of triangle strips
-void DrawGround(void) {
-  GLfloat fExtent = 20.0f;
-  GLfloat fStep = 1.0f;
-  GLfloat y = -0.4f;
-  GLfloat iStrip, iRun;
+void DrawGround() {
+  constexpr GLfloat fExtent = 20.0f;
+  constexpr GLfloat fStep = 1.0f;
+  constexpr GLfloat y = -0.4f;
   GLfloat s = 0.0f;
   GLfloat t = 0.0f;
-  GLfloat texStep = 1.0f / (fExtent * .075f);
+  constexpr GLfloat texStep = 1.0f / (fExtent * .075f);
 
   glBindTexture(GL_TEXTURE_2D, textureObjects[GROUND_TEXTURE]);
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
-  for (iStrip = -fExtent; iStrip <= fExtent; iStrip += fStep) {
+  for (GLfloat iStrip = -fExtent; iStrip <= fExtent; iStrip += fStep) {
     t = 0.0f;
     glBegin(GL_TRIANGLE_STRIP);
 
-    for (iRun = fExtent; iRun >= -fExtent; iRun -= fStep) {
+    for (GLfloat iRun = fExtent; iRun >= -fExtent; iRun -= fStep) {
       glTexCoord2f(s, t);
       glNormal3f(0.0f, 1.0f, 0.0f);  // All Point up
       glVertex3f(iStrip, y, iRun);
@@ -169,9 +171,9 @@ void DrawInhabitants(GLint nShadow) {
 
   // Draw the randomly located spheres
   glBindTexture(GL_TEXTURE_2D, textureObjects[SPHERE_TEXTURE]);
-  for (GLint i = 0; i < NUM_SPHERES; i++) {
+  for (GLFrame& sphere : spheres) {
     const gl_state::PushedMatrix pushed_matrix;
-    spheres[i].ApplyActorTransform();
+    sphere.ApplyActorTransform();
     gltDrawSphere(0.3f, 21, 11);
   }
 
@@ -197,7 +199,7 @@ void DrawInhabitants(GLint nShadow) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
@@ -262,7 +264,7 @@ void ChangeSize(int w, int h) {
 
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

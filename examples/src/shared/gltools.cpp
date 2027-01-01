@@ -27,7 +27,7 @@
 // Get the OpenGL version number
 bool gltGetOpenGLVersion(int& nMajor, int& nMinor) {
   const char* szVersionString = (const char*)glGetString(GL_VERSION);
-  if (szVersionString == NULL) {
+  if (szVersionString == nullptr) {
     nMajor = 0;
     nMinor = 0;
     return false;
@@ -47,22 +47,18 @@ bool gltGetOpenGLVersion(int& nMajor, int& nMinor) {
 // This function determines if the named OpenGL Extension is supported
 // Returns 1 or 0
 int gltIsExtSupported(const char* extension) {
-  GLubyte* extensions = NULL;
-  const GLubyte* start;
-  GLubyte *where, *terminator;
+  if (strchr(extension, ' ') || *extension == '\0') return 0;
 
-  where = (GLubyte*)strchr(extension, ' ');
-  if (where || *extension == '\0') return 0;
+  const GLubyte* extensions = glGetString(GL_EXTENSIONS);
 
-  extensions = (GLubyte*)glGetString(GL_EXTENSIONS);
-
-  start = extensions;
+  const GLubyte* start = extensions;
   for (;;) {
-    where = (GLubyte*)strstr((const char*)start, extension);
+    const GLubyte* where =
+        (const GLubyte*)strstr((const char*)start, extension);
 
     if (!where) break;
 
-    terminator = where + strlen(extension);
+    const GLubyte* terminator = where + strlen(extension);
 
     if (where == start || *(where - 1) == ' ') {
       if (*terminator == ' ' || *terminator == '\0') return 1;
@@ -116,12 +112,12 @@ int gltIsWGLExtSupported(HDC hDC, const char* szExtension) {
 // an arrow on the end, and normals are provided should the axes
 // be lit. These are all built using the quadric shapes. For best
 // results, put this in a display list.
-void gltDrawUnitAxes(void) {
+void gltDrawUnitAxes() {
   // Measurements
-  float fAxisRadius = 0.025f;
-  float fAxisHeight = 1.0f;
-  float fArrowRadius = 0.06f;
-  float fArrowHeight = 0.1f;
+  constexpr float fAxisRadius = 0.025f;
+  constexpr float fAxisHeight = 1.0f;
+  constexpr float fArrowRadius = 0.06f;
+  constexpr float fArrowHeight = 0.1f;
 
   // Setup the quadric object
   GLUquadricObj* pObj = gluNewQuadric();
@@ -185,23 +181,23 @@ void gltDrawTorus(GLfloat majorRadius,
                   GLint numMajor,
                   GLint numMinor) {
   M3DVector3f vNormal;
-  double majorStep = 2.0f * M3D_PI / numMajor;
-  double minorStep = 2.0f * M3D_PI / numMinor;
+  const double majorStep = 2.0f * M3D_PI / numMajor;
+  const double minorStep = 2.0f * M3D_PI / numMinor;
 
   for (int i = 0; i < numMajor; ++i) {
-    double a0 = i * majorStep;
-    double a1 = a0 + majorStep;
-    GLfloat x0 = (GLfloat)cos(a0);
-    GLfloat y0 = (GLfloat)sin(a0);
-    GLfloat x1 = (GLfloat)cos(a1);
-    GLfloat y1 = (GLfloat)sin(a1);
+    const double a0 = i * majorStep;
+    const double a1 = a0 + majorStep;
+    const GLfloat x0 = (GLfloat)cos(a0);
+    const GLfloat y0 = (GLfloat)sin(a0);
+    const GLfloat x1 = (GLfloat)cos(a1);
+    const GLfloat y1 = (GLfloat)sin(a1);
 
     glBegin(GL_TRIANGLE_STRIP);
     for (int j = 0; j <= numMinor; ++j) {
-      double b = j * minorStep;
-      GLfloat c = (GLfloat)cos(b);
-      GLfloat r = minorRadius * c + majorRadius;
-      GLfloat z = minorRadius * (GLfloat)sin(b);
+      const double b = j * minorStep;
+      const GLfloat c = (GLfloat)cos(b);
+      const GLfloat r = minorRadius * c + majorRadius;
+      const GLfloat z = minorRadius * (GLfloat)sin(b);
 
       // First point
       glTexCoord2f((float)(i) / (float)(numMajor),
@@ -229,19 +225,19 @@ void gltDrawTorus(GLfloat majorRadius,
 // For best results, put this in a display list
 // Draw a sphere at the origin
 void gltDrawSphere(GLfloat fRadius, GLint iSlices, GLint iStacks) {
-  GLfloat drho = std::numbers::pi_v<GLfloat> / (GLfloat)iStacks;
-  GLfloat dtheta = 2.0f * std::numbers::pi_v<GLfloat> / (GLfloat)iSlices;
-  GLfloat ds = 1.0f / (GLfloat)iSlices;
-  GLfloat dt = 1.0f / (GLfloat)iStacks;
+  const GLfloat drho = std::numbers::pi_v<GLfloat> / (GLfloat)iStacks;
+  const GLfloat dtheta = 2.0f * std::numbers::pi_v<GLfloat> / (GLfloat)iSlices;
+  const GLfloat ds = 1.0f / (GLfloat)iSlices;
+  const GLfloat dt = 1.0f / (GLfloat)iStacks;
   GLfloat t = 1.0f;
   GLfloat s = 0.0f;
 
   for (GLint i = 0; i < iStacks; i++) {
-    GLfloat rho = (GLfloat)i * drho;
-    GLfloat srho = (GLfloat)(sin(rho));
-    GLfloat crho = (GLfloat)(cos(rho));
-    GLfloat srhodrho = (GLfloat)(sin(rho + drho));
-    GLfloat crhodrho = (GLfloat)(cos(rho + drho));
+    const GLfloat rho = (GLfloat)i * drho;
+    const GLfloat srho = (GLfloat)(sin(rho));
+    const GLfloat crho = (GLfloat)(cos(rho));
+    const GLfloat srhodrho = (GLfloat)(sin(rho + drho));
+    const GLfloat crhodrho = (GLfloat)(cos(rho + drho));
 
     // Many sources of OpenGL sphere drawing code uses a triangle fan
     // for the caps of the sphere. This however introduces texturing
@@ -249,9 +245,9 @@ void gltDrawSphere(GLfloat fRadius, GLint iSlices, GLint iStacks) {
     glBegin(GL_TRIANGLE_STRIP);
     s = 0.0f;
     for (GLint j = 0; j <= iSlices; j++) {
-      GLfloat theta = (j == iSlices) ? 0.0f : j * dtheta;
-      GLfloat stheta = (GLfloat)(-sin(theta));
-      GLfloat ctheta = (GLfloat)(cos(theta));
+      const GLfloat theta = (j == iSlices) ? 0.0f : j * dtheta;
+      const GLfloat stheta = (GLfloat)(-sin(theta));
+      const GLfloat ctheta = (GLfloat)(cos(theta));
 
       GLfloat x = stheta * srho;
       GLfloat y = ctheta * srho;
@@ -299,7 +295,6 @@ typedef struct {
 // glFinish for single buffered contexts before calling this function.
 // Returns 0 if an error occurs, or 1 on success.
 GLint gltWriteTGA(const char* szFileName) {
-  FILE* pFile;          // File pointer
   TGAHEADER tgaHeader;  // TGA file header
   GLint iViewport[4];   // Viewport in pixels
   GLenum lastBuffer;    // Storage for the current read buffer setting
@@ -345,8 +340,8 @@ GLint gltWriteTGA(const char* szFileName) {
   tgaHeader.descriptor = 0;
 
   // Attempt to open the file
-  pFile = fopen(szFileName, "wb");
-  if (pFile == NULL) return 0;
+  FILE* pFile = fopen(szFileName, "wb");
+  if (pFile == nullptr) return 0;
 
   // Write the header
   fwrite(&tgaHeader, sizeof(TGAHEADER), 1, pFile);
@@ -428,10 +423,10 @@ GLbyte* gltLoadTGA(const char* szFileName,
   *iHeight = found.height;
   *iComponents = found.components;
   *eFormat = found.format;
-  if (!image) return NULL;
+  if (!image) return nullptr;
 
   // NOLINTNEXTLINE(cppcoreguidelines-no-malloc): the caller calls free()
   GLbyte* pBits = (GLbyte*)malloc(found.pixels.size());
-  if (pBits != NULL) memcpy(pBits, found.pixels.data(), found.pixels.size());
+  if (pBits != nullptr) memcpy(pBits, found.pixels.data(), found.pixels.size());
   return pBits;
 }

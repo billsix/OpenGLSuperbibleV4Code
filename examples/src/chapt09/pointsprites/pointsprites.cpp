@@ -76,9 +76,9 @@ void ProcessMenu(int value) {
 
 ///////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
-  GLfloat x = 700.0f;  // Location of moon
-  GLfloat y = 500.0f;
+void RenderScene() {
+  constexpr GLfloat x = 700.0f;  // Location of moon
+  constexpr GLfloat y = 500.0f;
 
   // Clear the window
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -96,19 +96,19 @@ void RenderScene(void) {
   // Draw small stars
   glPointSize(7.0f);  // 1.0
   glBegin(GL_POINTS);
-  for (int i = 0; i < SMALL_STARS; i++) glVertex2fv(vSmallStars[i]);
+  for (const M3DVector2f& star : vSmallStars) glVertex2fv(star);
   glEnd();
 
   // Draw medium sized stars
   glPointSize(12.0f);  // 3.0
   glBegin(GL_POINTS);
-  for (int i = 0; i < MEDIUM_STARS; i++) glVertex2fv(vMediumStars[i]);
+  for (const M3DVector2f& star : vMediumStars) glVertex2fv(star);
   glEnd();
 
   // Draw largest stars
   glPointSize(20.0f);  // 5.5
   glBegin(GL_POINTS);
-  for (int i = 0; i < LARGE_STARS; i++) glVertex2fv(vLargeStars[i]);
+  for (const M3DVector2f& star : vLargeStars) glVertex2fv(star);
   glEnd();
 
   glPointSize(120.0f);
@@ -149,22 +149,21 @@ void RenderScene(void) {
 // context.
 void SetupRC() {
   // Populate star list
-  for (int i = 0; i < SMALL_STARS; i++) {
-    vSmallStars[i][0] = (GLfloat)(rand() % SCREEN_X);
-    vSmallStars[i][1] = (GLfloat)(rand() % (SCREEN_Y - 100)) + 100.0f;
+  for (M3DVector2f& star : vSmallStars) {
+    star[0] = (GLfloat)(rand() % SCREEN_X);
+    star[1] = (GLfloat)(rand() % (SCREEN_Y - 100)) + 100.0f;
   }
 
   // Populate star list
-  for (int i = 0; i < MEDIUM_STARS; i++) {
-    vMediumStars[i][0] = (GLfloat)(rand() % SCREEN_X * 10) / 10.0f;
-    vMediumStars[i][1] = (GLfloat)(rand() % (SCREEN_Y - 100)) + 100.0f;
+  for (M3DVector2f& star : vMediumStars) {
+    star[0] = (GLfloat)(rand() % SCREEN_X * 10) / 10.0f;
+    star[1] = (GLfloat)(rand() % (SCREEN_Y - 100)) + 100.0f;
   }
 
   // Populate star list
-  for (int i = 0; i < LARGE_STARS; i++) {
-    vLargeStars[i][0] = (GLfloat)(rand() % SCREEN_X * 10) / 10.0f;
-    vLargeStars[i][1] =
-        (GLfloat)(rand() % (SCREEN_Y - 100) * 10.0f) / 10.0f + 100.0f;
+  for (M3DVector2f& star : vLargeStars) {
+    star[0] = (GLfloat)(rand() % SCREEN_X * 10) / 10.0f;
+    star[1] = (GLfloat)(rand() % (SCREEN_Y - 100) * 10.0f) / 10.0f + 100.0f;
   }
 
   // Black background
@@ -227,7 +226,7 @@ void SetupRC() {
 
 /////////////////////////////////////////////////
 // Clean up texture objects
-void ShutdownRC(void) { glDeleteTextures(2, textureObjects); }
+void ShutdownRC() { glDeleteTextures(2, textureObjects); }
 
 void ChangeSize(int w, int h) {
   // Prevent a divide by zero

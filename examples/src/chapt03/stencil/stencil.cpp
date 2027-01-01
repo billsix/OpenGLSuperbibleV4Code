@@ -8,7 +8,7 @@
 // Initial square position and size
 GLfloat x = 0.0f;
 GLfloat y = 0.0f;
-GLfloat rsize = 25;
+constexpr GLfloat rsize = 25;
 
 // Step size in x and y directions
 // (number of pixels to move each time)
@@ -21,9 +21,8 @@ GLfloat windowHeight;
 
 ///////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   GLdouble dRadius = 0.1;  // Initial radius of spiral
-  GLdouble dAngle;         // Looping variable
 
   // Clear blue window
   glClearColor(0.0f, 0.0f, 1.0f, 0.0f);
@@ -46,7 +45,7 @@ void RenderScene(void) {
   // stencil function prevents them from being drawn
   glColor3f(1.0f, 1.0f, 1.0f);
   glBegin(GL_LINE_STRIP);
-  for (dAngle = 0; dAngle < 400.0; dAngle += 0.1) {
+  for (GLdouble dAngle = 0; dAngle < 400.0; dAngle += 0.1) {
     glVertex2d(dRadius * cos(dAngle), dRadius * sin(dAngle));
     dRadius *= 1.002;
   }
@@ -107,7 +106,7 @@ void ChangeSize(int w, int h) {
   glLoadIdentity();
 
   // Establish clipping volume (left, right, bottom, top, near, far)
-  GLfloat aspectRatio = (GLfloat)w / (GLfloat)h;
+  const GLfloat aspectRatio = (GLfloat)w / (GLfloat)h;
   if (w <= h) {
     windowWidth = 100;
     windowHeight = 100 / aspectRatio;

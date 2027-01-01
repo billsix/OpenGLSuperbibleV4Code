@@ -18,7 +18,6 @@ import typing
 import glfw
 import numpy as np
 import OpenGL.GL as GL
-import OpenGL.GL.shaders as shaders_mod
 import OpenGL.GLU as GLU
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
@@ -26,6 +25,8 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
+from _shader_loader import link_program, load_shader  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 import _primitives  # noqa: E402
@@ -96,32 +97,25 @@ rebuild_sphere()
 
 def prepare_shader(n: int) -> None:
     name: str = shader_names[n]
-    f: typing.TextIO
-    with open(os.path.join(ASSET_DIR, "shaders", f"{name}.vs")) as f:
-        vs_src: str = f.read()
-    with open(os.path.join(ASSET_DIR, "shaders", f"{name}.fs")) as f:
-        fs_src: str = f.read()
-    state.v_shader[n] = shaders_mod.compileShader(vs_src, GL.GL_VERTEX_SHADER)
-    state.f_shader[n] = shaders_mod.compileShader(fs_src, GL.GL_FRAGMENT_SHADER)
-    state.prog_obj[n] = GL.glCreateProgram()
-    GL.glAttachShader(state.prog_obj[n], state.v_shader[n])
-    GL.glAttachShader(state.prog_obj[n], state.f_shader[n])
-    GL.glLinkProgram(state.prog_obj[n])
-    if not GL.glGetProgramiv(state.prog_obj[n], GL.GL_LINK_STATUS):
-        info: bytes = GL.glGetProgramInfoLog(state.prog_obj[n])
-        sys.stderr.write(f"Program {n} link error: {info}\n")
-        sys.exit(1)
+    state.v_shader[n] = load_shader(
+        GL.GL_VERTEX_SHADER,
+        os.path.join(ASSET_DIR, "shaders", f"{name}.vs"),
+    )
+    state.f_shader[n] = load_shader(
+        GL.GL_FRAGMENT_SHADER,
+        os.path.join(ASSET_DIR, "shaders", f"{name}.fs"),
+    )
+    state.prog_obj[n] = link_program(state.v_shader[n], state.f_shader[n])
 
 
 def draw_models() -> None:
-    GL.glPushMatrix()
-    GL.glRotatef(state.light_rotation, 0.0, 1.0, 0.0)
-    mv: np.ndarray = np.array(
-        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
-        dtype=np.float32,
-    ).flatten()
-    light_pos_eye: np.ndarray = transform_vec3(light_pos, mv)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.light_rotation, 0.0, 1.0, 0.0)
+        mv: np.ndarray = np.array(
+            GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
+            dtype=np.float32,
+        ).flatten()
+        light_pos_eye: np.ndarray = transform_vec3(light_pos, mv)
     p: int = state.prog_obj[state.which_shader]
     loc: int = GL.glGetUniformLocation(p, "lightPos")
     if loc != -1:

@@ -132,10 +132,21 @@ Mechanical, uniform — new ports match these so students can read across demos.
   `window_hint(STENCIL_BITS, 8)`; `GLUT_MULTISAMPLE` → `window_hint(SAMPLES, 4)`.
 - **GUI:** GLUT right-click menus / bitmap text → imgui via `_common` (menubar
   convention — see `gl-and-imgui-gotchas.md` §1).
-- **Fixed-function stays fixed-function** (chapt01–16): `glPushMatrix`, `glRotatef`,
-  `glBegin/glEnd` exactly as upstream — no VAO/VBO-ification, no display lists unless
-  the C++ used them (the maintainer's constraint; `_primitives.py` only moves *when the
+- **Fixed-function stays fixed-function** (chapt01–16): the matrix stack, `glRotatef`,
+  `glBegin/glEnd` as upstream — no VAO/VBO-ification, no display lists unless the C++
+  used them (the maintainer's constraint; `_primitives.py` only moves *when the
   tessellation trig runs*, not how drawing happens).
+- **State that is set and put back is a `with` block**, the one place where the port
+  does not follow the book call for call (William Emerison Six <billsix@gmail.com>,
+  2026-12-31). `_gl_blocks.pushed_matrix()` is `glPushMatrix` / `glPopMatrix`;
+  `gacalc.gl.gl_state` has `enabled`, `disabled`, `use_program`, `bound_buffer` and
+  `bound_framebuffer`. The C++ demos have the guards of `examples/src/shared/gl_state.h`
+  in the same places. Bare calls stay where a block would be wrong: state set once in
+  `setup_rc`, pairs whose halves are in different blocks (`block`, `motionblur`,
+  `fboenvmap`), and a capability that is not on already when it is "restored" (texture
+  generation in `cubemap`, `multitexture`, `thundergl`, `vbo` and `texgen`).
+  `tools/capture_python_demos.sh` shows whether a change of this kind altered what a
+  demo draws.
 - **Shader era** (chapt17+): shader files keep the book's `.vs`/`.fs` names (students
   read along; the course's `.vert`/`.frag` convention does not apply here).
 - **Vectors:** the lit/shadow ports use gacalc's `Vector` and the plane helpers in
@@ -165,27 +176,30 @@ Mechanical, uniform — new ports match these so students can read across demos.
 
 ### Helper-replacement exemplars (copy from these files)
 
-| Upstream call | Inline helper — exemplar |
+| Upstream call | Helper — where it is |
 | -- | -- |
 | `glutSolidCube`/`glutWireCube` | `draw_solid_cube`/`draw_wire_cube` — `chapt01/block/Block.py` |
 | `glutSolidSphere` | `draw_solid_sphere` — `chapt04/atom/atom.py` (QUAD_STRIP latitude bands) |
 | `gltDrawTorus` | `draw_torus` — `chapt04/transformgl/transformgl.py` |
-| `gltLoadTGA` | `load_tga_texture` (imageio + `np.flipud` + `ascontiguousarray`) — `chapt01/block/Block.py` |
+| `gltLoadTGA` | `load_picture` — `_picture.py` (shared) |
+| `gltLoadShader`, `gltLinkProgram` | `load_shader`, `link_program` — `_shader_loader.py` (shared). The port does not call `glValidateProgram`, though the C++ does |
 | `m3dRotationMatrix44` | `rotation_matrix_about_axis` (direct Rodrigues) — `chapt04/transform/transform.py`. The *curriculum* side deliberately differs: the course's `matrix_stack` plans a `rotate_around_axis` that is a decomposition into axis-aligned rotations |
 | `m3dTransformVector3` | `transform_vector3` — `chapt04/transform/transform.py` |
-| `m3dMakePlanarShadowMatrix` | `make_planar_shadow_matrix` (with the sign fix) — `chapt01/block/Block.py` |
+| `m3dMakePlanarShadowMatrix` | `make_planar_shadow_matrix` (with the sign fix) — `_geometry.py` (shared) |
 | GLUT menus → imgui | `chapt03/star/star.py`, `chapt03/triangle/triangle.py` |
 | NURBS / tessellation | PyOpenGL's `GLU.gluNurbsCurve`/`gluNurbsSurface` auto-derive sizes from numpy shapes; `gluNewTess` + callbacks — `chapt10/` |
 
-Helpers stay **inlined per demo** (not shared) so each port reads top-to-bottom — the
-deliberate exception is `_primitives.py`'s precomputed tessellations and `_common.py`'s
-window/UI machinery.
+Helpers stay **inlined per demo** (not shared) so each port reads top-to-bottom. The
+exceptions are what many demos repeated and none is about: `_common.py`'s window and
+menu code, `_primitives.py`'s precomputed tessellations, `_geometry.py`, `_picture.py`,
+`_shader_loader.py` and `_gl_blocks.py`. `chapt15/shaders` writes the shader sequence
+out in full, as its C++ does, so a reader sees it once.
 
 ## 4. State of the tree (measured 2026-07-30, carried over 2026-11-24)
 
-~101 demo `.py` files + `_common.py`, `_geometry.py` and `_primitives.py`. Per chapter:
-chapt01:1, 02:3, 03:12, 04:8, 05:9, 06:6, 07:4, 08:4, 09:6, 10:9, 11:7, 12:3, 13:1,
-14:1, 15:1, 16:2, 17:5, 18:6, 19:7, 20:4, 21:2, 22:1.
+~101 demo `.py` files + the shared modules named above. Per chapter: chapt01:1, 02:3,
+03:12, 04:8, 05:9, 06:6, 07:4, 08:4, 09:6, 10:9, 11:7, 12:3, 13:1, 14:1, 15:1, 16:2,
+17:5, 18:6, 19:7, 20:4, 21:2, 22:1.
 
 - **Stub status:** chapt19 is mixed — `GLView` and `RThread` are print-a-notice stubs
   (Win32 MFC / WGL threading), `Text2D`/`Text3D` redone via imgui,

@@ -30,27 +30,26 @@ float fAspect;                  // Display aspect ratio
 // Draw a torus (doughnut)
 // at z = 0... torus aligns with xy plane
 void DrawTorus(int numMajor, int numMinor) {
-  float majorRadius = 0.35F;
-  float minorRadius = 0.15F;
-  double majorStep = 2.0F * std::numbers::pi / numMajor;
-  double minorStep = 2.0F * std::numbers::pi / numMinor;
-  float c, r, z;
+  constexpr float majorRadius = 0.35F;
+  constexpr float minorRadius = 0.15F;
+  const double majorStep = 2.0F * std::numbers::pi / numMajor;
+  const double minorStep = 2.0F * std::numbers::pi / numMinor;
 
   const gl_state::Enabled enabled{GL_NORMALIZE};
   for (int i = 0; i < numMajor; ++i) {
-    double a0 = i * majorStep;
-    double a1 = a0 + majorStep;
-    GLfloat x0 = (GLfloat)cos(a0);
-    GLfloat y0 = (GLfloat)sin(a0);
-    GLfloat x1 = (GLfloat)cos(a1);
-    GLfloat y1 = (GLfloat)sin(a1);
+    const double a0 = i * majorStep;
+    const double a1 = a0 + majorStep;
+    const GLfloat x0 = (GLfloat)cos(a0);
+    const GLfloat y0 = (GLfloat)sin(a0);
+    const GLfloat x1 = (GLfloat)cos(a1);
+    const GLfloat y1 = (GLfloat)sin(a1);
 
     glBegin(GL_TRIANGLE_STRIP);
     for (int j = 0; j <= numMinor; ++j) {
-      double b = j * minorStep;
-      c = (float)cos(b);
-      r = minorRadius * c + majorRadius;
-      z = minorRadius * (GLfloat)sin(b);
+      const double b = j * minorStep;
+      const float c = (float)cos(b);
+      const float r = minorRadius * c + majorRadius;
+      const float z = minorRadius * (GLfloat)sin(b);
 
       glTexCoord2f((float)i / (float)numMajor, (float)j / (float)numMinor);
       glNormal3f(x0 * c, y0 * c, z / minorRadius);
@@ -76,7 +75,7 @@ void DrawSphere(float radius) {
 
 ///////////////////////////////////////////////////////////
 // Render the torus and sphere
-void DrawObjects(void) {
+void DrawObjects() {
   // Save the matrix state and do the rotations
   glMatrixMode(GL_MODELVIEW);
   const gl_state::PushedMatrix pushed_matrix;
@@ -107,7 +106,7 @@ void DrawObjects(void) {
 
 ///////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -154,9 +153,6 @@ void MakeSelection(int nChoice) {
   // Space for the feedback buffer
   static GLfloat feedBackBuff[FEED_BUFF_SIZE];
 
-  // Storage for counters, etc.
-  int size, i, count;
-
   // Initial minimum and maximum values
   boundingRect.right = boundingRect.bottom = -999999;
   boundingRect.left = boundingRect.top = 999999;
@@ -171,11 +167,11 @@ void MakeSelection(int nChoice) {
   DrawObjects();
 
   // Leave feedback mode
-  size = glRenderMode(GL_RENDER);
+  const int size = glRenderMode(GL_RENDER);
 
   // Parse the feedback buffer and get the
   // min and max X and Y window coordinates
-  i = 0;
+  int i = 0;
   while (i < size) {
     // Search for appropriate token
     if (feedBackBuff[i] == GL_PASS_THROUGH_TOKEN)
@@ -186,7 +182,7 @@ void MakeSelection(int nChoice) {
           // Just get the polygons
           if (feedBackBuff[i] == GL_POLYGON_TOKEN) {
             // Get all the values for this polygon
-            count = (int)feedBackBuff[++i];  // How many vertices
+            const int count = (int)feedBackBuff[++i];  // How many vertices
             i++;
 
             for (int j = 0; j < count; j++)  // Loop for each vertex

@@ -20,6 +20,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 
 @dataclasses.dataclass
@@ -41,125 +42,123 @@ def render_scene() -> None:
 
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
 
-    GL.glPushMatrix()
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
 
-    GL.glColor3f(1.0, 0.0, 0.0)
+        GL.glColor3f(1.0, 0.0, 0.0)
 
-    # ---- Front face (frame) ----
-    GL.glBegin(GL.GL_QUADS)
-    GL.glNormal3f(0.0, 0.0, 1.0)
+        # ---- Front face (frame) ----
+        GL.glBegin(GL.GL_QUADS)
+        GL.glNormal3f(0.0, 0.0, 1.0)
 
-    # Left panel
-    GL.glVertex3f(-50.0, 50.0, fz)
-    GL.glVertex3f(-50.0, -50.0, fz)
-    GL.glVertex3f(-35.0, -50.0, fz)
-    GL.glVertex3f(-35.0, 50.0, fz)
+        # Left panel
+        GL.glVertex3f(-50.0, 50.0, fz)
+        GL.glVertex3f(-50.0, -50.0, fz)
+        GL.glVertex3f(-35.0, -50.0, fz)
+        GL.glVertex3f(-35.0, 50.0, fz)
 
-    # Right panel
-    GL.glVertex3f(50.0, 50.0, fz)
-    GL.glVertex3f(35.0, 50.0, fz)
-    GL.glVertex3f(35.0, -50.0, fz)
-    GL.glVertex3f(50.0, -50.0, fz)
+        # Right panel
+        GL.glVertex3f(50.0, 50.0, fz)
+        GL.glVertex3f(35.0, 50.0, fz)
+        GL.glVertex3f(35.0, -50.0, fz)
+        GL.glVertex3f(50.0, -50.0, fz)
 
-    # Top panel
-    GL.glVertex3f(-35.0, 50.0, fz)
-    GL.glVertex3f(-35.0, 35.0, fz)
-    GL.glVertex3f(35.0, 35.0, fz)
-    GL.glVertex3f(35.0, 50.0, fz)
+        # Top panel
+        GL.glVertex3f(-35.0, 50.0, fz)
+        GL.glVertex3f(-35.0, 35.0, fz)
+        GL.glVertex3f(35.0, 35.0, fz)
+        GL.glVertex3f(35.0, 50.0, fz)
 
-    # Bottom panel
-    GL.glVertex3f(-35.0, -35.0, fz)
-    GL.glVertex3f(-35.0, -50.0, fz)
-    GL.glVertex3f(35.0, -50.0, fz)
-    GL.glVertex3f(35.0, -35.0, fz)
+        # Bottom panel
+        GL.glVertex3f(-35.0, -35.0, fz)
+        GL.glVertex3f(-35.0, -50.0, fz)
+        GL.glVertex3f(35.0, -50.0, fz)
+        GL.glVertex3f(35.0, -35.0, fz)
 
-    # ---- Outer sides ----
-    GL.glNormal3f(0.0, 1.0, 0.0)
-    GL.glVertex3f(-50.0, 50.0, fz)
-    GL.glVertex3f(50.0, 50.0, fz)
-    GL.glVertex3f(50.0, 50.0, bz)
-    GL.glVertex3f(-50.0, 50.0, bz)
+        # ---- Outer sides ----
+        GL.glNormal3f(0.0, 1.0, 0.0)
+        GL.glVertex3f(-50.0, 50.0, fz)
+        GL.glVertex3f(50.0, 50.0, fz)
+        GL.glVertex3f(50.0, 50.0, bz)
+        GL.glVertex3f(-50.0, 50.0, bz)
 
-    GL.glNormal3f(0.0, -1.0, 0.0)
-    GL.glVertex3f(-50.0, -50.0, fz)
-    GL.glVertex3f(-50.0, -50.0, bz)
-    GL.glVertex3f(50.0, -50.0, bz)
-    GL.glVertex3f(50.0, -50.0, fz)
+        GL.glNormal3f(0.0, -1.0, 0.0)
+        GL.glVertex3f(-50.0, -50.0, fz)
+        GL.glVertex3f(-50.0, -50.0, bz)
+        GL.glVertex3f(50.0, -50.0, bz)
+        GL.glVertex3f(50.0, -50.0, fz)
 
-    GL.glNormal3f(1.0, 0.0, 0.0)
-    GL.glVertex3f(50.0, 50.0, fz)
-    GL.glVertex3f(50.0, -50.0, fz)
-    GL.glVertex3f(50.0, -50.0, bz)
-    GL.glVertex3f(50.0, 50.0, bz)
+        GL.glNormal3f(1.0, 0.0, 0.0)
+        GL.glVertex3f(50.0, 50.0, fz)
+        GL.glVertex3f(50.0, -50.0, fz)
+        GL.glVertex3f(50.0, -50.0, bz)
+        GL.glVertex3f(50.0, 50.0, bz)
 
-    GL.glNormal3f(-1.0, 0.0, 0.0)
-    GL.glVertex3f(-50.0, 50.0, fz)
-    GL.glVertex3f(-50.0, 50.0, bz)
-    GL.glVertex3f(-50.0, -50.0, bz)
-    GL.glVertex3f(-50.0, -50.0, fz)
-    GL.glEnd()
+        GL.glNormal3f(-1.0, 0.0, 0.0)
+        GL.glVertex3f(-50.0, 50.0, fz)
+        GL.glVertex3f(-50.0, 50.0, bz)
+        GL.glVertex3f(-50.0, -50.0, bz)
+        GL.glVertex3f(-50.0, -50.0, fz)
+        GL.glEnd()
 
-    GL.glFrontFace(GL.GL_CW)
+        GL.glFrontFace(GL.GL_CW)
 
-    # ---- Back face (frame) ----
-    GL.glBegin(GL.GL_QUADS)
-    GL.glNormal3f(0.0, 0.0, -1.0)
+        # ---- Back face (frame) ----
+        GL.glBegin(GL.GL_QUADS)
+        GL.glNormal3f(0.0, 0.0, -1.0)
 
-    GL.glVertex3f(-50.0, 50.0, bz)
-    GL.glVertex3f(-50.0, -50.0, bz)
-    GL.glVertex3f(-35.0, -50.0, bz)
-    GL.glVertex3f(-35.0, 50.0, bz)
+        GL.glVertex3f(-50.0, 50.0, bz)
+        GL.glVertex3f(-50.0, -50.0, bz)
+        GL.glVertex3f(-35.0, -50.0, bz)
+        GL.glVertex3f(-35.0, 50.0, bz)
 
-    GL.glVertex3f(50.0, 50.0, bz)
-    GL.glVertex3f(35.0, 50.0, bz)
-    GL.glVertex3f(35.0, -50.0, bz)
-    GL.glVertex3f(50.0, -50.0, bz)
+        GL.glVertex3f(50.0, 50.0, bz)
+        GL.glVertex3f(35.0, 50.0, bz)
+        GL.glVertex3f(35.0, -50.0, bz)
+        GL.glVertex3f(50.0, -50.0, bz)
 
-    GL.glVertex3f(-35.0, 50.0, bz)
-    GL.glVertex3f(-35.0, 35.0, bz)
-    GL.glVertex3f(35.0, 35.0, bz)
-    GL.glVertex3f(35.0, 50.0, bz)
+        GL.glVertex3f(-35.0, 50.0, bz)
+        GL.glVertex3f(-35.0, 35.0, bz)
+        GL.glVertex3f(35.0, 35.0, bz)
+        GL.glVertex3f(35.0, 50.0, bz)
 
-    GL.glVertex3f(-35.0, -35.0, bz)
-    GL.glVertex3f(-35.0, -50.0, bz)
-    GL.glVertex3f(35.0, -50.0, bz)
-    GL.glVertex3f(35.0, -35.0, bz)
+        GL.glVertex3f(-35.0, -35.0, bz)
+        GL.glVertex3f(-35.0, -50.0, bz)
+        GL.glVertex3f(35.0, -50.0, bz)
+        GL.glVertex3f(35.0, -35.0, bz)
 
-    # ---- Inner walls ----
-    GL.glColor3f(0.75, 0.75, 0.75)
+        # ---- Inner walls ----
+        GL.glColor3f(0.75, 0.75, 0.75)
 
-    GL.glNormal3f(0.0, 1.0, 0.0)
-    GL.glVertex3f(-35.0, 35.0, fz)
-    GL.glVertex3f(35.0, 35.0, fz)
-    GL.glVertex3f(35.0, 35.0, bz)
-    GL.glVertex3f(-35.0, 35.0, bz)
+        GL.glNormal3f(0.0, 1.0, 0.0)
+        GL.glVertex3f(-35.0, 35.0, fz)
+        GL.glVertex3f(35.0, 35.0, fz)
+        GL.glVertex3f(35.0, 35.0, bz)
+        GL.glVertex3f(-35.0, 35.0, bz)
 
-    # NB: the C++ source has GL_NORMAL = (0,1,0) below too -- preserved
-    # verbatim even though geometrically it should be (0,-1,0).
-    GL.glNormal3f(0.0, 1.0, 0.0)
-    GL.glVertex3f(-35.0, -35.0, fz)
-    GL.glVertex3f(-35.0, -35.0, bz)
-    GL.glVertex3f(35.0, -35.0, bz)
-    GL.glVertex3f(35.0, -35.0, fz)
+        # NB: the C++ source has GL_NORMAL = (0,1,0) below too -- preserved
+        # verbatim even though geometrically it should be (0,-1,0).
+        GL.glNormal3f(0.0, 1.0, 0.0)
+        GL.glVertex3f(-35.0, -35.0, fz)
+        GL.glVertex3f(-35.0, -35.0, bz)
+        GL.glVertex3f(35.0, -35.0, bz)
+        GL.glVertex3f(35.0, -35.0, fz)
 
-    GL.glNormal3f(1.0, 0.0, 0.0)
-    GL.glVertex3f(-35.0, 35.0, fz)
-    GL.glVertex3f(-35.0, 35.0, bz)
-    GL.glVertex3f(-35.0, -35.0, bz)
-    GL.glVertex3f(-35.0, -35.0, fz)
+        GL.glNormal3f(1.0, 0.0, 0.0)
+        GL.glVertex3f(-35.0, 35.0, fz)
+        GL.glVertex3f(-35.0, 35.0, bz)
+        GL.glVertex3f(-35.0, -35.0, bz)
+        GL.glVertex3f(-35.0, -35.0, fz)
 
-    GL.glNormal3f(-1.0, 0.0, 0.0)
-    GL.glVertex3f(35.0, 35.0, fz)
-    GL.glVertex3f(35.0, -35.0, fz)
-    GL.glVertex3f(35.0, -35.0, bz)
-    GL.glVertex3f(35.0, 35.0, bz)
-    GL.glEnd()
+        GL.glNormal3f(-1.0, 0.0, 0.0)
+        GL.glVertex3f(35.0, 35.0, fz)
+        GL.glVertex3f(35.0, -35.0, fz)
+        GL.glVertex3f(35.0, -35.0, bz)
+        GL.glVertex3f(35.0, 35.0, bz)
+        GL.glEnd()
 
-    GL.glFrontFace(GL.GL_CCW)
-
-    GL.glPopMatrix()
+        GL.glFrontFace(GL.GL_CCW)
 
 
 def setup_rc() -> None:

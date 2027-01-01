@@ -70,7 +70,7 @@ void tessError(GLenum error) {
 
 ///////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -81,12 +81,12 @@ void RenderScene(void) {
 
       // Line loop with coastline shape
       glBegin(GL_LINE_LOOP);
-      for (int i = 0; i < COAST_POINTS; i++) glVertex3dv(vCoast[i]);
+      for (const auto& point : vCoast) glVertex3dv(point);
       glEnd();
 
       // Line loop with shape of interior lake
       glBegin(GL_LINE_LOOP);
-      for (int i = 0; i < LAKE_POINTS; i++) glVertex3dv(vLake[i]);
+      for (const auto& point : vLake) glVertex3dv(point);
       glEnd();
     } break;
 
@@ -114,14 +114,14 @@ void RenderScene(void) {
       gluTessCallback(pTess, GLU_TESS_ERROR, (CallBack)tessError);
 
       // Begin the polygon
-      gluTessBeginPolygon(pTess, NULL);
+      gluTessBeginPolygon(pTess, nullptr);
 
       // Gegin the one and only contour
       gluTessBeginContour(pTess);
 
       // Feed in the list of vertices
-      for (int i = 0; i < COAST_POINTS; i++)
-        gluTessVertex(pTess, vCoast[i], vCoast[i]);  // Can't be NULL
+      for (auto& point : vCoast)
+        gluTessVertex(pTess, point, point);  // Can't be NULL
 
       // Close contour and polygon
       gluTessEndContour(pTess);
@@ -158,18 +158,16 @@ void RenderScene(void) {
       gluTessProperty(pTess, GLU_TESS_WINDING_RULE, GLU_TESS_WINDING_ODD);
 
       // Begin the polygon
-      gluTessBeginPolygon(pTess, NULL);  // No user data
+      gluTessBeginPolygon(pTess, nullptr);  // No user data
 
       // First contour, outline of state
       gluTessBeginContour(pTess);
-      for (int i = 0; i < COAST_POINTS; i++)
-        gluTessVertex(pTess, vCoast[i], vCoast[i]);
+      for (auto& point : vCoast) gluTessVertex(pTess, point, point);
       gluTessEndContour(pTess);
 
       // Second contour, outline of lake
       gluTessBeginContour(pTess);
-      for (int i = 0; i < LAKE_POINTS; i++)
-        gluTessVertex(pTess, vLake[i], vLake[i]);
+      for (auto& point : vLake) gluTessVertex(pTess, point, point);
       gluTessEndContour(pTess);
 
       // All done with polygon

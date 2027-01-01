@@ -18,18 +18,23 @@ import time
 import typing
 
 import glfw
-import imageio.v3 as iio
 import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
 from gacalc.g3 import Vector
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
-from _geometry import plane_equation  # noqa: E402
+import _gl_blocks  # noqa: E402
+from _geometry import (  # noqa: E402
+    make_planar_shadow_matrix,
+    plane_equation,
+)
+from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 
@@ -83,53 +88,6 @@ state: AppState = AppState()
 # book PDF needs.
 type Point3 = tuple[float, float, float]
 type PlanePoints = tuple[Point3, Point3, Point3]
-
-
-def make_planar_shadow_matrix(plane_pts: PlanePoints) -> np.ndarray:
-    """Cast light at light_pos onto the plane through plane_pts. Same
-    column-major form as math3d.cpp's m3dMakePlanarShadowMatrix and
-    chapt05/sphereworld -- the C++ original. The CCW plane_equation
-    can flip w<0 on the transformed vertices, which OpenGL clips
-    before perspective divide and the shadow disappears; negate the
-    matrix when needed. See
-    tasks/archive/2026/05/26/notes-planar-shadow-w-clipping.md."""
-    p1: Point3 = plane_pts[0]
-    p2: Point3 = plane_pts[1]
-    p3: Point3 = plane_pts[2]
-    plane: tuple[Vector, float] = plane_equation(
-        Vector(*p1),
-        Vector(*p2),
-        Vector(*p3),
-    )
-    a: float = plane[0].coeff_e_1
-    b: float = plane[0].coeff_e_2
-    c: float = plane[0].coeff_e_3
-    d: float = plane[1]
-    dx: float = -light_pos[0]
-    dy: float = -light_pos[1]
-    dz: float = -light_pos[2]
-    s: float = 1.0 if (a * dx + b * dy + c * dz) > 0.0 else -1.0
-    return np.array(
-        [
-            s * (b * dy + c * dz),
-            s * -a * dy,
-            s * -a * dz,
-            0.0,
-            s * -b * dx,
-            s * (a * dx + c * dz),
-            s * -b * dz,
-            0.0,
-            s * -c * dx,
-            s * -c * dy,
-            s * (a * dx + b * dy),
-            0.0,
-            s * -d * dx,
-            s * -d * dy,
-            s * -d * dz,
-            s * (a * dx + b * dy + c * dz),
-        ],
-        dtype=np.float32,
-    )
 
 
 def gl_draw_torus(
@@ -213,25 +171,22 @@ def draw_inhabitants(shadow: int) -> None:
     sx: float
     sz: float
     for sx, sz in state.sphere_positions:
-        GL.glPushMatrix()
-        GL.glTranslatef(sx, 0.0, sz)
-        GL.glCallList(state.sphere_list)
-        GL.glPopMatrix()
+        with _gl_blocks.pushed_matrix():
+            GL.glTranslatef(sx, 0.0, sz)
+            GL.glCallList(state.sphere_list)
 
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.1, -2.5)
-    GL.glPushMatrix()
-    GL.glRotatef(-state.y_rot * 2.0, 0.0, 1.0, 0.0)
-    GL.glTranslatef(1.0, 0.0, 0.0)
-    GL.glCallList(state.sphere_list)
-    GL.glPopMatrix()
-    if shadow == 0:
-        GL.glMaterialfv(GL.GL_FRONT, GL.GL_SPECULAR, bright_light)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
-    GL.glBindTexture(GL.GL_TEXTURE_2D, state.texture_objects[TORUS_TEXTURE])
-    GL.glCallList(state.torus_list)
-    GL.glMaterialfv(GL.GL_FRONT, GL.GL_SPECULAR, no_light)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.1, -2.5)
+        with _gl_blocks.pushed_matrix():
+            GL.glRotatef(-state.y_rot * 2.0, 0.0, 1.0, 0.0)
+            GL.glTranslatef(1.0, 0.0, 0.0)
+            GL.glCallList(state.sphere_list)
+        if shadow == 0:
+            GL.glMaterialfv(GL.GL_FRONT, GL.GL_SPECULAR, bright_light)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+        GL.glBindTexture(GL.GL_TEXTURE_2D, state.texture_objects[TORUS_TEXTURE])
+        GL.glCallList(state.torus_list)
+        GL.glMaterialfv(GL.GL_FRONT, GL.GL_SPECULAR, no_light)
 
 
 def render_scene() -> None:
@@ -240,32 +195,29 @@ def render_scene() -> None:
         | GL.GL_DEPTH_BUFFER_BIT
         | GL.GL_STENCIL_BUFFER_BIT
     )
-    GL.glPushMatrix()
-    GL.glRotatef(-state.camera_yaw, 0.0, 1.0, 0.0)
-    GL.glTranslatef(-state.camera_x, -camera_y, -state.camera_z)
-    GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, light_pos)
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(-state.camera_yaw, 0.0, 1.0, 0.0)
+        GL.glTranslatef(-state.camera_x, -camera_y, -state.camera_z)
+        GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, light_pos)
 
-    GL.glColor3f(1.0, 1.0, 1.0)
-    draw_ground()
+        GL.glColor3f(1.0, 1.0, 1.0)
+        draw_ground()
 
-    GL.glDisable(GL.GL_DEPTH_TEST)
-    GL.glDisable(GL.GL_LIGHTING)
-    GL.glDisable(GL.GL_TEXTURE_2D)
-    GL.glEnable(GL.GL_BLEND)
-    GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
-    GL.glEnable(GL.GL_STENCIL_TEST)
-    GL.glPushMatrix()
-    GL.glMultMatrixf(state.shadow_matrix)
-    draw_inhabitants(1)
-    GL.glPopMatrix()
-    GL.glDisable(GL.GL_STENCIL_TEST)
-    GL.glDisable(GL.GL_BLEND)
-    GL.glEnable(GL.GL_LIGHTING)
-    GL.glEnable(GL.GL_TEXTURE_2D)
-    GL.glEnable(GL.GL_DEPTH_TEST)
+        with (
+            gl_state.disabled(
+                GL.GL_DEPTH_TEST, GL.GL_LIGHTING, GL.GL_TEXTURE_2D
+            ),
+            gl_state.enabled(GL.GL_BLEND),
+        ):
+            GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
+            with (
+                gl_state.enabled(GL.GL_STENCIL_TEST),
+                _gl_blocks.pushed_matrix(),
+            ):
+                GL.glMultMatrixf(state.shadow_matrix)
+                draw_inhabitants(1)
 
-    draw_inhabitants(0)
-    GL.glPopMatrix()
+        draw_inhabitants(0)
 
 
 def setup_rc() -> None:
@@ -290,7 +242,16 @@ def setup_rc() -> None:
         (10.0, -0.4, 0.0),
         (5.0, -0.4, -5.0),
     ]
-    state.shadow_matrix = make_planar_shadow_matrix(plane_pts)
+    plane: tuple[Vector, float] = plane_equation(
+        Vector(*plane_pts[0]),
+        Vector(*plane_pts[1]),
+        Vector(*plane_pts[2]),
+    )
+    state.shadow_matrix = make_planar_shadow_matrix(
+        plane[0],
+        plane[1],
+        light_pos,
+    )
 
     GL.glEnable(GL.GL_COLOR_MATERIAL)
     GL.glColorMaterial(GL.GL_FRONT, GL.GL_AMBIENT_AND_DIFFUSE)
@@ -308,21 +269,16 @@ def setup_rc() -> None:
     i: int
     name: str
     for i, name in enumerate(texture_files):
-        img: np.ndarray = iio.imread(os.path.join(ASSET_DIR, name))
-        img = np.flipud(img)
-        if img.ndim == 3 and img.shape[2] == 4:
-            img = img[:, :, :3]
-        img = np.ascontiguousarray(img, dtype=np.uint8)
-        img_shape: tuple[int, ...] = img.shape[:2]
+        picture: Picture = load_picture(os.path.join(ASSET_DIR, name))
         GL.glBindTexture(GL.GL_TEXTURE_2D, state.texture_objects[i])
         GLU.gluBuild2DMipmaps(
             GL.GL_TEXTURE_2D,
             GL.GL_RGB,
-            img_shape[1],
-            img_shape[0],
+            picture.width,
+            picture.height,
             GL.GL_RGB,
             GL.GL_UNSIGNED_BYTE,
-            img,
+            picture.pixels,
         )
         GL.glTexParameteri(
             GL.GL_TEXTURE_2D,

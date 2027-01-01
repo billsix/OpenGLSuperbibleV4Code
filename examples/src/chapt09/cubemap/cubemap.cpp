@@ -15,19 +15,19 @@
 GLFrame frameCamera;  // The camera
 
 // Six sides of a cube map
-const char* szCubeFaces[6] = {"pos_x.tga",
-                              "neg_x.tga",
-                              "pos_y.tga",
-                              "neg_y.tga",
-                              "pos_z.tga",
-                              "neg_z.tga"};
+constexpr const char* szCubeFaces[6] = {"pos_x.tga",
+                                        "neg_x.tga",
+                                        "pos_y.tga",
+                                        "neg_y.tga",
+                                        "pos_z.tga",
+                                        "neg_z.tga"};
 
-GLenum cube[6] = {GL_TEXTURE_CUBE_MAP_POSITIVE_X,
-                  GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
-                  GL_TEXTURE_CUBE_MAP_POSITIVE_Y,
-                  GL_TEXTURE_CUBE_MAP_NEGATIVE_Y,
-                  GL_TEXTURE_CUBE_MAP_POSITIVE_Z,
-                  GL_TEXTURE_CUBE_MAP_NEGATIVE_Z};
+constexpr GLenum cube[6] = {GL_TEXTURE_CUBE_MAP_POSITIVE_X,
+                            GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
+                            GL_TEXTURE_CUBE_MAP_POSITIVE_Y,
+                            GL_TEXTURE_CUBE_MAP_NEGATIVE_Y,
+                            GL_TEXTURE_CUBE_MAP_POSITIVE_Z,
+                            GL_TEXTURE_CUBE_MAP_NEGATIVE_Z};
 
 //////////////////////////////////////////////////////////////////
 // This function does any needed initialization on the rendering
@@ -76,8 +76,8 @@ void SetupRC() {
 ///////////////////////////////////////////////////////////
 // Draw the skybox. This is just six quads, with texture
 // coordinates set to the corners of the cube map
-void DrawSkyBox(void) {
-  GLfloat fExtent = 15.0f;
+void DrawSkyBox() {
+  constexpr GLfloat fExtent = 15.0f;
 
   glBegin(GL_QUADS);
   //////////////////////////////////////////////
@@ -167,7 +167,7 @@ void DrawSkyBox(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -241,7 +241,7 @@ void ChangeSize(int w, int h) {
 
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

@@ -36,25 +36,25 @@ constexpr int BODY_TEXTURE = 1;
 constexpr int GLASS_TEXTURE = 2;
 
 // Six sides of a cube map
-const char* szCubeFaces[6] = {"pos_x.tga",
-                              "neg_x.tga",
-                              "pos_y.tga",
-                              "neg_y.tga",
-                              "pos_z.tga",
-                              "neg_z.tga"};
+constexpr const char* szCubeFaces[6] = {"pos_x.tga",
+                                        "neg_x.tga",
+                                        "pos_y.tga",
+                                        "neg_y.tga",
+                                        "pos_z.tga",
+                                        "neg_z.tga"};
 
-GLenum cube[6] = {GL_TEXTURE_CUBE_MAP_POSITIVE_X,
-                  GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
-                  GL_TEXTURE_CUBE_MAP_POSITIVE_Y,
-                  GL_TEXTURE_CUBE_MAP_NEGATIVE_Y,
-                  GL_TEXTURE_CUBE_MAP_POSITIVE_Z,
-                  GL_TEXTURE_CUBE_MAP_NEGATIVE_Z};
+constexpr GLenum cube[6] = {GL_TEXTURE_CUBE_MAP_POSITIVE_X,
+                            GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
+                            GL_TEXTURE_CUBE_MAP_POSITIVE_Y,
+                            GL_TEXTURE_CUBE_MAP_NEGATIVE_Y,
+                            GL_TEXTURE_CUBE_MAP_POSITIVE_Z,
+                            GL_TEXTURE_CUBE_MAP_NEGATIVE_Z};
 
 //////////////////////////////////////////////////////////////////
 // This function does any needed initialization on the rendering
 // context.
 void SetupRC() {
-  GLfloat fScale = 0.01f;
+  constexpr GLfloat fScale = 0.01f;
 
   // Cull backs of polygons
   glCullFace(GL_BACK);
@@ -166,17 +166,17 @@ void SetupRC() {
   thunderBirdBody.BeginMesh(3704 * 3);
 
   // Loop through all the faces
-  for (int iFace = 0; iFace < 3704; iFace++) {
+  for (const auto& face : face_indicies) {
     // Assemble the triangle
     for (int iPoint = 0; iPoint < 3; iPoint++) {
       memcpy(&vVerts[iPoint][0],
-             &vertices[face_indicies[iFace][iPoint]][0],
+             &vertices[face[iPoint]][0],
              sizeof(M3DVector3f));
       memcpy(&vNorms[iPoint][0],
-             &normals[face_indicies[iFace][iPoint + 3]][0],
+             &normals[face[iPoint + 3]][0],
              sizeof(M3DVector3f));
       memcpy(&vTex[iPoint][0],
-             &textures[face_indicies[iFace][iPoint + 6]][0],
+             &textures[face[iPoint + 6]][0],
              sizeof(M3DVector2f));
     }
 
@@ -190,17 +190,17 @@ void SetupRC() {
   // Now do the same for the canopy
   thunderBirdGlass.BeginMesh(352 * 3);
 
-  for (int iFace = 0; iFace < 352; iFace++) {
+  for (const auto& face : face_indiciesGlass) {
     // Assemble the triangle
     for (int iPoint = 0; iPoint < 3; iPoint++) {
       memcpy(&vVerts[iPoint][0],
-             &verticesGlass[face_indiciesGlass[iFace][iPoint]][0],
+             &verticesGlass[face[iPoint]][0],
              sizeof(M3DVector3f));
       memcpy(&vNorms[iPoint][0],
-             &normalsGlass[face_indiciesGlass[iFace][iPoint + 3]][0],
+             &normalsGlass[face[iPoint + 3]][0],
              sizeof(M3DVector3f));
       memcpy(&vTex[iPoint][0],
-             &texturesGlass[face_indiciesGlass[iFace][iPoint + 6]][0],
+             &texturesGlass[face[iPoint + 6]][0],
              sizeof(M3DVector2f));
     }
 
@@ -237,13 +237,13 @@ void SetupRC() {
 
 ///////////////////////////////////////////////////////////
 // Cleanup
-void ShutdownRC(void) { glDeleteTextures(2, textureObjects); }
+void ShutdownRC() { glDeleteTextures(2, textureObjects); }
 
 ///////////////////////////////////////////////////////////
 // Draw the skybox. This is just six quads, with texture
 // coordinates set to the corners of the cube map
-void DrawSkyBox(void) {
-  GLfloat fExtent = 50.0f;
+void DrawSkyBox() {
+  constexpr GLfloat fExtent = 50.0f;
 
   glBegin(GL_QUADS);
   //////////////////////////////////////////////
@@ -335,7 +335,7 @@ void DrawSkyBox(void) {
 
 /////////////////////////////////////////////////////////////////////////////
 // Draw the thunderBirds
-void DrawThunderBird(void) {
+void DrawThunderBird() {
   glEnableClientState(GL_VERTEX_ARRAY);
   glEnableClientState(GL_NORMAL_ARRAY);
   glEnableClientState(GL_TEXTURE_COORD_ARRAY);
@@ -376,7 +376,7 @@ void DrawThunderBird(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -514,7 +514,7 @@ void ChangeSize(int w, int h) {
 
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

@@ -28,6 +28,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 import _primitives  # noqa: E402
 
 NUM_SPHERES: int = 50
@@ -106,36 +107,31 @@ def draw_ground() -> None:
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
 
-    GL.glPushMatrix()
-    apply_camera_transform()
+    with _gl_blocks.pushed_matrix():
+        apply_camera_transform()
 
-    draw_ground()
+        draw_ground()
 
-    # The 50 random spheres
-    sx: float
-    sy: float
-    sz: float
-    for sx, sy, sz in state.sphere_positions:
-        GL.glPushMatrix()
-        GL.glTranslatef(sx, sy, sz)
-        _primitives.draw_mesh(SPHERE)
-        GL.glPopMatrix()
+        # The 50 random spheres
+        sx: float
+        sy: float
+        sz: float
+        for sx, sy, sz in state.sphere_positions:
+            with _gl_blocks.pushed_matrix():
+                GL.glTranslatef(sx, sy, sz)
+                _primitives.draw_mesh(SPHERE)
 
-    # Torus orbited by a small sphere, both in front of the camera
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, -2.5)
+        # Torus orbited by a small sphere, both in front of the camera
+        with _gl_blocks.pushed_matrix():
+            GL.glTranslatef(0.0, 0.0, -2.5)
 
-    GL.glPushMatrix()
-    GL.glRotatef(-state.y_rot * 2.0, 0.0, 1.0, 0.0)
-    GL.glTranslatef(1.0, 0.0, 0.0)
-    _primitives.draw_mesh(SPHERE)
-    GL.glPopMatrix()
+            with _gl_blocks.pushed_matrix():
+                GL.glRotatef(-state.y_rot * 2.0, 0.0, 1.0, 0.0)
+                GL.glTranslatef(1.0, 0.0, 0.0)
+                _primitives.draw_mesh(SPHERE)
 
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
-    _primitives.draw_mesh(TORUS, normals=False)
-    GL.glPopMatrix()
-
-    GL.glPopMatrix()
+            GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+            _primitives.draw_mesh(TORUS, normals=False)
 
 
 def change_size(w: int, h: int) -> None:

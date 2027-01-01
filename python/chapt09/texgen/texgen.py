@@ -11,20 +11,24 @@ import time
 import typing
 
 import glfw
-import imageio.v3 as iio
-import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
-from OpenGL.constant import Constant
 
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
+from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 import _primitives  # noqa: E402
+
+# The menu's entries, by the names the C++ gives them
+MENU_OBJECT_LINEAR: int = 1
+MENU_EYE_LINEAR: int = 2
+MENU_SPHERE_MAP: int = 3
 
 
 @dataclasses.dataclass
@@ -36,7 +40,7 @@ class AppState:
     x_rot: float = 0.0
     y_rot: float = 0.0
     to_textures: list[int] = dataclasses.field(default_factory=lambda: [0, 0])
-    i_render_mode: int = 3
+    i_render_mode: int = MENU_SPHERE_MAP
 
 
 state: AppState = AppState()
@@ -49,12 +53,12 @@ TORUS: _primitives.Mesh = _primitives.build_torus(0.35, 0.15, 61, 37)
 
 def apply_mode(mode: int) -> None:
     z_plane: list[float] = [0.0, 0.0, 1.0, 0.0]
-    if mode == 1:
+    if mode == MENU_OBJECT_LINEAR:
         GL.glTexGeni(GL.GL_S, GL.GL_TEXTURE_GEN_MODE, GL.GL_OBJECT_LINEAR)
         GL.glTexGeni(GL.GL_T, GL.GL_TEXTURE_GEN_MODE, GL.GL_OBJECT_LINEAR)
         GL.glTexGenfv(GL.GL_S, GL.GL_OBJECT_PLANE, z_plane)
         GL.glTexGenfv(GL.GL_T, GL.GL_OBJECT_PLANE, z_plane)
-    elif mode == 2:
+    elif mode == MENU_EYE_LINEAR:
         GL.glTexGeni(GL.GL_S, GL.GL_TEXTURE_GEN_MODE, GL.GL_EYE_LINEAR)
         GL.glTexGeni(GL.GL_T, GL.GL_TEXTURE_GEN_MODE, GL.GL_EYE_LINEAR)
         GL.glTexGenfv(GL.GL_S, GL.GL_EYE_PLANE, z_plane)
@@ -69,44 +73,42 @@ def render_scene() -> None:
 
     # Background quad in 2D ortho space
     GL.glMatrixMode(GL.GL_PROJECTION)
-    GL.glPushMatrix()
-    GL.glLoadIdentity()
-    GLU.gluOrtho2D(0.0, 1.0, 0.0, 1.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glLoadIdentity()
+        GLU.gluOrtho2D(0.0, 1.0, 0.0, 1.0)
 
-    GL.glMatrixMode(GL.GL_MODELVIEW)
-    GL.glBindTexture(GL.GL_TEXTURE_2D, state.to_textures[1])
-    GL.glDisable(GL.GL_TEXTURE_GEN_S)
-    GL.glDisable(GL.GL_TEXTURE_GEN_T)
-    GL.glDepthMask(GL.GL_FALSE)
+        GL.glMatrixMode(GL.GL_MODELVIEW)
+        GL.glBindTexture(GL.GL_TEXTURE_2D, state.to_textures[1])
+        GL.glDisable(GL.GL_TEXTURE_GEN_S)
+        GL.glDisable(GL.GL_TEXTURE_GEN_T)
+        GL.glDepthMask(GL.GL_FALSE)
 
-    GL.glBegin(GL.GL_QUADS)
-    GL.glTexCoord2f(0.0, 0.0)
-    GL.glVertex2f(0.0, 0.0)
-    GL.glTexCoord2f(1.0, 0.0)
-    GL.glVertex2f(1.0, 0.0)
-    GL.glTexCoord2f(1.0, 1.0)
-    GL.glVertex2f(1.0, 1.0)
-    GL.glTexCoord2f(0.0, 1.0)
-    GL.glVertex2f(0.0, 1.0)
-    GL.glEnd()
+        GL.glBegin(GL.GL_QUADS)
+        GL.glTexCoord2f(0.0, 0.0)
+        GL.glVertex2f(0.0, 0.0)
+        GL.glTexCoord2f(1.0, 0.0)
+        GL.glVertex2f(1.0, 0.0)
+        GL.glTexCoord2f(1.0, 1.0)
+        GL.glVertex2f(1.0, 1.0)
+        GL.glTexCoord2f(0.0, 1.0)
+        GL.glVertex2f(0.0, 1.0)
+        GL.glEnd()
 
-    GL.glMatrixMode(GL.GL_PROJECTION)
-    GL.glPopMatrix()
+        GL.glMatrixMode(GL.GL_PROJECTION)
     GL.glMatrixMode(GL.GL_MODELVIEW)
 
     GL.glEnable(GL.GL_TEXTURE_GEN_S)
     GL.glEnable(GL.GL_TEXTURE_GEN_T)
     GL.glDepthMask(GL.GL_TRUE)
 
-    if state.i_render_mode != 3:
+    if state.i_render_mode != MENU_SPHERE_MAP:
         GL.glBindTexture(GL.GL_TEXTURE_2D, state.to_textures[0])
 
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, -2.0)
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
-    _primitives.draw_mesh(TORUS)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, -2.0)
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+        _primitives.draw_mesh(TORUS)
 
     # Turn texgen off for the imgui menubar (re-enabled each frame above), so
     # the menubar quad isn't given generated texture coords.
@@ -124,24 +126,19 @@ def setup_rc() -> None:
     i: int
     fname: str
     for i, fname in enumerate(["stripes.tga", "Environment.tga"]):
-        img: np.ndarray = np.flipud(iio.imread(os.path.join(ASSET_DIR, fname)))
-        img_size: tuple[int, ...] = img.shape[:2]
-        fmt: Constant = (
-            GL.GL_RGBA if img.ndim == 3 and img.shape[2] == 4 else GL.GL_RGB
-        )
-        img = np.ascontiguousarray(img, dtype=np.uint8)
+        picture: Picture = load_picture(os.path.join(ASSET_DIR, fname))
         state.to_textures[i] = GL.glGenTextures(1)
         GL.glBindTexture(GL.GL_TEXTURE_2D, state.to_textures[i])
         GL.glTexImage2D(
             GL.GL_TEXTURE_2D,
             0,
-            fmt,
-            img_size[1],
-            img_size[0],
+            picture.format,
+            picture.width,
+            picture.height,
             0,
-            fmt,
+            picture.format,
             GL.GL_UNSIGNED_BYTE,
-            img,
+            picture.pixels,
         )
         GL.glTexParameterf(
             GL.GL_TEXTURE_2D,
@@ -234,9 +231,9 @@ def imgui_menubar() -> None:
         label: str
         value: int
         for label, value in [
-            ("Object Linear", 1),
-            ("Eye Linear", 2),
-            ("Sphere Map", 3),
+            ("Object Linear", MENU_OBJECT_LINEAR),
+            ("Eye Linear", MENU_EYE_LINEAR),
+            ("Sphere Map", MENU_SPHERE_MAP),
         ]:
             _common.menu_action(
                 label,

@@ -40,7 +40,7 @@ GLfloat angleIncrement = 1.0f;
 GLenum usageHint = GL_STREAM_COPY;
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   static int iFrames = 0;        // Frame count
   static CStopWatch frameTimer;  // Render time
 
@@ -52,8 +52,8 @@ void RenderScene(void) {
 
   // Advance old frame
   currentFrame = (currentFrame + 1) % 3;
-  int lastFrame = (currentFrame + 2) % 3;
-  int frameBeforeThat = (currentFrame + 1) % 3;
+  const int lastFrame = (currentFrame + 2) % 3;
+  const int frameBeforeThat = (currentFrame + 1) % 3;
 
   // Rotate the texture matrix for unit 0 (current frame)
   glActiveTexture(GL_TEXTURE0);
@@ -91,7 +91,7 @@ void RenderScene(void) {
                  dataHeight,
                  GL_RGB,
                  GL_UNSIGNED_BYTE,
-                 (GLvoid*)0);
+                 (GLvoid*)0);  // an offset; NOLINT(modernize-use-nullptr)
   } else {
     glReadPixels(dataOffsetX,
                  dataOffsetY,
@@ -134,7 +134,7 @@ void RenderScene(void) {
                    0,
                    GL_RGB,
                    GL_UNSIGNED_BYTE,
-                   (GLvoid*)0);
+                   (GLvoid*)0);  // an offset; NOLINT(modernize-use-nullptr)
     }
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
   } else if (frameGood[lastFrame]) {
@@ -172,7 +172,7 @@ void RenderScene(void) {
   }
 }
 
-void SetupTextures(void) {
+void SetupTextures() {
   // Create 4 texture objects and load up original texture in all.
   // Divide colors by 2 and 4 to accommodate our additive blending
   GltImage image = gltLoadImage("reservoir.tga");
@@ -310,7 +310,7 @@ constexpr int MENU_DYNAMIC_DRAW = 9;
 constexpr int MENU_DYNAMIC_READ = 10;
 constexpr int MENU_DYNAMIC_COPY = 11;
 
-void toggleMotionBlur(void) {
+void toggleMotionBlur() {
   useMotionBlur = !useMotionBlur;
 
   if (useMotionBlur) {
@@ -330,7 +330,7 @@ void toggleMotionBlur(void) {
   }
 }
 
-void togglePBOs(void) {
+void togglePBOs() {
   usePBOs = !usePBOs;
 
   if (usePBOs) {
@@ -468,7 +468,7 @@ void ChangeSize(int w, int h) {
                                                static_cast<GLuint>(i + 1)};
       glBufferData(GL_PIXEL_PACK_BUFFER,
                    dataHeight * dataPitch,
-                   NULL,
+                   nullptr,
                    usageHint);
     } else {
       pixels[i].resize(dataHeight * dataPitch);

@@ -9,7 +9,7 @@
 /* A numeric table reads better packed in rows than one element per line
    (.clang-format sets BinPackArguments: false), so it is left as is. */
 /* clang-format off */
-GLubyte fire[128] = {
+constexpr GLubyte fire[128] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0xc0, 0x00, 0x00, 0x01, 0xf0, 0x00, 0x00, 0x07, 0xf0,
@@ -53,7 +53,7 @@ void ChangeSize(int w, int h) {
 
 /////////////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT);
 

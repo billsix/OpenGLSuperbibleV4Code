@@ -19,7 +19,7 @@ void ChangeSize(int w, int h) {
   // Set Viewport to window dimensions
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset coordinate system
   glMatrixMode(GL_PROJECTION);
@@ -83,9 +83,7 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
-  GLUquadricObj* pObj;  // Quadric Object
-
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -98,7 +96,7 @@ void RenderScene(void) {
     glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
     // Draw something
-    pObj = gluNewQuadric();
+    GLUquadricObj* pObj = gluNewQuadric();
     gluQuadricNormals(pObj, GLU_SMOOTH);
 
     // Main Body

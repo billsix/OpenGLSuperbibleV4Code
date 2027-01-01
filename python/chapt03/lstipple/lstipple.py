@@ -17,6 +17,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 
 @dataclasses.dataclass
@@ -83,24 +84,22 @@ def imgui_menubar() -> None:
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT)
 
-    GL.glPushMatrix()
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
 
-    factor: int = 3
-    pattern: int = 0x5555
+        factor: int = 3
+        pattern: int = 0x5555
 
-    y: float = -90.0
-    while y < 90.0:
-        GL.glLineStipple(factor, pattern)
-        GL.glBegin(GL.GL_LINES)
-        GL.glVertex2f(-80.0, y)
-        GL.glVertex2f(80.0, y)
-        GL.glEnd()
-        factor += 1
-        y += 20.0
-
-    GL.glPopMatrix()
+        y: float = -90.0
+        while y < 90.0:
+            GL.glLineStipple(factor, pattern)
+            GL.glBegin(GL.GL_LINES)
+            GL.glVertex2f(-80.0, y)
+            GL.glVertex2f(80.0, y)
+            GL.glEnd()
+            factor += 1
+            y += 20.0
 
 
 def setup_rc() -> None:

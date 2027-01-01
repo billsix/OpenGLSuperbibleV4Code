@@ -13,13 +13,12 @@ import time
 import typing
 
 import glfw
-import imageio.v3 as iio
 import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
-from OpenGL.constant import Constant
 
 # The shared loader lives one directory up
 PWD = os.path.dirname(os.path.abspath(__file__))
@@ -27,6 +26,8 @@ PWD = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 sys.path.insert(0, os.path.dirname(PWD))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
+from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 from _thunderbird_data import load_model  # noqa: E402
@@ -91,24 +92,19 @@ def draw_glass(model: "dict[str, np.ndarray]") -> None:
 
 
 def load_texture(path: str) -> int:
-    img: np.ndarray = np.flipud(iio.imread(path))
-    shape: tuple[int, ...] = img.shape[:2]
-    fmt: Constant = (
-        GL.GL_RGBA if img.ndim == 3 and img.shape[2] == 4 else GL.GL_RGB
-    )
-    img = np.ascontiguousarray(img, dtype=np.uint8)
+    picture: Picture = load_picture(path)
     tex: int = GL.glGenTextures(1)
     GL.glBindTexture(GL.GL_TEXTURE_2D, tex)
     GL.glTexImage2D(
         GL.GL_TEXTURE_2D,
         0,
-        fmt,
-        shape[1],
-        shape[0],
+        picture.format,
+        picture.width,
+        picture.height,
         0,
-        fmt,
+        picture.format,
         GL.GL_UNSIGNED_BYTE,
-        img,
+        picture.pixels,
     )
     try:
         f_largest: float = GL.glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT)
@@ -192,39 +188,36 @@ def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
     GL.glEnable(GL.GL_TEXTURE_2D)
 
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, -3.0)
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, -3.0)
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
 
-    # body.cpp and glass.cpp are authored in DIFFERENT coordinate
-    # systems: body needs -90 X to be drawn upright, glass is already
-    # upright and needs a small translate to sit on top of the cockpit.
-    # The user x_rot/y_rot above is applied to both (rigid-body motion);
-    # body's frame-fix and glass's offset are local to each.
+        # body.cpp and glass.cpp are authored in DIFFERENT coordinate
+        # systems: body needs -90 X to be drawn upright, glass is already
+        # upright and needs a small translate to sit on top of the cockpit.
+        # The user x_rot/y_rot above is applied to both (rigid-body motion);
+        # body's frame-fix and glass's offset are local to each.
 
-    GL.glPushMatrix()
-    GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
-    GL.glScalef(f_scale, f_scale, f_scale)
-    GL.glColor4f(1.0, 1.0, 1.0, 1.0)
-    GL.glCallList(state.body_list)
-    GL.glPopMatrix()
+        with _gl_blocks.pushed_matrix():
+            GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
+            GL.glScalef(f_scale, f_scale, f_scale)
+            GL.glColor4f(1.0, 1.0, 1.0, 1.0)
+            GL.glCallList(state.body_list)
 
-    # Glass is transparent. C++ draws it twice -- once with CW front-
-    # face so the back of the cockpit shows through, then once with the
-    # default CCW so the near side draws too.
-    GL.glTranslatef(0.0, 0.132, 0.555)
-    GL.glScalef(f_scale, f_scale, f_scale)
-    GL.glEnable(GL.GL_BLEND)
-    GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
-    GL.glColor4f(1.0, 1.0, 1.0, 0.5)
-    GL.glFrontFace(GL.GL_CW)
-    GL.glCallList(state.glass_list)
-    GL.glFrontFace(GL.GL_CCW)
-    GL.glCallList(state.glass_list)
-    GL.glDisable(GL.GL_BLEND)
+        # Glass is transparent. C++ draws it twice -- once with CW front-
+        # face so the back of the cockpit shows through, then once with the
+        # default CCW so the near side draws too.
+        GL.glTranslatef(0.0, 0.132, 0.555)
+        GL.glScalef(f_scale, f_scale, f_scale)
+        with gl_state.enabled(GL.GL_BLEND):
+            GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
+            GL.glColor4f(1.0, 1.0, 1.0, 0.5)
+            GL.glFrontFace(GL.GL_CW)
+            GL.glCallList(state.glass_list)
+            GL.glFrontFace(GL.GL_CCW)
+            GL.glCallList(state.glass_list)
 
-    GL.glPopMatrix()
     GL.glDisable(GL.GL_TEXTURE_2D)
 
 

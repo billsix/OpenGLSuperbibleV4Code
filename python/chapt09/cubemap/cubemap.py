@@ -12,8 +12,6 @@ import time
 import typing
 
 import glfw
-import imageio.v3 as iio
-import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
 from imgui_bundle import imgui
@@ -23,6 +21,8 @@ from OpenGL.constant import Constant
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
+from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 import _primitives  # noqa: E402
@@ -162,12 +162,7 @@ def setup_rc() -> None:
     i: int
     fname: str
     for i, fname in enumerate(cube_faces):
-        img: np.ndarray = np.flipud(iio.imread(os.path.join(ASSET_DIR, fname)))
-        img_size: tuple[int, ...] = img.shape[:2]
-        fmt: Constant = (
-            GL.GL_RGBA if img.ndim == 3 and img.shape[2] == 4 else GL.GL_RGB
-        )
-        img = np.ascontiguousarray(img, dtype=np.uint8)
+        picture: Picture = load_picture(os.path.join(ASSET_DIR, fname))
         GL.glTexParameteri(
             GL.GL_TEXTURE_CUBE_MAP,
             GL.GL_GENERATE_MIPMAP,
@@ -176,13 +171,13 @@ def setup_rc() -> None:
         GL.glTexImage2D(
             cube_targets[i],
             0,
-            fmt,
-            img_size[1],
-            img_size[0],
+            picture.format,
+            picture.width,
+            picture.height,
             0,
-            fmt,
+            picture.format,
             GL.GL_UNSIGNED_BYTE,
-            img,
+            picture.pixels,
         )
 
     GL.glTexGeni(GL.GL_S, GL.GL_TEXTURE_GEN_MODE, GL.GL_REFLECTION_MAP)
@@ -201,37 +196,35 @@ def apply_camera_transform() -> None:
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
 
-    GL.glPushMatrix()
-    apply_camera_transform()
+    with _gl_blocks.pushed_matrix():
+        apply_camera_transform()
 
-    # Skybox -- manual texture coordinates, no texgen. Re-assert the cube
-    # map each frame (setup_rc enabled it once, but we disable it before
-    # imgui draws).
-    GL.glEnable(GL.GL_TEXTURE_CUBE_MAP)
-    GL.glDisable(GL.GL_TEXTURE_GEN_S)
-    GL.glDisable(GL.GL_TEXTURE_GEN_T)
-    GL.glDisable(GL.GL_TEXTURE_GEN_R)
-    draw_skybox()
+        # Skybox -- manual texture coordinates, no texgen. Re-assert the cube
+        # map each frame (setup_rc enabled it once, but we disable it before
+        # imgui draws).
+        GL.glEnable(GL.GL_TEXTURE_CUBE_MAP)
+        GL.glDisable(GL.GL_TEXTURE_GEN_S)
+        GL.glDisable(GL.GL_TEXTURE_GEN_T)
+        GL.glDisable(GL.GL_TEXTURE_GEN_R)
+        draw_skybox()
 
-    # Sphere -- texgen reflects the cube map onto it
-    GL.glEnable(GL.GL_TEXTURE_GEN_S)
-    GL.glEnable(GL.GL_TEXTURE_GEN_T)
-    GL.glEnable(GL.GL_TEXTURE_GEN_R)
+        # Sphere -- texgen reflects the cube map onto it
+        GL.glEnable(GL.GL_TEXTURE_GEN_S)
+        GL.glEnable(GL.GL_TEXTURE_GEN_T)
+        GL.glEnable(GL.GL_TEXTURE_GEN_R)
 
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, -3.0)
+        with _gl_blocks.pushed_matrix():
+            GL.glTranslatef(0.0, 0.0, -3.0)
 
-    GL.glMatrixMode(GL.GL_TEXTURE)
-    GL.glPushMatrix()
-    # Inverse-rotate the texture matrix so reflections track the camera
-    GL.glRotatef(math.degrees(state.camera_yaw), 0.0, 1.0, 0.0)
+            GL.glMatrixMode(GL.GL_TEXTURE)
+            with _gl_blocks.pushed_matrix():
+                # Inverse-rotate the texture matrix, so reflections track the
+                # camera
+                GL.glRotatef(math.degrees(state.camera_yaw), 0.0, 1.0, 0.0)
 
-    _primitives.draw_mesh(SPHERE)
+                _primitives.draw_mesh(SPHERE)
 
-    GL.glPopMatrix()
-    GL.glMatrixMode(GL.GL_MODELVIEW)
-    GL.glPopMatrix()
-    GL.glPopMatrix()
+            GL.glMatrixMode(GL.GL_MODELVIEW)
 
     # Clean texture state for the imgui menubar (drawn next, fixed-function):
     # disable texgen + the cube map so they don't texture the menubar quad.

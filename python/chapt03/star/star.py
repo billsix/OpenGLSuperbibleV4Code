@@ -19,6 +19,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 MODE_SOLID: int = 0
 MODE_LINE: int = 1
@@ -51,49 +52,48 @@ def render_scene() -> None:
     else:
         GL.glPolygonMode(GL.GL_FRONT_AND_BACK, GL.GL_FILL)
 
-    GL.glPushMatrix()
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
 
-    GL.glBegin(GL.GL_TRIANGLES)
+        GL.glBegin(GL.GL_TRIANGLES)
 
-    GL.glEdgeFlag(state.b_edge_flag)
-    GL.glVertex2f(-20.0, 0.0)
-    GL.glEdgeFlag(True)
-    GL.glVertex2f(20.0, 0.0)
-    GL.glVertex2f(0.0, 40.0)
+        GL.glEdgeFlag(state.b_edge_flag)
+        GL.glVertex2f(-20.0, 0.0)
+        GL.glEdgeFlag(True)
+        GL.glVertex2f(20.0, 0.0)
+        GL.glVertex2f(0.0, 40.0)
 
-    GL.glVertex2f(-20.0, 0.0)
-    GL.glVertex2f(-60.0, -20.0)
-    GL.glEdgeFlag(state.b_edge_flag)
-    GL.glVertex2f(-20.0, -40.0)
-    GL.glEdgeFlag(True)
+        GL.glVertex2f(-20.0, 0.0)
+        GL.glVertex2f(-60.0, -20.0)
+        GL.glEdgeFlag(state.b_edge_flag)
+        GL.glVertex2f(-20.0, -40.0)
+        GL.glEdgeFlag(True)
 
-    GL.glVertex2f(-20.0, -40.0)
-    GL.glVertex2f(0.0, -80.0)
-    GL.glEdgeFlag(state.b_edge_flag)
-    GL.glVertex2f(20.0, -40.0)
-    GL.glEdgeFlag(True)
+        GL.glVertex2f(-20.0, -40.0)
+        GL.glVertex2f(0.0, -80.0)
+        GL.glEdgeFlag(state.b_edge_flag)
+        GL.glVertex2f(20.0, -40.0)
+        GL.glEdgeFlag(True)
 
-    GL.glVertex2f(20.0, -40.0)
-    GL.glVertex2f(60.0, -20.0)
-    GL.glEdgeFlag(state.b_edge_flag)
-    GL.glVertex2f(20.0, 0.0)
-    GL.glEdgeFlag(True)
+        GL.glVertex2f(20.0, -40.0)
+        GL.glVertex2f(60.0, -20.0)
+        GL.glEdgeFlag(state.b_edge_flag)
+        GL.glVertex2f(20.0, 0.0)
+        GL.glEdgeFlag(True)
 
-    # Center square as two triangles
-    GL.glEdgeFlag(state.b_edge_flag)
-    GL.glVertex2f(-20.0, 0.0)
-    GL.glVertex2f(-20.0, -40.0)
-    GL.glVertex2f(20.0, 0.0)
+        # Center square as two triangles
+        GL.glEdgeFlag(state.b_edge_flag)
+        GL.glVertex2f(-20.0, 0.0)
+        GL.glVertex2f(-20.0, -40.0)
+        GL.glVertex2f(20.0, 0.0)
 
-    GL.glVertex2f(-20.0, -40.0)
-    GL.glVertex2f(20.0, -40.0)
-    GL.glVertex2f(20.0, 0.0)
-    GL.glEdgeFlag(True)
+        GL.glVertex2f(-20.0, -40.0)
+        GL.glVertex2f(20.0, -40.0)
+        GL.glVertex2f(20.0, 0.0)
+        GL.glEdgeFlag(True)
 
-    GL.glEnd()
-    GL.glPopMatrix()
+        GL.glEnd()
 
 
 def setup_rc() -> None:

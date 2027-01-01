@@ -27,16 +27,16 @@ constexpr int TOTAL_SHADERS = 10;
 
 GLuint vShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-const char* shaderNames[TOTAL_SHADERS] = {"simple",
-                                          "diffuse",
-                                          "specular",
-                                          "sepspec",
-                                          "texspec",
-                                          "3lights",
-                                          "fogcoord",
-                                          "fog",
-                                          "ptsize",
-                                          "stretch"};
+constexpr const char* shaderNames[TOTAL_SHADERS] = {"simple",
+                                                    "diffuse",
+                                                    "specular",
+                                                    "sepspec",
+                                                    "texspec",
+                                                    "3lights",
+                                                    "fogcoord",
+                                                    "fog",
+                                                    "ptsize",
+                                                    "stretch"};
 
 GLint whichShader = SIMPLE;  // current shader
 
@@ -48,21 +48,21 @@ GLint mainMenu, shaderMenu;  // menu handles
 GLint maxTexSize;  // maximum allowed size for 1D/2D texture
 
 GLfloat cameraPos[] = {100.0f, 75.0f, 150.0f, 1.0f};
-GLdouble cameraZoom = 0.4;
+constexpr GLdouble cameraZoom = 0.4;
 
-GLfloat lightPos0[] = {140.0f, 250.0f, 140.0f, 1.0f};
-GLfloat lightPos1[] = {-140.0f, 250.0f, 140.0f, 1.0f};
-GLfloat lightPos2[] = {0.0f, 250.0f, -200.0f, 1.0f};
+constexpr GLfloat lightPos0[] = {140.0f, 250.0f, 140.0f, 1.0f};
+constexpr GLfloat lightPos1[] = {-140.0f, 250.0f, 140.0f, 1.0f};
+constexpr GLfloat lightPos2[] = {0.0f, 250.0f, -200.0f, 1.0f};
 
 GLfloat squashStretch[] = {1.0f, 1.5f, 0.75f, 1.0f};
-GLfloat fogColor[] = {0.5f, 0.8f, 0.5f, 1.0f};
+constexpr GLfloat fogColor[] = {0.5f, 0.8f, 0.5f, 1.0f};
 GLfloat lightRotation = 0.0f;
 GLfloat density = 0.005f;
 
 // Create 1D texture to map NdotH to NdotH^128
 GLvoid CreatePowMap(GLfloat r, GLfloat g, GLfloat b) {
   GLfloat texels[512 * 4];
-  GLint texSize = (maxTexSize > 512) ? 512 : maxTexSize;
+  const GLint texSize = (maxTexSize > 512) ? 512 : maxTexSize;
 
   for (GLint x = 0; x < texSize; x++) {
     // Incoming N.H has been scaled by 8 and biased by -7 to take better
@@ -106,7 +106,7 @@ void PrepareShader(GLint shaderNum) {
 }
 
 // Called to draw scene objects
-void DrawModels(void) {
+void DrawModels() {
   M3DVector3f lightPosEye0, lightPosEye1, lightPosEye2;
   M3DMatrix44f mv;
 
@@ -206,12 +206,12 @@ void DrawModels(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Track camera angle
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   if (windowWidth > windowHeight) {
-    GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
+    const GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
     glFrustum(-ar * cameraZoom,
               ar * cameraZoom,
               -cameraZoom,
@@ -219,7 +219,7 @@ void RenderScene(void) {
               1.0,
               1000.0);
   } else {
-    GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
+    const GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
     glFrustum(-cameraZoom,
               cameraZoom,
               -ar * cameraZoom,

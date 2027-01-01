@@ -21,7 +21,6 @@ import typing
 import glfw
 import numpy as np
 import OpenGL.GL as GL
-import OpenGL.GL.shaders as shaders_mod
 import OpenGL.GLU as GLU
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
@@ -29,6 +28,8 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
+from _shader_loader import link_program, load_shader  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 
@@ -103,17 +104,11 @@ def create_pow_map(r: float, g: float, b: float) -> None:
 
 
 def prepare_shader() -> None:
-    f: typing.TextIO
-    with open(os.path.join(ASSET_DIR, "shaders", "skinning.vs")) as f:
-        vs_src: str = f.read()
-    state.v_shader = shaders_mod.compileShader(vs_src, GL.GL_VERTEX_SHADER)
-    state.prog_obj = GL.glCreateProgram()
-    GL.glAttachShader(state.prog_obj, state.v_shader)
-    GL.glLinkProgram(state.prog_obj)
-    if not GL.glGetProgramiv(state.prog_obj, GL.GL_LINK_STATUS):
-        info: bytes = GL.glGetProgramInfoLog(state.prog_obj)
-        sys.stderr.write(f"Program link error: {info}\n")
-        sys.exit(1)
+    state.v_shader = load_shader(
+        GL.GL_VERTEX_SHADER,
+        os.path.join(ASSET_DIR, "shaders", "skinning.vs"),
+    )
+    state.prog_obj = link_program(state.v_shader)
     state.light_pos_loc = GL.glGetUniformLocation(state.prog_obj, "lightPos")
     state.mv2_loc = GL.glGetUniformLocation(state.prog_obj, "mv2")
     state.mv2_it_loc = GL.glGetUniformLocation(state.prog_obj, "mv2IT")
@@ -228,14 +223,13 @@ def draw_models() -> None:
 
     # Upper arm: mv2 is the *forearm's* frame (rotated by elbow), so
     # vertices weighted toward bone-2 follow it.
-    GL.glPushMatrix()
-    GL.glRotatef(state.elbow_bend, 0.0, 0.0, 1.0)
-    GL.glTranslatef(-50.0, 0.0, 0.0)
-    mv2: np.ndarray = np.array(
-        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
-        dtype=np.float32,
-    ).flatten()
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.elbow_bend, 0.0, 0.0, 1.0)
+        GL.glTranslatef(-50.0, 0.0, 0.0)
+        mv2: np.ndarray = np.array(
+            GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
+            dtype=np.float32,
+        ).flatten()
     GL.glTranslatef(-50.0, 0.0, 0.0)
 
     GL.glUniformMatrix4fv(state.mv2_loc, 1, GL.GL_FALSE, mv2)
@@ -252,12 +246,11 @@ def draw_models() -> None:
     # Forearm: now mv2 is the *shoulder's* frame; vertices weighted
     # toward bone-2 stay attached to the upper arm.
     GL.glTranslatef(50.0, 0.0, 0.0)
-    GL.glPushMatrix()
-    mv2 = np.array(
-        GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
-        dtype=np.float32,
-    ).flatten()
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        mv2 = np.array(
+            GL.glGetFloatv(GL.GL_MODELVIEW_MATRIX),
+            dtype=np.float32,
+        ).flatten()
     GL.glRotatef(state.elbow_bend, 0.0, 0.0, 1.0)
 
     GL.glUniformMatrix4fv(state.mv2_loc, 1, GL.GL_FALSE, mv2)

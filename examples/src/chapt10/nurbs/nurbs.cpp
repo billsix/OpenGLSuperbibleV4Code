@@ -12,10 +12,10 @@
 #include <format>
 
 // NURBS object pointer
-GLUnurbsObj* pNurb = NULL;
+GLUnurbsObj* pNurb = nullptr;
 
 // The number of control points for this curve
-GLint nNumPoints = 4;  // 4 X 4
+constexpr GLint nNumPoints = 4;  // 4 X 4
 
 // Mesh extends four units -6 to +6 along x and y axis
 // Lies in Z plane
@@ -50,15 +50,15 @@ GLfloat ctrlPoints[4][4][3] = {
 GLfloat Knots[8] = {0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f};
 
 // Called to draw the control points in Red over the NURB
-void DrawPoints(void) {
+void DrawPoints() {
   // Large Red Points
   glPointSize(5.0f);
   glColor3ub(255, 0, 0);
 
   // Draw all the points in the array
   glBegin(GL_POINTS);
-  for (int i = 0; i < 4; i++)
-    for (int j = 0; j < 4; j++) glVertex3fv(ctrlPoints[i][j]);
+  for (const auto& row : ctrlPoints)
+    for (const auto& point : row) glVertex3fv(point);
   glEnd();
 }
 
@@ -73,7 +73,7 @@ void NurbsErrorHandler(GLenum nErrorCode) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Draw in Blue
   glColor3ub(0, 0, 220);
 

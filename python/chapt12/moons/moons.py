@@ -21,12 +21,14 @@ import glfw
 import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 # Pick ids encoded as the red byte (0..255).  0 reserved for background.
 PICK_BG: int = 0
@@ -90,45 +92,40 @@ def _set_color(
 def _draw_scene(mode: str) -> None:
     """Lay out Earth + its moon, Mars + its two moons."""
     GL.glMatrixMode(GL.GL_MODELVIEW)
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, -300.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, -300.0)
 
-    # Earth
-    GL.glPushMatrix()
-    _set_color(mode, PICK_EARTH, (0.0, 0.0, 1.0))
-    GL.glTranslatef(-100.0, 0.0, 0.0)
-    draw_sphere(30.0)
+        # Earth
+        with _gl_blocks.pushed_matrix():
+            _set_color(mode, PICK_EARTH, (0.0, 0.0, 1.0))
+            GL.glTranslatef(-100.0, 0.0, 0.0)
+            draw_sphere(30.0)
 
-    GL.glTranslatef(45.0, 0.0, 0.0)
-    _set_color(mode, PICK_EARTH_MOON, (0.85, 0.85, 0.85))
-    draw_sphere(5.0)
-    GL.glPopMatrix()
+            GL.glTranslatef(45.0, 0.0, 0.0)
+            _set_color(mode, PICK_EARTH_MOON, (0.85, 0.85, 0.85))
+            draw_sphere(5.0)
 
-    # Mars
-    GL.glPushMatrix()
-    _set_color(mode, PICK_MARS, (1.0, 0.0, 0.0))
-    GL.glTranslatef(100.0, 0.0, 0.0)
-    draw_sphere(20.0)
+        # Mars
+        with _gl_blocks.pushed_matrix():
+            _set_color(mode, PICK_MARS, (1.0, 0.0, 0.0))
+            GL.glTranslatef(100.0, 0.0, 0.0)
+            draw_sphere(20.0)
 
-    GL.glTranslatef(-40.0, 40.0, 0.0)
-    _set_color(mode, PICK_MARS_MOON1, (0.85, 0.85, 0.85))
-    draw_sphere(5.0)
+            GL.glTranslatef(-40.0, 40.0, 0.0)
+            _set_color(mode, PICK_MARS_MOON1, (0.85, 0.85, 0.85))
+            draw_sphere(5.0)
 
-    GL.glTranslatef(0.0, -80.0, 0.0)
-    _set_color(mode, PICK_MARS_MOON2, (0.85, 0.85, 0.85))
-    draw_sphere(5.0)
-    GL.glPopMatrix()
-
-    GL.glPopMatrix()
+            GL.glTranslatef(0.0, -80.0, 0.0)
+            _set_color(mode, PICK_MARS_MOON2, (0.85, 0.85, 0.85))
+            draw_sphere(5.0)
 
 
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
     if state.show_pick_buffer:
         # Visualize what process_selection sees, with bright palette.
-        GL.glDisable(GL.GL_LIGHTING)
-        _draw_scene("pick_debug")
-        GL.glEnable(GL.GL_LIGHTING)
+        with gl_state.disabled(GL.GL_LIGHTING):
+            _draw_scene("pick_debug")
     else:
         _draw_scene("normal")
 
@@ -158,9 +155,8 @@ def process_selection(window: typing.Any, x_pos: float, y_pos: float) -> None:
     # user never sees this frame.
     GL.glClearColor(0.0, 0.0, 0.0, 1.0)
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
-    GL.glDisable(GL.GL_LIGHTING)
-    _draw_scene("pick_encode")
-    GL.glEnable(GL.GL_LIGHTING)
+    with gl_state.disabled(GL.GL_LIGHTING):
+        _draw_scene("pick_encode")
     GL.glClearColor(0.60, 0.60, 0.60, 1.0)
 
     GL.glReadBuffer(GL.GL_BACK)

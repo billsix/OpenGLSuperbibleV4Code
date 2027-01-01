@@ -102,7 +102,7 @@ void gltDrawTorus(GLfloat majorRadius,
 void gltDrawSphere(GLfloat fRadius, GLint iSlices, GLint iStacks);
 
 // Draw a 3D unit Axis set
-void gltDrawUnitAxes(void);
+void gltDrawUnitAxes();
 
 // Get the OpenGL version, returns fals on error
 bool gltGetOpenGLVersion(int& nMajor, int& nMinor);

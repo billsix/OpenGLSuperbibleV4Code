@@ -18,6 +18,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 GL_PI: float = 3.1415
 
@@ -86,24 +87,22 @@ def imgui_menubar() -> None:
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT)
 
-    GL.glPushMatrix()
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
 
-    GL.glBegin(GL.GL_LINES)
-    z: float = 0.0
-    angle: float = 0.0
-    while angle <= GL_PI:
-        x: float = 50.0 * math.sin(angle)
-        y: float = 50.0 * math.cos(angle)
-        GL.glVertex3f(x, y, z)
-        x = 50.0 * math.sin(angle + GL_PI)
-        y = 50.0 * math.cos(angle + GL_PI)
-        GL.glVertex3f(x, y, z)
-        angle += GL_PI / 20.0
-    GL.glEnd()
-
-    GL.glPopMatrix()
+        GL.glBegin(GL.GL_LINES)
+        z: float = 0.0
+        angle: float = 0.0
+        while angle <= GL_PI:
+            x: float = 50.0 * math.sin(angle)
+            y: float = 50.0 * math.cos(angle)
+            GL.glVertex3f(x, y, z)
+            x = 50.0 * math.sin(angle + GL_PI)
+            y = 50.0 * math.cos(angle + GL_PI)
+            GL.glVertex3f(x, y, z)
+            angle += GL_PI / 20.0
+        GL.glEnd()
 
 
 def setup_rc() -> None:

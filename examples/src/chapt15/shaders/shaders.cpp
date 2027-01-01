@@ -46,7 +46,7 @@ void Link(GLboolean firstTime) {
   glGetProgramiv(progObj, GL_LINK_STATUS, &success);
   if (!success) {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetProgramInfoLog(progObj, MAX_INFO_LOG_SIZE, NULL, infoLog);
+    glGetProgramInfoLog(progObj, MAX_INFO_LOG_SIZE, nullptr, infoLog);
     fprintf(stderr, "Error in program linkage!  Info log:\n%s\n", infoLog);
     Sleep(5000);
     exit(1);
@@ -68,7 +68,7 @@ void Relink() { Link(GL_FALSE); }
 
 // Our state
 static bool show_demo_window = true;
-static ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
+static const ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
 
 void my_display_code() {
   // 1. Show the big demo window (Most of the sample code is in
@@ -107,7 +107,7 @@ void my_display_code() {
 }
 
 // Called to draw scene objects
-void DrawModels(void) {
+void DrawModels() {
   // Draw plane that the objects rest on
   glColor3f(0.0f, 0.0f, 0.90f);  // Blue
   glNormal3f(0.0f, 1.0f, 0.0f);
@@ -156,14 +156,14 @@ void DrawModels(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   static GLfloat flickerFactor = 1.0f;
 
   // Track camera angle
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   if (windowWidth > windowHeight) {
-    GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
+    const GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
     glFrustum(-ar * cameraZoom,
               ar * cameraZoom,
               -cameraZoom,
@@ -171,7 +171,7 @@ void RenderScene(void) {
               1.0,
               1000.0);
   } else {
-    GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
+    const GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
     glFrustum(-cameraZoom,
               cameraZoom,
               -ar * cameraZoom,
@@ -212,7 +212,7 @@ void RenderScene(void) {
     glGetProgramiv(progObj, GL_VALIDATE_STATUS, &success);
     if (!success) {
       GLchar infoLog[MAX_INFO_LOG_SIZE];
-      glGetProgramInfoLog(progObj, MAX_INFO_LOG_SIZE, NULL, infoLog);
+      glGetProgramInfoLog(progObj, MAX_INFO_LOG_SIZE, nullptr, infoLog);
       fprintf(stderr, "Error in program validation!  Info log:\n%s\n", infoLog);
       Sleep(5000);
       exit(1);
@@ -248,7 +248,7 @@ void RenderScene(void) {
 
   // Rendering
   ImGui::Render();
-  ImGuiIO& io = ImGui::GetIO();
+  const ImGuiIO& io = ImGui::GetIO();
   glViewport(0, 0, (GLsizei)io.DisplaySize.x, (GLsizei)io.DisplaySize.y);
   // ImGui draws with the fixed pipeline, so the scene's program is off
   // meanwhile
@@ -345,16 +345,16 @@ void SetupRC() {
   vShader = glCreateShader(GL_VERTEX_SHADER);
   fShader = glCreateShader(GL_FRAGMENT_SHADER);
   vsStringPtr[0] = vsString;
-  glShaderSource(vShader, 1, vsStringPtr, NULL);
+  glShaderSource(vShader, 1, vsStringPtr, nullptr);
   fsStringPtr[0] = fsString;
-  glShaderSource(fShader, 1, fsStringPtr, NULL);
+  glShaderSource(fShader, 1, fsStringPtr, nullptr);
 
   // Compile shaders and check for any errors
   glCompileShader(vShader);
   glGetShaderiv(vShader, GL_COMPILE_STATUS, &success);
   if (!success) {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetShaderInfoLog(vShader, MAX_INFO_LOG_SIZE, NULL, infoLog);
+    glGetShaderInfoLog(vShader, MAX_INFO_LOG_SIZE, nullptr, infoLog);
     fprintf(stderr,
             "Error in vertex shader compilation!  Info log:\n%s\n",
             infoLog);
@@ -365,7 +365,7 @@ void SetupRC() {
   glGetShaderiv(fShader, GL_COMPILE_STATUS, &success);
   if (!success) {
     GLchar infoLog[MAX_INFO_LOG_SIZE];
-    glGetShaderInfoLog(fShader, MAX_INFO_LOG_SIZE, NULL, infoLog);
+    glGetShaderInfoLog(fShader, MAX_INFO_LOG_SIZE, nullptr, infoLog);
     fprintf(stderr,
             "Error in fragment shader compilation!  Info log:\n%s\n",
             infoLog);
@@ -549,7 +549,7 @@ int main(int argc, char* argv[]) {
   // Setup Dear ImGui context
   IMGUI_CHECKVERSION();
   ImGui::CreateContext();
-  ImGuiIO& io = ImGui::GetIO();
+  const ImGuiIO& io = ImGui::GetIO();
   (void)io;
   // io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable
   // Keyboard Controls

@@ -15,7 +15,7 @@ static GLfloat yRot = 0.0f;
 /* A numeric table reads better packed in rows than one element per line
    (.clang-format sets BinPackArguments: false), so it is left as is. */
 /* clang-format off */
-GLubyte fire[128] = {
+constexpr GLubyte fire[128] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0xc0, 0x00, 0x00, 0x01, 0xf0, 0x00, 0x00, 0x07, 0xf0,
@@ -30,7 +30,7 @@ GLubyte fire[128] = {
 /* clang-format on */
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -98,7 +98,7 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat nRange = 100.0f;
+  constexpr GLfloat nRange = 100.0f;
 
   // Prevent a divide by zero
   if (h == 0) h = 1;

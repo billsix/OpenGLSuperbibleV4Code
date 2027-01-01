@@ -10,12 +10,12 @@
 #include <math.h>
 
 // Lighting values
-GLfloat whiteLight[] = {0.2f, 0.2f, 0.2f, 1.0f};
-GLfloat sourceLight[] = {0.8f, 0.8f, 0.8f, 1.0f};
-GLfloat lightPos[] = {0.0f, 0.0f, 0.0f, 1.0f};
+constexpr GLfloat whiteLight[] = {0.2f, 0.2f, 0.2f, 1.0f};
+constexpr GLfloat sourceLight[] = {0.8f, 0.8f, 0.8f, 1.0f};
+constexpr GLfloat lightPos[] = {0.0f, 0.0f, 0.0f, 1.0f};
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Earth and Moon angle of revolution
   static float fMoonRot = 0.0f;
   static float fEarthRot = 0.0f;
@@ -110,7 +110,7 @@ void ChangeSize(int w, int h) {
   glViewport(0, 0, w, h);
 
   // Calculate aspect ratio of the window
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Set the perspective coordinate system
   glMatrixMode(GL_PROJECTION);

@@ -28,38 +28,38 @@ GLuint bodyList, glassList;
 
 /////////////////////////////////////////////////////////
 // Draw the Thunderbirds body
-void DrawBody(void) {
+void DrawBody() {
   glBegin(GL_TRIANGLES);
-  for (int iFace = 0; iFace < 3704; iFace++)    // Each new triangle starts here
+  for (const auto& face : face_indicies)        // Each new triangle starts here
     for (int iPoint = 0; iPoint < 3; iPoint++)  // Each vertex specified here
     {
       // Lookup the texture value
-      glTexCoord2fv(textures[face_indicies[iFace][iPoint + 6]]);
+      glTexCoord2fv(textures[face[iPoint + 6]]);
 
       // Lookup the normal value
-      glNormal3fv(normals[face_indicies[iFace][iPoint + 3]]);
+      glNormal3fv(normals[face[iPoint + 3]]);
 
       // Lookup the vertex value
-      glVertex3fv(vertices[face_indicies[iFace][iPoint]]);
+      glVertex3fv(vertices[face[iPoint]]);
     }
   glEnd();
 }
 
 //////////////////////////////////////////////////////////
 // Draw the Thunderbird's canopy
-void DrawGlass(void) {
+void DrawGlass() {
   glBegin(GL_TRIANGLES);
-  for (int iFace = 0; iFace < 352; iFace++)     // Each new triangle starts here
+  for (const auto& face : face_indiciesGlass)   // Each new triangle starts here
     for (int iPoint = 0; iPoint < 3; iPoint++)  // Each vertex specified here
     {
       // Lookup the texture value
-      glTexCoord2fv(texturesGlass[face_indiciesGlass[iFace][iPoint + 6]]);
+      glTexCoord2fv(texturesGlass[face[iPoint + 6]]);
 
       // Lookup the normal value
-      glNormal3fv(normalsGlass[face_indiciesGlass[iFace][iPoint + 3]]);
+      glNormal3fv(normalsGlass[face[iPoint + 3]]);
 
       // Lookup the vertex value
-      glVertex3fv(verticesGlass[face_indiciesGlass[iFace][iPoint]]);
+      glVertex3fv(verticesGlass[face[iPoint]]);
     }
   glEnd();
 }
@@ -154,13 +154,13 @@ void SetupRC() {
 }
 
 /////////////////////////////////////////////////////////
-void ShutdownRC(void) {
+void ShutdownRC() {
   glDeleteLists(bodyList, 2);
   glGenTextures(2, textureObjects);
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   static GLfloat yRot = 0.0f;
   yRot += 0.5f;
 
@@ -215,7 +215,7 @@ void ChangeSize(int w, int h) {
 
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

@@ -19,6 +19,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 import _primitives  # noqa: E402
 
 ELECTRON_DEG_PER_SEC: float = 100.0
@@ -67,27 +68,24 @@ def render_scene() -> None:
     GL.glColor3ub(255, 255, 0)
 
     # First orbit
-    GL.glPushMatrix()
-    GL.glRotatef(state.f_elect1, 0.0, 1.0, 0.0)
-    GL.glTranslatef(90.0, 0.0, 0.0)
-    _primitives.draw_mesh(ELECTRON_SPHERE)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.f_elect1, 0.0, 1.0, 0.0)
+        GL.glTranslatef(90.0, 0.0, 0.0)
+        _primitives.draw_mesh(ELECTRON_SPHERE)
 
     # Second orbit
-    GL.glPushMatrix()
-    GL.glRotatef(45.0, 0.0, 0.0, 1.0)
-    GL.glRotatef(state.f_elect1, 0.0, 1.0, 0.0)
-    GL.glTranslatef(-70.0, 0.0, 0.0)
-    _primitives.draw_mesh(ELECTRON_SPHERE)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(45.0, 0.0, 0.0, 1.0)
+        GL.glRotatef(state.f_elect1, 0.0, 1.0, 0.0)
+        GL.glTranslatef(-70.0, 0.0, 0.0)
+        _primitives.draw_mesh(ELECTRON_SPHERE)
 
     # Third orbit
-    GL.glPushMatrix()
-    GL.glRotatef(360.0 - 45.0, 0.0, 0.0, 1.0)
-    GL.glRotatef(state.f_elect1, 0.0, 1.0, 0.0)
-    GL.glTranslatef(0.0, 0.0, 60.0)
-    _primitives.draw_mesh(ELECTRON_SPHERE)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(360.0 - 45.0, 0.0, 0.0, 1.0)
+        GL.glRotatef(state.f_elect1, 0.0, 1.0, 0.0)
+        GL.glTranslatef(0.0, 0.0, 60.0)
+        _primitives.draw_mesh(ELECTRON_SPHERE)
 
 
 def update_animation() -> None:

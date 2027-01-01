@@ -20,6 +20,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 
 @dataclasses.dataclass
@@ -123,11 +124,10 @@ def toon_draw_torus(
 
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, -2.5)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
-    toon_draw_torus(0.35, 0.15, 50, 25, v_light_dir)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, -2.5)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+        toon_draw_torus(0.35, 0.15, 50, 25, v_light_dir)
 
 
 def setup_rc() -> None:

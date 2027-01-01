@@ -49,9 +49,8 @@ void ProcessMenu(int value) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
-  GLfloat x, y, angle;  // Storage for coordinates and angles
-  int iPivot = 1;       // Used to flag alternating colors
+void RenderScene() {
+  int iPivot = 1;  // Used to flag alternating colors
 
   // Clear the window and the depth buffer
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -89,10 +88,11 @@ void RenderScene(void) {
 
     // Loop around in a circle and specify even points along the circle
     // as the vertices of the triangle fan
-    for (angle = 0.0f; angle < (2.0f * GL_PI); angle += (GL_PI / 8.0f)) {
+    for (GLfloat angle = 0.0f; angle < (2.0f * GL_PI);
+         angle += (GL_PI / 8.0f)) {
       // Calculate x and y position of the next vertex
-      x = 50.0f * sin(angle);
-      y = 50.0f * cos(angle);
+      const GLfloat x = 50.0f * sin(angle);
+      const GLfloat y = 50.0f * cos(angle);
 
       // Alternate color between red and green
       if ((iPivot % 2) == 0)
@@ -115,10 +115,11 @@ void RenderScene(void) {
 
     // Center of fan is at the origin
     glVertex2f(0.0f, 0.0f);
-    for (angle = 0.0f; angle < (2.0f * GL_PI); angle += (GL_PI / 8.0f)) {
+    for (GLfloat angle = 0.0f; angle < (2.0f * GL_PI);
+         angle += (GL_PI / 8.0f)) {
       // Calculate x and y position of the next vertex
-      x = 50.0f * sin(angle);
-      y = 50.0f * cos(angle);
+      const GLfloat x = 50.0f * sin(angle);
+      const GLfloat y = 50.0f * cos(angle);
 
       // Alternate color between red and green
       if ((iPivot % 2) == 0)
@@ -181,7 +182,7 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat nRange = 100.0f;
+  constexpr GLfloat nRange = 100.0f;
 
   // Prevent a divide by zero
   if (h == 0) h = 1;

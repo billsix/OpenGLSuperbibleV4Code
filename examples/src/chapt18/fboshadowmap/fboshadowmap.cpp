@@ -31,13 +31,13 @@ GLuint framebufferID;       // FBO name
 GLuint renderbufferID;      // renderbuffer object name
 GLint maxRenderbufferSize;  // maximum allowed size for FBO renderbuffer
 
-GLfloat ambientLight[] = {0.2f, 0.2f, 0.2f, 1.0f};
-GLfloat diffuseLight[] = {0.7f, 0.7f, 0.7f, 1.0f};
-GLfloat noLight[] = {0.0f, 0.0f, 0.0f, 1.0f};
+constexpr GLfloat ambientLight[] = {0.2f, 0.2f, 0.2f, 1.0f};
+constexpr GLfloat diffuseLight[] = {0.7f, 0.7f, 0.7f, 1.0f};
+constexpr GLfloat noLight[] = {0.0f, 0.0f, 0.0f, 1.0f};
 GLfloat lightPos[] = {100.0f, 300.0f, 100.0f, 1.0f};
 
 GLfloat cameraPos[] = {100.0f, 150.0f, 200.0f, 1.0f};
-GLdouble cameraZoom = 0.3;
+constexpr GLdouble cameraZoom = 0.3;
 
 M3DMatrix44f textureMatrix;
 
@@ -93,18 +93,18 @@ void DrawModels(GLboolean drawBasePlane) {
 }
 
 // Called to regenerate the shadow map
-void RegenerateShadowMap(void) {
-  GLfloat lightToSceneDistance, nearPlane, fieldOfView;
+void RegenerateShadowMap() {
+  GLfloat lightToSceneDistance;
   GLfloat lightModelview[16], lightProjection[16];
-  GLfloat sceneBoundingRadius = 95.0f;  // based on objects in scene
+  constexpr GLfloat sceneBoundingRadius = 95.0f;  // based on objects in scene
 
   // Save the depth precision for where it's useful
   lightToSceneDistance =
       sqrt(lightPos[0] * lightPos[0] + lightPos[1] * lightPos[1] +
            lightPos[2] * lightPos[2]);
-  nearPlane = lightToSceneDistance - sceneBoundingRadius;
+  const GLfloat nearPlane = lightToSceneDistance - sceneBoundingRadius;
   // Keep the scene filling the depth texture
-  fieldOfView = (GLfloat)m3dRadToDeg(
+  const GLfloat fieldOfView = (GLfloat)m3dRadToDeg(
       2.0f * atan(sceneBoundingRadius / lightToSceneDistance));
 
   glMatrixMode(GL_PROJECTION);
@@ -180,12 +180,12 @@ void RegenerateShadowMap(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Track camera angle
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   if (windowWidth > windowHeight) {
-    GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
+    const GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
     glFrustum(-ar * cameraZoom,
               ar * cameraZoom,
               -cameraZoom,
@@ -193,7 +193,7 @@ void RenderScene(void) {
               1.0,
               1000.0);
   } else {
-    GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
+    const GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
     glFrustum(-cameraZoom,
               cameraZoom,
               -ar * cameraZoom,
@@ -237,9 +237,9 @@ void RenderScene(void) {
       glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_NONE);
       // Show the shadowMap at its actual size relative to window
-      GLint showShadowWidth =
+      const GLint showShadowWidth =
           (shadowWidth > windowWidth) ? windowWidth : shadowWidth;
-      GLint showShadowHeight =
+      const GLint showShadowHeight =
           (shadowHeight > windowHeight) ? windowHeight : shadowHeight;
       glBegin(GL_QUADS);
       glTexCoord2f(0.0f, 0.0f);
@@ -416,7 +416,7 @@ void SetupRC() {
                                  renderbufferID);
     glDrawBuffer(GL_NONE);
     glReadBuffer(GL_NONE);
-    GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
+    const GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
     if (fboStatus != GL_FRAMEBUFFER_COMPLETE_EXT) {
       fprintf(stderr, "FBO Error!\n");
     }
@@ -426,9 +426,8 @@ void SetupRC() {
 }
 
 void ChangeSize(int w, int h) {
-  GLint i;
-  GLint origShadowWidth = shadowWidth;
-  GLint origShadowHeight = shadowHeight;
+  const GLint origShadowWidth = shadowWidth;
+  const GLint origShadowHeight = shadowHeight;
 
   windowWidth = w;
   windowHeight = h;
@@ -446,7 +445,7 @@ void ChangeSize(int w, int h) {
     // Find the largest power of two that will fit in window.
 
     // Try each width until we get one that's too big
-    i = 1;
+    GLint i = 1;
     while ((1 << i) <= shadowWidth) i++;
     shadowWidth = (1 << (i - 1));
 

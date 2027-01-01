@@ -20,6 +20,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 # C++ original used a truncated 3.1415; that, combined with `angle <
 # 2*GL_PI` in the fan loop, dropped the closing vertex and left an open
@@ -68,44 +69,42 @@ def render_scene() -> None:
     else:
         GL.glPolygonMode(GL.GL_FRONT_AND_BACK, GL.GL_FILL)
 
-    GL.glPushMatrix()
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
 
-    # Top of cone as a triangle fan. Loop NUM_SEGMENTS+1 times so the
-    # last vertex closes the fan back to the first base vertex.
-    pivot: int = 1
-    GL.glBegin(GL.GL_TRIANGLE_FAN)
-    GL.glVertex3f(0.0, 0.0, 75.0)  # apex
-    i: int
-    for i in range(NUM_SEGMENTS + 1):
-        angle: float = 2.0 * math.pi * i / NUM_SEGMENTS
-        x: float = 50.0 * math.sin(angle)
-        y: float = 50.0 * math.cos(angle)
-        if pivot % 2 == 0:
-            GL.glColor3f(0.0, 1.0, 0.0)
-        else:
-            GL.glColor3f(1.0, 0.0, 0.0)
-        pivot += 1
-        GL.glVertex2f(x, y)
-    GL.glEnd()
+        # Top of cone as a triangle fan. Loop NUM_SEGMENTS+1 times so the
+        # last vertex closes the fan back to the first base vertex.
+        pivot: int = 1
+        GL.glBegin(GL.GL_TRIANGLE_FAN)
+        GL.glVertex3f(0.0, 0.0, 75.0)  # apex
+        i: int
+        for i in range(NUM_SEGMENTS + 1):
+            angle: float = 2.0 * math.pi * i / NUM_SEGMENTS
+            x: float = 50.0 * math.sin(angle)
+            y: float = 50.0 * math.cos(angle)
+            if pivot % 2 == 0:
+                GL.glColor3f(0.0, 1.0, 0.0)
+            else:
+                GL.glColor3f(1.0, 0.0, 0.0)
+            pivot += 1
+            GL.glVertex2f(x, y)
+        GL.glEnd()
 
-    # Bottom cap
-    GL.glBegin(GL.GL_TRIANGLE_FAN)
-    GL.glVertex2f(0.0, 0.0)
-    for i in range(NUM_SEGMENTS + 1):
-        angle = 2.0 * math.pi * i / NUM_SEGMENTS
-        x = 50.0 * math.sin(angle)
-        y = 50.0 * math.cos(angle)
-        if pivot % 2 == 0:
-            GL.glColor3f(0.0, 1.0, 0.0)
-        else:
-            GL.glColor3f(1.0, 0.0, 0.0)
-        pivot += 1
-        GL.glVertex2f(x, y)
-    GL.glEnd()
-
-    GL.glPopMatrix()
+        # Bottom cap
+        GL.glBegin(GL.GL_TRIANGLE_FAN)
+        GL.glVertex2f(0.0, 0.0)
+        for i in range(NUM_SEGMENTS + 1):
+            angle = 2.0 * math.pi * i / NUM_SEGMENTS
+            x = 50.0 * math.sin(angle)
+            y = 50.0 * math.cos(angle)
+            if pivot % 2 == 0:
+                GL.glColor3f(0.0, 1.0, 0.0)
+            else:
+                GL.glColor3f(1.0, 0.0, 0.0)
+            pivot += 1
+            GL.glVertex2f(x, y)
+        GL.glEnd()
 
 
 def setup_rc() -> None:

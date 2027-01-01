@@ -19,7 +19,7 @@ class GLFrame {
  public:
   // Default position and orientation. At the origin, looking
   // down the positive Z axis (right handed coordinate system).
-  GLFrame(void) {
+  GLFrame() {
     // At origin
     vOrigin[0] = 0.0f;
     vOrigin[1] = 0.0f;
@@ -50,9 +50,9 @@ class GLFrame {
 
   inline void GetOrigin(M3DVector3f vPoint) { m3dCopyVector3(vPoint, vOrigin); }
 
-  inline float GetOriginX(void) { return vOrigin[0]; }
-  inline float GetOriginY(void) { return vOrigin[1]; }
-  inline float GetOriginZ(void) { return vOrigin[2]; }
+  inline float GetOriginX() { return vOrigin[0]; }
+  inline float GetOriginY() { return vOrigin[1]; }
+  inline float GetOriginZ() { return vOrigin[2]; }
 
   /////////////////////////////////////////////////////////////
   // Set Forward Direction
@@ -303,7 +303,7 @@ class GLFrame {
 
   // Reset axes to make sure they are orthonormal. This should be called on
   // occasion if the matrix is long-lived and frequently transformed.
-  void Normalize(void) {
+  void Normalize() {
     M3DVector3f vCross;
 
     // Calculate cross product of up and forward vectors

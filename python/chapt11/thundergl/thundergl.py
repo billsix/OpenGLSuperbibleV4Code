@@ -12,10 +12,10 @@ import time
 import typing
 
 import glfw
-import imageio.v3 as iio
 import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 from OpenGL.constant import Constant
@@ -25,6 +25,8 @@ PWD = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 sys.path.insert(0, os.path.dirname(PWD))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
+from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 from _thunderbird_data import load_model  # noqa: E402
@@ -108,24 +110,19 @@ def draw_glass(model: "dict[str, np.ndarray]") -> None:
 
 
 def load_2d_texture(path: str) -> int:
-    img: np.ndarray = np.flipud(iio.imread(path))
-    shape: tuple[int, ...] = img.shape[:2]
-    fmt: Constant = (
-        GL.GL_RGBA if img.ndim == 3 and img.shape[2] == 4 else GL.GL_RGB
-    )
-    img = np.ascontiguousarray(img, dtype=np.uint8)
+    picture: Picture = load_picture(path)
     tex: int = GL.glGenTextures(1)
     GL.glBindTexture(GL.GL_TEXTURE_2D, tex)
     GL.glTexImage2D(
         GL.GL_TEXTURE_2D,
         0,
-        fmt,
-        shape[1],
-        shape[0],
+        picture.format,
+        picture.width,
+        picture.height,
         0,
-        fmt,
+        picture.format,
         GL.GL_UNSIGNED_BYTE,
-        img,
+        picture.pixels,
     )
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR)
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR)
@@ -195,12 +192,7 @@ def load_cube_map() -> int:
     i: int
     fname: str
     for i, fname in enumerate(cube_faces):
-        img: np.ndarray = np.flipud(iio.imread(os.path.join(ASSET_DIR, fname)))
-        shape: tuple[int, ...] = img.shape[:2]
-        fmt: Constant = (
-            GL.GL_RGBA if img.ndim == 3 and img.shape[2] == 4 else GL.GL_RGB
-        )
-        img = np.ascontiguousarray(img, dtype=np.uint8)
+        picture: Picture = load_picture(os.path.join(ASSET_DIR, fname))
         GL.glTexParameteri(
             GL.GL_TEXTURE_CUBE_MAP,
             GL.GL_GENERATE_MIPMAP,
@@ -209,13 +201,13 @@ def load_cube_map() -> int:
         GL.glTexImage2D(
             cube_targets[i],
             0,
-            fmt,
-            shape[1],
-            shape[0],
+            picture.format,
+            picture.width,
+            picture.height,
             0,
-            fmt,
+            picture.format,
             GL.GL_UNSIGNED_BYTE,
-            img,
+            picture.pixels,
         )
     return tex
 
@@ -285,62 +277,60 @@ def render_scene() -> None:
     GL.glTexEnvi(GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_DECAL)
     draw_sky_box()
 
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, -3.0)
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
-    # body.cpp and glass.cpp use different native coordinate systems:
-    # body needs -90 X to be drawn upright, glass is already upright
-    # and needs a small translate to sit on top of the cockpit.  User
-    # rotations above apply to both as a rigid body; per-mesh fixups
-    # are local to each draw block.
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, -3.0)
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+        # body.cpp and glass.cpp use different native coordinate systems:
+        # body needs -90 X to be drawn upright, glass is already upright
+        # and needs a small translate to sit on top of the cockpit.  User
+        # rotations above apply to both as a rigid body; per-mesh fixups
+        # are local to each draw block.
 
-    model: dict[str, np.ndarray] | None = state.jet_model
+        model: dict[str, np.ndarray] | None = state.jet_model
 
-    # Body: TU0 = body decal, TU1 = cube map reflection (texgen)
-    GL.glActiveTexture(GL.GL_TEXTURE0)
-    GL.glEnable(GL.GL_TEXTURE_2D)
-    GL.glBindTexture(GL.GL_TEXTURE_2D, state.texture_objects[BODY_TEXTURE])
-    GL.glTexEnvi(GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_DECAL)
+        # Body: TU0 = body decal, TU1 = cube map reflection (texgen)
+        GL.glActiveTexture(GL.GL_TEXTURE0)
+        GL.glEnable(GL.GL_TEXTURE_2D)
+        GL.glBindTexture(GL.GL_TEXTURE_2D, state.texture_objects[BODY_TEXTURE])
+        GL.glTexEnvi(GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_DECAL)
 
-    GL.glActiveTexture(GL.GL_TEXTURE1)
-    GL.glEnable(GL.GL_TEXTURE_CUBE_MAP)
-    GL.glBindTexture(GL.GL_TEXTURE_CUBE_MAP, state.texture_objects[CUBE_MAP])
-    GL.glTexGeni(GL.GL_S, GL.GL_TEXTURE_GEN_MODE, GL.GL_REFLECTION_MAP)
-    GL.glTexGeni(GL.GL_T, GL.GL_TEXTURE_GEN_MODE, GL.GL_REFLECTION_MAP)
-    GL.glTexGeni(GL.GL_R, GL.GL_TEXTURE_GEN_MODE, GL.GL_REFLECTION_MAP)
-    GL.glEnable(GL.GL_TEXTURE_GEN_S)
-    GL.glEnable(GL.GL_TEXTURE_GEN_T)
-    GL.glEnable(GL.GL_TEXTURE_GEN_R)
-    GL.glTexEnvi(GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_MODULATE)
+        GL.glActiveTexture(GL.GL_TEXTURE1)
+        GL.glEnable(GL.GL_TEXTURE_CUBE_MAP)
+        GL.glBindTexture(
+            GL.GL_TEXTURE_CUBE_MAP, state.texture_objects[CUBE_MAP]
+        )
+        GL.glTexGeni(GL.GL_S, GL.GL_TEXTURE_GEN_MODE, GL.GL_REFLECTION_MAP)
+        GL.glTexGeni(GL.GL_T, GL.GL_TEXTURE_GEN_MODE, GL.GL_REFLECTION_MAP)
+        GL.glTexGeni(GL.GL_R, GL.GL_TEXTURE_GEN_MODE, GL.GL_REFLECTION_MAP)
+        GL.glEnable(GL.GL_TEXTURE_GEN_S)
+        GL.glEnable(GL.GL_TEXTURE_GEN_T)
+        GL.glEnable(GL.GL_TEXTURE_GEN_R)
+        GL.glTexEnvi(GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_MODULATE)
 
-    GL.glPushMatrix()
-    GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
-    GL.glScalef(f_scale, f_scale, f_scale)
-    GL.glColor4f(1.0, 1.0, 1.0, 1.0)
-    draw_body(model)
-    GL.glPopMatrix()
+        with _gl_blocks.pushed_matrix():
+            GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
+            GL.glScalef(f_scale, f_scale, f_scale)
+            GL.glColor4f(1.0, 1.0, 1.0, 1.0)
+            draw_body(model)
 
-    # Disable second unit for the glass
-    GL.glDisable(GL.GL_TEXTURE_GEN_S)
-    GL.glDisable(GL.GL_TEXTURE_GEN_T)
-    GL.glDisable(GL.GL_TEXTURE_GEN_R)
-    GL.glDisable(GL.GL_TEXTURE_CUBE_MAP)
+        # Disable second unit for the glass
+        GL.glDisable(GL.GL_TEXTURE_GEN_S)
+        GL.glDisable(GL.GL_TEXTURE_GEN_T)
+        GL.glDisable(GL.GL_TEXTURE_GEN_R)
+        GL.glDisable(GL.GL_TEXTURE_CUBE_MAP)
 
-    GL.glActiveTexture(GL.GL_TEXTURE0)
-    GL.glBindTexture(GL.GL_TEXTURE_2D, state.texture_objects[GLASS_TEXTURE])
-    GL.glTranslatef(0.0, 0.132, 0.555)
-    GL.glScalef(f_scale, f_scale, f_scale)
-    GL.glEnable(GL.GL_BLEND)
-    GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
-    GL.glColor4f(1.0, 1.0, 1.0, 0.5)
-    GL.glFrontFace(GL.GL_CW)
-    draw_glass(model)
-    GL.glFrontFace(GL.GL_CCW)
-    draw_glass(model)
-    GL.glDisable(GL.GL_BLEND)
-
-    GL.glPopMatrix()
+        GL.glActiveTexture(GL.GL_TEXTURE0)
+        GL.glBindTexture(GL.GL_TEXTURE_2D, state.texture_objects[GLASS_TEXTURE])
+        GL.glTranslatef(0.0, 0.132, 0.555)
+        GL.glScalef(f_scale, f_scale, f_scale)
+        with gl_state.enabled(GL.GL_BLEND):
+            GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
+            GL.glColor4f(1.0, 1.0, 1.0, 0.5)
+            GL.glFrontFace(GL.GL_CW)
+            draw_glass(model)
+            GL.glFrontFace(GL.GL_CCW)
+            draw_glass(model)
 
 
 def change_size(w: int, h: int) -> None:

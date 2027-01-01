@@ -10,7 +10,7 @@
 #include <math.h>
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   M3DMatrix44f transformationMatrix;
 
   static GLfloat yRot = 0.0f;  // Rotation angle for animation
@@ -63,7 +63,7 @@ void ChangeSize(int w, int h) {
 
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

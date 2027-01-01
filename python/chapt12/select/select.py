@@ -34,6 +34,7 @@ import glfw
 import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
@@ -42,6 +43,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 # was never on it, so add it explicitly.)
 sys.path.insert(0, os.path.dirname(os.path.dirname(_PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 # Pick ids encoded as the red byte (0 reserved for background).
 TORUS: int = 1
@@ -76,30 +78,29 @@ def draw_torus(num_major: int, num_minor: int) -> None:
     minor_radius: float = 0.15
     major_step: float = 2.0 * math.pi / num_major
     minor_step: float = 2.0 * math.pi / num_minor
-    GL.glEnable(GL.GL_NORMALIZE)
-    i: int
-    for i in range(num_major):
-        a0: float = i * major_step
-        a1: float = (i + 1) * major_step
-        x0: float = math.cos(a0)
-        y0: float = math.sin(a0)
-        x1: float = math.cos(a1)
-        y1: float = math.sin(a1)
-        GL.glBegin(GL.GL_TRIANGLE_STRIP)
-        j: int
-        for j in range(num_minor + 1):
-            b: float = j * minor_step
-            cb: float = math.cos(b)
-            r: float = minor_radius * cb + major_radius
-            z: float = minor_radius * math.sin(b)
-            GL.glTexCoord2f(float(i) / num_major, float(j) / num_minor)
-            GL.glNormal3f(x0 * cb, y0 * cb, z / minor_radius)
-            GL.glVertex3f(x0 * r, y0 * r, z)
-            GL.glTexCoord2f(float(i + 1) / num_major, float(j) / num_minor)
-            GL.glNormal3f(x1 * cb, y1 * cb, z / minor_radius)
-            GL.glVertex3f(x1 * r, y1 * r, z)
-        GL.glEnd()
-    GL.glDisable(GL.GL_NORMALIZE)
+    with gl_state.enabled(GL.GL_NORMALIZE):
+        i: int
+        for i in range(num_major):
+            a0: float = i * major_step
+            a1: float = (i + 1) * major_step
+            x0: float = math.cos(a0)
+            y0: float = math.sin(a0)
+            x1: float = math.cos(a1)
+            y1: float = math.sin(a1)
+            GL.glBegin(GL.GL_TRIANGLE_STRIP)
+            j: int
+            for j in range(num_minor + 1):
+                b: float = j * minor_step
+                cb: float = math.cos(b)
+                r: float = minor_radius * cb + major_radius
+                z: float = minor_radius * math.sin(b)
+                GL.glTexCoord2f(float(i) / num_major, float(j) / num_minor)
+                GL.glNormal3f(x0 * cb, y0 * cb, z / minor_radius)
+                GL.glVertex3f(x0 * r, y0 * r, z)
+                GL.glTexCoord2f(float(i + 1) / num_major, float(j) / num_minor)
+                GL.glNormal3f(x1 * cb, y1 * cb, z / minor_radius)
+                GL.glVertex3f(x1 * r, y1 * r, z)
+            GL.glEnd()
 
 
 def draw_sphere(radius: float) -> None:
@@ -125,25 +126,22 @@ def _set_color(
 
 def _draw_objects(mode: str) -> None:
     GL.glMatrixMode(GL.GL_MODELVIEW)
-    GL.glPushMatrix()
-    GL.glTranslatef(-0.75, 0.0, -2.5)
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(-0.75, 0.0, -2.5)
 
-    _set_color(mode, TORUS, (1.0, 1.0, 0.0))
-    draw_torus(40, 20)
+        _set_color(mode, TORUS, (1.0, 1.0, 0.0))
+        draw_torus(40, 20)
 
-    GL.glTranslatef(1.5, 0.0, 0.0)
-    _set_color(mode, SPHERE, (0.5, 0.0, 0.0))
-    draw_sphere(0.5)
-
-    GL.glPopMatrix()
+        GL.glTranslatef(1.5, 0.0, 0.0)
+        _set_color(mode, SPHERE, (0.5, 0.0, 0.0))
+        draw_sphere(0.5)
 
 
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
     if state.show_pick_buffer:
-        GL.glDisable(GL.GL_LIGHTING)
-        _draw_objects("pick_debug")
-        GL.glEnable(GL.GL_LIGHTING)
+        with gl_state.disabled(GL.GL_LIGHTING):
+            _draw_objects("pick_debug")
     else:
         _draw_objects("normal")
 
@@ -151,37 +149,36 @@ def render_scene() -> None:
     if state.selected_object != 0:
         viewport: np.ndarray = GL.glGetIntegerv(GL.GL_VIEWPORT)
         GL.glMatrixMode(GL.GL_PROJECTION)
-        GL.glPushMatrix()
-        GL.glLoadIdentity()
-        # Flipped Y so the rect lives in window coords (y=0 at top).
-        GL.glOrtho(viewport[0], viewport[2], viewport[3], viewport[1], -1, 1)
-        GL.glMatrixMode(GL.GL_MODELVIEW)
-        GL.glPushMatrix()
-        GL.glLoadIdentity()
-        GL.glDisable(GL.GL_LIGHTING)
-        GL.glColor3f(1.0, 0.0, 0.0)
-        GL.glBegin(GL.GL_LINE_LOOP)
-        GL.glVertex2i(
-            state.bounding_rect[2],
-            state.bounding_rect[0],
-        )  # left, top
-        GL.glVertex2i(
-            state.bounding_rect[2],
-            state.bounding_rect[1],
-        )  # left, bottom
-        GL.glVertex2i(
-            state.bounding_rect[3],
-            state.bounding_rect[1],
-        )  # right, bottom
-        GL.glVertex2i(
-            state.bounding_rect[3],
-            state.bounding_rect[0],
-        )  # right, top
-        GL.glEnd()
-        GL.glEnable(GL.GL_LIGHTING)
-        GL.glPopMatrix()
-        GL.glMatrixMode(GL.GL_PROJECTION)
-        GL.glPopMatrix()
+        with _gl_blocks.pushed_matrix():
+            GL.glLoadIdentity()
+            # Flipped Y so the rect lives in window coords (y=0 at top).
+            GL.glOrtho(
+                viewport[0], viewport[2], viewport[3], viewport[1], -1, 1
+            )
+            GL.glMatrixMode(GL.GL_MODELVIEW)
+            with _gl_blocks.pushed_matrix():
+                GL.glLoadIdentity()
+                with gl_state.disabled(GL.GL_LIGHTING):
+                    GL.glColor3f(1.0, 0.0, 0.0)
+                    GL.glBegin(GL.GL_LINE_LOOP)
+                    GL.glVertex2i(
+                        state.bounding_rect[2],
+                        state.bounding_rect[0],
+                    )  # left, top
+                    GL.glVertex2i(
+                        state.bounding_rect[2],
+                        state.bounding_rect[1],
+                    )  # left, bottom
+                    GL.glVertex2i(
+                        state.bounding_rect[3],
+                        state.bounding_rect[1],
+                    )  # right, bottom
+                    GL.glVertex2i(
+                        state.bounding_rect[3],
+                        state.bounding_rect[0],
+                    )  # right, top
+                    GL.glEnd()
+            GL.glMatrixMode(GL.GL_PROJECTION)
         GL.glMatrixMode(GL.GL_MODELVIEW)
 
 
@@ -216,9 +213,8 @@ def process_selection(window: typing.Any, x_pos: float, y_pos: float) -> None:
     # Render pick-encoded colors into the back buffer (no swap).
     GL.glClearColor(0.0, 0.0, 0.0, 1.0)
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
-    GL.glDisable(GL.GL_LIGHTING)
-    _draw_objects("pick_encode")
-    GL.glEnable(GL.GL_LIGHTING)
+    with gl_state.disabled(GL.GL_LIGHTING):
+        _draw_objects("pick_encode")
     GL.glClearColor(0.60, 0.60, 0.60, 1.0)
 
     # Read back the whole framebuffer so we can both identify the click

@@ -31,7 +31,7 @@ static GLboolean bHistogram = GL_FALSE;
 //////////////////////////////////////////////////////////////////
 // This function does any needed initialization on the rendering
 // context.
-void SetupRC(void) {
+void SetupRC() {
   // Black background
   glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 
@@ -72,7 +72,7 @@ void ProcessMenu(int value) {
 
 // Bytes per pixel of the loaded image, and the index of its red, green and
 // blue bytes (the TGA loader returns BGR or BGRA on most files).
-static int PixelBytes(void) {
+static int PixelBytes() {
   switch (image.format) {
     case GL_BGRA_EXT:
     case GL_RGBA:
@@ -84,7 +84,7 @@ static int PixelBytes(void) {
   }
 }
 
-static int RedIndex(void) {
+static int RedIndex() {
   return (image.format == GL_BGR_EXT || image.format == GL_BGRA_EXT) ? 2 : 0;
 }
 
@@ -98,8 +98,8 @@ static GLubyte ClampToByte(GLfloat f) {
 static void Convolve3x3(const GLubyte* pSrc,
                         GLubyte* pDst,
                         const GLfloat kernel[3][3]) {
-  int nBytes = PixelBytes();
-  int nColor = (nBytes == 4) ? 3 : nBytes;  // alpha is left alone
+  const int nBytes = PixelBytes();
+  const int nColor = (nBytes == 4) ? 3 : nBytes;  // alpha is left alone
   for (int y = 0; y < image.height; y++) {
     for (int x = 0; x < image.width; x++) {
       for (int c = 0; c < nBytes; c++) {
@@ -129,18 +129,18 @@ static void Convolve3x3(const GLubyte* pSrc,
 // Luminance of one pixel, using the book's weights.
 static GLubyte Luminance(const GLubyte* pPixel) {
   if (PixelBytes() == 1) return pPixel[0];
-  int r = RedIndex();
+  const int r = RedIndex();
   return ClampToByte(0.30f * pPixel[r] + 0.59f * pPixel[1] +
                      0.11f * pPixel[2 - r]);
 }
 
 // Replace each pixel's color with its luminance.
 static void ToLuminance(GLubyte* pImageData) {
-  int nBytes = PixelBytes();
+  const int nBytes = PixelBytes();
   if (nBytes == 1) return;
   for (int i = 0; i < image.width * image.height; i++) {
     GLubyte* pPixel = pImageData + i * nBytes;
-    GLubyte lum = Luminance(pPixel);
+    const GLubyte lum = Luminance(pPixel);
     pPixel[0] = pPixel[1] = pPixel[2] = lum;
   }
 }
@@ -158,9 +158,9 @@ static std::vector<GLubyte> ProcessImage(GLint iMode) {
                                   {0.0f, -1.0f, 0.0f},
                                   {0.0f, 0.0f, -1.0f}};
 
-  int nBytes = PixelBytes();
-  int nColor = (nBytes == 4) ? 3 : nBytes;  // alpha is left alone
-  size_t nSize = (size_t)image.width * image.height * nBytes;
+  const int nBytes = PixelBytes();
+  const int nColor = (nBytes == 4) ? 3 : nBytes;  // alpha is left alone
+  const size_t nSize = (size_t)image.width * image.height * nBytes;
   std::vector<GLubyte> out(nSize);
   const GLubyte* pIn = image.pixels.data();
 
@@ -176,14 +176,14 @@ static std::vector<GLubyte> ProcessImage(GLint iMode) {
 
     case MENU_INVERT_COLOR:  // Invert Image
       for (size_t i = 0; i < nSize; i++) {
-        int c = (int)(i % nBytes);
+        const int c = (int)(i % nBytes);
         out[i] = (c < nColor) ? (GLubyte)(255 - pIn[i]) : pIn[i];
       }
       break;
 
     case MENU_INCREASE_CONTRAST:  // Brighten Image
       for (size_t i = 0; i < nSize; i++) {
-        int c = (int)(i % nBytes);
+        const int c = (int)(i % nBytes);
         out[i] = (c < nColor) ? ClampToByte(1.25f * pIn[i]) : pIn[i];
       }
       break;
@@ -198,9 +198,8 @@ static std::vector<GLubyte> ProcessImage(GLint iMode) {
 
 ///////////////////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   GLint iViewport[4];  // Viewport
-  GLint iLargest;      // Largest histogram value
 
   static GLint histoGram[256];  // Storeage for histogram statistics
 
@@ -226,13 +225,13 @@ void RenderScene(void) {
   // Collect and draw histogram?
   if (bHistogram == GL_TRUE) {
     // 256 luminance values, using our conversion formula
-    int nBytes = PixelBytes();
-    for (GLint i = 0; i < 256; i++) histoGram[i] = 0;
+    const int nBytes = PixelBytes();
+    for (GLint& count : histoGram) count = 0;
     for (GLint i = 0; i < image.width * image.height; i++)
       histoGram[Luminance(processed.data() + i * nBytes)]++;
 
     // Find largest value for scaling graph down
-    iLargest = 1;
+    GLint iLargest = 1;  // Largest histogram value
     for (GLint i = 0; i < 255; i++)
       if (iLargest < histoGram[i]) iLargest = histoGram[i];
 

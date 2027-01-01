@@ -25,12 +25,14 @@ import glfw
 import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 import _primitives  # noqa: E402
 
 shadow_width: int = 1024
@@ -143,30 +145,26 @@ def draw_models(draw_base_plane: bool) -> None:
     draw_solid_cube(48.0)
 
     GL.glColor3f(0.0, 1.0, 0.0)
-    GL.glPushMatrix()
-    GL.glTranslatef(-60.0, 0.0, 0.0)
-    _primitives.draw_mesh(SPHERE)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(-60.0, 0.0, 0.0)
+        _primitives.draw_mesh(SPHERE)
 
     GL.glColor3f(1.0, 1.0, 0.0)
-    GL.glPushMatrix()
-    GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
-    GL.glTranslatef(60.0, 0.0, -24.0)
-    _primitives.draw_mesh(CONE, flat=True)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(-90.0, 1.0, 0.0, 0.0)
+        GL.glTranslatef(60.0, 0.0, -24.0)
+        _primitives.draw_mesh(CONE, flat=True)
 
     GL.glColor3f(1.0, 0.0, 1.0)
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, 60.0)
-    _primitives.draw_mesh(TORUS)
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, 60.0)
+        _primitives.draw_mesh(TORUS)
 
     GL.glColor3f(0.0, 1.0, 1.0)
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, -60.0)
-    GL.glScalef(25.0, 25.0, 25.0)
-    draw_solid_octahedron()
-    GL.glPopMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, -60.0)
+        GL.glScalef(25.0, 25.0, 25.0)
+        draw_solid_octahedron()
 
 
 def regenerate_shadow_map() -> None:
@@ -211,31 +209,26 @@ def regenerate_shadow_map() -> None:
     GL.glClear(GL.GL_DEPTH_BUFFER_BIT)
 
     GL.glShadeModel(GL.GL_FLAT)
-    GL.glDisable(GL.GL_LIGHTING)
-    GL.glDisable(GL.GL_COLOR_MATERIAL)
-    GL.glDisable(GL.GL_NORMALIZE)
-    GL.glColorMask(False, False, False, False)
-    GL.glEnable(GL.GL_POLYGON_OFFSET_FILL)
+    with gl_state.disabled(
+        GL.GL_LIGHTING, GL.GL_COLOR_MATERIAL, GL.GL_NORMALIZE
+    ):
+        GL.glColorMask(False, False, False, False)
+        with gl_state.enabled(GL.GL_POLYGON_OFFSET_FILL):
+            draw_models(False)
 
-    draw_models(False)
+            GL.glCopyTexImage2D(
+                GL.GL_TEXTURE_2D,
+                0,
+                GL.GL_DEPTH_COMPONENT,
+                0,
+                0,
+                shadow_width,
+                shadow_height,
+                0,
+            )
 
-    GL.glCopyTexImage2D(
-        GL.GL_TEXTURE_2D,
-        0,
-        GL.GL_DEPTH_COMPONENT,
-        0,
-        0,
-        shadow_width,
-        shadow_height,
-        0,
-    )
-
-    GL.glShadeModel(GL.GL_SMOOTH)
-    GL.glEnable(GL.GL_LIGHTING)
-    GL.glEnable(GL.GL_COLOR_MATERIAL)
-    GL.glEnable(GL.GL_NORMALIZE)
-    GL.glColorMask(True, True, True, True)
-    GL.glDisable(GL.GL_POLYGON_OFFSET_FILL)
+        GL.glShadeModel(GL.GL_SMOOTH)
+        GL.glColorMask(True, True, True, True)
 
     bias_matrix: np.ndarray = np.array(
         [
@@ -311,35 +304,36 @@ def render_scene() -> None:
         GL.glMatrixMode(GL.GL_MODELVIEW)
         GL.glLoadIdentity()
         GL.glMatrixMode(GL.GL_TEXTURE)
-        GL.glPushMatrix()
-        GL.glLoadIdentity()
-        GL.glEnable(GL.GL_TEXTURE_2D)
-        GL.glDisable(GL.GL_LIGHTING)
-        GL.glTexEnvi(GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_REPLACE)
-        GL.glTexParameteri(
-            GL.GL_TEXTURE_2D,
-            GL.GL_TEXTURE_COMPARE_MODE,
-            GL.GL_NONE,
-        )
-        # Stretch the depth texture to fill the entire window. The
-        # SuperBible original sized the quad to the texture's native
-        # pixel dimensions (so a 1024×512 shadow map appeared in the
-        # bottom-left of a 1920×1080 window). For an educational
-        # debug view we want it to fill the screen so the user can
-        # actually see what's in the shadow map.
-        GL.glBegin(GL.GL_QUADS)
-        GL.glTexCoord2f(0.0, 0.0)
-        GL.glVertex2f(-1.0, -1.0)
-        GL.glTexCoord2f(1.0, 0.0)
-        GL.glVertex2f(1.0, -1.0)
-        GL.glTexCoord2f(1.0, 1.0)
-        GL.glVertex2f(1.0, 1.0)
-        GL.glTexCoord2f(0.0, 1.0)
-        GL.glVertex2f(-1.0, 1.0)
-        GL.glEnd()
-        GL.glDisable(GL.GL_TEXTURE_2D)
-        GL.glEnable(GL.GL_LIGHTING)
-        GL.glPopMatrix()
+        with _gl_blocks.pushed_matrix():
+            GL.glLoadIdentity()
+            with (
+                gl_state.disabled(GL.GL_LIGHTING),
+                gl_state.enabled(GL.GL_TEXTURE_2D),
+            ):
+                GL.glTexEnvi(
+                    GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_REPLACE
+                )
+                GL.glTexParameteri(
+                    GL.GL_TEXTURE_2D,
+                    GL.GL_TEXTURE_COMPARE_MODE,
+                    GL.GL_NONE,
+                )
+                # Stretch the depth texture to fill the entire window. The
+                # SuperBible original sized the quad to the texture's native
+                # pixel dimensions (so a 1024×512 shadow map appeared in the
+                # bottom-left of a 1920×1080 window). For an educational
+                # debug view we want it to fill the screen so the user can
+                # actually see what's in the shadow map.
+                GL.glBegin(GL.GL_QUADS)
+                GL.glTexCoord2f(0.0, 0.0)
+                GL.glVertex2f(-1.0, -1.0)
+                GL.glTexCoord2f(1.0, 0.0)
+                GL.glVertex2f(1.0, -1.0)
+                GL.glTexCoord2f(1.0, 1.0)
+                GL.glVertex2f(1.0, 1.0)
+                GL.glTexCoord2f(0.0, 1.0)
+                GL.glVertex2f(-1.0, 1.0)
+                GL.glEnd()
         GL.glMatrixMode(GL.GL_MODELVIEW)
     elif state.no_shadows:
         GL.glLightfv(GL.GL_LIGHT0, GL.GL_AMBIENT, ambient_light)
@@ -358,26 +352,27 @@ def render_scene() -> None:
         # Lit pass with shadow comparison
         GL.glLightfv(GL.GL_LIGHT0, GL.GL_AMBIENT, ambient_light)
         GL.glLightfv(GL.GL_LIGHT0, GL.GL_DIFFUSE, diffuse_light)
-        GL.glEnable(GL.GL_TEXTURE_2D)
-        GL.glTexEnvi(GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_MODULATE)
-        GL.glTexParameteri(
-            GL.GL_TEXTURE_2D,
-            GL.GL_TEXTURE_COMPARE_MODE,
-            GL.GL_COMPARE_R_TO_TEXTURE,
-        )
-        GL.glEnable(GL.GL_TEXTURE_GEN_S)
-        GL.glEnable(GL.GL_TEXTURE_GEN_T)
-        GL.glEnable(GL.GL_TEXTURE_GEN_R)
-        GL.glEnable(GL.GL_TEXTURE_GEN_Q)
-        GL.glTexGenfv(GL.GL_S, GL.GL_EYE_PLANE, state.texture_matrix[0:4])
-        GL.glTexGenfv(GL.GL_T, GL.GL_EYE_PLANE, state.texture_matrix[4:8])
-        GL.glTexGenfv(GL.GL_R, GL.GL_EYE_PLANE, state.texture_matrix[8:12])
-        GL.glTexGenfv(GL.GL_Q, GL.GL_EYE_PLANE, state.texture_matrix[12:16])
+        with gl_state.enabled(GL.GL_TEXTURE_2D):
+            GL.glTexEnvi(
+                GL.GL_TEXTURE_ENV, GL.GL_TEXTURE_ENV_MODE, GL.GL_MODULATE
+            )
+            GL.glTexParameteri(
+                GL.GL_TEXTURE_2D,
+                GL.GL_TEXTURE_COMPARE_MODE,
+                GL.GL_COMPARE_R_TO_TEXTURE,
+            )
+            GL.glEnable(GL.GL_TEXTURE_GEN_S)
+            GL.glEnable(GL.GL_TEXTURE_GEN_T)
+            GL.glEnable(GL.GL_TEXTURE_GEN_R)
+            GL.glEnable(GL.GL_TEXTURE_GEN_Q)
+            GL.glTexGenfv(GL.GL_S, GL.GL_EYE_PLANE, state.texture_matrix[0:4])
+            GL.glTexGenfv(GL.GL_T, GL.GL_EYE_PLANE, state.texture_matrix[4:8])
+            GL.glTexGenfv(GL.GL_R, GL.GL_EYE_PLANE, state.texture_matrix[8:12])
+            GL.glTexGenfv(GL.GL_Q, GL.GL_EYE_PLANE, state.texture_matrix[12:16])
 
-        draw_models(True)
+            draw_models(True)
 
-        GL.glDisable(GL.GL_ALPHA_TEST)
-        GL.glDisable(GL.GL_TEXTURE_2D)
+            GL.glDisable(GL.GL_ALPHA_TEST)
         GL.glDisable(GL.GL_TEXTURE_GEN_S)
         GL.glDisable(GL.GL_TEXTURE_GEN_T)
         GL.glDisable(GL.GL_TEXTURE_GEN_R)

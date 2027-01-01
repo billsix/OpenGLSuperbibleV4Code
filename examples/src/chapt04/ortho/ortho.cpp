@@ -12,7 +12,7 @@ static GLfloat yRot = 0.0f;
 
 // Change viewing volume and viewport.  Called when window is resized
 void ChangeSize(int w, int h) {
-  GLfloat nRange = 120.0f;
+  constexpr GLfloat nRange = 120.0f;
   // Prevent a divide by zero
   if (h == 0) h = 1;
 
@@ -94,14 +94,12 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
-  float fZ, bZ;
-
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  fZ = 100.0f;
-  bZ = -100.0f;
+  constexpr float fZ = 100.0f;
+  constexpr float bZ = -100.0f;
 
   // Save the matrix state and do the rotations
   {

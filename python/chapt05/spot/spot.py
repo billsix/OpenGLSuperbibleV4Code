@@ -21,6 +21,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 import _primitives  # noqa: E402
 
 light_pos: tuple[float, float, float, float] = (0.0, 0.0, 75.0, 1.0)
@@ -151,27 +152,25 @@ def render_scene() -> None:
 
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
 
-    GL.glPushMatrix()
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
 
-    GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, light_pos)
-    GL.glLightfv(GL.GL_LIGHT0, GL.GL_SPOT_DIRECTION, spot_dir)
+        GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, light_pos)
+        GL.glLightfv(GL.GL_LIGHT0, GL.GL_SPOT_DIRECTION, spot_dir)
 
-    # Red cone enclosing the light source
-    GL.glColor3ub(255, 0, 0)
-    GL.glTranslatef(light_pos[0], light_pos[1], light_pos[2])
-    _primitives.draw_mesh(CONE_SLANT)
-    _primitives.draw_mesh(CONE_CAP, flat=True)
+        # Red cone enclosing the light source
+        GL.glColor3ub(255, 0, 0)
+        GL.glTranslatef(light_pos[0], light_pos[1], light_pos[2])
+        _primitives.draw_mesh(CONE_SLANT)
+        _primitives.draw_mesh(CONE_CAP, flat=True)
 
-    # Yellow sphere -- lighting off so it appears self-lit
-    GL.glPushAttrib(GL.GL_LIGHTING_BIT)
-    GL.glDisable(GL.GL_LIGHTING)
-    GL.glColor3ub(255, 255, 0)
-    _primitives.draw_mesh(BULB_SPHERE)
-    GL.glPopAttrib()
-
-    GL.glPopMatrix()
+        # Yellow sphere -- lighting off so it appears self-lit
+        GL.glPushAttrib(GL.GL_LIGHTING_BIT)
+        GL.glDisable(GL.GL_LIGHTING)
+        GL.glColor3ub(255, 255, 0)
+        _primitives.draw_mesh(BULB_SPHERE)
+        GL.glPopAttrib()
 
     # The blue sphere being illuminated
     GL.glColor3ub(0, 0, 255)

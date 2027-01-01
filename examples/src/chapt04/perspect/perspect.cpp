@@ -17,7 +17,7 @@ void ChangeSize(int w, int h) {
   // Set Viewport to window dimensions
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset coordinate system
   glMatrixMode(GL_PROJECTION);
@@ -81,14 +81,12 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
-  float fZ, bZ;
-
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  fZ = 100.0f;
-  bZ = -100.0f;
+  constexpr float fZ = 100.0f;
+  constexpr float bZ = -100.0f;
 
   // Save the matrix state and do the rotations
   {

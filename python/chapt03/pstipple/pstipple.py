@@ -18,6 +18,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 
 @dataclasses.dataclass
@@ -221,23 +222,21 @@ def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT)
     GL.glEnable(GL.GL_POLYGON_STIPPLE)
 
-    GL.glPushMatrix()
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
 
-    # Stop sign shape, drawn as a single polygon
-    GL.glBegin(GL.GL_POLYGON)
-    GL.glVertex2f(-20.0, 50.0)
-    GL.glVertex2f(20.0, 50.0)
-    GL.glVertex2f(50.0, 20.0)
-    GL.glVertex2f(50.0, -20.0)
-    GL.glVertex2f(20.0, -50.0)
-    GL.glVertex2f(-20.0, -50.0)
-    GL.glVertex2f(-50.0, -20.0)
-    GL.glVertex2f(-50.0, 20.0)
-    GL.glEnd()
-
-    GL.glPopMatrix()
+        # Stop sign shape, drawn as a single polygon
+        GL.glBegin(GL.GL_POLYGON)
+        GL.glVertex2f(-20.0, 50.0)
+        GL.glVertex2f(20.0, 50.0)
+        GL.glVertex2f(50.0, 20.0)
+        GL.glVertex2f(50.0, -20.0)
+        GL.glVertex2f(20.0, -50.0)
+        GL.glVertex2f(-20.0, -50.0)
+        GL.glVertex2f(-50.0, -20.0)
+        GL.glVertex2f(-50.0, 20.0)
+        GL.glEnd()
 
     # Disable so the imgui menubar isn't stippled (re-enabled below before
     # the next polygon draw).

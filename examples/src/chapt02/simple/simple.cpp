@@ -8,7 +8,7 @@
 
 ///////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -18,7 +18,7 @@ void RenderScene(void) {
 
 ///////////////////////////////////////////////////////////
 // Setup the rendering state
-void SetupRC(void) { glClearColor(0.0f, 0.0f, 1.0f, 1.0f); }
+void SetupRC() { glClearColor(0.0f, 0.0f, 1.0f, 1.0f); }
 
 ///////////////////////////////////////////////////////////
 // Main program entry point

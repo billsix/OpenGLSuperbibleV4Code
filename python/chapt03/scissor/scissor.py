@@ -11,6 +11,7 @@ import typing
 import glfw
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
@@ -53,15 +54,13 @@ def render_scene() -> None:
     # Scissor a smaller red region
     GL.glClearColor(1.0, 0.0, 0.0, 0.0)
     GL.glScissor(100, 100, 600, 400)
-    GL.glEnable(GL.GL_SCISSOR_TEST)
-    GL.glClear(GL.GL_COLOR_BUFFER_BIT)
+    with gl_state.enabled(GL.GL_SCISSOR_TEST):
+        GL.glClear(GL.GL_COLOR_BUFFER_BIT)
 
-    # And an even smaller green rectangle inside
-    GL.glClearColor(0.0, 1.0, 0.0, 0.0)
-    GL.glScissor(200, 200, 400, 200)
-    GL.glClear(GL.GL_COLOR_BUFFER_BIT)
-
-    GL.glDisable(GL.GL_SCISSOR_TEST)
+        # And an even smaller green rectangle inside
+        GL.glClearColor(0.0, 1.0, 0.0, 0.0)
+        GL.glScissor(200, 200, 400, 200)
+        GL.glClear(GL.GL_COLOR_BUFFER_BIT)
 
 
 def change_size(w: int, h: int) -> None:

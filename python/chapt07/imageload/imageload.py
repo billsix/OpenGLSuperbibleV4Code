@@ -9,7 +9,6 @@ import sys
 import typing
 
 import glfw
-import imageio.v3 as iio
 import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
@@ -20,6 +19,7 @@ from OpenGL.constant import Constant
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
 
@@ -40,18 +40,11 @@ state: AppState = AppState()
 
 
 def load_image() -> None:
-    img: np.ndarray = iio.imread(os.path.join(ASSET_DIR, "Fire.tga"))
-    img = np.flipud(img)  # OpenGL bottom-up
-    img_size: tuple[int, ...] = img.shape[:2]
-    state.image_h = img_size[0]
-    state.image_w = img_size[1]
-    if img.ndim == 3 and img.shape[2] == 4:
-        state.image_fmt = GL.GL_RGBA
-    elif img.ndim == 3 and img.shape[2] == 3:
-        state.image_fmt = GL.GL_RGB
-    else:
-        state.image_fmt = GL.GL_LUMINANCE
-    state.image_data = np.ascontiguousarray(img, dtype=np.uint8)
+    picture: Picture = load_picture(os.path.join(ASSET_DIR, "Fire.tga"))
+    state.image_w = picture.width
+    state.image_h = picture.height
+    state.image_fmt = picture.format
+    state.image_data = picture.pixels
 
 
 def render_scene() -> None:

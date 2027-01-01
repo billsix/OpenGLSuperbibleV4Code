@@ -15,11 +15,9 @@ static GLfloat xRot = 0.0f;
 static GLfloat yRot = 0.0f;
 
 // Called to draw scene
-void RenderScene(void) {
-  GLfloat x, y, z, angle;  // Storeage for coordinates and angles
-  GLfloat sizes[2];        // Store supported point size range
-  GLfloat step;            // Store supported point size increments
-  GLfloat curSize;         // Store current size
+void RenderScene() {
+  GLfloat sizes[2];  // Store supported point size range
+  GLfloat step;      // Store supported point size increments
 
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT);
@@ -35,17 +33,17 @@ void RenderScene(void) {
     glGetFloatv(GL_POINT_SIZE_GRANULARITY, &step);
 
     // Set the initial point size
-    curSize = sizes[0];
+    GLfloat curSize = sizes[0];  // Store current size
 
     // Set beginning z coordinate
-    z = -50.0f;
+    GLfloat z = -50.0f;
 
     // Loop around in a circle three times
-    for (angle = 0.0f; angle <= (2.0f * std::numbers::pi_v<float>)*3.0f;
+    for (GLfloat angle = 0.0f; angle <= (2.0f * std::numbers::pi_v<float>)*3.0f;
          angle += 0.1f) {
       // Calculate x and y values on the circle
-      x = 50.0f * sin(angle);
-      y = 50.0f * cos(angle);
+      const GLfloat x = 50.0f * sin(angle);
+      const GLfloat y = 50.0f * cos(angle);
 
       // Specify the point size before the primative is specified
       glPointSize(curSize);
@@ -99,7 +97,7 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat nRange = 100.0f;
+  constexpr GLfloat nRange = 100.0f;
 
   // Prevent a divide by zero
   if (h == 0) h = 1;

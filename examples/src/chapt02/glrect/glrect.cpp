@@ -8,7 +8,7 @@
 
 ///////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -25,7 +25,7 @@ void RenderScene(void) {
 
 ///////////////////////////////////////////////////////////
 // Setup the rendering state
-void SetupRC(void) {
+void SetupRC() {
   // Set clear color to blue
   glClearColor(0.0f, 0.0f, 1.0f, 1.0f);
 }
@@ -44,7 +44,7 @@ void ChangeSize(int w, int h) {
   glLoadIdentity();
 
   // Establish clipping volume (left, right, bottom, top, near, far)
-  GLfloat aspectRatio = (GLfloat)w / (GLfloat)h;
+  const GLfloat aspectRatio = (GLfloat)w / (GLfloat)h;
   if (w <= h)
     glOrtho(-100.0, 100.0, -100 / aspectRatio, 100.0 / aspectRatio, 1.0, -1.0);
   else

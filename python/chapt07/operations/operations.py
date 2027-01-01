@@ -11,7 +11,6 @@ import sys
 import typing
 
 import glfw
-import imageio.v3 as iio
 import numpy as np
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
@@ -22,8 +21,19 @@ from OpenGL.constant import Constant
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+from _picture import Picture, load_picture  # noqa: E402
 
 ASSET_DIR: str = _common.asset_dir(PWD)
+
+# The menu's entries, by the names the C++ gives them
+MENU_DRAW_PIXELS: int = 1
+MENU_FLIP_PIXELS: int = 2
+MENU_ZOOM_PIXELS: int = 3
+MENU_JUST_RED: int = 4
+MENU_JUST_GREEN: int = 5
+MENU_JUST_BLUE: int = 6
+MENU_BLACK_AND_WHITE: int = 7
+MENU_INVERT_COLORS: int = 8
 
 
 @dataclasses.dataclass
@@ -37,25 +47,18 @@ class AppState:
     image_h: int = 0
     image_fmt: Constant = GL.GL_RGB
 
-    i_render_mode: int = 1
+    i_render_mode: int = MENU_DRAW_PIXELS
 
 
 state: AppState = AppState()
 
 
 def load_image() -> None:
-    img: np.ndarray = iio.imread(os.path.join(ASSET_DIR, "horse.tga"))
-    img = np.flipud(img)
-    img_size: tuple[int, ...] = img.shape[:2]
-    state.image_h = img_size[0]
-    state.image_w = img_size[1]
-    if img.ndim == 3 and img.shape[2] == 4:
-        state.image_fmt = GL.GL_RGBA
-    elif img.ndim == 3 and img.shape[2] == 3:
-        state.image_fmt = GL.GL_RGB
-    else:
-        state.image_fmt = GL.GL_LUMINANCE
-    state.image_data = np.ascontiguousarray(img, dtype=np.uint8)
+    picture: Picture = load_picture(os.path.join(ASSET_DIR, "horse.tga"))
+    state.image_w = picture.width
+    state.image_h = picture.height
+    state.image_fmt = picture.format
+    state.image_data = picture.pixels
 
 
 def render_scene() -> None:
@@ -65,27 +68,27 @@ def render_scene() -> None:
     modified: np.ndarray | None = None
     modified_fmt: Constant = state.image_fmt
 
-    if state.i_render_mode == 2:
+    if state.i_render_mode == MENU_FLIP_PIXELS:
         # Flip
         GL.glPixelZoom(-1.0, -1.0)
         GL.glRasterPos2i(state.image_w, state.image_h)
-    elif state.i_render_mode == 3:
+    elif state.i_render_mode == MENU_ZOOM_PIXELS:
         # Zoom
         viewport: np.ndarray = GL.glGetIntegerv(GL.GL_VIEWPORT)
         GL.glPixelZoom(viewport[2] / state.image_w, viewport[3] / state.image_h)
-    elif state.i_render_mode == 4:
+    elif state.i_render_mode == MENU_JUST_RED:
         GL.glPixelTransferf(GL.GL_RED_SCALE, 1.0)
         GL.glPixelTransferf(GL.GL_GREEN_SCALE, 0.0)
         GL.glPixelTransferf(GL.GL_BLUE_SCALE, 0.0)
-    elif state.i_render_mode == 5:
+    elif state.i_render_mode == MENU_JUST_GREEN:
         GL.glPixelTransferf(GL.GL_RED_SCALE, 0.0)
         GL.glPixelTransferf(GL.GL_GREEN_SCALE, 1.0)
         GL.glPixelTransferf(GL.GL_BLUE_SCALE, 0.0)
-    elif state.i_render_mode == 6:
+    elif state.i_render_mode == MENU_JUST_BLUE:
         GL.glPixelTransferf(GL.GL_RED_SCALE, 0.0)
         GL.glPixelTransferf(GL.GL_GREEN_SCALE, 0.0)
         GL.glPixelTransferf(GL.GL_BLUE_SCALE, 1.0)
-    elif state.i_render_mode == 7:
+    elif state.i_render_mode == MENU_BLACK_AND_WHITE:
         # Black & white. C++ did this via glPixelTransfer scale + a
         # GL_LUMINANCE readback round-trip; same math (Rec. 601 weights)
         # in numpy, no driver dependency.
@@ -95,7 +98,7 @@ def render_scene() -> None:
         )
         modified = np.ascontiguousarray(np.clip(lum, 0, 255).astype(np.uint8))
         modified_fmt = GL.GL_LUMINANCE
-    elif state.i_render_mode == 8:
+    elif state.i_render_mode == MENU_INVERT_COLORS:
         # C++ used glPixelMapfv with 255 entries to invert via lookup.
         # Mesa segfaults on the non-power-of-2 size, and the array was
         # one short for a full 0..255 mapping anyway. Plain numpy.
@@ -179,14 +182,14 @@ def imgui_menubar() -> None:
         label: str
         value: int
         for label, value in [
-            ("Draw Pixels", 1),
-            ("Flip Pixels", 2),
-            ("Zoom Pixels", 3),
-            ("Just Red Channel", 4),
-            ("Just Green Channel", 5),
-            ("Just Blue Channel", 6),
-            ("Black and White", 7),
-            ("Invert Colors", 8),
+            ("Draw Pixels", MENU_DRAW_PIXELS),
+            ("Flip Pixels", MENU_FLIP_PIXELS),
+            ("Zoom Pixels", MENU_ZOOM_PIXELS),
+            ("Just Red Channel", MENU_JUST_RED),
+            ("Just Green Channel", MENU_JUST_GREEN),
+            ("Just Blue Channel", MENU_JUST_BLUE),
+            ("Black and White", MENU_BLACK_AND_WHITE),
+            ("Invert Colors", MENU_INVERT_COLORS),
         ]:
             _common.menu_action(
                 label,

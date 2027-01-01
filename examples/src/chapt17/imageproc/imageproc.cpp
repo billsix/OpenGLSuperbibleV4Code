@@ -25,14 +25,14 @@ constexpr int TOTAL_SHADERS = 8;
 
 GLuint fShader[TOTAL_SHADERS], progObj[TOTAL_SHADERS];  // shader object names
 GLboolean needsValidation[TOTAL_SHADERS];
-const char* shaderNames[TOTAL_SHADERS] = {"passthrough",
-                                          "blur",
-                                          "sharpen",
-                                          "dilation",
-                                          "erosion",
-                                          "laplacian",
-                                          "sobel",
-                                          "prewitt"};
+constexpr const char* shaderNames[TOTAL_SHADERS] = {"passthrough",
+                                                    "blur",
+                                                    "sharpen",
+                                                    "dilation",
+                                                    "erosion",
+                                                    "laplacian",
+                                                    "sobel",
+                                                    "prewitt"};
 
 GLint whichShader = PASS_THROUGH;  // current shader
 
@@ -48,11 +48,11 @@ GLint mainMenu, shaderMenu, passMenu;  // menu handles
 GLint maxTexSize;  // maximum allowed size for 1D/2D texture
 
 GLfloat cameraPos[] = {100.0f, 75.0f, 150.0f, 1.0f};
-GLdouble cameraZoom = 0.3;
+constexpr GLdouble cameraZoom = 0.3;
 
-GLfloat lightPos[] = {140.0f, 250.0f, 140.0f, 1.0f};
-GLfloat ambientLight[] = {0.2f, 0.2f, 0.2f, 1.0f};
-GLfloat diffuseLight[] = {0.7f, 0.7f, 0.7f, 1.0f};
+constexpr GLfloat lightPos[] = {140.0f, 250.0f, 140.0f, 1.0f};
+constexpr GLfloat ambientLight[] = {0.2f, 0.2f, 0.2f, 1.0f};
+constexpr GLfloat diffuseLight[] = {0.7f, 0.7f, 0.7f, 1.0f};
 
 GLfloat lightRotation = 0.0f;
 GLfloat texCoordOffsets[18];
@@ -70,7 +70,7 @@ void PrepareShader(GLint shaderNum) {
 }
 
 // Called to draw scene objects
-void DrawModels(void) {
+void DrawModels() {
   M3DVector3f lightPosEye;
   M3DMatrix44f mv;
 
@@ -130,12 +130,12 @@ void DrawModels(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Track camera angle
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   if (windowWidth > windowHeight) {
-    GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
+    const GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
     glFrustum(-ar * cameraZoom,
               ar * cameraZoom,
               -cameraZoom,
@@ -143,7 +143,7 @@ void RenderScene(void) {
               1.0,
               1000.0);
   } else {
-    GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
+    const GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
     glFrustum(-cameraZoom,
               cameraZoom,
               -ar * cameraZoom,
@@ -180,10 +180,9 @@ void RenderScene(void) {
   DrawModels();
 
   // Redraw from texture w/ fragment shader
-  GLint uniformLoc;
   {
     const gl_state::UsedProgram used_program{progObj[whichShader]};
-    uniformLoc = glGetUniformLocation(progObj[whichShader], "sampler0");
+    GLint uniformLoc = glGetUniformLocation(progObj[whichShader], "sampler0");
     if (uniformLoc != -1) {
       glUniform1i(uniformLoc, 0);
     }
@@ -398,9 +397,6 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 void ChangeSize(int w, int h) {
-  GLint i;
-  GLfloat xInc, yInc;
-
   windowWidth = textureWidth = w;
   windowHeight = textureHeight = h;
 
@@ -409,7 +405,7 @@ void ChangeSize(int w, int h) {
     // Find the largest power of two that will fit in window.
 
     // Try each width until we get one that's too big
-    i = 1;
+    GLint i = 1;
     while ((1 << i) <= textureWidth) i++;
     textureWidth = (1 << (i - 1));
 
@@ -426,10 +422,10 @@ void ChangeSize(int w, int h) {
     textureHeight = maxTexSize;
   }
 
-  xInc = 1.0f / (GLfloat)textureWidth;
-  yInc = 1.0f / (GLfloat)textureHeight;
+  const GLfloat xInc = 1.0f / (GLfloat)textureWidth;
+  const GLfloat yInc = 1.0f / (GLfloat)textureHeight;
 
-  for (i = 0; i < 3; i++) {
+  for (GLint i = 0; i < 3; i++) {
     for (GLint j = 0; j < 3; j++) {
       texCoordOffsets[(((i * 3) + j) * 2) + 0] =
           (-1.0f * xInc) + ((GLfloat)i * xInc);

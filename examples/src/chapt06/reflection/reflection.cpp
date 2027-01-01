@@ -9,11 +9,14 @@
 #include <math.h>
 
 // Light and material Data
-GLfloat fLightPos[4] = {-100.0f, 100.0f, 50.0f, 1.0f};  // Point source
-GLfloat fLightPosMirror[4] = {-100.0f, -100.0f, 50.0f, 1.0f};
-GLfloat fNoLight[] = {0.0f, 0.0f, 0.0f, 0.0f};
-GLfloat fLowLight[] = {0.25f, 0.25f, 0.25f, 1.0f};
-GLfloat fBrightLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr GLfloat fLightPos[4] = {-100.0f,
+                                  100.0f,
+                                  50.0f,
+                                  1.0f};  // Point source
+constexpr GLfloat fLightPosMirror[4] = {-100.0f, -100.0f, 50.0f, 1.0f};
+constexpr GLfloat fNoLight[] = {0.0f, 0.0f, 0.0f, 0.0f};
+constexpr GLfloat fLowLight[] = {0.25f, 0.25f, 0.25f, 1.0f};
+constexpr GLfloat fBrightLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
 
 static GLfloat yRot = 0.0f;  // Rotation angle for animation
 
@@ -48,18 +51,17 @@ void SetupRC() {
 // Draw the ground as a series of triangle strips. The
 // shading model and colors are set such that we end up
 // with a black and white checkerboard pattern.
-void DrawGround(void) {
-  GLfloat fExtent = 20.0f;
-  GLfloat fStep = 0.5f;
-  GLfloat y = 0.0f;
+void DrawGround() {
+  constexpr GLfloat fExtent = 20.0f;
+  constexpr GLfloat fStep = 0.5f;
+  constexpr GLfloat y = 0.0f;
   GLfloat fColor;
-  GLfloat iStrip, iRun;
   GLint iBounce = 0;
 
   glShadeModel(GL_FLAT);
-  for (iStrip = -fExtent; iStrip <= fExtent; iStrip += fStep) {
+  for (GLfloat iStrip = -fExtent; iStrip <= fExtent; iStrip += fStep) {
     glBegin(GL_TRIANGLE_STRIP);
-    for (iRun = fExtent; iRun >= -fExtent; iRun -= fStep) {
+    for (GLfloat iRun = fExtent; iRun >= -fExtent; iRun -= fStep) {
       if ((iBounce % 2) == 0)
         fColor = 1.0f;
       else
@@ -78,7 +80,7 @@ void DrawGround(void) {
 
 ///////////////////////////////////////////////////////////////////////
 // Draw random inhabitants and the rotating torus/sphere duo
-void DrawWorld(void) {
+void DrawWorld() {
   glColor3f(1.0f, 0.0f, 0.0f);
   const gl_state::PushedMatrix pushed_matrix;
   glTranslatef(0.0f, 0.5f, -3.5f);
@@ -96,7 +98,7 @@ void DrawWorld(void) {
 
 ///////////////////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -149,7 +151,7 @@ void ChangeSize(int w, int h) {
 
   glViewport(0, 0, w, h);
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
 
   // Reset the coordinate system before modifying
   glMatrixMode(GL_PROJECTION);

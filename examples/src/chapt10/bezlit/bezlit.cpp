@@ -6,9 +6,9 @@
 #include "../../shared/gl_state.h"  // Scope guards
 
 // The number of control points for this curve
-GLint nNumPoints = 3;
+constexpr GLint nNumPoints = 3;
 
-GLfloat ctrlPoints[3][3][3] = {
+constexpr GLfloat ctrlPoints[3][3][3] = {
     {{-4.0f, 0.0f, 4.0f}, {-2.0f, 4.0f, 4.0f}, {4.0f, 0.0f, 4.0f}},
 
     {{-4.0f, 0.0f, 0.0f}, {-2.0f, 4.0f, 0.0f}, {4.0f, 0.0f, 0.0f}},
@@ -16,19 +16,19 @@ GLfloat ctrlPoints[3][3][3] = {
     {{-4.0f, 0.0f, -4.0f}, {-2.0f, 4.0f, -4.0f}, {4.0f, 0.0f, -4.0f}}};
 
 // This function is used to superimpose the control points over the curve
-void DrawPoints(void) {
+void DrawPoints() {
   // Set point size larger to make more visible
   glPointSize(5.0f);
 
   // Loop through all control points for this example
   glBegin(GL_POINTS);
-  for (int i = 0; i < nNumPoints; i++)
-    for (int j = 0; j < 3; j++) glVertex3fv(ctrlPoints[i][j]);
+  for (const auto& row : ctrlPoints)
+    for (const auto& point : row) glVertex3fv(point);
   glEnd();
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 

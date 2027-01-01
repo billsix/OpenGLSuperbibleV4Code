@@ -14,12 +14,14 @@ import typing
 import glfw
 import OpenGL.GL as GL
 import OpenGL.GLU as GLU
+from gacalc.gl import gl_state
 from imgui_bundle import imgui
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 import _primitives  # noqa: E402
 
 white_light: tuple[float, float, float, float] = (0.2, 0.2, 0.2, 1.0)
@@ -70,33 +72,29 @@ def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
 
     GL.glMatrixMode(GL.GL_MODELVIEW)
-    GL.glPushMatrix()
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, -300.0)
 
-    GL.glTranslatef(0.0, 0.0, -300.0)
+        # Sun (yellow, no lighting -- it IS the light source)
+        with gl_state.disabled(GL.GL_LIGHTING):
+            GL.glColor3ub(255, 255, 0)
+            _primitives.draw_mesh(PLANET_SPHERE)
 
-    # Sun (yellow, no lighting -- it IS the light source)
-    GL.glDisable(GL.GL_LIGHTING)
-    GL.glColor3ub(255, 255, 0)
-    _primitives.draw_mesh(PLANET_SPHERE)
-    GL.glEnable(GL.GL_LIGHTING)
+        # Place light at the sun's location
+        GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, light_pos)
 
-    # Place light at the sun's location
-    GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, light_pos)
+        GL.glRotatef(state.f_earth_rot, 0.0, 1.0, 0.0)
 
-    GL.glRotatef(state.f_earth_rot, 0.0, 1.0, 0.0)
+        # Earth
+        GL.glColor3ub(0, 0, 255)
+        GL.glTranslatef(105.0, 0.0, 0.0)
+        _primitives.draw_mesh(PLANET_SPHERE)
 
-    # Earth
-    GL.glColor3ub(0, 0, 255)
-    GL.glTranslatef(105.0, 0.0, 0.0)
-    _primitives.draw_mesh(PLANET_SPHERE)
-
-    # Moon -- in Earth's frame
-    GL.glColor3ub(200, 200, 200)
-    GL.glRotatef(state.f_moon_rot, 0.0, 1.0, 0.0)
-    GL.glTranslatef(30.0, 0.0, 0.0)
-    _primitives.draw_mesh(MOON_SPHERE)
-
-    GL.glPopMatrix()
+        # Moon -- in Earth's frame
+        GL.glColor3ub(200, 200, 200)
+        GL.glRotatef(state.f_moon_rot, 0.0, 1.0, 0.0)
+        GL.glTranslatef(30.0, 0.0, 0.0)
+        _primitives.draw_mesh(MOON_SPHERE)
 
 
 def update_animation() -> None:

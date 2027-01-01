@@ -13,10 +13,9 @@ static GLfloat xRot = 0.0f;
 static GLfloat yRot = 0.0f;
 
 // Called to draw scene
-void RenderScene(void) {
-  GLfloat y;                  // Storeage for varying Y coordinate
-  GLint factor = 3;           // Stippling factor
-  GLushort pattern = 0x5555;  // Stipple pattern
+void RenderScene() {
+  GLint factor = 3;                     // Stippling factor
+  constexpr GLushort pattern = 0x5555;  // Stipple pattern
 
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT);
@@ -28,7 +27,7 @@ void RenderScene(void) {
     glRotatef(yRot, 0.0f, 1.0f, 0.0f);
 
     // Step up Y axis 20 units at a time
-    for (y = -90.0f; y < 90.0f; y += 20.0f) {
+    for (GLfloat y = -90.0f; y < 90.0f; y += 20.0f) {
       // Reset the repeat factor and pattern
       glLineStipple(factor, pattern);
 
@@ -83,7 +82,7 @@ void SpecialKeys(int key, int x, int y) {
 }
 
 void ChangeSize(int w, int h) {
-  GLfloat nRange = 100.0f;
+  constexpr GLfloat nRange = 100.0f;
 
   // Prevent a divide by zero
   if (h == 0) h = 1;

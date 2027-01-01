@@ -13,7 +13,7 @@ static GLfloat xRot = 0.0f;
 static GLfloat yRot = 0.0f;
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   M3DVector3f vNormal;  // Storeage for calculated surface normal
 
   // Clear the window with current clearing color
@@ -306,7 +306,7 @@ void ChangeSize(int w, int h) {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
 
-  GLfloat fAspect = (GLfloat)w / (GLfloat)h;
+  const GLfloat fAspect = (GLfloat)w / (GLfloat)h;
   gluPerspective(45.0f, fAspect, 1.0f, 225.0f);
 
   glMatrixMode(GL_MODELVIEW);

@@ -31,13 +31,13 @@ GLuint framebufferID;       // FBO name
 GLuint renderbufferID;      // renderbuffer object name
 GLint maxRenderbufferSize;  // maximum allowed size for FBO renderbuffer
 
-GLfloat ambientLight[] = {0.4f, 0.4f, 0.4f, 1.0f};
-GLfloat diffuseLight[] = {0.6f, 0.6f, 0.6f, 1.0f};
-GLfloat specularLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
-GLfloat lightPos[] = {0.0f, 125.0f, 0.0f, 1.0f};
+constexpr GLfloat ambientLight[] = {0.4f, 0.4f, 0.4f, 1.0f};
+constexpr GLfloat diffuseLight[] = {0.6f, 0.6f, 0.6f, 1.0f};
+constexpr GLfloat specularLight[] = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr GLfloat lightPos[] = {0.0f, 125.0f, 0.0f, 1.0f};
 
 GLfloat cameraPos[] = {50.0f, 50.0f, 100.0f, 1.0f};
-GLdouble cameraZoom = 1.5;
+constexpr GLdouble cameraZoom = 1.5;
 
 GLfloat animationAngle = 0.0f;  // used to spin objects
 
@@ -207,7 +207,7 @@ void DrawModels(GLboolean drawTeapot) {
 }
 
 // Called to regenerate the envmap
-void RegenerateEnvMap(void) {
+void RegenerateEnvMap() {
   // generate 6 views from origin of teapot (0,0,0)
 
   glMatrixMode(GL_PROJECTION);
@@ -272,7 +272,7 @@ void RegenerateEnvMap(void) {
 
   if (useFBO) {
     glGenerateMipmapEXT(GL_TEXTURE_CUBE_MAP);
-    GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
+    const GLenum fboStatus = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
     if (fboStatus != GL_FRAMEBUFFER_COMPLETE_EXT) {
       fprintf(stderr, "FBO Error!\n");
     }
@@ -282,7 +282,7 @@ void RegenerateEnvMap(void) {
 }
 
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   static int iFrames = 0;        // Frame count
   static CStopWatch frameTimer;  // Render time
 
@@ -303,7 +303,7 @@ void RenderScene(void) {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   if (windowWidth > windowHeight) {
-    GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
+    const GLdouble ar = (GLdouble)windowWidth / (GLdouble)windowHeight;
     glFrustum(-ar * cameraZoom,
               ar * cameraZoom,
               -cameraZoom,
@@ -311,7 +311,7 @@ void RenderScene(void) {
               2.0,
               1000.0);
   } else {
-    GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
+    const GLdouble ar = (GLdouble)windowHeight / (GLdouble)windowWidth;
     glFrustum(-cameraZoom,
               cameraZoom,
               -ar * cameraZoom,
@@ -448,7 +448,7 @@ void RenderScene(void) {
   }
 }
 
-void SetupTextures(void) {
+void SetupTextures() {
   // Create 5 texture objects and load up 4 of them
   glGenTextures(5, wallTextureID);
 
@@ -517,7 +517,7 @@ void SetupTextures(void) {
                  0,
                  GL_RGBA,
                  GL_UNSIGNED_BYTE,
-                 0);
+                 nullptr);
   }
 }
 
@@ -608,8 +608,7 @@ void SetupRC() {
 }
 
 void ChangeSize(int w, int h) {
-  GLint origEnvMapSize = envMapSize;
-  GLint i;
+  const GLint origEnvMapSize = envMapSize;
   windowWidth = w;
   windowHeight = h;
 
@@ -625,7 +624,7 @@ void ChangeSize(int w, int h) {
     // Find the largest power of two that will fit in window.
 
     // Try each size until we get one that's too big
-    i = 1;
+    GLint i = 1;
     while ((1 << i) <= envMapSize) i++;
     envMapSize = (1 << (i - 1));
   }
@@ -651,7 +650,7 @@ void ChangeSize(int w, int h) {
                    0,
                    GL_RGBA,
                    GL_UNSIGNED_BYTE,
-                   0);
+                   nullptr);
     }
   }
 }

@@ -20,6 +20,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 corners: np.ndarray = np.array(
     [
@@ -99,20 +100,18 @@ def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
     GL.glPolygonMode(GL.GL_FRONT_AND_BACK, GL.GL_LINE)
     GL.glMatrixMode(GL.GL_MODELVIEW)
-    GL.glPushMatrix()
-    GL.glTranslatef(0.0, 0.0, -200.0)
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    # C++ original wrote (0,0,1) here -- y_rot rotating about Z, which
-    # makes LEFT/RIGHT spin the cube like a steering wheel and looks
-    # like warping once x_rot has tilted the cube.  Use the Y axis so
-    # LEFT/RIGHT does the expected yaw.
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glTranslatef(0.0, 0.0, -200.0)
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        # C++ original wrote (0,0,1) here -- y_rot rotating about Z, which
+        # makes LEFT/RIGHT spin the cube like a steering wheel and looks
+        # like warping once x_rot has tilted the cube.  Use the Y axis so
+        # LEFT/RIGHT does the expected yaw.
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
 
-    GL.glEnableClientState(GL.GL_VERTEX_ARRAY)
-    GL.glVertexPointer(3, GL.GL_FLOAT, 0, corners)
-    GL.glDrawElements(GL.GL_QUADS, 24, GL.GL_UNSIGNED_BYTE, indexes)
-
-    GL.glPopMatrix()
+        GL.glEnableClientState(GL.GL_VERTEX_ARRAY)
+        GL.glVertexPointer(3, GL.GL_FLOAT, 0, corners)
+        GL.glDrawElements(GL.GL_QUADS, 24, GL.GL_UNSIGNED_BYTE, indexes)
 
 
 def setup_rc() -> None:

@@ -19,6 +19,7 @@ from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 PWD: str = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PWD)))
 import _common  # noqa: E402
+import _gl_blocks  # noqa: E402
 
 GL_PI: float = 3.1415
 
@@ -87,29 +88,27 @@ def imgui_menubar() -> None:
 def render_scene() -> None:
     GL.glClear(GL.GL_COLOR_BUFFER_BIT)
 
-    GL.glPushMatrix()
-    GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
-    GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
+    with _gl_blocks.pushed_matrix():
+        GL.glRotatef(state.x_rot, 1.0, 0.0, 0.0)
+        GL.glRotatef(state.y_rot, 0.0, 1.0, 0.0)
 
-    sizes: np.ndarray = np.zeros(2, dtype=np.float32)
-    GL.glGetFloatv(GL.GL_POINT_SIZE_RANGE, sizes)
-    step: float = GL.glGetFloatv(GL.GL_POINT_SIZE_GRANULARITY)
+        sizes: np.ndarray = np.zeros(2, dtype=np.float32)
+        GL.glGetFloatv(GL.GL_POINT_SIZE_RANGE, sizes)
+        step: float = GL.glGetFloatv(GL.GL_POINT_SIZE_GRANULARITY)
 
-    cur_size: float = float(sizes[0])
-    z: float = -50.0
-    angle: float = 0.0
-    while angle <= (2.0 * GL_PI) * 3.0:
-        x: float = 50.0 * math.sin(angle)
-        y: float = 50.0 * math.cos(angle)
-        GL.glPointSize(cur_size)
-        GL.glBegin(GL.GL_POINTS)
-        GL.glVertex3f(x, y, z)
-        GL.glEnd()
-        z += 0.5
-        cur_size += float(step)
-        angle += 0.1
-
-    GL.glPopMatrix()
+        cur_size: float = float(sizes[0])
+        z: float = -50.0
+        angle: float = 0.0
+        while angle <= (2.0 * GL_PI) * 3.0:
+            x: float = 50.0 * math.sin(angle)
+            y: float = 50.0 * math.cos(angle)
+            GL.glPointSize(cur_size)
+            GL.glBegin(GL.GL_POINTS)
+            GL.glVertex3f(x, y, z)
+            GL.glEnd()
+            z += 0.5
+            cur_size += float(step)
+            angle += 0.1
 
 
 def setup_rc() -> None:

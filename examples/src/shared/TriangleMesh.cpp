@@ -41,7 +41,7 @@ void CTriangleMesh::BeginMesh(GLuint nMaxVerts) {
 void CTriangleMesh::AddTriangle(M3DVector3f vVerts[3],
                                 M3DVector3f vNorms[3],
                                 M3DVector2f vTexCoords[3]) {
-  const float e = 0.000001;  // How small a difference to equate
+  constexpr float e = 0.000001;  // How small a difference to equate
 
   // First thing we do is make sure the normals are unit length!
   // It's almost always a good idea to work with pre-normalized normals
@@ -89,7 +89,7 @@ void CTriangleMesh::AddTriangle(M3DVector3f vVerts[3],
 // Compact the data. This is a nice utility, but you should really
 // save the results of the indexing for future use if the model data
 // is static (doesn't change).
-void CTriangleMesh::EndMesh(void) {
+void CTriangleMesh::EndMesh() {
   indexes.shrink_to_fit();
   verts.shrink_to_fit();
   norms.shrink_to_fit();

@@ -9,7 +9,7 @@
 
 ///////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
+void RenderScene() {
   static GLdouble dRadius = 0.1;
   static GLdouble dAngle = 0.0;
 

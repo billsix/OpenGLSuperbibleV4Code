@@ -18,9 +18,7 @@ static GLfloat yRot = 0.0f;
 
 ///////////////////////////////////////////////////////////
 // Called to draw scene
-void RenderScene(void) {
-  GLfloat x, y, z, angle;  // Storeage for coordinates and angles
-
+void RenderScene() {
   // Clear the window with current clearing color
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -33,11 +31,11 @@ void RenderScene(void) {
     // Call only once for all remaining points
     glBegin(GL_LINES);
 
-    z = 0.0f;
-    for (angle = 0.0f; angle <= GL_PI; angle += (GL_PI / 20.0f)) {
+    constexpr GLfloat z = 0.0f;
+    for (GLfloat angle = 0.0f; angle <= GL_PI; angle += (GL_PI / 20.0f)) {
       // Top half of the circle
-      x = 50.0f * sin(angle);
-      y = 50.0f * cos(angle);
+      GLfloat x = 50.0f * sin(angle);
+      GLfloat y = 50.0f * cos(angle);
       glVertex3f(x, y, z);
 
       // Bottom half of the circle
@@ -93,7 +91,7 @@ void SpecialKeys(int key, int x, int y) {
 ///////////////////////////////////////////////////////////
 // Window has changed size, recalculate projection
 void ChangeSize(int w, int h) {
-  GLfloat nRange = 100.0f;
+  constexpr GLfloat nRange = 100.0f;
 
   // Prevent a divide by zero
   if (h == 0) h = 1;
